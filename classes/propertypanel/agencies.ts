@@ -154,12 +154,14 @@ export function buildAgencies(adverts: readonly PanelAdvert[]): AgencyIndex {
   for (const advert of adverts) {
     if (advert.source !== "mercadolibre" || advert.owner || advert.sellerName !== ML_SELLER_PLACEHOLDER) continue;
     const group = groups.get(keys.get(advert.id) ?? "") ?? [];
-    const found = new Set(group.flatMap(copy => (copy.source === "mercadolibre" ? [] : byNode.get(nodes.get(copy.id) ?? "") ?? [])));
-    if (found.size !== 1) continue;
-    const [agency] = found;
-    matched.set(advert.id, agency!);
-    agency!.adverts++;
-    agency!.matched++;
+    // A store of Mercado Libre with the same advert counts against another name, but gives none by
+    // itself: its own adverts all carry the badge, so this one is somebody else's.
+    const candidates = group.flatMap(copy => { const own = byNode.get(nodes.get(copy.id) ?? ""); return own ? [{ own, store: copy.source === "mercadolibre" }] : []; });
+    if (new Set(candidates.map(({ own }) => own)).size !== 1 || candidates.every(({ store }) => store)) continue;
+    const agency = candidates[0]!.own;
+    matched.set(advert.id, agency);
+    agency.adverts++;
+    agency.matched++;
   }
 
   agencies.sort((a, b) => b.adverts - a.adverts || a.id.localeCompare(b.id));

@@ -7,6 +7,7 @@ import type { PanelMeta } from "../../classes/propertypanel/types";
 
 const meta = (rent: number, sale: number, estimated = 0.7): PanelMeta => ({
   rows: { rent: { total: rent, estimated: rent * estimated, timed: 0, withAgency: 0 }, sale: { total: sale, estimated: sale * estimated, timed: 0, withAgency: 0 } },
+  departures: 0,
 }) as PanelMeta;
 
 describe("a thin run does not replace a good one", () => {
@@ -16,6 +17,7 @@ describe("a thin run does not replace a good one", () => {
     expect(panelRefusal(meta(1_000, 0), null)).toMatch(/^sale/);
     expect(panelRefusal(meta(590, 500), meta(1_000, 500))).toMatch(/^rent: 590 adverts/);
     expect(panelRefusal(meta(1_000, 500, 0.3), meta(1_000, 500))).toMatch(/estimates/);
+    expect(panelRefusal({ ...meta(1_000, 500), departures: 100 }, { ...meta(1_000, 500), departures: 900 })).toMatch(/departures/);
   });
 });
 
@@ -35,8 +37,9 @@ describe("the adverts of a rental home", () => {
     expect(read({ ...offer, identity: undefined })[0]).toMatchObject({ neighborhood: "Cordón", bedrooms: 2 });
   });
 
-  it("leaves out one no longer seen, without a price, or of something that is not a home", () => {
-    expect(read({ ...offer, lastSeen: "2026-12-15T10:00:00.000Z" }, { ...offer, price: 0 }, { ...offer, identity: { ...offer.identity, propertyType: "local" } })).toEqual([]);
+  it("marks one no longer seen, and leaves out one without a price or that is not a home", () => {
+    expect(read(offer, { ...offer, lastSeen: "2026-12-15T10:00:00.000Z" }).map(row => row.live)).toEqual([true, false]);
+    expect(read({ ...offer, price: 0 }, { ...offer, identity: { ...offer.identity, propertyType: "local" } })).toEqual([]);
   });
 
   it("knows an owner", () => {

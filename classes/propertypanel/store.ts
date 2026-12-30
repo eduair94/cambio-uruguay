@@ -27,11 +27,11 @@ export function priceChanges(points: readonly { p: number; c: string }[] | undef
   return (points ?? []).reduce((count, point, i) => count + (i > 0 && points![i - 1]!.c === point.c && points![i - 1]!.p !== point.p ? 1 : 0), 0);
 }
 
-/** PURE. The offers of a rental still on their portal, one advert each. */
+/** PURE. The offers of a rental, one advert each; `live` while we have seen them in the last ten days. */
 export function rentAdverts(home: any, changes: ReadonlyMap<string, number>, today: number): PanelListing[] {
   return (home.offers ?? []).flatMap((offer: any): PanelListing[] => {
     const own = offer.identity ?? home, price = money(offer.price, offer.currency);
-    if (!price || !HOMES.includes(own.propertyType) || today - dayOf(offer.lastSeen) > RENTAL_DEPARTURE_DAYS) return [];
+    if (!price || !HOMES.includes(own.propertyType)) return [];
     const listingId = String(offer.listingId);
     return [{
       id: `rent:${offer.source}:${listingId.replace(new RegExp(`^${offer.source}:`), "")}`, operation: "rent", source: offer.source, listingId, page: home.key, url: offer.url,
@@ -40,6 +40,7 @@ export function rentAdverts(home: any, changes: ReadonlyMap<string, number>, tod
       department: own.department ?? "", neighborhood: own.neighborhood ?? "", propertyType: own.propertyType, bedrooms: own.bedrooms ?? null,
       areaM2: offer.details?.builtArea || offer.details?.totalArea || own.area || null, price,
       since: isoDay(publishedDay(offer.firstSeen, offer.publishedAt)), changes: changes.get(`alquiler:${listingId}`) ?? 0,
+      live: today - dayOf(offer.lastSeen) <= RENTAL_DEPARTURE_DAYS,
     }];
   });
 }
@@ -51,6 +52,7 @@ export function saleAdvert(row: PublicSaleListing, changes: ReadonlyMap<string, 
     department: row.department, neighborhood: row.neighborhood, propertyType: row.propertyType, bedrooms: row.bedrooms,
     areaM2: row.areas.built ?? row.areas.total ?? row.areas.reported ?? null, price: row.price,
     since: isoDay(publishedDay(row.firstSeen, row.publishedAt)), changes: changes.get(`venta:${row.key}`) ?? 0,
+    live: true,
   };
 }
 
@@ -89,6 +91,8 @@ export function panelRefusal(next: PanelMeta, previous: PanelMeta | null): strin
     if (before && now.total < 0.6 * before.total) return `${operation}: ${now.total} adverts against ${before.total}`;
     if (before && now.estimated < 0.6 * before.estimated) return `${operation}: ${now.estimated} estimates against ${before.estimated}`;
   }
+  // Not the adverts with weeks: those also fall, and should, the day a portal comes out badly.
+  if (previous && next.departures < 0.6 * previous.departures) return `${next.departures} departures against ${previous.departures}`;
   return null;
 }
 

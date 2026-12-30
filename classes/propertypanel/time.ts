@@ -7,6 +7,7 @@
 //     or only the ones that lasted would be in the sample (delayed entry, `range.from`);
 //   * an advert is declared gone after ten days unseen, so nothing can be gone in the last ten: those
 //     days are left out (`range.to`), or every advert would look slower than it is.
+// An advert that is probably gone, but whose portal said nothing clear, counts for that probability.
 // The daily chance of leaving depends on the age of the advert and its portal (Mercado Libre's expire
 // at 30 days), times what its price and its place change it. docs/app/PROPERTY_PANEL.md.
 
@@ -14,7 +15,8 @@ export interface Spell {
   /** Days since the epoch: published, and last seen. */
   start: number;
   end: number;
-  gone: boolean;
+  /** How sure it is that it left on `end`, 0 to 1: where the portal said nothing clear, a share. */
+  gone: number;
   source: string;
   department: string;
   neighborhood: string;
@@ -50,8 +52,18 @@ export interface TimeModel {
 export interface TimeCheck {
   n: number;
   heldOutDays: number;
+  /** Portal by portal: one that came out badly does not hide behind the others. */
+  portals: PortalCheck[];
+}
+
+export interface PortalCheck {
+  source: string;
+  n: number;
+  foretoldPct: number;
+  observedPct: number;
   tiers: { tier: TimeTier; n: number; foretoldPct: number; observedPct: number }[];
-  worstGapPts: number | null;
+  /** The weeks of this portal's adverts came out about as foretold; and its fast and slow ones too. */
+  weeksPublishable: boolean;
   tiersPublishable: boolean;
 }
 
@@ -68,6 +80,7 @@ export const TIME_POLICY = Object.freeze({
   worstGapPts: 5,
   /** In nine days about one in ten leaves: five points alone would forgive missing by half. */
   worstGapShare: 0.25,
+  minimumChecked: 100,
 });
 
 /** First age, in days, of each stretch with its own chance of leaving. */
@@ -102,7 +115,7 @@ function exposure(row: Spell, { from, to }: Range): { days: number[]; left: numb
     const begins = Math.max(first, row.start + age), ends = Math.min(last, row.start + (AGES[i + 1] ?? Infinity) - 1);
     return Math.max(0, ends - begins + 1);
   });
-  return { days, left: row.gone && row.end <= to ? stretch(row.end - row.start) : -1 };
+  return { days, left: row.gone > 0 && row.end <= to ? stretch(row.end - row.start) : -1 };
 }
 
 interface Fitted {
@@ -122,7 +135,7 @@ function fitHazards(spells: readonly Spell[], range: Range): Fitted {
     let count = counts.get(row.source);
     if (!count) counts.set(row.source, (count = { days: AGES.map(() => 0), left: AGES.map(() => 0) }));
     days.forEach((value, i) => (count.days[i]! += value));
-    if (left >= 0) count.left[left]!++;
+    if (left >= 0) count.left[left]! += row.gone;
   }
   const baseline: Fitted["baseline"] = new Map();
   for (const [source, { days, left }] of counts) {
@@ -144,7 +157,7 @@ function fitHazards(spells: readonly Spell[], range: Range): Fitted {
     return base ? [{ row, left, expected: days.reduce((sum, value, i) => sum + value * base.hazard[i]!, 0) }] : [];
   });
   for (const [map, keyOf] of steps) {
-    for (const item of known) add(map, keyOf(item.row), item.left >= 0 ? 1 : 0, item.expected);
+    for (const item of known) add(map, keyOf(item.row), item.left >= 0 ? item.row.gone : 0, item.expected);
     for (const item of known) item.expected *= factor(map, keyOf(item.row));
   }
   const seen = (map: Map<string, Factor>, key: string): number => map.get(key)?.seen ?? 0;
@@ -156,21 +169,22 @@ function fitHazards(spells: readonly Spell[], range: Range): Fitted {
       const base = baseline.get(home.source);
       if (!base) return null;
       const here = seen(places, placeOf(home)), around = seen(departments, home.department);
-      if (here >= TIME_POLICY.minimumPlaceDepartures) return { scope: "barrio", n: here };
-      if (around >= TIME_POLICY.minimumPlaceDepartures) return { scope: "departamento", n: around };
-      return { scope: "pais", n: base.departures };
+      if (here >= TIME_POLICY.minimumPlaceDepartures) return { scope: "barrio", n: Math.round(here) };
+      if (around >= TIME_POLICY.minimumPlaceDepartures) return { scope: "departamento", n: Math.round(around) };
+      return { scope: "pais", n: Math.round(base.departures) };
     },
   };
 }
 
 const tierOf = (multiplier: number): TimeTier => (multiplier >= TIME_POLICY.tier ? "fast" : multiplier <= 1 / TIME_POLICY.tier ? "slow" : "normal");
 
-export function fitTime(spells: readonly Spell[], range: Range, tiers = true): TimeModel {
+/** `check`: without it, everything the model says comes out (the tests of the fit itself). */
+export function fitTime(spells: readonly Spell[], range: Range, check?: TimeCheck): TimeModel {
   const fitted = fitHazards(spells, range);
   return {
     of: home => {
-      const place = fitted.place(home);
-      if (!place) return null;
+      const place = fitted.place(home), portal = check?.portals.find(item => item.source === home.source);
+      if (!place || (check && !portal?.weeksPublishable)) return null;
       const multiplier = fitted.multiplier(home), age = Math.max(0, home.ageDays ?? 0);
       const staying: number[] = [];
       for (let day = 0, left = 1; day < TIME_POLICY.maximumWeeks * 7; day++) staying.push((left *= 1 - fitted.hazardAt(home, age + day, multiplier)));
@@ -180,44 +194,54 @@ export function fitTime(spells: readonly Spell[], range: Range, tiers = true): T
       };
       return {
         fromWeeks: weeksUntil(0.75), halfWeeks: weeksUntil(0.5), toWeeks: weeksUntil(0.25),
-        tier: tiers ? tierOf(multiplier) : null, ...place, provisional: true,
+        tier: !check || portal!.tiersPublishable ? tierOf(multiplier) : null, ...place, provisional: true,
       };
     },
   };
 }
 
-/** Learns without the last days, foretells them, and says how far each tier fell. */
+interface Tally { n: number; foretold: number; observed: number }
+
+function percentages({ n, foretold, observed }: Tally): { n: number; foretoldPct: number; observedPct: number } {
+  return { n, foretoldPct: Number(((100 * foretold) / n).toFixed(1)), observedPct: Number(((100 * observed) / n).toFixed(1)) };
+}
+const cameTrue = ({ n, foretoldPct, observedPct }: ReturnType<typeof percentages>): boolean => {
+  const gap = Math.abs(foretoldPct - observedPct);
+  return n >= TIME_POLICY.minimumChecked && gap <= TIME_POLICY.worstGapPts && gap <= TIME_POLICY.worstGapShare * observedPct;
+};
+
+/** Learns without the last days, foretells them, and says how far each portal fell. */
 export function checkTime(spells: readonly Spell[], range: Range): TimeCheck {
   const cut = range.to - TIME_POLICY.heldOutDays;
   const fitted = fitHazards(spells, { from: range.from, to: cut });
-  const tiers = new Map<TimeTier, { n: number; foretold: number; observed: number }>();
+  const portals = new Map<string, Map<TimeTier, Tally>>();
   for (const row of spells) {
     if (row.start > cut || row.end <= cut || !fitted.baseline.has(row.source)) continue;
     const multiplier = fitted.multiplier(row), tier = tierOf(multiplier);
     let stays = 1;
     for (let day = cut + 1; day <= range.to; day++) stays *= 1 - fitted.hazardAt(row, day - row.start, multiplier);
-    const count = tiers.get(tier) ?? { n: 0, foretold: 0, observed: 0 };
-    count.n++;
-    count.foretold += 1 - stays;
-    if (row.gone && row.end <= range.to) count.observed++;
-    tiers.set(tier, count);
+    let tallies = portals.get(row.source);
+    if (!tallies) portals.set(row.source, (tallies = new Map()));
+    const tally = tallies.get(tier) ?? { n: 0, foretold: 0, observed: 0 };
+    tally.n++;
+    tally.foretold += 1 - stays;
+    if (row.end <= range.to) tally.observed += row.gone;
+    tallies.set(tier, tally);
   }
-  const rows = (["fast", "normal", "slow"] as const).flatMap(tier => {
-    const count = tiers.get(tier);
-    return count ? [{ tier, n: count.n, foretoldPct: (100 * count.foretold) / count.n, observedPct: (100 * count.observed) / count.n }] : [];
+  const checks = [...portals].map(([source, tallies]): PortalCheck => {
+    const all: Tally = { n: 0, foretold: 0, observed: 0 };
+    for (const tally of tallies.values()) for (const key of ["n", "foretold", "observed"] as const) all[key] += tally[key];
+    const tiers = (["fast", "normal", "slow"] as const).flatMap(tier => (tallies.has(tier) ? [{ tier, ...percentages(tallies.get(tier)!) }] : []));
+    const whole = percentages(all), weeksPublishable = cameTrue(whole);
+    return {
+      source, ...whole, tiers, weeksPublishable,
+      tiersPublishable: weeksPublishable && tiers.length === 3 && tiers.every(cameTrue) && tiers.every((row, i) => i === 0 || tiers[i - 1]!.observedPct > row.observedPct),
+    };
   });
-  const gaps = rows.map(row => Math.abs(row.foretoldPct - row.observedPct));
-  const worstGapPts = gaps.length ? Math.max(...gaps) : null;
-  const ordered = rows.every((row, i) => i === 0 || rows[i - 1]!.observedPct > row.observedPct);
-  return {
-    n: rows.reduce((sum, row) => sum + row.n, 0), heldOutDays: TIME_POLICY.heldOutDays, worstGapPts,
-    tiers: rows.map(row => ({ ...row, foretoldPct: Number(row.foretoldPct.toFixed(1)), observedPct: Number(row.observedPct.toFixed(1)) })),
-    tiersPublishable: rows.length === 3 && ordered && worstGapPts! <= TIME_POLICY.worstGapPts &&
-      rows.every((row, i) => gaps[i]! <= TIME_POLICY.worstGapShare * row.observedPct),
-  };
+  return { n: checks.reduce((sum, row) => sum + row.n, 0), heldOutDays: TIME_POLICY.heldOutDays, portals: checks.sort((a, b) => b.n - a.n) };
 }
 
 export function buildTimeModel(spells: readonly Spell[], range: Range): { model: TimeModel; check: TimeCheck } {
   const check = checkTime(spells, range);
-  return { model: fitTime(spells, range, check.tiersPublishable), check };
+  return { model: fitTime(spells, range, check), check };
 }

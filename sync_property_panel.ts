@@ -11,7 +11,7 @@ dotenv.config({ path: "app/.env", quiet: true });
 
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { buildPanel } from "./classes/propertypanel/rows";
-import { dayOf, rentalSpells } from "./classes/propertypanel/spells";
+import { dayOf, rentalSpells, saveVerdicts } from "./classes/propertypanel/spells";
 import { loadPanelMarket, loadPanelMeta, panelRefusal, savePanel } from "./classes/propertypanel/store";
 import { buildTimeModel } from "./classes/propertypanel/time";
 import { recordSaleDepartures } from "./classes/propertysales/departures";
@@ -39,7 +39,10 @@ async function main(): Promise<void> {
   const [market, spells, seasonal, previous] = await Promise.all([loadPanelMarket(now), rentalSpells(now), loadSeasonalListings(now.toISOString()), loadPanelMeta()]);
   lap("read", { adverts: market.adverts.length, rentals: market.rentals.length, sales: market.sales.length, spells: spells.spells.length, seasonal: seasonal.length });
 
-  const time = { ...buildTimeModel(spells.spells, spells.range), live: spells.live, today: dayOf(today) };
+  if (!dryRun) await saveVerdicts(spells.verdicts);
+  lap("portal answers kept", spells.verdicts.length);
+
+  const time = { ...buildTimeModel(spells.spells, spells.range), live: spells.live, today: dayOf(today), departures: Math.round(spells.spells.reduce((sum, row) => sum + row.gone, 0)) };
   const result = buildPanel({ now: now.toISOString(), usdUyu, ...market, seasonal, time });
   lap("built", result.meta);
 

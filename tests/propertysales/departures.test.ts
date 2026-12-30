@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import type { ClosedCheck } from "../../classes/closedlistings/confirm";
-import { changedSaleDepartures, judgeSaleDepartures, type StoredSale } from "../../classes/propertysales/departures";
+import { changedSaleDepartures, judgeSaleDepartures, returnedSales, type StoredSale } from "../../classes/propertysales/departures";
 
 const TODAY = "2026-12-30";
 const sale = (number: string, over: Partial<StoredSale> = {}, listing: Partial<StoredSale["listing"]> = {}): StoredSale => ({
@@ -38,6 +38,14 @@ describe("a home for sale that left", () => {
     // Nobody's name: the words alone tie no two homes.
     expect(judge([sale("1940001", {}, { sellerName: "" }), sale("1940002", { firstSeen: "2026-11-22T06:00:00.000Z", lastSeen: "2026-12-29T06:00:00.000Z" }, { sellerName: "" })], checks)[0])
       .toMatchObject({ outcome: "withdrawn" });
+  });
+
+  it("came back when we see it on offer after its departure", () => {
+    const known = (outcome: "withdrawn" | "returned") => new Map([["sale:infocasas:1940001", { id: "sale:infocasas:1940001", outcome, lastSeen: "2026-11-20" }]]);
+    const seen = sale("1940001", { lastSeen: "2026-12-29T06:00:00.000Z" });
+    expect(returnedSales([seen, sale("1940002", { lastSeen: "2026-12-29T06:00:00.000Z" })], known("withdrawn"))).toEqual(["sale:infocasas:1940001"]);
+    expect(returnedSales([seen], known("returned"))).toEqual([]);
+    expect(returnedSales([sale("1940001")], known("withdrawn"))).toEqual([]);
   });
 
   it("writes what is new or changed, and never takes a republication back", () => {

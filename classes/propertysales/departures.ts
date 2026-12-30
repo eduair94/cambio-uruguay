@@ -34,7 +34,8 @@ export interface StoredSale {
 
 export interface SaleDeparture {
   id: string;
-  outcome: "withdrawn" | "republished";
+  /** `returned`: we saw the same advert on offer again after its departure. */
+  outcome: "withdrawn" | "republished" | "returned";
   source: string;
   publishedAt: string | null;
   firstSeen: string;
@@ -91,7 +92,15 @@ export function changedSaleDepartures(
   });
 }
 
-export async function recordSaleDepartures(input: { today: string; dryRun?: boolean }): Promise<{ gone: number; written: number; outcomes: Record<string, number> }> {
+/** PURE. Homes on record as gone that we saw again later. */
+export function returnedSales(rows: readonly StoredSale[], known: ReadonlyMap<string, Pick<SaleDeparture, "id" | "outcome" | "lastSeen">>): string[] {
+  return rows.flatMap(row => {
+    const before = known.get(row.id);
+    return before && before.outcome !== "returned" && day(row.lastSeen) > before.lastSeen ? [row.id] : [];
+  });
+}
+
+export async function recordSaleDepartures(input: { today: string; dryRun?: boolean }): Promise<{ gone: number; written: number; returned: number; outcomes: Record<string, number> }> {
   const db = appConnection().db!, collection = db.collection<SaleDeparture>(SALE_DEPARTURES_COLLECTION);
   const fields = ["source", "title", "sellerName", "department", "neighborhood", "propertyType", "bedrooms", "price", "publishedAt"];
   const [rows, checks, stored] = await Promise.all([
@@ -103,7 +112,11 @@ export async function recordSaleDepartures(input: { today: string; dryRun?: bool
   ]);
   const complete = rows.filter(row => row.id && row.firstSeen && row.lastSeen && row.listing?.price) as unknown as StoredSale[];
   const found = judgeSaleDepartures({ rows: complete, checks, today: input.today });
-  const changed = changedSaleDepartures(found, new Map(stored.map(row => [row.id, row as SaleDeparture])));
+  const known = new Map(stored.map(row => [row.id, row as SaleDeparture]));
+  // First the ones that came back: one that left again since is written below as gone.
+  const returned = returnedSales(complete, known);
+  if (!input.dryRun && returned.length) await collection.updateMany({ id: { $in: returned } }, { $set: { outcome: "returned" } });
+  const changed = changedSaleDepartures(found, known);
   if (!input.dryRun && changed.length) {
     await collection.createIndex({ id: 1 }, { unique: true });
     for (let offset = 0; offset < changed.length; offset += 1_000) {
@@ -114,5 +127,5 @@ export async function recordSaleDepartures(input: { today: string; dryRun?: bool
   }
   const outcomes: Record<string, number> = {};
   for (const { outcome } of found) outcomes[outcome] = (outcomes[outcome] ?? 0) + 1;
-  return { gone: found.length, written: changed.length, outcomes };
+  return { gone: found.length, written: changed.length, returned: returned.length, outcomes };
 }

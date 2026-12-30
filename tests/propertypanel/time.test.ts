@@ -1,10 +1,10 @@
 import { describe, expect, it } from "vitest";
-import { buildTimeModel, fitTime, TIME_POLICY, type Spell } from "../../classes/propertypanel/time";
+import { buildTimeModel, fitTime, TIME_POLICY, type Spell, type TimeCheck } from "../../classes/propertypanel/time";
 
 const WINDOW = 1_000; // first day departures were recorded
 const HORIZON = 1_060;
 const spell = (over: Partial<Spell> = {}): Spell => ({
-  start: 990, end: 1_070, gone: false, source: "infocasas", department: "Montevideo", neighborhood: "Pocitos", propertyType: "apartamento", bedrooms: 2, gapPct: 0, ...over,
+  start: 990, end: 1_070, gone: 0, source: "infocasas", department: "Montevideo", neighborhood: "Pocitos", propertyType: "apartamento", bedrooms: 2, gapPct: 0, ...over,
 });
 /** `n` adverts published through the window that each leave with daily probability `rate`: a fixed, repeatable draw. */
 function market(n: number, rate: number, over: Partial<Spell> = {}, seed = 7): Spell[] {
@@ -14,7 +14,7 @@ function market(n: number, rate: number, over: Partial<Spell> = {}, seed = 7): S
     const start = 940 + (i % 110);
     let day = Math.max(start, WINDOW);
     while (day < HORIZON + 10 && random() >= rate) day++;
-    return spell({ start, end: day, gone: day <= HORIZON, ...over });
+    return spell({ start, end: day, gone: day <= HORIZON ? 1 : 0, ...over });
   });
 }
 const learn = (spells: Spell[]) => fitTime(spells, { from: WINDOW, to: HORIZON });
@@ -51,9 +51,10 @@ describe("how long an advert takes to be withdrawn", () => {
   });
 
   it("counts from today for an advert already published, not from its first day", () => {
-    const model = learn([...market(4_000, 0.02)]);
-    expect(model.of({ ...home, ageDays: 70 })!.fromWeeks).toBeGreaterThanOrEqual(1);
-    expect(model.of({ ...home, ageDays: 0 })).toEqual(model.of(home));
+    // Every one of these leaves on its 30th day: four weeks for a new one, days for one of 28.
+    const model = learn(Array.from({ length: 3_000 }, (_, i) => spell({ start: WINDOW + (i % 25), end: WINDOW + (i % 25) + 30, gone: 1 })));
+    expect(model.of(home)!.halfWeeks).toBe(4);
+    expect(model.of({ ...home, ageDays: 28 })!.halfWeeks).toBe(1);
   });
 });
 
@@ -77,30 +78,55 @@ describe("what makes it faster or slower", () => {
   });
 
   it("does not let Mercado Libre's 30-day expiry move the other portals", () => {
-    const expiring = Array.from({ length: 3_000 }, (_, i) => spell({ source: "mercadolibre", start: WINDOW + (i % 25), end: WINDOW + (i % 25) + 30, gone: true }));
+    const expiring = Array.from({ length: 3_000 }, (_, i) => spell({ source: "mercadolibre", start: WINDOW + (i % 25), end: WINDOW + (i % 25) + 30, gone: 1 }));
     const { fromWeeks, halfWeeks, toWeeks, tier } = learn(market(4_000, 0.02)).of(home)!;
     // Only `n` grows: the departures of the neighbourhood are of both portals.
     expect(learn([...market(4_000, 0.02), ...expiring]).of(home)).toMatchObject({ fromWeeks, halfWeeks, toWeeks, tier });
   });
 });
 
-describe("whether a run may say fast or slow", () => {
-  const mixed = (cheapRate: number, dearRate: number) =>
-    [...market(6_000, cheapRate, { gapPct: -20 }, 3), ...market(6_000, 0.02, {}, 5), ...market(6_000, dearRate, { gapPct: 25 }, 9)];
+it("counts an advert that is only probably gone for that much", () => {
+  // Each departure split in two halves of itself: the same market.
+  const sure = market(4_000, 0.02);
+  const halved = sure.flatMap(row => [{ ...row, gone: row.gone / 2 }, { ...row, gone: row.gone / 2 }]);
+  const once = learn(sure).of(home)!, half = learn(halved).of(home)!;
+  expect(half.halfWeeks!).toBeGreaterThan(1.7 * once.halfWeeks!);
+  expect(half.n).toBe(once.n);
+});
 
-  it("publishes the tiers when the last days, held out, came out as foretold", () => {
-    const { model, check } = buildTimeModel(mixed(0.032, 0.012), { from: WINDOW, to: HORIZON });
-    expect(check.tiersPublishable).toBe(true);
-    expect(check.worstGapPts).toBeLessThanOrEqual(TIME_POLICY.worstGapPts);
+describe("what a run may say of each portal", () => {
+  const mixed = (cheapRate: number, dearRate: number, source = "infocasas") =>
+    [...market(6_000, cheapRate, { gapPct: -20, source }, 3), ...market(6_000, 0.02, { source }, 5), ...market(6_000, dearRate, { gapPct: 25, source }, 9)];
+  const range = { from: WINDOW, to: HORIZON }, cut = HORIZON - TIME_POLICY.heldOutDays;
+  const of = (check: TimeCheck, source: string) => check.portals.find(portal => portal.source === source)!;
+
+  it("publishes the weeks and the tiers when the last days, held out, came out as foretold", () => {
+    const { model, check } = buildTimeModel(mixed(0.032, 0.012), range);
+    expect(of(check, "infocasas")).toMatchObject({ weeksPublishable: true, tiersPublishable: true });
     expect(model.of({ ...home, gapPct: 25 })!.tier).toBe("slow");
   });
 
-  it("keeps the range and drops the tier when they did not", () => {
-    // In the held-out days the dear ones all left: what was learned no longer holds.
-    const cut = HORIZON - TIME_POLICY.heldOutDays;
-    const turned = mixed(0.032, 0.012).map(row => (row.gapPct === 25 && row.end > cut && row.start <= cut ? { ...row, end: cut + 3, gone: true } : row));
-    const { model, check } = buildTimeModel(turned, { from: WINDOW, to: HORIZON });
-    expect(check.tiersPublishable).toBe(false);
+  it("keeps the weeks and drops the tier when only the tiers did not", () => {
+    // In the held-out days cheap and dear left alike: what was learned of the price no longer holds.
+    const flat = market(6_000, 0.022, {}, 21).filter(row => row.end > cut && row.start <= cut);
+    const before = mixed(0.032, 0.012).filter(row => row.end <= cut || row.start > cut || row.gapPct === 0);
+    const { model, check } = buildTimeModel([...before, ...flat.map((row, i) => ({ ...row, gapPct: i % 2 ? -20 : 25 }))], range);
+    expect(of(check, "infocasas")).toMatchObject({ weeksPublishable: true, tiersPublishable: false });
     expect(model.of({ ...home, gapPct: 25 })).toMatchObject({ tier: null, provisional: true });
+  });
+
+  it("says nothing of a portal that came out badly, however well the others did", () => {
+    const good = mixed(0.032, 0.012, "mercadolibre");
+    // Half of the ones of El País still up on the cut left the next day.
+    const bad = mixed(0.032, 0.012, "elpais").map((row, i) => (i % 2 && row.end > cut && row.start <= cut ? { ...row, end: cut + 1, gone: 1 } : row));
+    const { model, check } = buildTimeModel([...good, ...bad], range);
+    expect(of(check, "elpais").weeksPublishable).toBe(false);
+    expect(model.of({ ...home, source: "elpais" })).toBeNull();
+    expect(model.of({ ...home, source: "mercadolibre" })!.halfWeeks).toBeGreaterThan(0);
+  });
+
+  it("does not judge a portal on a handful of adverts", () => {
+    const { check } = buildTimeModel([...mixed(0.032, 0.012), ...market(160, 0.05, { source: "tiktok" })], range);
+    for (const portal of check.portals) if (portal.n < TIME_POLICY.minimumChecked) expect(portal.weeksPublishable).toBe(false);
   });
 });

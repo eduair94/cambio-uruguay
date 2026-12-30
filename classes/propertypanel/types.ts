@@ -51,6 +51,8 @@ export interface PanelMeta {
   rows: Record<"rent" | "sale", { total: number; estimated: number; timed: number; withAgency: number }>;
   /** Estimates of adverts whose price is known, with their own agency hidden. */
   accuracy: Record<"rent" | "sale", PanelAccuracy>;
+  /** Rental departures the weeks were learned from: they only grow. */
+  departures: number;
   timeCheck: TimeCheck;
   agencies: number;
 }

@@ -37,24 +37,30 @@ semanas: cuándo salió uno de cada cuatro, la mitad y tres de cada cuatro.
 - **Los últimos diez días no cuentan.** Una baja se declara tras diez días sin ver el aviso: en ellos no
   puede haber ninguna, y contarlos alargaba los tiempos.
 - **Donde el portal contesta, manda su respuesta** (`closedlistingchecks`): de 3.316 avisos de InfoCasas
-  dados por alquilados, 767 seguían publicados. Mercado Libre y Facebook no contestan por aviso.
+  dados por alquilados, 767 seguían publicados. Esas respuestas se borran a los 90 días y cada una pisa a la
+  anterior, así que el job las guarda en la propia baja (`rentaldepartures.portal`), con el último día en que
+  el portal dijo que seguía. Un aviso sin respuesta clara cuenta por la proporción de su portal. Mercado
+  Libre y Facebook no contestan por aviso.
 - La probabilidad diaria de salir depende de la edad del aviso en su portal (Mercado Libre vence a los 30
   días), y la mueven el precio, el tipo y los dormitorios, el departamento y el barrio, cada uno con peso
   «como todos» hasta juntar casos.
-- «Rápido» y «lento» se publican sólo si esa corrida, sin mirar los últimos nueve días, los anticipa a 5
-  puntos o menos, con un error menor a la cuarta parte y en el orden correcto.
+- **Cada portal se prueba por separado, en cada corrida**: el modelo aprende sin los últimos nueve días y
+  los anticipa. Con un error mayor a 5 puntos o a la cuarta parte, los avisos de ese portal salen sin
+  semanas; «rápido» y «lento» exigen lo mismo de cada nivel, y en el orden correcto. Se abre sola cuando
+  haya más días de bajas: no se aflojan los umbrales.
 
-Medido el 30/12/2026 (`npm run panel_time_check`, sólo lee; 0,6 s de cálculo), 75.285 avisos y 14.592
-bajas:
+Medido el 30/12/2026 (`npm run panel_time_check`, sólo lee), 75.285 avisos y 15.305 bajas:
 
-| Nivel | Avisos | Previsto a 9 días | Observado |
-|---|---|---|---|
-| Rápido | 5.807 | 20,0 % | 18,4 % |
-| Normal | 25.108 | 13,7 % | 13,6 % |
-| Lento | 14.908 | 7,8 % | 8,7 % |
+| Portal | Previsto a 9 días | Observado | Semanas | Niveles |
+|---|---|---|---|---|
+| Mercado Libre | 14,4 % | 16,0 % | sí | sí |
+| InfoCasas | 7,1 % | 7,9 % | sí | todavía no |
+| Casasweb | 8,4 % | 8,5 % | sí | todavía no |
+| Facebook | 18,8 % | 14,8 % | todavía no | no |
+| El País | 9,3 % | 16,4 % | todavía no | no |
 
 En InfoCasas, un apartamento de 2 dormitorios a precio de su zona: la mitad sale en unas 9 semanas en
-Pocitos, 12 en Carrasco y 15 en Maldonado. Con el precio 25 % arriba, en Pocitos pasa de 9 a 11.
+Pocitos, 12 en Carrasco y 13 en Maldonado. Con el precio 25 % arriba, en Pocitos pasa de 9 a 11.
 
 ## Las filas del panel
 
@@ -69,7 +75,7 @@ apartamento con `rows.ts` (sin base de datos) y la guarda con `store.ts`. Colecc
 | `propertysaledepartures` | viviendas en venta que su portal dio de baja, sin vencimiento |
 
 - **La estimación no se mira a sí misma**: esconde la propia vivienda, sus copias y todo lo de su
-  inmobiliaria. Usa las mismas observaciones que la rentabilidad (`classes/propertyyield/observations.ts`).
+  inmobiliaria, también lo que retiró en el último mes. Usa las mismas observaciones que la rentabilidad (`classes/propertyyield/observations.ts`).
 - **Sin estimación**: un aviso sin zona o sin dormitorios, por temporada, en pozo, con la moneda deducida, con
   pocos parecidos, o que pide tres veces más o menos que ellos (un error de tipeo u otra clase de vivienda).
 - **Venta no tiene semanas todavía.** El registro de bajas empieza ahora, y no ver un aviso no alcanza: de
@@ -81,8 +87,8 @@ Medido el 30/12/2026 con `--dry-run` contra producción, 54 s en total (36 s de 
 | | Alquiler | Venta |
 |---|---|---|
 | Avisos | 53.219 | 22.127 |
-| Con estimación | 41.991 | 15.977 |
-| Con semanas | 43.214 | — |
-| Con inmobiliaria | 26.143 | 21.920 |
+| Con estimación | 41.985 | 15.977 |
+| Con semanas | 30.343 | — |
+| Con inmobiliaria | 26.121 | 21.920 |
 | Error mediano, sin ver lo de su inmobiliaria | 12,3 % | 15,0 % |
 | El rango contiene lo que se pide | 82,9 % | 79,3 % |

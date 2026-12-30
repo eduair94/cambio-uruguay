@@ -21,6 +21,8 @@ export interface PanelListing extends Omit<PanelAdvert, "price" | "currency"> {
   price: PanelRow["price"];
   since: string | null;
   changes: number;
+  /** Still on its portal. The ones that left get no row, but the estimate learned from them. */
+  live: boolean;
 }
 
 export interface PanelInput {
@@ -31,7 +33,7 @@ export interface PanelInput {
   rentals: readonly OpportunityListing[];
   sales: readonly PublicSaleListing[];
   seasonal: readonly SeasonalRentalListing[];
-  time: { model: TimeModel; check: TimeCheck; live: ReadonlyMap<string, Spell>; today: number };
+  time: { model: TimeModel; check: TimeCheck; live: ReadonlyMap<string, Spell>; today: number; departures: number };
 }
 
 const ACCURACY_SAMPLE = 3_000;
@@ -43,7 +45,11 @@ function accuracyOf(model: AskingModel): PanelAccuracy {
 
 export function buildPanel(input: PanelInput): PanelResult {
   const { usdUyu, adverts, time } = input, now = Date.parse(input.now);
-  const index = buildAgencies(adverts.map(({ price, ...advert }) => ({ ...advert, price: price.amount, currency: price.currency })));
+  const read = adverts.map(({ price, ...advert }) => ({ ...advert, price: price.amount, currency: price.currency }));
+  const index = buildAgencies(read.filter(advert => advert.live));
+  // Whose is each home the estimate learns from, also the ones that left: an agency's flats of last
+  // week would come back to it as «the market».
+  const learned = buildAgencies(read);
   const summer = summerZones(input.seasonal, now);
 
   // The home of an advert as the model knows it: absent when the model would not learn from it either.
@@ -62,19 +68,19 @@ export function buildPanel(input: PanelInput): PanelResult {
   /** Agencies behind each home of the model: one home may have several adverts. */
   const agenciesOf = new Map<string, Set<string>>();
   for (const advert of adverts) {
-    const home = homes.get(advert.id), agency = index.of(advert.id);
+    const home = homes.get(advert.id), agency = learned.of(advert.id);
     if (!home || !agency) continue;
     const key = `${advert.operation}|${home.id}`, known = agenciesOf.get(key);
     if (known) known.add(agency.agencyId);
     else agenciesOf.set(key, new Set([agency.agencyId]));
   }
 
-  const estimateOf = (advert: PanelListing, copies: readonly string[], agencyId: string | null): PanelRow["estimate"] => {
-    const home = homes.get(advert.id);
+  const estimateOf = (advert: PanelListing): PanelRow["estimate"] => {
+    const home = homes.get(advert.id), agencyId = learned.of(advert.id)?.agencyId;
     if (!home) return null;
-    const same = new Set([home.id, ...copies.flatMap(id => homes.get(id)?.id ?? [])]), copy = copyKey(home);
+    const same = new Set([home.id, ...learned.copies(advert.id).flatMap(id => homes.get(id)?.id ?? [])]), copy = copyKey(home);
     const found = models[advert.operation].estimate(home, home.scopes, {
-      hidden: other => same.has(other.id) || other.copy === copy || (agencyId !== null && agenciesOf.get(`${advert.operation}|${other.id}`)?.has(agencyId) === true),
+      hidden: other => same.has(other.id) || other.copy === copy || (agencyId !== undefined && agenciesOf.get(`${advert.operation}|${other.id}`)?.has(agencyId) === true),
     });
     // Three times what the others ask is a typo or another kind of home: the model drops such a comparable too.
     if (!found || Math.abs(Math.log(home.askUsd / found.usd)) > ASKING_POLICY.outlier) return null;
@@ -84,7 +90,7 @@ export function buildPanel(input: PanelInput): PanelResult {
     };
   };
 
-  const rows = adverts.map((advert): PanelRow => {
+  const rows = adverts.filter(advert => advert.live).map((advert): PanelRow => {
     const agency = index.of(advert.id), copies = index.copies(advert.id), spell = time.live.get(advert.listingId);
     // An advert by season is not on offer the way the others are.
     const timed = advert.operation === "rent" && spell && homes.has(advert.id);
@@ -93,7 +99,7 @@ export function buildPanel(input: PanelInput): PanelResult {
       department: advert.department, neighborhood: advert.neighborhood, zone: [advert.operation, flatten(advert.department), flatten(advert.neighborhood)].join("|"),
       propertyType: advert.propertyType, bedrooms: advert.bedrooms, areaM2: advert.areaM2, price: advert.price,
       priceUsd: Math.round(advert.price.currency === "USD" ? advert.price.amount : advert.price.amount / usdUyu),
-      estimate: estimateOf(advert, copies, agency?.agencyId ?? null),
+      estimate: estimateOf(advert),
       time: timed ? time.model.of({ ...spell, ageDays: Math.max(0, time.today - spell.start) }) : null,
       since: advert.since, changes: advert.changes, agencyId: agency?.agencyId ?? null, agencyBasis: agency?.basis ?? null, copies,
     };
@@ -105,7 +111,7 @@ export function buildPanel(input: PanelInput): PanelResult {
   return {
     rows, agencies: index.agencies,
     meta: {
-      key: "uy", version: 1, generatedAt: input.now, usdUyu, rows: { rent: count("rent"), sale: count("sale") }, accuracy, timeCheck: time.check, agencies: index.agencies.length,
+      key: "uy", version: 1, generatedAt: input.now, usdUyu, rows: { rent: count("rent"), sale: count("sale") }, accuracy, departures: time.departures, timeCheck: time.check, agencies: index.agencies.length,
     },
   };
 }

@@ -75,6 +75,10 @@ describe("whose is a Mercado Libre advert that names nobody", () => {
     expect(buildAgencies([advert("infocasas", "Acsa", "y"), advert("elpais", "Imperium", "y"), two]).of(two.id)).toBeNull();
     const dearer = unnamed("z", { price: 31_000 });
     expect(buildAgencies([advert("infocasas", "Acsa", "z"), dearer]).of(dearer.id)).toBeNull();
+    // The same advert under the name of a store there: it is not the other agency's alone.
+    const store = unnamed("s"), housi = advert("mercadolibre", "Housi", "s", { id: "other" });
+    expect(buildAgencies([advert("infocasas", "Acsa", "s"), housi, store]).of(store.id)).toBeNull();
+    expect(buildAgencies([housi, store]).of(store.id)).toBeNull();
     const owner = advert("mercadolibre", "Particular", "w", { owner: true });
     expect(buildAgencies([advert("infocasas", "Acsa", "w"), owner]).of(owner.id)).toBeNull();
   });

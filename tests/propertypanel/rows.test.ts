@@ -9,7 +9,7 @@ const NOW = "2026-12-30T12:00:00.000Z", TODAY = dayOf(NOW);
 const advert = (id: string, over: Partial<PanelListing> = {}): PanelListing => ({
   id: `rent:infocasas:${id}`, listingId: `infocasas:${id}`, operation: "rent", source: "infocasas", page: `home-${id}`, url: `https://portal/${id}`, title: `Apartamento ${id}`,
   sellerName: `Agencia ${id}`, agencyKey: `infocasas:${id}`, owner: false, department: "Montevideo", neighborhood: "Pocitos", propertyType: "apartamento", bedrooms: 2,
-  areaM2: 60, price: { amount: 1_000, currency: "USD" }, since: "2026-12-01", changes: 0, ...over,
+  areaM2: 60, price: { amount: 1_000, currency: "USD" }, since: "2026-12-01", changes: 0, live: true, ...over,
 });
 const rental = (row: PanelListing, over: Partial<OpportunityListing> = {}): OpportunityListing => ({
   id: row.id, operation: "rent", propertyKey: row.page, source: "infocasas", listingId: row.listingId, url: row.url, title: row.title, image: null, sellerName: row.sellerName,
@@ -30,8 +30,8 @@ const model: TimeModel = { of: home => ({ fromWeeks: 3, halfWeeks: 9, toWeeks: n
 const panel = (adverts: PanelListing[], over: Partial<Parameters<typeof buildPanel>[0]> = {}) => buildPanel({
   now: NOW, usdUyu: 40, adverts, rentals: adverts.filter(row => row.operation === "rent").map(row => rental(row)), sales: [], seasonal: [],
   time: {
-    model, check: { n: 0, heldOutDays: 9, tiers: [], worstGapPts: null, tiersPublishable: false }, today: TODAY,
-    live: new Map(adverts.map(row => [row.listingId, { start: dayOf(row.since!), end: TODAY, gone: false, source: row.source, department: "", neighborhood: "", propertyType: "", bedrooms: 2, gapPct: 0 }])),
+    model, check: { n: 0, heldOutDays: 9, portals: [] }, today: TODAY, departures: 0,
+    live: new Map(adverts.map(row => [row.listingId, { start: dayOf(row.since!), end: TODAY, gone: 0, source: row.source, department: "", neighborhood: "", propertyType: "", bedrooms: 2, gapPct: 0 }])),
   }, ...over,
 });
 const rowOf = (result: ReturnType<typeof buildPanel>, id: string) => result.rows.find(row => row.id === `rent:infocasas:${id}`)!;
@@ -49,13 +49,17 @@ describe("what the panel says of one advert", () => {
     const own = Array.from({ length: 30 }, (_, i) => advert(String(500 + i), { agencyKey: "infocasas:9", sellerName: "Dueña del barrio", price: { amount: 2_000 + i, currency: "USD" }, title: `Unidad ${i}` }));
     const result = panel([...market(), ...own]);
     expect(rowOf(result, "500").estimate!.usd).toBeLessThan(1_040);
+    // Nor of the ones it took down last week, which the estimate still learns from.
+    const left = panel([...market(), ...own.map((row, i) => (i ? { ...row, live: false } : row))]);
+    expect(rowOf(left, "500").estimate!.usd).toBeLessThan(1_040);
+    expect(left.rows).toHaveLength(21);
     // The others do see them.
     expect(rowOf(result, "100").estimate!.usd).toBeGreaterThan(1_040);
   });
 
   it("hides the same advert on another portal", () => {
     const one = advert("1", { price: { amount: 1_300, currency: "USD" }, title: "Luminoso frente al parque" });
-    const other = { ...one, id: "rent:elpais:77", listingId: "elpais:77", source: "elpais", page: "home-77", agencyKey: null, sellerName: "Otra firma" };
+    const other = { ...one, id: "rent:elpais:77", listingId: "elpais:77", source: "elpais", page: "home-77", agencyKey: null, sellerName: "Otra firma", areaM2: 63 };
     const row = rowOf(panel([...market(), one, other]), "1");
     expect(row.copies).toEqual(["rent:elpais:77"]);
     expect(row.estimate!.n).toBe(rowOf(panel([...market(), one]), "1").estimate!.n);

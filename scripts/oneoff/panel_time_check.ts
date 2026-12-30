@@ -12,8 +12,8 @@ async function main(): Promise<void> {
   await appConnection().asPromise();
   const { spells, range } = await rentalSpells(new Date());
   const started = Date.now(), { model, check } = buildTimeModel(spells, range);
-  console.log(`avisos ${spells.length}, bajas ${spells.filter(row => row.gone && row.end <= range.to).length}, días ${range.to - range.from + 1}, ${Date.now() - started} ms`);
-  console.log(JSON.stringify(check));
+  console.log(`avisos ${spells.length}, bajas ${Math.round(spells.reduce((sum, row) => sum + (row.end <= range.to ? row.gone : 0), 0))}, días ${range.to - range.from + 1}, ${Date.now() - started} ms`);
+  for (const portal of check.portals) console.log(JSON.stringify(portal));
   const home = { source: "infocasas", department: "Montevideo", neighborhood: "Pocitos", propertyType: "apartamento", bedrooms: 2, gapPct: 0 };
   const show = (label: string, over: object) => {
     const e = model.of({ ...home, ...over });
