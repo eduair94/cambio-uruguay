@@ -1,0 +1,65 @@
+{
+  "slug": "la-liga-de-destinos",
+  "status": "published",
+  "name": "La Liga de Destinos",
+  "url": "https://ligadedestinos.com/",
+  "platforms": ["web"],
+  "category": "salidas",
+  "summary": "Una tabla de posiciones de destinos para viajar: elegís desde qué ciudad salís y en qué mes, y los ordena según el precio del vuelo, una nota propia y la popularidad.",
+  "tagline": "para decidir a dónde viajar según el precio del vuelo",
+  "howItWorks": [
+    {
+      "title": "Elegís desde dónde salís",
+      "text": "Montevideo está entre los 69 aeropuertos de la lista. También podés elegir un mes o dejar cualquier fecha."
+    },
+    {
+      "title": "Mirás la tabla",
+      "text": "Cada destino tiene un puntaje de 0 a 100: 45 % por la relación calidad-precio, 35 % por el precio del vuelo y 20 % por la popularidad."
+    },
+    {
+      "title": "Ves si el pasaje está barato",
+      "text": "El vuelo de hoy se compara con el promedio que el sitio viene guardando para esa ruta. El que está más barato que de costumbre sube en la tabla."
+    },
+    {
+      "title": "Abrís el destino",
+      "text": "Su página muestra la fecha del vuelo más barato que encontró, la mejor época y qué ver. La compra se hace en el sitio de cada empresa."
+    }
+  ],
+  "features": [
+    "196 destinos en los cinco continentes",
+    "Precios de ida y vuelta en dólares; desde Montevideo, también en pesos uruguayos",
+    "Diferencia con el precio promedio de cada ruta",
+    "Flechas que muestran qué destino subió o bajó de puesto",
+    "Una página por destino, con la mejor época para ir",
+    "Notas propias de los lugares que ya visitaron"
+  ],
+  "audience": "Quien tiene ganas de viajar y todavía no decidió a dónde ni cuándo, y quiere empezar por los pasajes que están más baratos que de costumbre.",
+  "price": "Gratis: algunos enlaces son de afiliado y, si reservás desde ahí, el sitio cobra una comisión.",
+  "priceKind": "gratis",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que es un proyecto independiente hecho en Uruguay.",
+  "originSource": "https://ligadedestinos.com/privacidad",
+  "note": "Los precios con «~» y las notas con «est.» son estimados: no hubo búsquedas recientes de esa ruta o todavía no visitaron el lugar. La popularidad también es una estimación del sitio.",
+  "faq": [
+    {
+      "q": "¿Vende los pasajes?",
+      "a": "No. Aclara que no es una agencia de viajes: la compra se hace en el sitio de cada empresa, que es la que responde por los cambios y los reembolsos."
+    },
+    {
+      "q": "¿De dónde salen los precios?",
+      "a": "De búsquedas recientes en Aviasales, y se actualizan al menos una vez por día. Pueden cambiar al reservar, así que hay que confirmar el precio final antes de pagar."
+    },
+    {
+      "q": "¿Qué datos pide?",
+      "a": "Para ver la tabla, ninguno. Si te suscribís al correo semanal guarda tu email, tu ciudad de salida y el país desde donde te conectaste. Los servicios con los que cobra comisión pueden usar cookies."
+    }
+  ],
+  "sources": [
+    { "label": "La Liga de Destinos", "url": "https://ligadedestinos.com/", "readAt": "2026-12-30" },
+    { "label": "La Liga de Destinos: privacidad y aviso legal", "url": "https://ligadedestinos.com/privacidad", "readAt": "2026-12-30" },
+    { "label": "La Liga de Destinos: sobre la Liga", "url": "https://ligadedestinos.com/sobre", "readAt": "2026-12-30" },
+    { "label": "La Liga de Destinos: vuelos desde Montevideo", "url": "https://ligadedestinos.com/vuelos-desde-montevideo", "readAt": "2026-12-30" },
+    { "label": "La Liga de Destinos: Florianópolis desde Montevideo", "url": "https://ligadedestinos.com/florianopolis-desde-montevideo", "readAt": "2026-12-30" }
+  ],
+  "verifiedAt": "2026-12-30"
+}
