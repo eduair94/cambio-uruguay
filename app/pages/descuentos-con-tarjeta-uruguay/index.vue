@@ -2239,10 +2239,16 @@ function bankNameOf(bankId: string): string {
   return banks.find(b => b.id === bankId)?.name ?? bankId
 }
 
+/**
+ * Los productos con los que ya se calcularon la lista y el mapa: un cuadro detrás de lo que la
+ * persona acaba de tocar, así el botón se marca enseguida y no cuando terminan ~5.000 locales.
+ */
+const appliedProducts = useAfterPaint(() => cardsStore.products)
+
 // Hay ~280 textos distintos para ~5.000 locales: se resuelve una vez por texto y producto.
 const benefitMemo = new Map<string, ResolvedBenefit>()
 function benefitOf(text: string, kind: BenefitKind, cardId: string): ResolvedBenefit {
-  const product = productFor(cardId, cardsStore.products)
+  const product = productFor(cardId, appliedProducts.value)
   const memoId = `${cardId}|${product?.id ?? ''}|${text}`
   let hit = benefitMemo.get(memoId)
   if (!hit) {
@@ -2266,7 +2272,7 @@ function benefitsOf(item: BankosItem): HubBenefit[] {
         bankId: bank.bankId,
         kind,
         cardId,
-        product: productFor(cardId, cardsStore.products),
+        product: productFor(cardId, appliedProducts.value),
         locationId: item.brandOnly ? undefined : item.locationId,
         today: offersDay.value,
         products: sourceProductList.value,
