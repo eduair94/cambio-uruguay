@@ -24,6 +24,7 @@ import {
   AUMJUB_SOURCES,
   AUMJUB_VERIFIED_AT,
   type AumJub2027,
+  aumJubBaseProvisorio,
   aumJubConAumento,
   aumJubEstado,
   aumJubFaq,
@@ -148,7 +149,7 @@ describe('las constantes salen de la fuente y no de una cuenta', () => {
     }
     expect(aumentoJubilacionesTitle(pendiente)).toBe('Jubilaciones 2027: cuánto y cuándo aumentan')
     expect(aumentoJubilacionesDescription(pendiente)).toBe(
-      'Todavía no hay cifra: el aumento de 2027 sale del IMSN de 2026, que el INE publica a fin de enero. A octubre iba 5,47 %; en 2026 fue 5,97 %.'
+      'Todavía no hay cifra: el aumento de 2027 sale del IMSN de 2026, que el INE publica a fin de enero. A noviembre iba 5,51 %; en 2026 fue 5,97 %.'
     )
     expect(aumentoJubilacionesDescription(pendiente)).toContain(
       `${aumJubMesSolo(AUMJUB_IMSN_REFERENCIA.mes)} iba ${formatAumJubPct(AUMJUB_IMSN_REFERENCIA.imsnAcumuladoPct)}`
@@ -181,7 +182,7 @@ describe('2027 todavía no existe, y eso está escrito así', () => {
   })
 
   it('al día de la verificación, 2027 está pendiente', () => {
-    expect(AUMJUB_VERIFIED_AT).toBe('2026-12-24')
+    expect(AUMJUB_VERIFIED_AT).toBe('2026-12-30')
     expect(aumJubEstado()).toBe(
       AJUSTE_2027_PCT !== null
         ? 'definitivo'
@@ -274,15 +275,35 @@ describe('la composición condicional: pendiente, provisorio, definitivo', () =>
     expect(guideSectionText(seccion)).toContain('presidenta del BPS')
     expect(guideSectionText(seccion)).toContain('22 de diciembre de 2026')
     expect(guideSectionText(seccion)).toMatch(/No es el ajuste/)
-    expect(aumJubSubaQueFalta(5.47, 6)).toBe(0.5)
+    expect(aumJubSubaQueFalta(5.51, 6)).toBe(0.46)
+    expect(guideSectionText(seccion)).toContain('subir 0,46 % en diciembre')
+    // La nota es del 22/12 y cita el IMS de octubre: no se mueve con el informe nuevo.
+    expect(guideSectionText(seccion)).toContain('la nota cita 5,36 % a octubre')
     expect(aumJubSubaQueFalta(5.72, 5.97)).toBe(0.24)
     expect(aumJubConAumento(30_000, 6)).toBe(31_800)
     expect(seccion.table?.rows[1]).toEqual([
       '$ 30.000',
-      '$ 31.641 (+$ 1.641)',
+      '$ 31.653 (+$ 1.653)',
       '$ 31.800 (+$ 1.800)',
     ])
     expect(aumJubSources(PENDIENTE).at(-1)?.url).toBe(AUMJUB_ESTIMACION_BPS.url)
+  })
+
+  // El INE publicó noviembre el 30/12/2026: ya está el número con el que se arma el provisorio, pero
+  // el BPS no lo anunció. La guía dice las dos cosas y no lo da por hecho.
+  it('pendiente con noviembre publicado: la base del provisorio va atribuida y sin confirmar', () => {
+    const texto = textoDe(pendiente)
+    expect(aumJubBaseProvisorio()).toBe(5.51)
+    expect(aumJubBaseProvisorio({ ...AUMJUB_IMSN_REFERENCIA, mes: '2026-10' })).toBeNull()
+    expect(AJUSTE_2027_PROVISORIO_PCT).toBeNull()
+    expect(texto).toContain('sería 5,51 %; el BPS todavía no lo anunció')
+    expect(texto).toContain('29 de enero de 2027')
+    expect(texto).toContain('Le falta un mes: diciembre')
+    expect(texto).not.toMatch(/octubre de 2026|Le faltan 1 /)
+    const fila2027 = pendiente.sections
+      .flatMap(s => s.table?.rows ?? [])
+      .find(row => row[0] === '2027')
+    expect(fila2027).toEqual(['2027', '5,51 %', 'Sale el 29/1/2027', '30/12/2026 y 29/1/2027'])
   })
 
   it('con cifra oficial la estimación desaparece del texto y de las fuentes', () => {
@@ -315,7 +336,7 @@ describe('la composición condicional: pendiente, provisorio, definitivo', () =>
       .map(s => s.table)
       .find(Boolean)
       ?.rows.find(r => r[0] === '2027')
-    expect(fila2027).toEqual(['2027', '10,25 %', '10,48 %', 'Diciembre: 29/1/2027'])
+    expect(fila2027).toEqual(['2027', '10,25 %', '10,48 %', '30/12/2026 y 29/1/2027'])
     expect(definitivo.faqs?.[0]?.a.startsWith('10,48 %')).toBe(true)
     expect(definitivo.sources?.[0]?.url).toBe(DEFINITIVO.url)
     expect(aumJubSources(DEFINITIVO)).toHaveLength(AUMJUB_SOURCES.length + 1)
@@ -340,7 +361,7 @@ describe('la guía que se publica', () => {
   it('tiene el slug, la fecha y la etiqueta de la casa', () => {
     expect(guide.slug).toBe(AUMENTO_JUBILACIONES_SLUG)
     expect(guide.slug).toBe('aumento-de-jubilaciones-uruguay')
-    expect(guide.updatedAt).toBe('2026-12-24')
+    expect(guide.updatedAt).toBe('2026-12-30')
     expect(guide.tag).toMatch(/^[A-ZÁÉÍÓÚÑ ]{2,16}$/)
   })
 

@@ -42,7 +42,7 @@ import {
 import { BPC_2026 } from './irpfCasos'
 
 /** Día en que se leyeron todas las fuentes de este archivo. */
-export const AUMJUB_VERIFIED_AT = '2026-12-24'
+export const AUMJUB_VERIFIED_AT = '2026-12-30'
 
 // ---------------------------------------------------------------------------
 // 2027: todavía no existe
@@ -231,20 +231,31 @@ export interface AumJubReferencia {
 }
 
 /**
- * INE, «Índice Medio de Salarios — Octubre 2026» (versión IN-ECO-IMS-2026-M-10-v1.0, publicada el
- * 30/11/2026 según el calendario de actividades; leída el 2026-12-01): IMSN mensual 0,11 %,
- * acumulado en el año 5,47 %, últimos 12 meses 6,12 %; IMS acumulado 5,36 %. El anterior era el de
- * setiembre (30/10/2026): IMSN 5,36 % en el año y 6,16 % en 12 meses. Actualizarlo cuando salga el
- * de noviembre (30/12/2026): el test exige que no tenga más de 75 días mientras 2027 siga pendiente.
+ * INE, «Índice Medio de Salarios — Noviembre 2026» (versión IN-ECO-IMS-2026-M-11-v1.0, publicada y
+ * leída el 30/12/2026): IMSN mensual 0,04 %, acumulado en el año 5,51 %, últimos 12 meses 5,76 %;
+ * IMS acumulado 5,39 %. El anterior era el de octubre (30/11/2026): IMSN 5,47 % en el año y 6,12 %
+ * en 12 meses. Es el dato con el que el BPS armó el provisorio de 2025 y de 2026, pero al 30/12 el
+ * BPS no había anunciado el de 2027 (portada y página de montos): por eso va como referencia y
+ * `AJUSTE_2027_PROVISORIO_PCT` sigue en null.
  */
 export const AUMJUB_IMSN_REFERENCIA: AumJubReferencia = Object.freeze({
-  mes: '2026-10',
-  imsnAcumuladoPct: 5.47,
-  imsnDoceMesesPct: 6.12,
-  imsAcumuladoPct: 5.36,
-  publicadoEl: '2026-11-30',
-  url: 'https://www5.ine.gub.uy/documents/Estad%C3%ADsticasecon%C3%B3micas/HTML/IMS/2026/IMS%20Octubre%202026.html',
+  mes: '2026-11',
+  imsnAcumuladoPct: 5.51,
+  imsnDoceMesesPct: 5.76,
+  imsAcumuladoPct: 5.39,
+  publicadoEl: '2026-12-30',
+  url: 'https://www5.ine.gub.uy/documents/Estad%C3%ADsticasecon%C3%B3micas/HTML/IMS/2026/IMS%20Noviembre%202026.html',
 })
+
+/**
+ * El IMSN de enero a noviembre de 2026 si el INE ya lo publicó, o null. Es la base del provisorio
+ * (en 2025 y en 2026 fue ese mismo número), no el provisorio: ése lo anuncia el BPS.
+ */
+export function aumJubBaseProvisorio(
+  ref: AumJubReferencia = AUMJUB_IMSN_REFERENCIA
+): number | null {
+  return ref.mes === '2026-11' ? ref.imsnAcumuladoPct : null
+}
 
 /**
  * Lo que estimó la presidenta del BPS para 2027. Subrayado, 22/12/2026: «estimó un aumento en el
@@ -256,6 +267,8 @@ export const AUMJUB_ESTIMACION_BPS = Object.freeze({
   pct: 6,
   quien: 'Jimena Pardo, presidenta del BPS',
   fecha: '2026-12-22',
+  /** El IMS a octubre que cita la nota: no es el índice que ajusta las pasividades. */
+  imsCitadoPct: 5.36,
   url: 'https://www.subrayado.com.uy/presidenta-del-bps-estimo-aumento-el-entorno-del-6-jubilaciones-y-pensiones-enero-2027-n1026690',
 })
 
@@ -274,7 +287,7 @@ export function aumJubConAumento(monto: number, aumentoPct: number): number {
   return Math.round(monto * (1 + aumentoPct / 100))
 }
 
-/** Los próximos informes del IMS en el calendario del INE (releído el 2026-12-22). */
+/** Los próximos informes del IMS en el calendario del INE (releído el 2026-12-30). */
 export interface AumJubProximo {
   /** Mes de referencia, ISO `YYYY-MM`. */
   readonly mes: string
@@ -283,8 +296,8 @@ export interface AumJubProximo {
 }
 
 export const AUMJUB_INE_PROXIMOS: readonly AumJubProximo[] = Object.freeze([
-  { mes: '2026-10', fecha: '2026-11-30' },
   { mes: '2026-11', fecha: '2026-12-30' },
+  { mes: '2026-12', fecha: '2027-01-29' },
 ])
 
 // ---------------------------------------------------------------------------
@@ -448,19 +461,20 @@ export function aumJubFaq(state: AumJub2027 = AUMJUB_2027): readonly AumJubFaq[]
   const ref = AUMJUB_IMSN_REFERENCIA
   const anio2025 = AUMJUB_HISTORIA[0]!
   const anio2026 = AUMJUB_HISTORIA[1]!
-  const proximoNoviembre = AUMJUB_INE_PROXIMOS.find(p => p.mes === '2026-11')
+  const base = aumJubBaseProvisorio()
+  const diciembre = AUMJUB_INE_PROXIMOS.find(p => p.mes === '2026-12')!
 
   const cuanto =
     estado === 'definitivo'
       ? `${pct(state.pct!)}. Es el aumento general de las jubilaciones y pensiones del BPS para 2027${state.norma ? `, fijado por ${state.norma}` : ''}, y sale de la variación del IMSN de enero a diciembre de 2026. En 2026 había sido ${pct(AJUSTE_PASIVIDADES_2026_PCT)}. La jubilación mínima se ajusta aparte, con la BPC.`
       : estado === 'provisorio'
         ? `Por ahora hay un aumento provisorio de ${pct(state.provisorioPct!)}, que es la variación del IMSN de enero a noviembre de 2026. El definitivo sale del dato de diciembre, que el INE publica a fin de enero. En 2026 el provisorio fue ${pct(AJUSTE_2026_PROVISORIO_PCT)} y el definitivo ${pct(AJUSTE_PASIVIDADES_2026_PCT)}.`
-        : `Todavía no hay porcentaje. Se fija con la variación del IMSN de enero a diciembre de 2026, que el INE publica a fin de enero de 2027. Como referencia y no como promesa: a ${aumJubMes(ref.mes)} el IMSN acumulaba ${pct(ref.imsnAcumuladoPct)} en el año, y la presidenta del BPS estimó un aumento cercano al ${pct(AUMJUB_ESTIMACION_BPS.pct)}. En 2026 fue ${pct(AJUSTE_PASIVIDADES_2026_PCT)}.`
+        : `Todavía no hay porcentaje. Se fija con la variación del IMSN de enero a diciembre de 2026, que el INE publica el ${aumJubFecha(diciembre.fecha)}. Como referencia y no como promesa: a ${aumJubMes(ref.mes)} el IMSN acumulaba ${pct(ref.imsnAcumuladoPct)} en el año, y la presidenta del BPS estimó un aumento cercano al ${pct(AUMJUB_ESTIMACION_BPS.pct)}. En 2026 fue ${pct(AJUSTE_PASIVIDADES_2026_PCT)}.`
 
   const cuandoSeSabe =
     estado === 'definitivo'
       ? `Ya se sabe: ${pct(state.pct!)}${state.fecha ? `, anunciado el ${aumJubFecha(state.fecha)}` : ''}. Es el mismo calendario de los dos años anteriores, en los que el INE publicó el IMSN de diciembre el ${aumJubFecha(anio2025.inePublicoDiciembre)} y el ${aumJubFecha(anio2026.inePublicoDiciembre)}.`
-      : `En dos pasos. ${proximoNoviembre ? `El INE publica el IMSN de noviembre de 2026 el ${aumJubFecha(proximoNoviembre.fecha)}, y con ese dato se arma el provisorio.` : 'Con el IMSN de noviembre se arma el provisorio.'} El de diciembre, que da el definitivo, todavía no tiene fecha en el calendario del INE: el de 2025 salió el ${aumJubFecha(anio2026.inePublicoDiciembre)} y el de 2024, el ${aumJubFecha(anio2025.inePublicoDiciembre)}. En 2026 el BPS anunció el definitivo ese mismo día.`
+      : `En dos pasos. ${base !== null ? `El primero ya tiene dato: el INE publicó el ${aumJubFecha(ref.publicadoEl)} que el IMSN de enero a noviembre de 2026 subió ${pct(base)}, y con ese número se arma el provisorio que anuncia el BPS.` : 'Con el IMSN de noviembre se arma el provisorio.'} El de diciembre, que da el definitivo, sale el ${aumJubFecha(diciembre.fecha)} según el calendario del INE. En 2026 el BPS anunció el definitivo el mismo día que el INE publicó ese dato, el ${aumJubFecha(anio2026.inePublicoDiciembre)}.`
 
   return Object.freeze([
     { question: '¿Cuánto aumentan las jubilaciones en 2027?', answer: cuanto },

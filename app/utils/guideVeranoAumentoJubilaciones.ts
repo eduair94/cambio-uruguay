@@ -6,7 +6,8 @@
 // Decretos 188/020, 189/025, 183/026, 213/026 y 11/026) y el INE (informes del IMS de noviembre y
 // diciembre de 2024 y 2025, el de setiembre de 2026 y el calendario de actividades). El 2026-12-01
 // la referencia pasó al informe de octubre de 2026 y el 2026-12-22, cerrada la ventana de medición,
-// también la descripción.
+// también la descripción. El 2026-12-30 entró el informe de noviembre: ya está el dato con el que se
+// arma el provisorio, que el BPS todavía no anunció.
 //
 // La guía NO lleva ninguna cifra escrita a mano: todo sale de `utils/aumentoJubilaciones.ts` (y de
 // `bpsFigures2026.ts`/`irpfCasos.ts` para lo que ya vivía ahí). Y está escrita en tres versiones
@@ -35,6 +36,7 @@ import {
   AUMJUB_PRORRATEO_2026,
   AUMJUB_VERIFIED_AT,
   type AumJub2027,
+  aumJubBaseProvisorio,
   aumJubConAumento,
   aumJubEstado,
   aumJubFaq,
@@ -58,6 +60,9 @@ export const AUMENTO_JUBILACIONES_SLUG = 'aumento-de-jubilaciones-uruguay'
 const pct = formatAumJubPct
 const uyu = formatAumJubUyu
 const bpc = formatAumJubBpc
+/** El informe que da el definitivo. */
+const diciembre = AUMJUB_INE_PROXIMOS.find(p => p.mes === '2026-12')!
+const noviembre = AUMJUB_INE_PROXIMOS.find(p => p.mes === '2026-11')!
 
 /** El `<title>` sin la marca: la página agrega « | Cambio Uruguay». Contesta en cada versión. */
 export function aumentoJubilacionesTitle(state: AumJub2027 = AUMJUB_2027): string {
@@ -86,6 +91,7 @@ export function aumentoJubilacionesDescription(state: AumJub2027 = AUMJUB_2027):
 
 function respuestaCorta(state: AumJub2027): GuideSection {
   const ref = AUMJUB_IMSN_REFERENCIA
+  const base = aumJubBaseProvisorio()
   switch (aumJubEstado(state)) {
     case 'definitivo':
       return {
@@ -117,8 +123,13 @@ function respuestaCorta(state: AumJub2027): GuideSection {
             items: [
               `**Hay una estimación:** la presidenta del BPS dijo el ${aumJubFecha(AUMJUB_ESTIMACION_BPS.fecha)} que va a estar cerca del ${pct(AUMJUB_ESTIMACION_BPS.pct)}. Tampoco es el número oficial.`,
               '**La cuenta sí está definida:** es la variación del Índice Medio de Salarios Nominales (IMSN) de enero a diciembre de 2026.',
-              '**Dato que falta:** el INE publica el de diciembre a fin de enero.',
               `**Último informe publicado:** es el de ${aumJubMes(ref.mes)}. Ahí el IMSN acumulaba ${pct(ref.imsnAcumuladoPct)} en el año.`,
+              ...(base === null
+                ? []
+                : [
+                    `**El provisorio:** en 2025 y en 2026 fue el IMSN de enero a noviembre. Con esa cuenta, el de 2027 sería ${pct(base)}; el BPS todavía no lo anunció.`,
+                  ]),
+              `**Dato que falta:** el de diciembre, que el INE publica el ${aumJubFecha(diciembre.fecha)}.`,
             ],
           },
           {
@@ -131,23 +142,12 @@ function respuestaCorta(state: AumJub2027): GuideSection {
 }
 
 function comoSeCalcula(state: AumJub2027): GuideSection {
-  const estado = aumJubEstado(state)
-  const noviembre2026 = AUMJUB_INE_PROXIMOS.find(p => p.mes === '2026-11')
+  const eneroNoviembre = state.provisorioPct ?? aumJubBaseProvisorio()
   const fila2027 = [
     '2027',
-    state.provisorioPct !== null
-      ? pct(state.provisorioPct, 2)
-      : estado === 'definitivo'
-        ? 'Sin dato cargado'
-        : noviembre2026
-          ? `Sale el ${aumJubFechaCorta(noviembre2026.fecha)}`
-          : 'Sale a fin de diciembre',
-    state.pct !== null ? pct(state.pct, 2) : 'Sale a fin de enero',
-    state.fecha
-      ? `Diciembre: ${aumJubFechaCorta(state.fecha)}`
-      : noviembre2026
-        ? `Noviembre: ${aumJubFechaCorta(noviembre2026.fecha)}; diciembre, sin fecha todavía`
-        : 'Diciembre, sin fecha todavía',
+    eneroNoviembre !== null ? pct(eneroNoviembre, 2) : 'Sin dato cargado',
+    state.pct !== null ? pct(state.pct, 2) : `Sale el ${aumJubFechaCorta(diciembre.fecha)}`,
+    `${aumJubFechaCorta(noviembre.fecha)} y ${aumJubFechaCorta(state.fecha ?? diciembre.fecha)}`,
   ]
   return {
     heading: 'Cómo se calcula: el IMSN del año anterior',
@@ -194,7 +194,7 @@ function estimacionDelBps(): GuideSection {
   const est = AUMJUB_ESTIMACION_BPS
   return {
     heading: `¿Van a subir ${pct(est.pct)}? Lo que estimó el BPS y cuánto sería`,
-    body: `${est.quien}, estimó el ${aumJubFecha(est.fecha)} un aumento «en el entorno del ${pct(est.pct)}» para las jubilaciones y pensiones de enero de 2027. No es el ajuste: es una proyección hecha con dos meses de salarios sin publicar.`,
+    body: `${est.quien}, estimó el ${aumJubFecha(est.fecha)} un aumento «en el entorno del ${pct(est.pct)}» para las jubilaciones y pensiones de enero de 2027. No es el ajuste: es una proyección, y la hizo antes de que el INE publicara el dato de noviembre.`,
     blocks: [
       {
         type: 'text',
@@ -203,10 +203,10 @@ function estimacionDelBps(): GuideSection {
       {
         type: 'list',
         items: [
-          `**Lo que falta subir:** para llegar a ${pct(est.pct)}, el IMSN tiene que subir ${pct(aumJubSubaQueFalta(ref.imsnAcumuladoPct, est.pct))} entre noviembre y diciembre.`,
+          `**Lo que falta subir:** para llegar a ${pct(est.pct)}, el IMSN tiene que subir ${pct(aumJubSubaQueFalta(ref.imsnAcumuladoPct, est.pct))} ${aumJubMesesQueFaltan(ref.mes) === 1 ? 'en diciembre' : 'en lo que queda del año'}.`,
           `**Lo que ya subió:** a ${aumJubMesSolo(ref.mes)} acumulaba ${pct(ref.imsnAcumuladoPct)}.`,
           `**El año pasado:** sólo diciembre sumó ${pct(aumJubSubaQueFalta(AJUSTE_2026_PROVISORIO_PCT, AJUSTE_PASIVIDADES_2026_PCT))}.`,
-          `**Otra cifra en la prensa:** la nota cita ${pct(ref.imsAcumuladoPct)} a ${aumJubMesSolo(ref.mes)} porque toma el IMS, que no es el índice que ajusta las pasividades.`,
+          `**Otra cifra en la prensa:** la nota cita ${pct(AUMJUB_ESTIMACION_BPS.imsCitadoPct)} a octubre porque toma el IMS, que no es el índice que ajusta las pasividades.`,
         ],
       },
     ],
@@ -230,12 +230,13 @@ function estimacionDelBps(): GuideSection {
 /** La referencia de hoy. Sólo se publica mientras 2027 no tiene ningún porcentaje oficial. */
 function queSeSabeHoy(): GuideSection {
   const ref = AUMJUB_IMSN_REFERENCIA
+  const faltan = aumJubMesesQueFaltan(ref.mes)
   const proximos = AUMJUB_INE_PROXIMOS.filter(p => p.mes > ref.mes)
   const agenda = proximos.length
     ? ` El INE anuncia ${proximos
         .map(
           p =>
-            `el informe de ${aumJubMesSolo(p.mes)}${p.mes.endsWith('-11') ? ', que es el del provisorio,' : ''} para el ${aumJubFecha(p.fecha)}`
+            `el informe de ${aumJubMesSolo(p.mes)}${p.mes.endsWith('-12') ? ', que es el del definitivo,' : ''} para el ${aumJubFecha(p.fecha)}`
         )
         .join(' y ')}.`
     : ''
@@ -249,7 +250,7 @@ function queSeSabeHoy(): GuideSection {
           {
             label: 'IMSN acumulado en el año',
             value: `${pct(ref.imsnAcumuladoPct)}`,
-            note: `Le faltan ${aumJubMesesQueFaltan(ref.mes)} meses del año`,
+            note: faltan === 1 ? 'Le falta un mes: diciembre' : `Le faltan ${faltan} meses del año`,
           },
           {
             label: 'IMSN en los últimos doce meses',
@@ -442,7 +443,7 @@ export function buildAumentoJubilacionesGuide(state: AumJub2027 = AUMJUB_2027): 
     title: aumentoJubilacionesTitle(state),
     description: aumentoJubilacionesDescription(state),
     tag: 'JUBILADOS',
-    updatedAt: '2026-12-24',
+    updatedAt: '2026-12-30',
     widget: 'aumento-jubilaciones',
     sections,
     steps: [
@@ -453,7 +454,7 @@ export function buildAumentoJubilacionesGuide(state: AumJub2027 = AUMJUB_2027): 
           }
         : {
             name: 'Esperá el dato de fin de enero',
-            text: `El INE publica el IMSN de diciembre a fin de enero y el BPS anunció el definitivo de 2026 ese mismo día, el ${aumJubFechaCorta(AJUSTE_2026_ANUNCIADO_EL)}.`,
+            text: `El INE publica el IMSN de diciembre el ${aumJubFechaCorta(diciembre.fecha)} y el BPS anunció el definitivo de 2026 ese mismo día, el ${aumJubFechaCorta(AJUSTE_2026_ANUNCIADO_EL)}.`,
           },
       {
         name: 'Mirá el recibo de febrero',
