@@ -26,6 +26,40 @@ lee; el cálculo tarda 0,7 s):
 Las tres parejas: Housi con Yaencontre.uy (79), Kopel Sánchez con Ventura (11) y Caldeyro Victorica con
 Casa Victorica (7). «RE/MAX» de InfoCasas junta varias oficinas y no se une a ninguna.
 
+## Qué negocio de Google Maps es cada una
+
+`sync_agency_business.ts` (pm2 `currency-agency-business`, 15:21 UTC, después del panel) pregunta todos los
+días por todas las inmobiliarias al proxy de Google (`:2221`, sin tope) y guarda en
+`propertypanelbusinesses` su web, puntaje, reseñas, teléfono, horario, dirección y sucursales.
+
+**El nombre solo no alcanza**: «Meikle» son dos inmobiliarias distintas. Las reglas están en `business.ts`,
+sin base de datos:
+
+1. Es la suya si tiene un teléfono o un sitio que los portales muestran en sus avisos y que no usa
+   ninguna otra inmobiliaria.
+2. Si no, tiene que llamarse igual (sin el rubro, la forma legal ni la ciudad), ser del rubro y estar en un
+   departamento donde publica. «Foti Carrasco» no es «Foti», ni «RE/MAX» una de sus oficinas.
+3. Con dos negocios posibles y sin prueba, no se vincula ninguno (`status: "ambiguous"`).
+
+Medido el 30/12/2026 (`npm run panel_google_check`, sólo lee, 45 s):
+
+| Qué | Cuánto |
+|---|---|
+| Inmobiliarias consultadas, y vinculadas | 1.094 y 523 |
+| Avisos con nombre que son de una vinculada | 28.310 de 42.745 (66 %) |
+| Vinculadas por teléfono | 160 |
+| Esas 160, vinculadas de nuevo sólo por el nombre | 141 al mismo negocio, 19 a ninguno, 0 a otro |
+| Con web, y con puntaje | 451 y 445 |
+
+Las que faltan casi todas no están en Google Maps de Uruguay con su nombre.
+
+- Dos nombres de los portales que Google toma por el mismo negocio pasan a ser una inmobiliaria en la
+  corrida siguiente del panel (ONEX en dos portales, por ejemplo).
+- Que Google no conteste no es «no está»: esa inmobiliaria conserva lo anterior. Si contesta por menos del
+  70 %, o si las vinculadas caen por debajo del 60 % de las anteriores, no se guarda nada y sale con 1.
+- Un teléfono dado de baja en el sitio (`carcontactoptouts`) no se guarda. Los de los portales sólo sirven
+  de prueba y no se copian.
+
 ## Cuánto tarda en salir
 
 `classes/propertypanel/time.ts` (sin base de datos) y `spells.ts` (lee las bajas y los avisos). Mide
@@ -47,7 +81,8 @@ semanas: cuándo salió uno de cada cuatro, la mitad y tres de cada cuatro.
 - **Cada portal se prueba por separado, en cada corrida**: el modelo aprende sin los últimos nueve días y
   los anticipa. Con un error mayor a 5 puntos o a la cuarta parte, los avisos de ese portal salen sin
   semanas; «rápido» y «lento» exigen lo mismo de cada nivel, y en el orden correcto. Se abre sola cuando
-  haya más días de bajas: no se aflojan los umbrales.
+  haya más días de bajas: no se aflojan los umbrales. Un portal cambia de estado con tres corridas iguales,
+  para que sus semanas no aparezcan un día y falten al otro.
 
 Medido el 30/12/2026 (`npm run panel_time_check`, sólo lee), 75.285 avisos y 15.305 bajas:
 

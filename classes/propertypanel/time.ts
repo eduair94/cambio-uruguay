@@ -65,6 +65,8 @@ export interface PortalCheck {
   /** The weeks of this portal's adverts came out about as foretold; and its fast and slow ones too. */
   weeksPublishable: boolean;
   tiersPublishable: boolean;
+  /** What this run and the ones before it found, latest first. One day alone changes neither. */
+  runs: { weeks: boolean; tiers: boolean }[];
 }
 
 export const TIME_POLICY = Object.freeze({
@@ -81,6 +83,7 @@ export const TIME_POLICY = Object.freeze({
   /** In nine days about one in ten leaves: five points alone would forgive missing by half. */
   worstGapShare: 0.25,
   minimumChecked: 100,
+  runsToChange: 3,
 });
 
 /** First age, in days, of each stretch with its own chance of leaving. */
@@ -211,7 +214,7 @@ const cameTrue = ({ n, foretoldPct, observedPct }: ReturnType<typeof percentages
 };
 
 /** Learns without the last days, foretells them, and says how far each portal fell. */
-export function checkTime(spells: readonly Spell[], range: Range): TimeCheck {
+export function checkTime(spells: readonly Spell[], range: Range, previous?: TimeCheck | null): TimeCheck {
   const cut = range.to - TIME_POLICY.heldOutDays;
   const fitted = fitHazards(spells, { from: range.from, to: cut });
   const portals = new Map<string, Map<TimeTier, Tally>>();
@@ -232,16 +235,20 @@ export function checkTime(spells: readonly Spell[], range: Range): TimeCheck {
     const all: Tally = { n: 0, foretold: 0, observed: 0 };
     for (const tally of tallies.values()) for (const key of ["n", "foretold", "observed"] as const) all[key] += tally[key];
     const tiers = (["fast", "normal", "slow"] as const).flatMap(tier => (tallies.has(tier) ? [{ tier, ...percentages(tallies.get(tier)!) }] : []));
-    const whole = percentages(all), weeksPublishable = cameTrue(whole);
-    return {
-      source, ...whole, tiers, weeksPublishable,
-      tiersPublishable: weeksPublishable && tiers.length === 3 && tiers.every(cameTrue) && tiers.every((row, i) => i === 0 || tiers[i - 1]!.observedPct > row.observedPct),
-    };
+    const whole = percentages(all), weeks = cameTrue(whole), before = previous?.portals.find(portal => portal.source === source);
+    const now = { weeks, tiers: weeks && tiers.length === 3 && tiers.every(cameTrue) && tiers.every((row, i) => i === 0 || tiers[i - 1]!.observedPct > row.observedPct) };
+    const runs = [now, ...(before?.runs ?? [])].slice(0, TIME_POLICY.runsToChange);
+    // A portal near the limit would show its weeks one day and hide them the next.
+    const settledOn = (key: "weeks" | "tiers", published: boolean | undefined): boolean =>
+      (published === undefined || (runs.length === TIME_POLICY.runsToChange && runs.every(run => run[key] === now[key])) ? now[key] : published);
+    const weeksPublishable = settledOn("weeks", before?.weeksPublishable);
+    return { source, ...whole, tiers, weeksPublishable, tiersPublishable: weeksPublishable && settledOn("tiers", before?.tiersPublishable), runs };
   });
   return { n: checks.reduce((sum, row) => sum + row.n, 0), heldOutDays: TIME_POLICY.heldOutDays, portals: checks.sort((a, b) => b.n - a.n) };
 }
 
-export function buildTimeModel(spells: readonly Spell[], range: Range): { model: TimeModel; check: TimeCheck } {
-  const check = checkTime(spells, range);
+/** `previous`: the check of the last run, so that a portal changes only after several equal ones. */
+export function buildTimeModel(spells: readonly Spell[], range: Range, previous?: TimeCheck | null): { model: TimeModel; check: TimeCheck } {
+  const check = checkTime(spells, range, previous);
   return { model: fitTime(spells, range, check), check };
 }

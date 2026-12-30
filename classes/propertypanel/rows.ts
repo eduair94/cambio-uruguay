@@ -33,6 +33,8 @@ export interface PanelInput {
   rentals: readonly OpportunityListing[];
   sales: readonly PublicSaleListing[];
   seasonal: readonly SeasonalRentalListing[];
+  /** The business of Google Maps of each name of an agency, from the last run of `currency-agency-business`. */
+  places?: ReadonlyMap<string, string>;
   time: { model: TimeModel; check: TimeCheck; live: ReadonlyMap<string, Spell>; today: number; departures: number };
 }
 
@@ -46,10 +48,10 @@ function accuracyOf(model: AskingModel): PanelAccuracy {
 export function buildPanel(input: PanelInput): PanelResult {
   const { usdUyu, adverts, time } = input, now = Date.parse(input.now);
   const read = adverts.map(({ price, ...advert }) => ({ ...advert, price: price.amount, currency: price.currency }));
-  const index = buildAgencies(read.filter(advert => advert.live));
+  const index = buildAgencies(read.filter(advert => advert.live), input.places);
   // Whose is each home the estimate learns from, also the ones that left: an agency's flats of last
   // week would come back to it as «the market».
-  const learned = buildAgencies(read);
+  const learned = buildAgencies(read, input.places);
   const summer = summerZones(input.seasonal, now);
 
   // The home of an advert as the model knows it: absent when the model would not learn from it either.
@@ -76,11 +78,11 @@ export function buildPanel(input: PanelInput): PanelResult {
   }
 
   const estimateOf = (advert: PanelListing): PanelRow["estimate"] => {
-    const home = homes.get(advert.id), agencyId = learned.of(advert.id)?.agencyId;
+    const home = homes.get(advert.id), own = [index.of(advert.id), learned.of(advert.id)].flatMap(agency => agency?.agencyId ?? []);
     if (!home) return null;
     const same = new Set([home.id, ...learned.copies(advert.id).flatMap(id => homes.get(id)?.id ?? [])]), copy = copyKey(home);
     const found = models[advert.operation].estimate(home, home.scopes, {
-      hidden: other => same.has(other.id) || other.copy === copy || (agencyId !== undefined && agenciesOf.get(`${advert.operation}|${other.id}`)?.has(agencyId) === true),
+      hidden: other => same.has(other.id) || other.copy === copy || own.some(id => agenciesOf.get(`${advert.operation}|${other.id}`)?.has(id)),
     });
     // Three times what the others ask is a typo or another kind of home: the model drops such a comparable too.
     if (!found || Math.abs(Math.log(home.askUsd / found.usd)) > ASKING_POLICY.outlier) return null;
