@@ -73,7 +73,7 @@ export const TIME_POLICY = Object.freeze({
 /** First age, in days, of each stretch with its own chance of leaving. */
 const AGES = [0, 7, 14, 28, 35, 60, 90];
 const GAPS = [-15, -5, 5, 15];
-const stretch = (age: number): number => AGES.findLastIndex(from => age >= from);
+const stretch = (age: number): number => AGES.filter(from => age >= from).length - 1;
 const gapBand = (gapPct: number | null): string => (gapPct === null ? "" : String(GAPS.filter(edge => gapPct >= edge).length));
 const placeOf = (row: Pick<Spell, "department" | "neighborhood">): string => (row.neighborhood ? `${row.department}|${row.neighborhood}` : "");
 const kindOf = (row: Pick<Spell, "propertyType" | "bedrooms">): string => (row.bedrooms === null ? "" : `${row.propertyType}|${Math.min(row.bedrooms, 4)}`);
