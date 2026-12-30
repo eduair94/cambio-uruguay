@@ -24,14 +24,17 @@ describe("deploy-backend.sh: compila sólo lo que cambió", () => {
 
   it("saltea la revisión de tipos sólo para el commit exacto que revisó CI", () => {
     expect(deploy).toContain('[ "$TYPES_CHECKED" = "$(git -C "$REPO_DIR" rev-parse HEAD)" ]');
-    expect(deploy.match(/TSC_PROJECT="tsconfig\.deploy\.json"/g)).toHaveLength(1);
-    expect(deploy).toContain('TSC_PROJECT="tsconfig.production.json"');
+    const lean = 'node scripts/transpile-backend.mjs --out "$STAGING" --reuse "$REPO_DIR/dist"';
+    expect(deploy.split(lean)).toHaveLength(2);
+    expect(deploy.slice(deploy.indexOf(lean))).toMatch(/^[^\n]*\n {2}else\n[^]*?npx tsc -p tsconfig\.production\.json --outDir "\$STAGING"\n {2}fi/);
     // Después del pull: antes, HEAD todavía es el commit anterior.
-    expect(deploy.indexOf('TSC_PROJECT="tsconfig.deploy.json"')).toBeGreaterThan(deploy.indexOf("pull --ff-only origin main"));
+    expect(deploy.indexOf(lean)).toBeGreaterThan(deploy.indexOf("pull --ff-only origin main"));
     const workflow = fs.readFileSync(path.join(ROOT, ".github", "workflows", "deploy.yml"), "utf8");
-    // El mismo tsconfig que compila el servidor, y ese job frena el merge y el deploy.
+    // Ese job revisa todo, exige que lo traducido sea lo que emite tsc, y frena el merge y el deploy.
     const types = workflow.slice(workflow.indexOf("\n  backend-types:"), workflow.indexOf("\n  mcp-test:"));
     expect(types).toContain("npx tsc -p tsconfig.production.json --noEmit");
+    expect(types).toContain('npx tsc -p tsconfig.deploy.json --outDir "$RUNNER_TEMP/tsc"');
+    expect(types.match(/transpile-backend\.mjs [^\n]*--compare "\$RUNNER_TEMP\/tsc"/g)).toHaveLength(2);
     expect(workflow).toContain("TYPES_CHECKED: ${{ needs.backend-types.result == 'success' && github.sha || '' }}");
     for (const id of ["backend-deploy", "automerge"]) {
       const job = workflow.slice(workflow.indexOf(`\n  ${id}:\n`));
