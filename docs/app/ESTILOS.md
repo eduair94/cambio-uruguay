@@ -78,7 +78,7 @@ apagado en claro hasta el 5/12/2026).
 | `.cu-ink-soft`       | tinta atenuada en los dos temas (con `.cu-lead` en las guías)                  |
 | `.cu-eyebrow`        | kicker azul en mayúsculas sobre un título                                      |
 | `.cu-list`           | sangría de una lista dentro del texto                                          |
-| `.cu-sources`        | lista «Fuentes» al pie (con `.cu-list`)                                        |
+| `.cu-sources`        | lista «Fuentes» al pie (con `.cu-list`), en dos columnas donde entran          |
 | `.cu-sources-stack`  | fuentes como columna de enlaces sin viñetas                                    |
 | `.cu-band`           | cabecera azul con letra blanca (degradé `--cu-band-fill`, legible en los dos)  |
 | `.cu-num`            | cifra en tabla o desglose: tabular, a la derecha, sin cortar                   |
