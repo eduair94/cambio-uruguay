@@ -12,6 +12,7 @@ import BCU_Details from "./classes/bcu_details";
 import { cambio_info, NoHistoricalDataError } from "./classes/cambioInfo";
 import CambioFortex from "./classes/cambios/fortex";
 import CambioPando from "./classes/cambios/cambio_pando";
+import { fortexRows } from "./classes/cambios/fortex";
 import CambioPrex from "./classes/cambios/prex";
 import { API_CONNECT_OPTIONS, MongooseServer, mongoose } from "./classes/database";
 import server from "./classes/Express/ExpressSetup";
@@ -2465,7 +2466,10 @@ const main = async () => {
 
   // Casas que Cloudflare le niega al VPS: el minipc de la casa baja la página y la empuja acá.
   registerPushedPageRoute(server.getApp(), {
-    parsers: { cambio_pando: (html) => new CambioPando("cambio_pando").parse_board(html) },
+    parsers: {
+      cambio_pando: (html) => new CambioPando("cambio_pando").parse_board(html),
+      fortex: fortexRows,
+    },
   });
 
   /**
