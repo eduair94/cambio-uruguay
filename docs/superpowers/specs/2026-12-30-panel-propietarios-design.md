@@ -1,6 +1,7 @@
 # Panel de propiedades para dueños e inmobiliarias
 
-Fecha: 30/12/2026. Estado: **a la espera de aprobación**.
+Fecha: 30/12/2026. Estado: **aprobado el 30/12/2026**. El mismo día el dueño del sitio pidió sumar el cruce de
+inmobiliarias entre portales y los proyectos en pozo (piezas 6 y 7).
 
 ## Para qué
 
@@ -29,10 +30,11 @@ la suya está por encima, cuánto suele tardar en salir y qué hace la competenc
 | Bajas de alquiler | `rentaldepartures`, 31.917 desde el 1/12/2026 | Convertirlas en tiempo estimado |
 | Bajas de venta | 2.026 confirmadas en `propertysaleclosed` | Un registro propio como el de alquiler |
 
-**Límite de cobertura.** Sólo InfoCasas publica un identificador de inmobiliaria: 697 con alquileres y
-710 con ventas. Mercado Libre, que tiene la mayor cantidad de alquileres, no dice quién publica. La
-cartera de una inmobiliaria es la de InfoCasas; los avisos de otros portales se suman de a uno, por
-enlace. El panel lo dice.
+**Cobertura de inmobiliarias (corregido el 30/12/2026).** InfoCasas publica un identificador (697
+con alquileres, 710 con ventas). El País, Casasweb y Mercado Libre publican el nombre; Mercado Libre,
+sólo el de las tiendas oficiales, que son 2.596 de sus 14.623 apartamentos en alquiler. De los otros
+avisos de Mercado Libre se puede deducir la inmobiliaria cuando el mismo aviso está en otro portal
+(pieza 6). La cartera dice cuántos avisos son de nombre publicado y cuántos deducidos.
 
 ## Cómo lo resuelven otros
 
@@ -154,6 +156,38 @@ Los números los propuse yo, salvo los del plan gratis.
   sin anuncios.
 - «No me interesa» la oculta para siempre en ese navegador. La señal de dueño no sale del navegador.
 
+### 6. Una inmobiliaria, todos sus portales
+
+Una identidad propia junta los nombres con que una inmobiliaria publica en cada portal.
+
+- **Dos nombres son la misma inmobiliaria** cuando coinciden sin las palabras del rubro («Acsa» y
+  «Acsa Inmobiliaria») **y** comparten al menos dos avisos. Un nombre parecido solo no alcanza, y una
+  marca con muchas oficinas («RE/MAX» en InfoCasas) no se une a ninguna de ellas.
+- **Dos avisos son el mismo** con igual departamento, barrio, tipo, dormitorios, precio y título. Si
+  todos los candidatos son de una inmobiliaria, un aviso de Mercado Libre sin nombre se le atribuye.
+  Medido con 2.811 avisos de respuesta conocida: 90,8 % de acierto, y 97 de los 101 errores son tres
+  parejas de nombres que se repiten. Las parejas así no se unen: se listan para revisarlas a mano.
+- El panel muestra en qué portales está cada propiedad, en cuáles falta y si el precio difiere entre
+  ellos. Lo deducido se rotula y nunca pasa a la ficha pública como publicador.
+
+### 7. Proyectos en pozo
+
+Hoy hay 2.863 avisos marcados como proyecto entre 22.127 en venta, y quedan **fuera** de la
+rentabilidad porque una vivienda terminada no describe a una sin construir.
+
+- **Detectar:** lo que marca el portal, más el texto que dice «pozo» (37 sin marcar) y una entrega
+  futura escrita (122 sin marcar). Se guardan la fecha de entrega (2.209 la dicen), los gastos de
+  ocupación, las cuotas y si nombra la Ley 18.795 de Vivienda Promovida (3.029).
+- **Evaluar para vivir:** precio con gastos de ocupación contra lo que se pide hoy por una parecida ya
+  terminada, y cuántos meses hay que esperar.
+- **Evaluar para alquilar:** alquiler que pediría hoy una terminada, rentabilidad bruta y neta contando
+  los meses sin renta, y cuántos avisos parecidos compiten en la zona.
+- **Decir lo que no se sabe:** los precios son pedidos, no de escritura; nadie garantiza la fecha; no
+  se afirma que el precio vaya a subir. Es información, no asesoramiento de inversión.
+- Una unidad sin superficie, sin entrega o con «desde» en el precio no recibe veredicto.
+- Mercado Libre tiene unos 95.000 apartamentos en venta que el sitio no lee. Antes de sumarlos se mide
+  cuántos pedidos cuesta; no bloquea esta pieza.
+
 ## Fuera de esta entrega
 
 Contratos, cobros, contacto con inquilinos, publicar en portales, verificar titularidad, terrenos y
@@ -170,12 +204,15 @@ locales.
 
 Cada etapa se prueba, se publica y se mira en producción antes de la siguiente.
 
-1. Base: estimaciones, tiempo y registro de bajas de venta. Primero, porque lo no registrado se pierde.
-2. Webs para casas de temporada: enero es el mes que importa.
-3. Estimador.
-4. Panel gratis y con aporte.
-5. Fichas y directorios.
-6. Aviso semanal, descarga e informe.
+1. Tienda oficial de Mercado Libre leída de la tarjeta de búsqueda (sirve a todo lo demás).
+2. Base: estimaciones, tiempo, registro de bajas de venta e identidad de inmobiliarias. Primero,
+   porque lo no registrado se pierde.
+3. Webs para casas de temporada: enero es el mes que importa.
+4. Estimador.
+5. Panel gratis y con aporte.
+6. Fichas y directorios.
+7. Proyectos en pozo: usa la estimación de la base, sobre las ventas que ya se leen.
+8. Aviso semanal, descarga e informe.
 
 Comprobaciones: tests de cada regla, error del precio y prueba fuera de muestra del tiempo con datos
 reales, tiempos con el volumen de producción, páginas a 360, 740 y 1280 px en claro y oscuro, textos en

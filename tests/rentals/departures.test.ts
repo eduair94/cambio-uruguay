@@ -49,6 +49,17 @@ describe("which adverts are gone, and what that says", () => {
     ])).toEqual({ "infocasas:1": "republished", "infocasas:2": "assumed_rented" });
   });
 
+  it("knows a Mercado Libre home put up again although only one of the two adverts names its store", () => {
+    const ml = (id: string, over: Partial<DepartureAdvert>) => advert(id, { advertId: `mercadolibre:${id}`, source: "mercadolibre", sellerName: "Mercado Libre", ...over });
+    const later = { firstSeen: "2026-12-11", lastSeen: "2026-12-21" };
+    const verdict = (first: string, second: string) => judge([ml("1", { sellerName: first }), ml("2", { ...later, sellerName: second })])["mercadolibre:1"];
+    expect(verdict("Mercado Libre", "Remax Focus")).toBe("republished");
+    expect(verdict("Remax Focus", "Mercado Libre")).toBe("republished");
+    expect(verdict("Remax Focus", "Remax Focus")).toBe("republished");
+    expect(verdict("Mercado Libre", "Mercado Libre")).toBe("republished");
+    expect(verdict("Remax Focus", "Acsa")).toBe("assumed_rented");
+  });
+
   it("needs the same publisher, home and time for a twin", () => {
     const later = { firstSeen: "2026-12-11", lastSeen: "2026-12-21" };
     for (const other of [{ sellerName: "Otra" }, { bedrooms: 3 }, { neighborhood: "Cordón" }, { title: "Casa" }, { firstSeen: "2026-11-25" }]) {

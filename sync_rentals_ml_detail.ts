@@ -30,7 +30,9 @@ import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import {
   ML_DETAIL_COLLECTION,
+  ML_DETAIL_STALL,
   mlDetailExpenses,
+  mlDetailStalled,
   mlDetailTargets,
   mlDetailTextEnabled,
   mlRereadRefusal,
@@ -184,6 +186,10 @@ async function main(): Promise<void> {
   console.log(`[rentals-ml-detail] ${JSON.stringify({ ...summary, dryRun, withExpensesStored: stored, withPinStored: pins, withImagesStored: photos, withTextReadStored: texts })}`);
   // Exit 1, so the failed run shows in pm2 and the next one reads the same pages again.
   if (refusal && !dryRun) throw new Error(`relecturas sin guardar: ${refusal}`);
+  // A blocked reader used to end well every hour (`mlDetailStalled`).
+  const since = new Date(now.getTime() - ML_DETAIL_STALL.days * 86_400_000).toISOString();
+  const recent = dryRun ? Infinity : await appConnection().collection(ML_DETAIL_COLLECTION).countDocuments({ readAt: { $gte: since } });
+  if (mlDetailStalled(targets.length, recent)) throw new Error(`Mercado Libre no deja leer las fichas: ${recent} en ${ML_DETAIL_STALL.days} días`);
 }
 
 main()

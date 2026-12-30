@@ -416,6 +416,28 @@ Ahora `readCasaswebCard` (`classes/rentals/sources/casasweb.ts`):
   una cuenta de hectáreas (`^\d+(?:[.,]\d+)?\s*(?:h|has?|hect[aá]reas?)\.?$`) o "uruguay" sin acentos
   ni mayúsculas.
 
+**Mercado Libre: quién publica sale de la tarjeta de búsqueda (30/12/2026).** Se creía que la tarjeta
+no nombraba a nadie. Sí nombra a la **tienda oficial**: el componente `seller` trae «REMAX FOCUS» con
+la insignia `icon_cockade` (2.596 de los 14.623 apartamentos en alquiler ese día, sin un pedido más).
+`mlCardStore` (`sources/mercadolibre.ts`) la toma sólo con esa insignia, porque el mismo componente
+trae elogios («Excelente atención») con otro ícono, y la escribe como la escribe la ficha de ML
+(`mlStoreName`). Valen las reglas de `officialStoreSeller` de acá abajo. Una inmobiliaria **sin**
+tienda no aparece con su nombre en la búsqueda: ML sólo tiene el filtro `seller_type=real_estate_agency`.
+
+- **La ficha ya no se puede leer.** Desde el 9/12/2026 ML contesta las de inmuebles
+  (`apartamento.`, `casa.`, `inmueble.`) con un CAPTCHA y estado 200: 5 fichas en tres semanas, con cada
+  corrida terminada en 0. Las de autos y motos siguen andando. No se intenta pasar el CAPTCHA. Desde
+  hoy el job sale con 1 cuando hay 100 o más en cola y leyó menos de 50 en tres días
+  (`mlDetailStalled`). Mientras dure, los avisos nuevos no tienen gastos comunes, pin ni fecha.
+- **El mismo aviso en otro portal dice de quién es, y se midió** con los 2.811 avisos de tienda como
+  respuesta conocida: mismo departamento, barrio, tipo, dormitorios, precio y título, con una sola
+  inmobiliaria candidata en InfoCasas, El País o Casasweb, acertó 991 de 1.092 (90,8 %); 97 de los 101
+  errores son tres parejas que se repiten (Housi con Yaencontre.uy 79, Kopel Sánchez con Ventura 11,
+  Caldeyro Victorica con Casa Victorica 7). Alcanzaría a 6.183 de los 22.124 sin nombre. Es una
+  deducción: no se escribe en `sellerName`.
+- `departures.ts` compara los publicadores de ML aparte (`samePublisher`): un aviso guardado sin nombre
+  y su republicación con la tienda siguen siendo el mismo, y no un alquiler.
+
 **Mercado Libre: descripción, fecha de publicación y tienda oficial.** La ficha que
 `currency-rentals-ml-detail` ya baja traía las tres cosas y no se guardaban: el 40 % de las fichas
 decía "Todavía no tenemos una descripción", y como el aviso no tenía fecha, "Más recientes"
