@@ -784,6 +784,12 @@ const hubs: readonly GuideHub[] = [
         description: 'Trece garantías puntuadas por precio, requisitos, aceptación y cómo se sale.',
         to: '/mejores-garantias-de-alquiler-uruguay',
       },
+      {
+        label: 'Tributos domiciliarios de Montevideo',
+        description:
+          'Qué paga el que vive en la casa, qué paga el dueño y cómo ver si quedó deuda del inquilino anterior.',
+        to: '/tributos-domiciliarios-montevideo',
+      },
     ],
     terms: ['ipc', 'unidad-reajustable', 'ui', 'inflacion'],
     relatedHubs: ['comprar-vivienda-uruguay', 'deudas-y-credito-uruguay'],

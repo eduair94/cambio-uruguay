@@ -41,7 +41,7 @@
 //     progresional, con su propio ejemplo explicado.
 //   - TOTID art. A.439 (vigente) — el texto de la norma: hecho generador, sujetos pasivos y la
 //     misma escala a valores del 1.º de enero de 2022, sin el IPC posterior.
-//   - TOTID art. A.526 (vigente) — la Tasa General: 1 ‰ sobre el aforo, mínimo mensual, rebaja por
+//   - TOTID art. A.526 (vigente) — la Tasa General: 1 ‰ sobre el aforo, rebaja por
 //     servicio no prestado, y que la paga el OCUPANTE.
 //   - TOTID, Sección II "Adicional Contribución Inmobiliaria" (vigente) — los dos adicionales.
 //   - TOTID art. A.510 (vigente) — Impuesto a la Edificación Inapropiada (art. 297, num. 2.º).
@@ -247,8 +247,7 @@ export const CI_ADICIONALES: readonly AdicionalCi[] = Object.freeze([
 export const CI_TASA_GENERAL = Object.freeze({
   /** 1 ‰ sobre el aforo (tierra y mejoras), en todos los casos. */
   alicuota: 0.001,
-  /** Piso mensual, en pesos: la tasa nunca puede quedar por debajo. */
-  minimoMensual: 500,
+  // Sin mínimo en pesos: los $ 500 del artículo son de un decreto de 1972, en moneda de entonces.
   /** Rebaja por cada uno de los cuatro servicios departamentales que no se presten en la zona. */
   rebajaPorServicioAusente: 0.25,
   servicios: Object.freeze([

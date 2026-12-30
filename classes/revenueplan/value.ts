@@ -799,6 +799,8 @@ export const CONTENIDO_PATHS = new Set([
   "/comparar-autos-electricos-uruguay",
   // 2026-12-29: página nueva, clasificada en el mismo commit que la publica.
   "/mejores-garantias-de-alquiler-uruguay",
+  // 2026-12-30: página nueva, clasificada en el mismo commit que la publica.
+  "/tributos-domiciliarios-montevideo",
 ]);
 
 export function tierOf(bucket: string): Tier {

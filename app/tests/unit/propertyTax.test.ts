@@ -140,9 +140,10 @@ describe('las cifras citadas no se publican sin fuente', () => {
     expect(CI_ADICIONALES.reduce((s, a) => s + a.proporcion, 0)).toBeCloseTo(0.22, 10)
   })
 
-  it('la Tasa General es 1 por mil con piso mensual y rebaja por servicio ausente', () => {
+  it('la Tasa General es 1 por mil, con rebaja por servicio ausente y sin el mínimo de 1972', () => {
     expect(CI_TASA_GENERAL.alicuota).toBe(0.001)
-    expect(CI_TASA_GENERAL.minimoMensual).toBe(500)
+    // Los «$ 500 por mes» del artículo son de 1972, en pesos de antes de dos cambios de moneda.
+    expect(CI_TASA_GENERAL).not.toHaveProperty('minimoMensual')
     expect(CI_TASA_GENERAL.rebajaPorServicioAusente).toBe(0.25)
     // Cuatro servicios al 25 %: si no se presta ninguno la rebaja es del 100 %, que es lo que hace
     // consistente la regla del artículo.

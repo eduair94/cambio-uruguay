@@ -37,7 +37,19 @@ export interface TemaIndexHub {
   readonly terms: readonly { readonly slug: string; readonly term: string }[]
 }
 
-export const TEMA_HUBS: readonly TemaIndexHub[] = (TEMA_INDEX as { hubs: TemaIndexHub[] }).hubs
+/** En el JSON van pares, sin repetir los nombres de los campos: viaja en cada página. */
+interface PackedHub extends Omit<TemaIndexHub, 'resources' | 'terms'> {
+  readonly resources: readonly (readonly [to: string, label: string])[]
+  readonly terms: readonly (readonly [slug: string, term: string])[]
+}
+
+export const TEMA_HUBS: readonly TemaIndexHub[] = (
+  TEMA_INDEX as unknown as { hubs: PackedHub[] }
+).hubs.map(hub => ({
+  ...hub,
+  resources: hub.resources.map(([to, label]) => ({ to, label })),
+  terms: hub.terms.map(([slug, term]) => ({ slug, term })),
+}))
 
 /** Una página puede ser de varios temas (una evolución es de su mercado y de "economía"). */
 export const TEMA_VECINOS_MAX_GRUPOS = 2

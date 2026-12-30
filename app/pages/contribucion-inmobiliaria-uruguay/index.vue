@@ -216,7 +216,8 @@
           inmueble (tierra y mejoras), en todos los casos.
         </li>
         <li>
-          Piso: nunca menos de <strong>{{ pesos(CI_TASA_GENERAL.minimoMensual) }} por mes</strong>.
+          Aumenta según la zona, y tiene un mínimo y un máximo. Los que publica la norma son viejos:
+          el importe vigente es el de la factura.
         </li>
         <li>
           Se reduce <strong>{{ porcentaje(CI_TASA_GENERAL.rebajaPorServicioAusente, 0) }}</strong>
@@ -226,8 +227,11 @@
       </BulletList>
       <p class="note-text mb-0">
         Las cuatro rebajas del {{ porcentaje(CI_TASA_GENERAL.rebajaPorServicioAusente, 0) }} son la
-        tasa entera: si no se presta ninguno de los cuatro, no queda tasa. El mínimo mensual sólo
-        admite las deducciones por falla de servicio.
+        tasa entera: si no se presta ninguno de los cuatro, no queda tasa. Cómo ver si hay deuda,
+        poner la factura a tu nombre y qué cuesta pagar tarde está en
+        <NuxtLink :to="localePath('/tributos-domiciliarios-montevideo')"
+          >tributos domiciliarios de Montevideo</NuxtLink
+        >.
       </p>
     </section>
 

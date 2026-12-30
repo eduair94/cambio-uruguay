@@ -23,12 +23,9 @@ function buildTemaIndex() {
       slug: hub.slug,
       title: hub.title,
       icon: hub.icon,
-      resources: (hub.resources ?? []).map(resource => ({
-        to: resource.to,
-        label: resource.label,
-      })),
+      resources: (hub.resources ?? []).map(resource => [resource.to, resource.label]),
       guides: [...hub.guideSlugs],
-      terms: (hub.terms ?? []).map(slug => ({ slug, term: getTerm(slug)?.term ?? slug })),
+      terms: (hub.terms ?? []).map(slug => [slug, getTerm(slug)?.term ?? slug]),
     })),
   }
 }
