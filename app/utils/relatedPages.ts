@@ -417,10 +417,18 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/carne-de-salud-uruguay',
   ],
   '/negocios-uruguay': [
+    '/donde-abrir-un-negocio-uruguay',
     '/precios-dentista-uruguay',
     '/armadores-de-muebles-montevideo',
     '/desarmaderos-de-autos-uruguay',
     '/a-quien-le-reclamo-uruguay',
+  ],
+  // Quien ya sabe qué falta y dónde necesita la forma legal, el local y la plata.
+  '/donde-abrir-un-negocio-uruguay': [
+    '/que-empresa-abrir-uruguay',
+    '/negocios-uruguay',
+    '/cuanto-cuesta-un-empleado-uruguay',
+    '/ideas-de-negocio-para-retomar-uruguay',
   ],
   // Quien llega a un desarmadero trae una pieza que no consigue o un auto que quiere entregar.
   '/desarmaderos-de-autos-uruguay': [

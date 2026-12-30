@@ -6,17 +6,31 @@
 </template>
 
 <script setup lang="ts">
-import type { Map as LeafletMap, GeoJSON, Path, Layer } from 'leaflet'
+import type {
+  Map as LeafletMap,
+  GeoJSON,
+  LatLngBoundsLiteral,
+  LayerGroup,
+  Path,
+  Layer,
+} from 'leaflet'
 import type { GeoJsonObject, Feature } from 'geojson'
 import { MAP_TILE_REFERRER_POLICY, MAP_TILE_URL_FALLBACK } from '~/utils/mapTiles'
 import type { RentalZoneBoundaryCollection } from '~/utils/rentalZoneTypes'
 import { rentalZoneMessages } from '~/utils/rentalZoneMessages'
+import type { ZoneMapPoint } from '~/utils/zoneMap'
 
 const props = defineProps<{
   boundaries: RentalZoneBoundaryCollection
   colors: Record<string, string>
   labels: Record<string, string>
   selectedId: string | null
+  /** Places without a polygon, as a circle of `radius` px. They take `colors`, `labels` and `select` like a zone. */
+  points?: readonly ZoneMapPoint[]
+  /** Spots to look at, numbered in the order they come. */
+  pins?: readonly { lat: number; lng: number; label: string }[]
+  /** What to frame, `[[south, west], [north, east]]`. Without it, the zones. */
+  frame?: readonly (readonly [number, number])[]
 }>()
 const emit = defineEmits<{ select: [id: string]; failed: [] }>()
 const { t } = useI18n({ useScope: 'local', messages: rentalZoneMessages })
@@ -25,6 +39,7 @@ const failed = ref(false)
 const config = useRuntimeConfig()
 let map: LeafletMap | undefined
 let shapes: GeoJSON | undefined
+let extras: LayerGroup | undefined
 let leaflet: typeof import('leaflet')
 let observer: ResizeObserver | undefined
 let disposed = false
@@ -43,33 +58,61 @@ function render() {
       style: feature => style(feature?.properties?.zoneId || ''),
       onEachFeature(feature: Feature, layer: Layer) {
         const id = String(feature.properties?.zoneId || '')
-        layer.on('click', () => emit('select', id))
-        layer.on('add', () => {
-          const path = (layer as Path).getElement()
-          if (!path) return
-          path.setAttribute('tabindex', '0')
-          path.setAttribute('role', 'button')
-          path.setAttribute('data-zone-id', id)
-          path.setAttribute(
-            'aria-label',
-            props.labels[id] || String(feature.properties?.name || id)
-          )
-          path.setAttribute('aria-pressed', String(props.selectedId === id))
-          path.addEventListener('keydown', event => {
-            const key = (event as KeyboardEvent).key
-            if (key === 'Enter' || key === ' ') {
-              event.preventDefault()
-              emit('select', id)
-            }
-          })
-        })
+        pressable(layer as Path, id, String(feature.properties?.name || id))
       },
     })
     .addTo(map)
+  renderExtras()
   if (!fitted && shapes.getBounds().isValid()) {
-    map.fitBounds(shapes.getBounds(), { padding: [12, 12], animate: false })
+    if (props.frame) reframe()
+    else map.fitBounds(shapes.getBounds(), { padding: [12, 12], animate: false })
     fitted = true
   }
+}
+/** A shape that works like a button, also with the keyboard. */
+function pressable(layer: Path, id: string, name: string) {
+  layer.on('click', () => emit('select', id))
+  layer.on('add', () => {
+    const path = layer.getElement()
+    if (!path) return
+    path.setAttribute('tabindex', '0')
+    path.setAttribute('role', 'button')
+    path.setAttribute('data-zone-id', id)
+    path.setAttribute('aria-label', props.labels[id] || name)
+    path.setAttribute('aria-pressed', String(props.selectedId === id))
+    path.addEventListener('keydown', event => {
+      const key = (event as KeyboardEvent).key
+      if (key === 'Enter' || key === ' ') {
+        event.preventDefault()
+        emit('select', id)
+      }
+    })
+  })
+}
+function renderExtras() {
+  if (!map) return
+  extras?.remove()
+  extras = leaflet.layerGroup().addTo(map)
+  for (const { id, lat, lng, radius } of props.points ?? []) {
+    const circle = leaflet.circleMarker([lat, lng], { ...style(id), radius })
+    pressable(circle, id, id)
+    circle.addTo(extras)
+  }
+  props.pins?.forEach(({ lat, lng, label }, index) => {
+    const icon = leaflet.divIcon({
+      className: 'zone-pin',
+      html: String(index + 1),
+      iconSize: [24, 24],
+    })
+    leaflet.marker([lat, lng], { icon, alt: label, title: label }).addTo(extras!)
+  })
+}
+function reframe() {
+  if (props.frame)
+    map?.fitBounds(props.frame as unknown as LatLngBoundsLiteral, {
+      padding: [12, 12],
+      animate: false,
+    })
 }
 onMounted(async () => {
   try {
@@ -92,7 +135,8 @@ onMounted(async () => {
     emit('failed')
   }
 })
-watch(() => [props.boundaries, props.colors, props.labels], render)
+watch(() => [props.boundaries, props.colors, props.labels, props.points, props.pins], render)
+watch(() => props.frame, reframe)
 watch(
   () => props.selectedId,
   () => {
@@ -102,6 +146,7 @@ watch(
       shape.setStyle(style(id))
       shape.getElement()?.setAttribute('aria-pressed', String(props.selectedId === id))
     })
+    if (props.points) renderExtras()
   }
 )
 onBeforeUnmount(() => {
@@ -117,6 +162,16 @@ onBeforeUnmount(() => {
   min-height: 280px;
   border-radius: 8px;
   z-index: 0;
+}
+.zone-map :deep(.zone-pin) {
+  display: grid;
+  place-items: center;
+  border: 2px solid #ffffff;
+  border-radius: 50%;
+  background: #102c4c;
+  color: #ffffff;
+  font-size: 0.75rem;
+  font-weight: 700;
 }
 .map-error {
   margin: 12px 0 0;

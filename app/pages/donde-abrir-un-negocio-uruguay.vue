@@ -1,0 +1,282 @@
+<!--
+THESIS: quien va a poner un negocio pregunta «¿dónde falta uno?» o «¿qué falta acá?». Se elige el rubro, la zona o los
+dos, y la página contesta con el mapa y una lista ordenada.
+OWN-WORLD: el mapa y la respuesta corta, en dos mitades; abajo la tabla entera, los puntos en la calle y cómo se calcula.
+Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se escribe. docs/app/NICHOS_DE_NEGOCIOS.md.
+-->
+<template>
+  <ContentPage :page="page">
+    <template #lead>
+      <template v-if="ready">
+        Comparamos <strong>{{ total.toLocaleString('es-UY') }}</strong> negocios de
+        {{ view.rubros.length }} rubros con la gente que vive en {{ view.zones.length }} barrios y
+        ciudades. Elegí qué querés abrir, dónde, o las dos cosas.
+      </template>
+      <template v-else>
+        Qué rubro falta en cada barrio de Montevideo y en cada ciudad del interior.
+      </template>
+    </template>
+
+    <VAlert v-if="view.status === 'preparing'" type="info" variant="tonal" class="cu-gap-below">
+      Estamos haciendo la primera cuenta. Volvé en un rato.
+    </VAlert>
+    <LoadError v-else-if="!ready" class="cu-gap-below" @retry="refresh()" />
+
+    <div v-else class="page-free">
+      <NegocioNichosExplorer
+        ref="explorer"
+        class="cu-gap-below"
+        :view="view"
+        :query="query"
+        :zones="zones"
+        :aria-busy="pending"
+        @pick="pick"
+      />
+
+      <VAlert v-if="rubro?.key === 'farmacias'" type="warning" variant="tonal" class="cu-gap-below">
+        En casi todas las ciudades la ley no deja abrir otra farmacia: donde ya hay dos, pide más de
+        5.000 habitantes por cada una.
+        <a :href="PHARMACY_LAW_URL" target="_blank" rel="noopener" class="cu-link">
+          Leer el artículo
+        </a>
+      </VAlert>
+      <VAlert v-if="rubro?.key === 'opticas'" type="info" variant="tonal" class="cu-gap-below">
+        Una óptica necesita la habilitación del Ministerio de Salud Pública y un director técnico.
+        <a :href="OPTICIAN_PERMIT_URL" target="_blank" rel="noopener" class="cu-link">
+          Ver el trámite
+        </a>
+      </VAlert>
+
+      <PageSection id="tabla" free>
+        <template #title>
+          <template v-if="rubro">
+            <span>{{ rubro.title }}</span
+            >, zona por zona
+          </template>
+          <template v-else-if="zone">
+            Qué falta en <span translate="no">{{ zone.name }}</span>
+          </template>
+          <template v-else>Todos los huecos</template>
+        </template>
+        <DataTableTools
+          :key="tableKey"
+          :headers="headers"
+          :items="view.rows"
+          noun="filas"
+          label="dónde falta cada rubro"
+        >
+          <template #item.rubro="{ item }">
+            <VBtn
+              variant="text"
+              class="cu-btn-flush"
+              @click="open({ rubro: item.rubro, zona: item.zone })"
+            >
+              {{ rubroOfKey(item.rubro).title }}
+            </VBtn>
+          </template>
+          <template #item.zone="{ item }">
+            <VBtn
+              v-if="rubro"
+              variant="text"
+              class="cu-btn-flush"
+              @click="open({ rubro: item.rubro, zona: item.zone })"
+            >
+              <span translate="no">{{ nameOf(item) }}</span>
+            </VBtn>
+            <span v-else translate="no">{{ nameOf(item) }}</span>
+          </template>
+          <template #item.verdict="{ item }"><NegocioNichosVerdict :cell="item" /></template>
+        </DataTableTools>
+      </PageSection>
+
+      <PageSection
+        v-if="view.spots.length"
+        id="puntos"
+        title="Puntos con muchos vecinos y ninguno cerca"
+        intro="Lugares donde el más cercano queda a más de 1 km y ya hay otros comercios. Los números son los del mapa."
+        free
+      >
+        <FactTable
+          :headers="spotHeaders"
+          :items="spotRows"
+          caption="Puntos con vecinos sin ninguno cerca"
+        >
+          <template #item.place="{ item }">
+            <a :href="item.map" target="_blank" rel="nofollow noopener" class="cu-link cu-target">
+              <template v-if="item.street">
+                Cerca de <span translate="no">{{ item.street }}</span>
+              </template>
+              <template v-else>Ver el punto en Google Maps</template>
+            </a>
+          </template>
+          <template #item.zone="{ item }"
+            ><span translate="no">{{ item.zone }}</span></template
+          >
+        </FactTable>
+      </PageSection>
+
+      <PageSection
+        v-if="sundayZones.length"
+        id="domingo"
+        title="Ninguno abre el domingo"
+        intro="Otro hueco es el horario. En estas zonas hay tres o más y ninguno publica que abre el domingo."
+        free
+      >
+        <RowList>
+          <RowItem
+            v-for="item in sundayZones"
+            :key="item.id"
+            tag="button"
+            type="button"
+            @click="open({ zona: item.id })"
+          >
+            <span translate="no">{{ item.name }}</span>
+            <template #subtitle>
+              {{ item.population.toLocaleString('es-UY') }} habitantes
+            </template>
+          </RowItem>
+        </RowList>
+      </PageSection>
+    </div>
+
+    <PageSection id="como-leerlo" title="Qué quiere decir cada palabra">
+      <BulletList>
+        <li>
+          <strong>Falta.</strong> Hay bastantes menos que en zonas con la misma gente y el mismo
+          comercio, y alrededor tampoco sobran.
+        </li>
+        <li><strong>Podría faltar.</strong> Lo mismo, con una diferencia más chica.</li>
+        <li>
+          <strong>Lo cubren cerca.</strong> Hay menos, pero las zonas de al lado tienen de sobra a
+          menos de 1,5 km.
+        </li>
+        <li><strong>Parejo.</strong> Los que corresponden.</li>
+        <li><strong>Ya hay muchos.</strong> Más que en las zonas parecidas.</li>
+      </BulletList>
+      <template #note>
+        Es una cuenta sobre datos públicos, no un estudio de mercado. No mide cuánto se vende ni
+        cuánto gana cada negocio.
+      </template>
+    </PageSection>
+  </ContentPage>
+</template>
+
+<script setup lang="ts">
+import type { DataTableToolsHeader } from '~/utils/tableTools'
+import {
+  closedOnSunday,
+  emptyNiches,
+  expectedCount,
+  type NicheCell,
+  nichesQuery,
+  nichesQueryParams,
+  type NichesQuery,
+  type NichesView,
+  rubroOfKey,
+  sundayOf,
+  verdictLabel,
+} from '~/utils/negocioNichos'
+import { NICHES_PAGE, OPTICIAN_PERMIT_URL, PHARMACY_LAW_URL } from '~/utils/negocioNichosContent'
+import { negocioRubro } from '~/utils/negociosRubros'
+
+const route = useRoute()
+const query = computed(() => nichesQuery(route.query))
+const params = computed(() => nichesQueryParams(query.value))
+const { data, pending, refresh } = await useAsyncData(
+  'negocio-nichos',
+  () => $fetch<NichesView>('/api/negocio-nichos', { query: params.value }),
+  { watch: [() => JSON.stringify(params.value)] }
+)
+const view = computed(() => data.value ?? emptyNiches('unavailable'))
+const ready = computed(() => view.value.status === 'ready')
+usePageUnavailable(!ready.value, { keepStatus: true })
+
+/** Un rubro o una zona son vistas de la misma página: se siguen, no se indexan. */
+const page = computed(() =>
+  Object.keys(params.value).length ? { ...NICHES_PAGE, robots: 'noindex, follow' } : NICHES_PAGE
+)
+
+const zones = computed(() => new Map(view.value.zones.map(zone => [zone.id, zone])))
+const rubro = computed(() => negocioRubro(query.value.rubro))
+const zone = computed(() => (rubro.value ? null : (zones.value.get(query.value.zona) ?? null)))
+const total = computed(() => view.value.rubros.reduce((sum, one) => sum + one.count, 0))
+const nameOf = (cell: { zone: string }) => zones.value.get(cell.zone)?.name ?? ''
+
+const explorer = ref<{ show: () => void }>()
+const pick = (next: NichesQuery) => navigateTo({ query: nichesQueryParams(next) })
+/** Desde la tabla: el resultado está arriba. */
+async function open(next: Partial<NichesQuery>) {
+  await pick({ ...query.value, ...next })
+  explorer.value?.show()
+}
+
+const tableKey = computed(() => (rubro.value ? 'rubro' : zone.value ? 'zona' : 'todo'))
+const headers = computed((): DataTableToolsHeader<NicheCell>[] => {
+  const sunday = (cell: NicheCell) => {
+    const open = sundayOf(cell)
+    return open === null ? '—' : `${open} de ${cell.hours.known}`
+  }
+  return [
+    ...(rubro.value
+      ? []
+      : [
+          { key: 'rubro', title: 'Rubro', text: (cell: NicheCell) => rubroOfKey(cell.rubro).title },
+        ]),
+    ...(zone.value
+      ? []
+      : [
+          { key: 'zone', title: 'Zona', text: nameOf },
+          {
+            key: 'department',
+            title: 'Departamento',
+            text: (cell: NicheCell) => zones.value.get(cell.zone)?.department,
+          },
+        ]),
+    ...(rubro.value || zone.value
+      ? [{ key: 'verdict', title: 'Qué pasa', text: verdictLabel }]
+      : []),
+    { key: 'count', title: 'Hay', align: 'end' },
+    { key: 'expected', title: 'En zonas parecidas', align: 'end', text: expectedCount },
+    {
+      key: 'far',
+      title: 'Vecinos a más de 1 km',
+      align: 'end',
+      text: cell => `${cell.far} %`,
+    },
+    {
+      key: 'around',
+      title: 'Vecinos por negocio, con los de alrededor',
+      align: 'end',
+      text: cell => cell.around?.toLocaleString('es-UY') ?? 'Ninguno',
+    },
+    ...(rubro.value || zone.value
+      ? [{ key: 'sunday', title: 'Abren el domingo', align: 'end' as const, text: sunday }]
+      : []),
+  ]
+})
+
+const spotHeaders = computed(() => [
+  { key: 'n', title: 'N.º' },
+  ...(rubro.value ? [] : [{ key: 'rubro', title: 'Rubro' }]),
+  { key: 'place', title: 'Lugar' },
+  { key: 'zone', title: 'Zona' },
+  { key: 'people', title: 'Vecinos sin ninguno cerca', align: 'end' as const },
+  { key: 'nearest', title: 'El más cercano', align: 'end' as const },
+  { key: 'commerce', title: 'Otros comercios a 1 km', align: 'end' as const },
+])
+const spotRows = computed(() =>
+  view.value.spots.map((spot, index) => ({
+    n: index + 1,
+    rubro: rubroOfKey(spot.rubro).title,
+    zone: nameOf(spot),
+    street: spot.street,
+    people: spot.people.toLocaleString('es-UY'),
+    nearest: `${(spot.nearestM / 1000).toLocaleString('es-UY')} km`,
+    commerce: spot.commerce,
+    map: `https://www.google.com/maps/search/?api=1&query=${spot.lat},${spot.lng}`,
+  }))
+)
+const sundayZones = computed(() =>
+  rubro.value ? closedOnSunday(view.value.rows, zones.value) : []
+)
+</script>

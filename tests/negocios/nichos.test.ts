@@ -1,0 +1,163 @@
+import { describe, expect, it } from "vitest";
+import { buildNiches, streetOf, verdictOf, type NicheBusiness } from "../../classes/negocios/nichos/build";
+import { expectations } from "../../classes/negocios/nichos/model";
+import { kmBetween, nearby } from "../../classes/negocios/nichos/near";
+import { loadPopulation, type PopulationCell, type PopulationUnit } from "../../classes/negocios/nichos/population";
+import { zoneOf } from "../../classes/negocios/nichos/zones";
+import { INE_DISPLAY_NAMES } from "../../classes/propertyzones/names";
+
+describe("la población", () => {
+  const { units, cells } = loadPopulation();
+
+  it("suma lo que dice el censo", () => {
+    expect(units).toHaveLength(679);
+    // De los 3.344.474 que viven en un barrio o una localidad, faltan los 941 de parajes sin ninguna celda habitada.
+    expect(units.reduce((sum, unit) => sum + unit.population, 0)).toBe(3_343_533);
+    const people = cells.reduce((sum, cell) => sum + cell.people, 0);
+    expect(Math.abs(people / 3_343_533 - 1)).toBeLessThan(0.02);
+  });
+  it("pone a la gente donde vive", () => {
+    const center = (code: string) => {
+      const own = cells.filter(cell => units[cell.unit].code === code);
+      const total = own.reduce((sum, cell) => sum + cell.people, 0);
+      return { lat: own.reduce((sum, cell) => sum + cell.lat * cell.people, 0) / total, lng: own.reduce((sum, cell) => sum + cell.lng * cell.people, 0) / total };
+    };
+    expect(kmBetween(center("b08"), { lat: -34.912, lng: -56.151 })).toBeLessThan(0.8); // Pocitos
+    expect(kmBetween(center("15120"), { lat: -31.388, lng: -57.95 })).toBeLessThan(2); // Salto
+  });
+  it("da un nombre y una dirección propios a cada zona", () => {
+    const zones = units.flatMap(unit => zoneOf(unit) ?? []);
+    expect(zones).toHaveLength(140);
+    expect(zones.filter(zone => zone.kind === "barrio").map(zone => zone.name).sort()).toEqual(Object.values(INE_DISPLAY_NAMES).sort());
+    expect(new Set(zones.map(zone => zone.id)).size).toBe(140);
+    expect(zoneOf({ code: "15120", population: 112_527 })).toEqual({ id: "salto", name: "Salto", department: "Salto", kind: "ciudad", city: "Salto" });
+    expect(zoneOf({ code: "03732", population: 20_936 })?.city).toBe("Ciudad de la Costa");
+    expect(zoneOf({ code: "99999", population: 4_999 })).toBeNull();
+    expect(() => zoneOf({ code: "99999", population: 5_000 })).toThrow("99999");
+  });
+});
+
+describe("near", () => {
+  const points = Array.from({ length: 400 }, (_, i) => ({ id: i, lat: -34.9 + (i % 20) * 0.004, lng: -56.2 + Math.floor(i / 20) * 0.004 }));
+  const center = { lat: -34.861, lng: -56.159 };
+  it("encuentra los mismos que mirar uno por uno", () => {
+    const slow = points.filter(point => kmBetween(center, point) <= 1.5).map(point => point.id);
+    expect(slow.length).toBeGreaterThan(20);
+    expect(nearby(points).within(center, 1.5).map(({ item }) => item.id).sort((a, b) => a - b)).toEqual(slow);
+  });
+  it("da el más cercano, o null si está más lejos", () => {
+    const best = points.reduce((one, other) => (kmBetween(center, other) < kmBetween(center, one) ? other : one));
+    expect(nearby(points).nearest(center, 3)?.item.id).toBe(best.id);
+    expect(nearby(points).nearest({ lat: -30, lng: -56 }, 3)).toBeNull();
+  });
+});
+
+describe("expectations", () => {
+  // Diez veces más gente, diez veces más negocios; la última zona tiene la mitad de los que le tocan.
+  const people = [1, 2, 3, 4, 5, 6, 8, 10, 12, 15, 20, 10];
+  const counts = people.map((value, i) => (i === people.length - 1 ? 20 : value * 4));
+  const found = expectations(people.map(value => [Math.log(value)]), counts);
+  it("aprende de las otras zonas, no de la propia", () => {
+    expect(found[found.length - 1].expected).toBeCloseTo(40, 0);
+    expect(found[found.length - 1].score).toBeLessThan(-2);
+  });
+  it("no inventa huecos donde todo está en su lugar", () => {
+    expect(Math.max(...found.slice(0, -1).map(one => Math.abs(one.score)))).toBeLessThan(1);
+  });
+});
+
+describe("verdictOf", () => {
+  const zone = { count: 2, expected: 8, score: -1.4, around: 6_000, typical: 2_000 };
+  it.each([
+    ["hueco", {}],
+    ["hueco", { around: null }],
+    ["posible", { score: -0.7 }],
+    ["vecinos", { around: 1_500 }],
+    ["parejo", { score: -0.4 }],
+    ["parejo", { count: 0, expected: 0.8, score: -1.1 }],
+    ["lleno", { count: 20, score: 1.2 }],
+  ])("%s", (verdict, change) => expect(verdictOf({ ...zone, ...change })).toBe(verdict));
+});
+
+describe("streetOf", () => {
+  it.each([
+    ["Av. Italia 2525, 11600 Montevideo, Departamento de Montevideo, Uruguay", "Av. Italia 2525"],
+    ["José Ellauri y Solano García, Montevideo", "José Ellauri y Solano García"],
+    ["4VXH+8J Rivera, Departamento de Rivera, Uruguay", null],
+    ["Rivera, Departamento de Rivera, Uruguay", null],
+    [null, null],
+  ])("%s", (address, street) => expect(streetOf(address)).toBe(street));
+});
+
+describe("buildNiches", () => {
+  // Quince pueblos iguales de 10.000 vecinos en una manzana de 5 × 5 celdas; al último le faltan todas las farmacias menos una.
+  const codes = ["02020", "04020", "05320", "06020", "07320", "08220", "09220", "10020", "11120", "12320", "13020", "14320", "15120", "17220", "18020"];
+  const units: PopulationUnit[] = codes.map(code => ({ code, name: "", department: "", population: 10_000 }));
+  const home = (town: number) => ({ lat: -31 - town * 0.2, lng: -56 });
+  const cells: PopulationCell[] = units.flatMap((_, unit) =>
+    Array.from({ length: 25 }, (__, i) => ({ unit, people: 400, lat: home(unit).lat + Math.floor(i / 5) * 0.002, lng: home(unit).lng + (i % 5) * 0.002 }))
+  );
+  const business = (town: number, over: Partial<NicheBusiness> = {}): NicheBusiness => ({
+    ...home(town),
+    barrio: null,
+    department: "Salto",
+    address: "Artigas 100, Salto",
+    rating: 4,
+    reviews: 10,
+    hours: { open24: false, saturday: true, sunday: false, late: false, readAt: "2026-12-30" },
+    ...over,
+  });
+  const each = (count: (town: number) => number) => codes.flatMap((_, town) => Array.from({ length: count(town) }, () => business(town)));
+  const last = codes.length - 1;
+  const hairdressers = { key: "peluquerias", sweptAt: "2026-12-30", entries: each(() => 20).map(entry => ({ ...entry, address: null })) };
+  const snapshot = buildNiches({
+    directories: [
+      { key: "farmacias", sweptAt: "2026-12-30", entries: each(town => (town === last ? 1 : 6)) },
+      // Uno en la ruta, lejos de todos: no es de ningún pueblo.
+      { key: "gomerias", sweptAt: "2026-12-30", entries: [...each(town => (town === last ? 0 : 4)), business(0, { lat: -31.1 })] },
+      hairdressers,
+    ],
+    population: { units, cells },
+    premises: [
+      ...[10, 20, 30, 40, 50].map(price => ({ ...home(last), zone: null, name: price < 40 ? "Centro" : "Tacuarembó", priceUyu: price * 1_000, area: 40 })),
+      { ...home(last), zone: null, name: "Ruta 5, km 390", priceUyu: 900_000, area: 2_000 },
+      { lat: null, lng: null, zone: null, name: null, priceUyu: 1, area: 40 },
+    ],
+    now: new Date("2026-12-30T12:00:00Z"),
+  });
+  const cell = (rubro: string, zone: string) => snapshot.cells.find(one => one.rubro === rubro && one.zone === zone)!;
+
+  it("marca el hueco del pueblo que tiene de menos y ninguno en los demás", () => {
+    expect(cell("farmacias", "tacuarembo")).toMatchObject({ count: 1, verdict: "hueco", hours: { known: 1, saturday: 1, sunday: 0, late: 0 }, rating: null });
+    expect(cell("farmacias", "tacuarembo").expected).toBeGreaterThan(4);
+    expect(snapshot.cells.filter(one => one.zone !== "tacuarembo" && one.verdict !== "parejo")).toEqual([]);
+    expect(cell("farmacias", "salto").rating).toBe(4);
+  });
+  it("dice dónde la ley no deja abrir otra farmacia", () => {
+    expect(cell("farmacias", "salto").blocked).toBe(true); // 1.666 habitantes por farmacia
+    expect(cell("farmacias", "tacuarembo")).not.toHaveProperty("blocked"); // con una sola, el límite no rige
+    expect(cell("gomerias", "salto")).not.toHaveProperty("blocked");
+  });
+  it("encuentra el punto con vecinos sin ninguno cerca", () => {
+    expect(cell("gomerias", "tacuarembo")).toMatchObject({ count: 0, around: null, far: 100, verdict: "hueco" });
+    expect(snapshot.spots).toHaveLength(1);
+    expect(snapshot.spots[0]).toMatchObject({ rubro: "gomerias", zone: "tacuarembo", people: 10_000, commerce: 21, street: "Artigas 100" });
+  });
+  it("no cuenta lo que está en la ruta y resume los locales chicos", () => {
+    expect(snapshot.rubros.find(one => one.rubro === "gomerias")).toMatchObject({ count: 56, perBusiness: 2_679, sundayShare: 0 });
+    expect(snapshot.zones.find(zone => zone.id === "tacuarembo")).toMatchObject({ commerce: 21, premises: { count: 6, medianUyu: 30_000, sample: 5, names: ["Centro", "Tacuarembó"] } });
+    expect(snapshot.zones.find(zone => zone.id === "salto")?.premises).toEqual({ count: 0, medianUyu: null, sample: 0, names: [] });
+  });
+  it("no propone un punto sin comercio alrededor", () => {
+    const alone = buildNiches({
+      directories: [
+        { key: "farmacias", sweptAt: "2026-12-30", entries: each(() => 2) },
+        { key: "gomerias", sweptAt: "2026-12-30", entries: each(town => (town === last ? 0 : 4)) },
+      ],
+      population: { units, cells },
+      premises: [],
+      now: new Date("2026-12-30T12:00:00Z"),
+    });
+    expect(alone.spots).toEqual([]);
+  });
+});
