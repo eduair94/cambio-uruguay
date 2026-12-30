@@ -18,7 +18,7 @@ import type { GeoJsonObject, Feature } from 'geojson'
 import { MAP_TILE_REFERRER_POLICY, MAP_TILE_URL_FALLBACK } from '~/utils/mapTiles'
 import type { RentalZoneBoundaryCollection } from '~/utils/rentalZoneTypes'
 import { rentalZoneMessages } from '~/utils/rentalZoneMessages'
-import type { ZoneMapPoint } from '~/utils/zoneMap'
+import { numberedPins, type ZoneMapPoint } from '~/utils/zoneMap'
 
 const props = defineProps<{
   boundaries: RentalZoneBoundaryCollection
@@ -109,14 +109,14 @@ function renderExtras() {
     pressable(circle, id, id)
     circle.addTo(extras)
   }
-  props.pins?.forEach(({ lat, lng }, index) => {
+  for (const { lat, lng, numbers } of numberedPins(props.pins ?? [])) {
     const icon = leaflet.divIcon({
       className: 'zone-pin',
-      html: String(index + 1),
-      iconSize: [24, 24],
+      html: numbers.join(' · '),
+      iconSize: [24 * numbers.length, 24],
     })
-    leaflet.marker([lat, lng], { icon, interactive: false, keyboard: false }).addTo(extras!)
-  })
+    leaflet.marker([lat, lng], { icon, interactive: false, keyboard: false }).addTo(extras)
+  }
 }
 function reframe() {
   if (props.frame)
@@ -181,7 +181,7 @@ onBeforeUnmount(() => {
   display: grid;
   place-items: center;
   border: 2px solid #ffffff;
-  border-radius: 50%;
+  border-radius: 12px;
   background: #102c4c;
   color: #ffffff;
   font-size: 0.75rem;

@@ -80,6 +80,8 @@ export interface NicheZoneView extends NicheZone {
 export interface NichesView {
   /** `preparing`: el job todavía no corrió. `unavailable`: la base no contesta. */
   status: 'ready' | 'preparing' | 'unavailable'
+  /** Lo que contesta. Mientras llega la vista siguiente, la dirección ya dice otra cosa. */
+  query: NichesQuery
   generatedAt: string | null
   rubros: NicheRubro[]
   zones: NicheZoneView[]
@@ -89,6 +91,7 @@ export interface NichesView {
 }
 export const emptyNiches = (status: 'preparing' | 'unavailable'): NichesView => ({
   status,
+  query: { rubro: '', zona: '' },
   generatedAt: null,
   rubros: [],
   zones: [],
@@ -138,6 +141,7 @@ export function nichesView(snapshot: NichesSnapshot, { rubro, zona }: NichesQuer
     rubro ? item.rubro === rubro : !zona || item.zone === zona
   return {
     status: 'ready',
+    query: { rubro, zona },
     generatedAt: snapshot.generatedAt,
     rubros: snapshot.rubros,
     zones: snapshot.zones.map(zone => ({ ...zone, gaps: gaps.get(zone.id) ?? 0 })),

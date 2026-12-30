@@ -18,6 +18,7 @@ import {
   zoneFrame,
 } from '../../utils/negocioNichos'
 import { NEGOCIO_RUBROS } from '../../utils/negociosRubros'
+import { numberedPins } from '../../utils/zoneMap'
 
 const cell = (rubro: string, zone: string, over: Partial<NicheCell> = {}): NicheCell => ({
   rubro,
@@ -104,6 +105,13 @@ describe('nichesView', () => {
       nichesView(snapshot, { rubro: '', zona: '' })
     )
   })
+  it('dice qué contesta, para que nadie la lea con otra pregunta', () => {
+    expect(nichesView(snapshot, { rubro: 'opticas', zona: 'salto' }).query).toEqual({
+      rubro: 'opticas',
+      zona: 'salto',
+    })
+    expect(nichesView(snapshot, { rubro: 'opticas', zona: 'atlantis' }).query.zona).toBe('')
+  })
   it('con sólo una zona, todos los rubros de ahí', () => {
     const view = nichesView(snapshot, { rubro: '', zona: 'rivera' })
     expect(keys(view.rows)).toEqual(['opticas rivera', 'farmacias rivera'])
@@ -182,6 +190,16 @@ describe('zoneFrame', () => {
     const [[south, west], [north, east]] = zoneFrame(zone('salto'), [near, other])
     expect([south, west, north, east].map(value => Number(value.toFixed(3)))).toEqual([
       -31.07, -57.02, -30.98, -56.88,
+    ])
+  })
+})
+
+describe('numberedPins', () => {
+  it('two spots at the same place share one mark with both numbers', () => {
+    const here = { lat: -34.8, lng: -56.1 }
+    expect(numberedPins([here, { lat: -34.9, lng: -56.1 }, { ...here }])).toEqual([
+      { ...here, numbers: [1, 3] },
+      { lat: -34.9, lng: -56.1, numbers: [2] },
     ])
   })
 })

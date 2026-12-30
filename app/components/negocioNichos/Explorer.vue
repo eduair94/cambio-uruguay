@@ -6,7 +6,7 @@
   <section class="niches" aria-label="Buscar dónde falta un negocio">
     <div class="niches__controls">
       <VSelect
-        :model-value="query.rubro || null"
+        :model-value="asked.rubro || null"
         :items="rubroItems"
         label="Qué querés abrir"
         placeholder="Por ejemplo, ferretería"
@@ -18,7 +18,7 @@
         @update:model-value="pick({ rubro: $event ?? '' })"
       />
       <VAutocomplete
-        :model-value="query.zona || null"
+        :model-value="asked.zona || null"
         :items="zoneItems"
         label="Dónde"
         placeholder="Por ejemplo, Pocitos o Salto"
@@ -216,17 +216,18 @@ const ZoneMap = defineAsyncComponent(() => import('~/components/rentals/zones/Ma
 
 const props = defineProps<{
   view: NichesView
-  query: NichesQuery
+  /** Lo elegido en los dos campos. La respuesta se escribe con `view.query`, que llega después. */
+  asked: NichesQuery
   zones: ReadonlyMap<string, NicheZoneView>
 }>()
 const emit = defineEmits<{ pick: [query: NichesQuery] }>()
 const localePath = useLocalePath()
-const pick = (next: Partial<NichesQuery>) => emit('pick', { ...props.query, ...next })
+const pick = (next: Partial<NichesQuery>) => emit('pick', { ...props.asked, ...next })
 
-const rubro = computed(() => negocioRubro(props.query.rubro))
-const selected = computed(() => props.zones.get(props.query.zona) ?? null)
+const rubro = computed(() => negocioRubro(props.view.query.rubro))
+const selected = computed(() => props.zones.get(props.view.query.zona) ?? null)
 const cells = computed(() => new Map(props.view.rows.map(cell => [cell.zone, cell])))
-const chosen = computed(() => (rubro.value ? cells.value.get(props.query.zona) : undefined))
+const chosen = computed(() => (rubro.value ? cells.value.get(props.view.query.zona) : undefined))
 const sunday = computed(() => (chosen.value ? sundayOf(chosen.value) : null))
 const rent = computed(() => (selected.value ? premisesLink(selected.value) : null))
 const best = computed(() => {
@@ -262,15 +263,15 @@ const COUNTRY = [
   [-30.1, -53.2],
 ] as const
 type Area = 'montevideo' | 'pais' | 'zona'
-/** Con un rubro se comparan zonas. Una ciudad sola se mira de cerca: sus puntos, en el mapa del país, se pisan. */
+/** Con un rubro se comparan zonas. Una zona sola se mira de cerca: de lejos, sus puntos se pisan. */
 function areaOf(): Area {
-  if (selected.value?.kind !== 'ciudad') return 'montevideo'
-  return rubro.value ? 'pais' : 'zona'
+  if (selected.value && !rubro.value) return 'zona'
+  return selected.value?.kind === 'ciudad' ? 'pais' : 'montevideo'
 }
 const area = ref(areaOf())
-watch([selected, rubro], ([zone]) => {
+watch([selected, rubro], ([zone], [before]) => {
   if (zone) area.value = areaOf()
-  else if (area.value === 'zona') area.value = 'pais'
+  else if (area.value === 'zona') area.value = before?.kind === 'ciudad' ? 'pais' : 'montevideo'
 })
 const frame = computed(() => {
   if (area.value === 'zona' && selected.value) return zoneFrame(selected.value, props.view.spots)

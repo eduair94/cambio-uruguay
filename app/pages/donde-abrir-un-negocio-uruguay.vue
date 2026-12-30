@@ -26,7 +26,7 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
       <NegocioNichosExplorer
         class="cu-gap-below"
         :view="view"
-        :query="query"
+        :asked="chosen"
         :zones="zones"
         :aria-busy="pending"
         @pick="pick"
@@ -119,7 +119,7 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
         <component
           :is="view.rows.length > 10 ? CollapsibleSection : 'div'"
           :key="tableKey"
-          :title="tableTitle"
+          :title="view.rows.length > 10 ? tableTitle : undefined"
         >
           <DataTableTools
             :headers="headers"
@@ -215,8 +215,10 @@ usePageUnavailable(!ready.value, { keepStatus: true })
 const robots = computed(() => (Object.keys(params.value).length ? 'noindex, follow' : undefined))
 
 const zones = computed(() => new Map(view.value.zones.map(zone => [zone.id, zone])))
-/** Lo pedido en la dirección, sin una zona que ya no está en la lista. */
-const query = computed(() => ({
+/** Lo que contesta la vista cargada: con esto se escribe la página. */
+const query = computed(() => view.value.query)
+/** Lo pedido en la dirección, sin una zona que ya no está en la lista: lo que muestran los dos campos. */
+const chosen = computed(() => ({
   ...asked.value,
   zona: zones.value.has(asked.value.zona) ? asked.value.zona : '',
 }))
@@ -228,7 +230,7 @@ const nameOf = (cell: { zone: string }) => zones.value.get(cell.zone)?.name ?? '
 /** La portada: cada rubro con su dibujo, primero los que faltan en más zonas. */
 const localePath = useLocalePath()
 const tiles = computed(() =>
-  Object.keys(params.value).length
+  query.value.rubro || query.value.zona
     ? []
     : view.value.rubros
         .map(({ rubro: key }) => ({
@@ -256,7 +258,8 @@ function showAnswer(event: MouseEvent) {
 const tableKey = computed(() => (rubro.value ? 'rubro' : zone.value ? 'zona' : 'todo'))
 const tableTitle = computed(() => {
   const rowsCount = view.value.rows.length
-  return rubro.value ? `Ver las ${rowsCount} zonas` : `Ver los ${rowsCount} huecos`
+  if (rubro.value) return `Ver las ${rowsCount} zonas`
+  return zone.value ? `Ver los ${rowsCount} rubros` : `Ver los ${rowsCount} huecos`
 })
 const headers = computed((): DataTableToolsHeader<NicheCell>[] => {
   const sunday = (cell: NicheCell) => {
