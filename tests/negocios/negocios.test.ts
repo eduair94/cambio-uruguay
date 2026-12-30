@@ -155,6 +155,36 @@ describe("una ficha de Google", () => {
       ["Barbería El Tano", "The Barber Shop", "BarberKing", "Peluquería y Barbería Centro", "Black Barber", "El Barbero de Salto", "Barberos Unidos"],
       ["Peluquería Nelson", "Academia Barber Pro", "Barbero Automotores", "Barberán Repuestos", "Barberá Neumáticos", "Barber Supply", "Barber School UY"],
     ],
+    [
+      "carnicerias",
+      [
+        "Carnicería La Ternera",
+        "Carniceria & Açougue Don Renato",
+        "CARINICERIA CATALINA",
+        "Canicería El Repecho",
+        "Mercado de Carnes Nico",
+        "Frigocarnes",
+        "La Esquina de la Carne",
+        "Cárnicos Solymar",
+        "Abasto Santa Clara",
+        "MEAT BOSS",
+        "Provaca Prado",
+        "Supermercado y Carnicería El Cruce",
+        "Carnicería La Unión",
+      ],
+      [
+        "Carné de Salud Express",
+        "Clínica Carné Básico",
+        "Beef Burger House",
+        "Parrilla Las Carnes",
+        "Frigorífico Carlos Schneck",
+        "Unión de Vendedores de Carne",
+        "Sin Carne",
+        "Supermercado Tico 2",
+        "Pollería del Valle",
+        "Balanzas para Carnes Sur",
+      ],
+    ],
   ])("sin el tipo de Google, a %s los reconoce por el nombre", (key, yes, no) => {
     const taken = (name: string) => !!facts({ name, types: ["establishment", "health"] }, rubroOf(key)!);
     expect(yes.filter(name => !taken(name))).toEqual([]);
@@ -834,6 +864,10 @@ describe("lo que encontró la revisión del 27/12/2026", () => {
     ["peluquerias", "Peluquería y Barbería Infantil", ["barberia", "ninos"]],
     ["peluquerias", "Rosa Peluquería, Uñas y Depilación", ["unas", "depilacion"]],
     ["barberias", "Barbería La Navaja", ["afeitado"]],
+    ["carnicerias", "Carnicería y Pollería Renz", ["pollo"]],
+    ["carnicerias", "Fiambrería y Carnicería Don Andrés", ["fiambreria"]],
+    ["carnicerias", "Autoservice y Carnicería Jhoanna", ["almacen"]],
+    ["carnicerias", "Almacén de Carnes El Pinar", []],
   ])("%s: «%s» dice %j", (rubro, name, services) => {
     expect(entryOf(place({ rubro, name }), rubroOf(rubro)!, DAY).services.map(service => service.key)).toEqual(services);
   });
