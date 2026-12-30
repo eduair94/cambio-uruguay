@@ -1,0 +1,87 @@
+{
+  "slug": "momentdesk",
+  "status": "published",
+  "name": "MomentDesk",
+  "url": "https://momentdesk.com/es/uy/",
+  "platforms": [
+    "web"
+  ],
+  "category": "negocios",
+  "summary": "Espacio en línea para quienes dan clases particulares: la agenda, la videollamada con pizarra, las tareas y las cuentas de cada alumno en un mismo lugar.",
+  "tagline": "para dar clases particulares sin planillas sueltas",
+  "howItWorks": [
+    {
+      "title": "Cargás a tus alumnos",
+      "text": "Creás la ficha de cada alumno y lo invitás. Entra desde el navegador, y su cuenta y la de sus padres son gratis."
+    },
+    {
+      "title": "Agendás y das la clase",
+      "text": "Fijás un horario semanal o una clase suelta. La clase se da por videollamada con una pizarra que queda guardada, o con tu propio enlace de reunión."
+    },
+    {
+      "title": "Mandás tareas",
+      "text": "El alumno entrega en su espacio y vos aceptás el trabajo o se lo devolvés con comentarios para que lo corrija."
+    },
+    {
+      "title": "Anotás los pagos",
+      "text": "Registrás lo que te pagó cada alumno y ves quién debe y quién tiene un adelanto."
+    }
+  ],
+  "features": [
+    "Clases semanales que se repiten solas en la agenda",
+    "Pizarra que guarda las explicaciones",
+    "Ejercicios que se corrigen solos con tus respuestas",
+    "Saldo y adelantos de cada alumno",
+    "Plantillas gratis de contrato, recibo y asistencia",
+    "Ejercicios gratis para Acredita y pruebas de Udelar y CFE"
+  ],
+  "audience": "Profesores particulares mayores de 18 años, que dan clases en línea o de apoyo para escuela, liceo y facultad.",
+  "price": "Gratis hasta 5 alumnos activos. Premium admite hasta 30 y cuesta 450 pesos uruguayos al mes, impuestos incluidos.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos dicen que la gestiona una empresa unipersonal registrada en Uruguay, con domicilio en Montevideo.",
+  "originSource": "https://momentdesk.com/es/legal/terms/",
+  "note": "No cobra las clases ni mueve dinero: el pago lo arreglás con el alumno y ahí sólo lo anotás.",
+  "faq": [
+    {
+      "q": "¿Se puede probar antes de pagar?",
+      "a": "Sí. La cuenta nueva empieza con 30 días de Premium sin pedir tarjeta. Después sigue gratis, con hasta 5 alumnos activos, si no elegís el plan pago."
+    },
+    {
+      "q": "¿Cómo se paga desde Uruguay?",
+      "a": "En pesos con Mercado Pago, tengas cuenta ahí o uses sólo una tarjeta. Se renueva cada mes hasta que la cancelás desde Plan y pagos, y el comprobante fiscal llega al correo."
+    },
+    {
+      "q": "¿Qué pasa si tengo más de 5 alumnos y no pago?",
+      "a": "Seguís trabajando con 5 y los demás quedan en modo de sólo lectura. El historial se conserva y se puede exportar."
+    }
+  ],
+  "sources": [
+    {
+      "label": "MomentDesk: página para Uruguay",
+      "url": "https://momentdesk.com/es/uy/",
+      "readAt": "2026-12-30"
+    },
+    {
+      "label": "MomentDesk: condiciones del servicio",
+      "url": "https://momentdesk.com/es/legal/terms/",
+      "readAt": "2026-12-30"
+    },
+    {
+      "label": "MomentDesk: precios",
+      "url": "https://momentdesk.com/es/pricing/",
+      "readAt": "2026-12-30"
+    },
+    {
+      "label": "MomentDesk: tareas",
+      "url": "https://momentdesk.com/es/features/homework-management/",
+      "readAt": "2026-12-30"
+    },
+    {
+      "label": "MomentDesk: cómo registrar un pago",
+      "url": "https://momentdesk.com/es/help/tutor/record-a-payment/",
+      "readAt": "2026-12-30"
+    }
+  ],
+  "verifiedAt": "2026-12-30"
+}
