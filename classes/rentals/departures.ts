@@ -78,11 +78,16 @@ function twinKey(advert: DepartureAdvert): string {
   ].join("|");
 }
 
-/** An unnamed Mercado Libre advert may be of any store: only two different names tell them apart. */
+/**
+ * On Mercado Libre, an advert stored without a name may be the named store's. With only one of the
+ * two named, the price has to match (2 %, for a dollar rent converted on two days): a generic title
+ * at another price is somebody else's home, and a republication on record is never taken back.
+ */
 function samePublisher(a: DepartureAdvert, b: DepartureAdvert): boolean {
   if (a.source !== "mercadolibre") return true;
   const [one, other] = [sellerOf(a), sellerOf(b)];
-  return one === other || one === ML_UNNAMED || other === ML_UNNAMED;
+  if (one === other) return true;
+  return (one === ML_UNNAMED || other === ML_UNNAMED) && Math.abs(a.priceUyu - b.priceUyu) <= 0.02 * Math.min(a.priceUyu, b.priceUyu);
 }
 
 /**

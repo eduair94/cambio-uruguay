@@ -280,7 +280,7 @@ export async function harvestMercadoLibre(mode: "full" | "fast", usdUyu: number)
         if (!known) continue;
         if (enrichment === "pets") { known.petsAllowed = true; pets.add(known.listingId); }
         // A store is ML's word that a business publishes it: the owners' filter does not take its name.
-        else if (known.sellerType !== "inmobiliaria" && !mlCardStore(card)) {
+        else if (known.sellerType !== "inmobiliaria" && known.sellerName === ML_SELLER_PLACEHOLDER) {
           known.sellerType = "particular";
           known.sellerName = "Particular";
           particulars.add(known.listingId);

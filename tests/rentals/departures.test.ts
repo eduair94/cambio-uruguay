@@ -52,12 +52,21 @@ describe("which adverts are gone, and what that says", () => {
   it("knows a Mercado Libre home put up again although only one of the two adverts names its store", () => {
     const ml = (id: string, over: Partial<DepartureAdvert>) => advert(id, { advertId: `mercadolibre:${id}`, source: "mercadolibre", sellerName: "Mercado Libre", ...over });
     const later = { firstSeen: "2026-12-11", lastSeen: "2026-12-21" };
-    const verdict = (first: string, second: string) => judge([ml("1", { sellerName: first }), ml("2", { ...later, sellerName: second })])["mercadolibre:1"];
+    const verdict = (first: string, second: string, priceUyu = 30_000) =>
+      judge([ml("1", { sellerName: first }), ml("2", { ...later, sellerName: second, priceUyu })])["mercadolibre:1"];
     expect(verdict("Mercado Libre", "Remax Focus")).toBe("republished");
     expect(verdict("Remax Focus", "Mercado Libre")).toBe("republished");
     expect(verdict("Remax Focus", "Remax Focus")).toBe("republished");
     expect(verdict("Mercado Libre", "Mercado Libre")).toBe("republished");
     expect(verdict("Remax Focus", "Acsa")).toBe("assumed_rented");
+    // A dollar rent is converted at each day's rate.
+    expect(verdict("Mercado Libre", "Remax Focus", 30_400)).toBe("republished");
+    // The same generic title at another price, with only one publisher known, is another home.
+    expect(verdict("Remax Focus", "Mercado Libre", 62_000)).toBe("assumed_rented");
+    expect(verdict("Mercado Libre", "Remax Focus", 62_000)).toBe("assumed_rented");
+    // The publisher known to be the same may change the price, as before.
+    expect(verdict("Remax Focus", "Remax Focus", 28_000)).toBe("republished");
+    expect(verdict("Mercado Libre", "Mercado Libre", 28_000)).toBe("republished");
   });
 
   it("needs the same publisher, home and time for a twin", () => {
