@@ -109,7 +109,7 @@ describe('el contenido publicado se sostiene en fuentes', () => {
   it('todas las fuentes son oficiales uruguayas y en https', () => {
     expect(LICENCIA_PARENTAL_SOURCES.length).toBeGreaterThanOrEqual(5)
     for (const s of LICENCIA_PARENTAL_SOURCES) {
-      expect(s.url).toMatch(/^https:\/\/(www\.)?(impo\.com\.uy|bps\.gub\.uy|gub\.uy)\//)
+      expect(s.url).toMatch(/^https:\/\/(www\.)?(impo\.com\.uy|bps\.gub\.uy|medios\.presidencia\.gub\.uy|gub\.uy)\//)
       expect(s.label.length).toBeGreaterThan(40)
     }
   })
@@ -125,6 +125,14 @@ describe('el contenido publicado se sostiene en fuentes', () => {
 
   it('los casos especiales están todos atribuidos', () => {
     for (const c of LICENCIA_PARENTAL_CASOS) expect(c.source.length).toBeGreaterThan(5)
+  })
+
+  it('la licencia por internación (Ley 20.588) es otro caso que el del parto prematuro', () => {
+    const casos = Object.fromEntries(LICENCIA_PARENTAL_CASOS.map(c => [c.key, c]))
+    expect(casos.internacion?.label).toContain('37 semanas')
+    expect(casos.internacion?.source).toContain('20.588')
+    expect(casos.prematuro?.label).toContain('33 semanas')
+    expect(LICENCIA_PARENTAL_SOURCES.some(s => s.label.startsWith('Ley 20.588'))).toBe(true)
   })
 })
 

@@ -83,6 +83,25 @@
       </VCard>
     </section>
 
+    <!-- Multas de rutas nacionales (Ley 20.582) -->
+    <section id="rutas-nacionales" class="cu-gap-below">
+      <h2 class="cu-section-title mb-4">Si la multa es de una ruta nacional</h2>
+      <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6">
+        <p class="mb-0">
+          La Ley 20.582, promulgada el 24 de diciembre de 2026, cambia lo que cuestan las multas por
+          velocidad en rutas nacionales. Hasta 20 km/h de más pasa de 5 a 2,5 UR si pagás dentro de
+          los 180 días. En
+          <NuxtLink
+            :to="localePath('/actualidad/multas-velocidad-rutas-cuanto-bajan')"
+            class="fines-link"
+          >
+            cuánto bajan las multas de velocidad en rutas
+          </NuxtLink>
+          están todos los precios en pesos y los que suben.
+        </p>
+      </VCard>
+    </section>
+
     <!-- Prescription -->
     <section class="cu-gap-below">
       <h2 class="cu-section-title mb-4">¿Prescriben?</h2>
