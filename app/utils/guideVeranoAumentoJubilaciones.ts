@@ -395,6 +395,16 @@ function recibo(): GuideSection {
   }
 }
 
+/** De quién es cada número de 2027 que muestra la guía mientras falta el definitivo. */
+function deDondeSaleEl2027(state: AumJub2027): string {
+  const estado = aumJubEstado(state)
+  if (estado === 'definitivo') return ''
+  const base = aumJubBaseProvisorio()
+  if (estado === 'pendiente' && base !== null)
+    return ` Para 2027 no hay porcentaje oficial: el ${pct(AUMJUB_ESTIMACION_BPS.pct)} es la estimación de la presidenta del BPS y el ${pct(base)} es el IMSN que publicó el INE, con la cuenta de los dos años anteriores.`
+  return ' Tampoco calculamos un número propio para 2027: el que aparece arriba es del BPS y está atribuido.'
+}
+
 function loQueNoPublica(state: AumJub2027): GuideSection {
   return {
     heading: 'Lo que esta guía no publica',
@@ -403,7 +413,7 @@ function loQueNoPublica(state: AumJub2027): GuideSection {
       {
         type: 'list',
         items: [
-          `**Qué publicamos:** el porcentaje del BPS, que coincide con el IMSN del INE.${aumJubEstado(state) === 'definitivo' ? '' : ' Tampoco calculamos un número propio para 2027: el que aparece arriba es del BPS y está atribuido.'}`,
+          `**Qué publicamos:** el porcentaje del BPS, que coincide con el IMSN del INE.${deDondeSaleEl2027(state)}`,
           '**Qué dijo el Directorio del BPS en 2022:** que los reajustes de pasividades «corresponden al Poder Ejecutivo» y que los aplican sus servicios técnicos.',
         ],
       },

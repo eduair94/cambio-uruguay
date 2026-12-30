@@ -474,7 +474,7 @@ export function aumJubFaq(state: AumJub2027 = AUMJUB_2027): readonly AumJubFaq[]
   const cuandoSeSabe =
     estado === 'definitivo'
       ? `Ya se sabe: ${pct(state.pct!)}${state.fecha ? `, anunciado el ${aumJubFecha(state.fecha)}` : ''}. Es el mismo calendario de los dos años anteriores, en los que el INE publicó el IMSN de diciembre el ${aumJubFecha(anio2025.inePublicoDiciembre)} y el ${aumJubFecha(anio2026.inePublicoDiciembre)}.`
-      : `En dos pasos. ${base !== null ? `El primero ya tiene dato: el INE publicó el ${aumJubFecha(ref.publicadoEl)} que el IMSN de enero a noviembre de 2026 subió ${pct(base)}, y con ese número se arma el provisorio que anuncia el BPS.` : 'Con el IMSN de noviembre se arma el provisorio.'} El de diciembre, que da el definitivo, sale el ${aumJubFecha(diciembre.fecha)} según el calendario del INE. En 2026 el BPS anunció el definitivo el mismo día que el INE publicó ese dato, el ${aumJubFecha(anio2026.inePublicoDiciembre)}.`
+      : `En dos pasos. ${base !== null ? `El primero ya tiene dato: el INE publicó el ${aumJubFecha(ref.publicadoEl)} que el IMSN de enero a noviembre de 2026 subió ${pct(base)}, y con ese número se arma el provisorio.${estado === 'pendiente' ? ' El BPS todavía no lo anunció.' : ''}` : 'Con el IMSN de noviembre se arma el provisorio.'} El de diciembre, que da el definitivo, sale el ${aumJubFecha(diciembre.fecha)} según el calendario del INE. En 2026 el BPS anunció el definitivo el mismo día que el INE publicó ese dato, el ${aumJubFecha(anio2026.inePublicoDiciembre)}.`
 
   return Object.freeze([
     { question: '¿Cuánto aumentan las jubilaciones en 2027?', answer: cuanto },

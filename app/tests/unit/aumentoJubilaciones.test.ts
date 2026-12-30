@@ -300,6 +300,12 @@ describe('la composición condicional: pendiente, provisorio, definitivo', () =>
     expect(texto).toContain('29 de enero de 2027')
     expect(texto).toContain('Le falta un mes: diciembre')
     expect(texto).not.toMatch(/octubre de 2026|Le faltan 1 /)
+    // La guía muestra el 5,51 %: no puede decir además que no calcula ningún número propio.
+    expect(texto).not.toContain('Tampoco calculamos un número propio')
+    expect(texto).toContain('el 5,51 % es el IMSN que publicó el INE')
+    // Cada respuesta se lee sola: la del calendario también dice que falta el anuncio.
+    const cuando = aumJubFaq(PENDIENTE).find(f => f.question.startsWith('¿Cuándo se sabe'))
+    expect(cuando?.answer).toContain('El BPS todavía no lo anunció')
     const fila2027 = pendiente.sections
       .flatMap(s => s.table?.rows ?? [])
       .find(row => row[0] === '2027')
