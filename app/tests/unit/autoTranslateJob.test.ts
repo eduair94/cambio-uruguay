@@ -265,7 +265,10 @@ describe('auto-translate job: segments by number', () => {
     const segments = segmentNumbers()
     segments.compact([['aa', 1], ['bb', 1], ['cc', 1]]) // prettier-ignore
     expect([...(await segments.marked(rows('fr|cc', 'fr|gone', 'fr|aa')))]).toEqual([1, 0, 1])
-    const accepted = await segments.marked(rows('fr|aa', 'fr|bb'), (row: { n: number }) => row.n > 0)
+    const accepted = await segments.marked(
+      rows('fr|aa', 'fr|bb'),
+      (row: { n: number }) => row.n > 0
+    )
     expect([...accepted]).toEqual([0, 1, 0])
   })
 
