@@ -196,6 +196,12 @@
             />
           </section>
 
+          <HolidayHomeSiteOffer
+            v-if="holidayOfferAudience"
+            :audience="holidayOfferAudience"
+            placement="guia"
+          />
+
           <!-- FAQ (also emitted as FAQPage schema) -->
           <section v-if="guide.faqs?.length" class="guide-faqs mb-2">
             <h2 id="preguntas-frecuentes" class="cu-section-title guide-anchor mb-3" tabindex="-1">
@@ -282,6 +288,7 @@ import { NO_MOST_READ, type GuideMostRead } from '~/utils/guideIndex'
 import { getGuide, guideCanonicalPath, isGuideConsolidated } from '~/utils/guides'
 import { guideInlineNext, guideNextSteps, guideSectionIds } from '~/utils/guideReading'
 import { guideReadingMessages } from '~/utils/guideReadingMessages'
+import { HOLIDAY_OFFER_GUIDES } from '~/utils/holidayHomeSiteOffer'
 import { glueFigures } from '~/utils/ogCardText'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
@@ -381,6 +388,8 @@ if (!guide.value) {
 // Enlaces de afiliado: sólo los que la guía declara Y tienen una URL configurada en runtimeConfig.
 // Con la config vacía (el default) la lista queda vacía y el bloque entero no se dibuja.
 const { canRender } = useAffiliates()
+/** Guides read by whoever rents out a home of their own (utils/holidayHomeSiteOffer.ts). */
+const holidayOfferAudience = computed(() => HOLIDAY_OFFER_GUIDES[slug.value])
 const affiliateIds = computed(() => (guide.value?.affiliateIds ?? []).filter(id => canRender(id)))
 
 // La canónica de una guía consolidada es la página raíz que se quedó con su intención, no ella

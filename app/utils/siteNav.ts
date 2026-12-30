@@ -2549,6 +2549,20 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'tier list garantias de alquiler',
         ],
       },
+      {
+        to: '/web-para-tu-casa-uruguay',
+        labelKey: 'nav.holidayHomeSite',
+        icon: 'mdi-home-heart',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'web para alquilar mi casa',
+          'pagina web casa de temporada',
+          'recorrido 3d casa',
+          'alquilar mi casa punta del este',
+          'alquilar sin comision',
+        ],
+      },
     ],
   },
   {
