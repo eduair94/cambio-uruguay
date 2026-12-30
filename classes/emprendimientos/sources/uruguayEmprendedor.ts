@@ -10,7 +10,7 @@
 import axios from "axios";
 import https from "https";
 import tls from "tls";
-import { BCU_CERT_CHAIN } from "../../bcurates/certs";
+import { CERTUM_GLOBAL_SERVICES_INTERMEDIATE } from "../../bcurates/certs";
 import { handleFromInstagramUrl, normalizeHandle } from "../handles";
 import { DEPARTAMENTOS } from "../taxonomy";
 import { ABITAB_DV_INTERMEDIATE } from "./certs";
@@ -107,7 +107,7 @@ export interface UeFetcher {
 let agent: https.Agent | null = null;
 /** El almacén de Node MÁS los dos intermedios que el servidor no manda (ver ./certs.ts). */
 export function ueAgent(): https.Agent {
-  if (!agent) agent = new https.Agent({ ca: [...tls.rootCertificates, BCU_CERT_CHAIN, ABITAB_DV_INTERMEDIATE], keepAlive: true });
+  if (!agent) agent = new https.Agent({ ca: [...tls.rootCertificates, CERTUM_GLOBAL_SERVICES_INTERMEDIATE, ABITAB_DV_INTERMEDIATE], keepAlive: true });
   return agent;
 }
 

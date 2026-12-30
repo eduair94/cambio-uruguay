@@ -3,12 +3,12 @@
 // SHA2" <- "Certum Trusted Network CA", y sólo se sirve la hoja. Node falla con
 // UNABLE_TO_VERIFY_LEAF_SIGNATURE (medido el 23/11/2026) y curl no, porque curl trae lo suyo.
 //
-// Es el mismo problema que bcu.gub.uy (classes/bcurates/certs.ts) con el intermedio hermano: el
+// Es el mismo problema que bcu.gub.uy (classes/bcurates/certs.ts), que hasta el 30/12/2026 usaba el intermedio hermano: el
 // de "Certum Global Services CA SHA2" se reusa de ahí. Este se bajó de la URL de CA Issuers del
 // propio certificado (http://repository.certum.pl/abitabdv.cer). Se SUMA al almacén de raíces de
 // Node, nunca lo reemplaza: la cadena tiene que terminar en una raíz de confianza igual.
 //
-// Vence el 2027-05-02, igual que el de BCU; `tests/emprendimientos/certs.test.ts` avisa antes.
+// Vence el 2027-05-02; `tests/emprendimientos/certs.test.ts` avisa antes.
 export const ABITAB_DV_INTERMEDIATE = `
 -----BEGIN CERTIFICATE-----
 MIIEujCCA6KgAwIBAgIQEB1CIlXh/kGGZmDEgBd2ETANBgkqhkiG9w0BAQsFADCB
