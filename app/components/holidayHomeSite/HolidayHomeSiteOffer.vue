@@ -21,8 +21,8 @@
       <div class="site-offer__copy">
         <h2 class="cu-block-title">¿Alquilás tu casa en temporada?</h2>
         <p>
-          Le hacemos su propia web, con un recorrido 3D para caminarla. US$ 250 en total, con el
-          dominio .uy del primer año.
+          Le hacemos su propia web, con un recorrido 3D para caminarla. US$&nbsp;250 en total, con
+          el dominio .uy del primer año.
         </p>
         <div class="cu-actions">
           <VBtn color="primary" :to="localePath(PATH)" :data-cta="`holiday-site-${placement}`">
@@ -116,6 +116,11 @@ function dismiss() {
 @media (max-width: 599.98px) {
   .site-offer__row {
     grid-template-columns: minmax(0, 1fr);
+    gap: 16px;
+  }
+  .site-offer__photo {
+    aspect-ratio: 5 / 2;
+    object-fit: cover;
   }
 }
 @media print {

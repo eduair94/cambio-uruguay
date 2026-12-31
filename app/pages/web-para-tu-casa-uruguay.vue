@@ -2,7 +2,7 @@
   <ContentPage :page="HOLIDAY_HOME_SITE_PAGE">
     <template #lead>
       Una página sólo de tu casa: fotos, precios, fechas y un recorrido 3D para caminarla. Sale
-      <strong>US$ 250 en total</strong>, con el dominio .uy del primer año.
+      <strong>US$&nbsp;250 en total</strong>, con el dominio .uy del primer año.
     </template>
 
     <PageSection
