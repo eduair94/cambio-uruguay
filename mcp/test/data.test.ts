@@ -45,12 +45,17 @@ describe("the request", () => {
     for (const [key, param] of [
       ["viviendas-alquiladas", "bedrooms=dos"],
       ["autos-vendidos", "yearMin=15"],
+      ["autos-vendidos", "model=Corolla"],
+      ["comparar-autos", "modelos=Corolla,volkswagen-gol"],
+      ["valor-propiedad", "area=5000"],
+      ["tasar-moto", "km=400000"],
       ["autos-vendidos", "priceMax=20.5"],
       ["descuentos-cerca", "cards=itau"],
       ["descuentos-cerca", "lat=34 sur"],
       ["region-historia", "from=01/12/2026"],
     ] as const)
       expect(() => datasetRequest(key, [param]), param).toThrow("no sirve");
+    expect(() => datasetRequest("autos-vendidos", ["brand=Volkswagen", "model=Gol Trend"])).toThrow("no es de la marca");
   });
 
   it("knows the kind of every parameter", () => {

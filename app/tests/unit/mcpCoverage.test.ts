@@ -217,7 +217,9 @@ describe('the data registry', () => {
           continue
         }
         const options = /^[\w-]+( \| [\w-]+)+$/.test(hint) ? hint.split(' | ') : null
-        const values = options ?? [SAMPLES[name] ?? '20000']
+        // Both ends of "número 1 a 9" are read: past them the site drops the number.
+        const ends = /^número (\d+) a (\d+)/.exec(hint)?.slice(1)
+        const values = options ?? ends ?? [SAMPLES[name] ?? '20000']
         const answers = new Set(values.map(value => ask(key, { [name]: value })))
         // The tool warns about a value that is not in the answer: never about one the site took.
         if (ECHO.has(key))

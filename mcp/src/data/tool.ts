@@ -34,6 +34,7 @@ export function datasetRequest(key: SiteDataKey, raw: readonly string[] = []): {
     if (read === undefined) throw new UserInputError(`"${value.slice(0, 40)}" no sirve para "${name}": va ${optionsText(known[name]!)}.`);
     given[name] = read;
   }
+  if (given.brand && given.model && !given.model.startsWith(`${given.brand}-`)) throw new UserInputError(`"${given.model}" no es de la marca "${given.brand}": model va ${known.model}.`);
   const missing = dataset.needs?.filter((name) => !given[name]);
   if (missing?.length) throw new UserInputError(`A "${key}" le falta ${missing.map((name) => `${name} (${known[name]})`).join(" y ")}. Parámetros: ${paramHelp(dataset)}.`);
   const page = (Object.entries(dataset.pageOf ?? {}).find(([value]) => Object.values(given).includes(value))?.[1] ?? dataset.page).replace(/\{(\w+)\}/g, (_, name: string) => encodeURIComponent(given[name]!));

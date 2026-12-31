@@ -11,10 +11,15 @@ type Reader = (value: string) => string | undefined;
 
 /** "$ 20.000", "80 mil", "60 m2", "120000 km" → its digits. */
 const AMOUNT = /^(?:u\$s|us\$|usd|uyu|\$u?)?\s*(\d{1,3}(?:[.,]\d{3})+|\d+)\s*(mil|k)?\s*(?:usd|uyu|dolares|pesos|m2|m²|metros?|mts?|m|kms?|kilometros|cc|anos?|dormitorios?|banos?|personas?)?$/;
-const amount: Reader = (value) => {
-  const [, digits, thousands] = AMOUNT.exec(fold(value).trim()) ?? [];
-  return digits && String(Number(digits.replace(/[.,]/g, "")) * (thousands ? 1000 : 1));
-};
+const amount =
+  (min = 0, max = Infinity): Reader =>
+  (value) => {
+    const [, digits, thousands] = AMOUNT.exec(fold(value).trim()) ?? [];
+    const number = digits ? Number(digits.replace(/[.,]/g, "")) * (thousands ? 1000 : 1) : NaN;
+    return number >= min && number <= max ? String(number) : undefined;
+  };
+/** "número 1 a 9: …" → [1, 9]. */
+const rangeOf = (hint: string): number[] => /^número (\d+) a (\d+)/.exec(hint)?.slice(1).map(Number) ?? [];
 const oneOf =
   (options: readonly string[]): Reader =>
   (value) =>
@@ -31,18 +36,21 @@ const matching =
   (value) =>
     shape.test(value) ? value : undefined;
 const slug: Reader = (value) => slugify(value) || undefined;
+/** A model of car goes with its brand: "corolla" alone finds nothing. */
+const model: Reader = (value) => matching(/-/)(slugify(value));
 const flag: Reader = (value) => (/^(1|si|true)$/.test(fold(value)) ? "1" : undefined);
 const currency: Reader = (value) => matching(/^[A-Z]{3}$/)(value.toUpperCase());
 
 /** The kinds, by how the hint starts. The first that fits is used. */
-const KINDS: readonly (readonly [RegExp, (rest: string) => Reader])[] = [
+const KINDS: readonly (readonly [RegExp, (rest: string, hint: string) => Reader])[] = [
   [/^(?=[\w-]+( \| [\w-]+)+$)/, (rest) => oneOf(rest.split(" | "))],
   [/^nombre del departamento$/, () => oneOf(DEPARTMENTS)],
   [/^departamento con guiones/, () => (value) => slug(oneOf(DEPARTMENTS)(value) ?? "")],
+  [/^con guiones y con la marca/, () => model],
+  [/^varios con guiones y con la marca/, () => each(model)],
   [/^con guiones/, () => slug],
-  [/^varios con guiones/, () => each(slug)],
   [/^(?:varios|hasta tres) de: /, (rest) => each(oneOf(rest.split(", ")))],
-  [/^número/, () => amount],
+  [/^número/, (_, hint) => amount(...rangeOf(hint))],
   [/^año/, () => matching(/^(19|20)\d{2}$/)],
   [/^coordenada/, () => matching(/^-?\d{1,3}(\.\d+)?$/)],
   [/^1( si|$)/, () => flag],
@@ -55,7 +63,7 @@ export const AS_IT_COMES = /^texto|(como l[oa] da |del (enlace|aviso))/;
 
 /** The value as the route wants it. Undefined when it does not fit what the hint asks for. */
 export function paramValue(value: string, hint: string): string | undefined {
-  for (const [start, reader] of KINDS) if (start.test(hint)) return reader(hint.replace(start, ""))(value);
+  for (const [start, reader] of KINDS) if (start.test(hint)) return reader(hint.replace(start, ""), hint)(value);
   return value;
 }
 export const hasKind = (hint: string): boolean => KINDS.some(([start]) => start.test(hint));
