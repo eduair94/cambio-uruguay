@@ -210,6 +210,14 @@ export const askingGapLabel = ({ gapPct, asked }: PropertyEstimateWeeks): string
 export const weeksLabel = (weeks: number | null): string =>
   weeks === null ? 'Más de 26' : formatNumber(Math.max(1, Math.round(weeks)), 0)
 
+/** Nobody chooses to publish on these the way they choose a portal: they are videos of agencies. */
+const SOCIAL_SOURCES: ReadonlySet<string> = new Set(['tiktok', 'instagram', 'facebookreels'])
+/** The portals the table shows: three fit beside the price at 1280 px. */
+export const weeksPortals = (
+  time: PropertyEstimateFigure['time']
+): PropertyEstimateFigure['time'] =>
+  time.filter(({ source }) => !SOCIAL_SOURCES.has(source)).slice(0, 3)
+
 /** One row per price and one column per portal. */
 export function weeksTable(time: PropertyEstimateFigure['time']) {
   const steps = time[0]?.at ?? []
