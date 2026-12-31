@@ -181,6 +181,7 @@ export const AI_ACCOUNT = Object.freeze({
   ],
   examples: [
     '¿Cómo vienen de precio las propiedades que sigo?',
+    '¿Bajó alguno de los alquileres que guardé?',
     'Avisame cuando aparezca un 2 dormitorios en Pocitos hasta $ 35.000.',
     'Avisame cuando pueda comprar el dólar a 39 pesos.',
     '¿Qué descuentos tengo hoy con mis tarjetas?',
@@ -188,6 +189,7 @@ export const AI_ACCOUNT = Object.freeze({
   tools: [
     { name: 'my_account', what: 'tus favoritos, tarjetas, lista y carrito' },
     { name: 'my_followed_properties', what: 'lo que seguís, contra lo que piden las parecidas' },
+    { name: 'my_saved_listings', what: 'los avisos que guardaste, con el precio de hoy' },
     { name: 'my_alerts', what: 'todos tus avisos' },
     { name: 'follow_property', what: 'seguir una propiedad por su enlace' },
     { name: 'unfollow_property', what: 'dejar de seguirla' },

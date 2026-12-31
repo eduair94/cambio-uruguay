@@ -338,7 +338,7 @@ export async function myAccount(account: AccountApi): Promise<ToolOutput> {
     `Carrito de importación: ${none(data.importCart, data.importCart.map((i) => `${i.quantity} × ${i.name} a US$ ${fmt(i.priceUsd, 2)}`).join("; "))}`,
     ...(data.competitorMonitor ? [`Monitor de competencia: ${data.competitorMonitor.ownHouse} contra ${data.competitorMonitor.competitors.join(", ")} (${stateText(data.competitorMonitor.active)})`] : []),
     ...(missing.length ? [`No se pudo leer: ${missing.join(", ")}. No quiere decir que esté vacío.`] : []),
-    "Propiedades que sigue: my_followed_properties. Avisos: my_alerts.",
+    "Propiedades que sigue: my_followed_properties. Avisos guardados con el corazón: my_saved_listings. Avisos de precio y de búsquedas: my_alerts.",
     ACCOUNT_LINK,
   ].join("\n");
   return { text, data };

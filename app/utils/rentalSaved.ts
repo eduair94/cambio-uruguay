@@ -1,3 +1,4 @@
+import { announceSavedList } from './accountListEvent'
 import {
   normalizeRentalQuery,
   rentalQueryToParams,
@@ -12,7 +13,8 @@ import {
   type RentalTerm,
 } from './rentals'
 
-// Device-local snapshots: these do not claim a listing is still available or create alerts.
+// Snapshots kept in the browser and, for a signed-in reader, in the account (accountLists.ts): these do
+// not claim a listing is still available or create alerts.
 export const RENTAL_SAVED_STORAGE_ID = 'cu_rentals_saved_v1'
 export const RENTAL_SAVED_SEARCH_LIMIT = 12
 export const RENTAL_SAVED_FAVORITE_LIMIT = 60
@@ -158,7 +160,7 @@ function parseOffer(input: unknown): RentalSavedOffer | null {
   }
 }
 
-function parseFavorite(input: unknown): RentalSavedFavorite | null {
+export function parseRentalFavorite(input: unknown): RentalSavedFavorite | null {
   if (!record(input)) return null
   const key = text(input.key, 200)
   const title = text(input.title, 240)
@@ -222,7 +224,7 @@ function normalizeState(input: unknown): RentalSavedState {
   }
   if (Array.isArray(input.favorites)) {
     for (const raw of input.favorites.slice(0, RENTAL_SAVED_FAVORITE_LIMIT * 2)) {
-      const favorite = parseFavorite(raw)
+      const favorite = parseRentalFavorite(raw)
       if (!favorite || favoriteKeys.has(favorite.key)) continue
       favoriteKeys.add(favorite.key)
       state.favorites.push(favorite)
@@ -274,13 +276,20 @@ export function readRentalSaved(storage = browserStorage()): RentalSavedState {
   }
 }
 
+/** What the browser stores for this state, or null when it is too much. */
+export function serializeRentalSaved(state: RentalSavedState): string | null {
+  const raw = JSON.stringify(normalizeState(state))
+  return raw.length > MAX_STORED_LENGTH ? null : raw
+}
+
 /** False lets the UI explain that changes cannot be persisted in this browser. */
 export function writeRentalSaved(state: RentalSavedState, storage = browserStorage()): boolean {
   if (!storage) return false
   try {
-    const raw = JSON.stringify(normalizeState(state))
-    if (raw.length > MAX_STORED_LENGTH) return false
+    const raw = serializeRentalSaved(state)
+    if (raw === null) return false
     storage.setItem(RENTAL_SAVED_STORAGE_ID, raw)
+    announceSavedList(RENTAL_SAVED_STORAGE_ID)
     return true
   } catch {
     return false
@@ -317,7 +326,7 @@ export function createRentalFavorite(
   usdUyu: number,
   now = new Date().toISOString()
 ): RentalSavedFavorite | null {
-  return parseFavorite({
+  return parseRentalFavorite({
     ...property,
     image: property.offers.find(offer => rentalSavedSafeUrl(offer.image))?.image ?? null,
     usdUyu,

@@ -150,6 +150,7 @@ export const OAUTH_ROUTES: readonly (readonly [method: string, path: string, sco
     ['POST', '/api/me/favorites', 'account:write'],
     ['DELETE', '/api/me/favorites/:id', 'account:write'],
     ['GET', '/api/me/saved', 'account:read'],
+    ['GET', '/api/me/lists', 'account:read'],
     ['GET', '/api/me/watchlist', 'account:read'],
     ['GET', '/api/me/bankos-cards', 'account:read'],
     ['PUT', '/api/me/bankos-cards', 'account:write'],

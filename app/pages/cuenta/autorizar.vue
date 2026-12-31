@@ -45,6 +45,7 @@
         <BulletList>
           <li>Las propiedades e inmobiliarias que seguís en el panel</li>
           <li>Tus avisos de precio y tus búsquedas guardadas</li>
+          <li>Los avisos que guardaste: alquileres, ventas, autos y los demás</li>
           <li>Tus favoritos, tus tarjetas y tu carrito de importación</li>
           <li>Tus resultados guardados y tu lista de casas de cambio, con tu zona</li>
           <li>Tu monitor de competencia, si tenés uno: tu casa de cambio y las que comparás</li>

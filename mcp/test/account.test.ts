@@ -6,6 +6,7 @@ import type { AddressInfo } from "node:net";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { httpAccountApi, tokenChecker, type AccountApi } from "../src/account/api";
 import { accountDoor, METADATA_PATH } from "../src/account/http";
+import { mySavedListings } from "../src/account/saved";
 import * as tools from "../src/account/tools";
 import type { CambioApi } from "../src/api";
 import { ACCOUNT_READ_TOOLS, ACCOUNT_TOOLS } from "../src/register/account";
@@ -340,5 +341,45 @@ describe("the rest of the account", () => {
     expect(calls).toMatchObject([{ body: { type: "casa", key: "cambio_18" } }, { query: { type: "casa" } }]);
     for (const key of ["../profile", "USD/UYU"])
       await expect(tools.setFavorite(account, { type: "casa", key, favorite: false })).rejects.toThrow();
+  });
+});
+
+describe("my_saved_listings", () => {
+  const at = Date.parse("2026-12-20T12:00:00Z");
+  const lists = {
+    alquileres: [
+      { key: "a", at, item: { title: "Apto en Pocitos", neighborhood: "Pocitos", department: "Montevideo", price: 34000, currency: "UYU" }, link: "https://cambio-uruguay.com/alquileres/a" },
+      { key: "b", at, item: { title: "Casa", price: 50000, currency: "UYU" }, link: "https://cambio-uruguay.com/alquileres/b" },
+      { key: "gone", at },
+    ],
+    ventas: [{ key: "infocasas-1", at: 1, item: "infocasas-1", link: "https://cambio-uruguay.com/venta-viviendas-uruguay/infocasas-1" }],
+    autos: Array.from({ length: 12 }, (_, i) => ({ key: `ml-${i}`, at, item: { title: `Auto ${i}`, price: "US$ 9.000", meta: "2019" }, link: null })),
+    motos: [{ key: "x", at }],
+  };
+  const today = {
+    "/api/rentals/guardadas": { items: [{ key: "a", offers: [{ price: 32000, currency: "UYU" }] }] },
+    "/api/property-sales/tarjetas": { items: [{ key: "infocasas-1", title: "Apto en el Centro", neighborhood: "Centro", department: "Montevideo", price: { amount: 89000, currency: "USD" } }] },
+  };
+
+  it("gives each list with the price of that day and today's", async () => {
+    const out = await mySavedListings(fakeAccount({ "GET /api/me/lists": { lists } }).account, fakeSite(today).site);
+    expect(out.text).toMatch(/Apto en Pocitos · Pocitos, Montevideo · al guardarla \$ 34\.000 · hoy \$ 32\.000 · guardada el 2026-12-20/);
+    expect(out.text).toMatch(/Casa .*hoy ya no aparece en el sitio/);
+    expect(out.text).toMatch(/Apto en el Centro · Centro, Montevideo · hoy US\$ 89\.000 · https/);
+    expect(out.text).toContain('y 2 más: pedí list="autos"');
+    expect(out.text).not.toMatch(/gone|Motos/);
+  });
+
+  it("gives one list whole, and names the others for one that is empty", async () => {
+    const { account } = fakeAccount({ "GET /api/me/lists": { lists } });
+    const { site } = fakeSite(today);
+    expect((await mySavedListings(account, site, { list: "autos" })).data).toMatchObject({ lists: [{ list: "autos", total: 12, items: { length: 12 } }] });
+    await expect(mySavedListings(account, site, { list: "motos" })).rejects.toThrow(/alquileres, ventas, autos/);
+  });
+
+  it("says when today's price could not be read, instead of that the advert is gone", async () => {
+    const out = await mySavedListings(fakeAccount({ "GET /api/me/lists": { lists } }).account, fakeSite({}).site, { list: "alquileres" });
+    expect(out.text).toContain("No se pudo leer el precio de hoy");
+    expect(out.text).not.toContain("ya no aparece");
   });
 });

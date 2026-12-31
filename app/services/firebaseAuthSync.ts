@@ -1,5 +1,5 @@
 // What a Firebase auth-state change does to the rest of the app: push-device consent, the
-// account profile and the account copies of favorites, cart, watchlist and Bankos cards.
+// account profile and the account copies of favorites, cart, watchlist, Bankos cards and saved adverts.
 //
 // Loaded together with the Firebase SDK (plugins/firebase.client.ts), never on page load: the
 // stores it hydrates pull in catalogues (the watchlist board alone brings utils/debitCards.ts),
@@ -27,8 +27,12 @@ export function createAuthStateSync(nuxtApp: NuxtApp): (fbUser: any | null) => P
     const bankosCards = useBankosCardsStore()
     const bankosFavorites = useBankosFavoritesStore()
 
+    let savedLists: { stop: () => void } | null = null
+
     return async (fbUser: any | null) => {
       store.setUser(fbUser)
+      savedLists?.stop()
+      savedLists = null
       // The conversations with the assistant live in the account: they leave this browser with it,
       // from whichever page the session ended.
       void openChatStore()
@@ -54,6 +58,9 @@ export function createAuthStateSync(nuxtApp: NuxtApp): (fbUser: any | null) => P
         await watchlist.hydrateFromAccount(authFetch)
         await bankosCards.hydrateFromAccount(authFetch)
         await bankosFavorites.hydrateFromAccount(authFetch)
+        const { startAccountListSync } = await import('~/services/accountListSync')
+        // The session can change while the rest of the account loads.
+        if (store.user?.uid === fbUser.uid) savedLists = startAccountListSync(fbUser.uid, authFetch)
       } else {
         resetFavoritesState()
         cart.onLogout()

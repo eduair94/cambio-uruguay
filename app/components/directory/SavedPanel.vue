@@ -1,7 +1,8 @@
 <!--
   Los avisos que esta persona guardó desde la vista rápida de un catálogo (docs/app/MODO_REPASO.md):
-  para volver a uno o, si el catálogo tiene comparador, verlos lado a lado. Se guardan sólo en este
-  navegador (utils/listingMarks.ts) y guardar no le avisa a nadie. Con más guardados que los que
+  para volver a uno o, si el catálogo tiene comparador, verlos lado a lado. Se guardan en este
+  navegador y, con cuenta, también en ella (docs/app/LISTAS_EN_LA_CUENTA.md); guardar no le avisa a
+  nadie. Con más guardados que los que
   entran en la comparación, se eligen cuáles.
 
   Un guardado de Facebook que ya no está a la venta lleva su etiqueta y va al final de la lista

@@ -136,6 +136,12 @@
                 zona redondeada a un kilómetro, nunca tu posición exacta.
               </li>
               <li>
+                <strong>Avisos que guardás (opcional):</strong> los alquileres, las ventas, los
+                autos y los demás avisos que marcás, y «Mi lista» para equipar la casa, quedan en tu
+                navegador. Si entraste con tu cuenta, los guardamos también en ella para que los
+                veas en tus otros dispositivos. Los avisos que ocultás quedan sólo en tu navegador.
+              </li>
+              <li>
                 <strong>Búsquedas en el sitio:</strong> lo que escribís en el buscador se envía a
                 Google Analytics y a Google Ads, para saber qué se busca y qué no encuentra nada, y
                 la página de resultados lleva la búsqueda en su dirección. No escribas ahí datos

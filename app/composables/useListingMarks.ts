@@ -1,3 +1,4 @@
+import { announceSavedList } from '~/utils/accountListEvent'
 import {
   type ListingMark,
   type ListingMarkLimits,
@@ -9,7 +10,7 @@ import {
 /**
  * Una lista de avisos marcados en este navegador (`utils/listingMarks.ts`): los ocultos de un
  * directorio o los guardados de autos. Como las búsquedas recientes, arranca vacía y se lee al
- * montar, así el HTML del servidor y el de la hidratación son el mismo; sin almacenamiento
+ * montar (con cuenta, los guardados también viven en ella: services/accountListSync.ts), así el HTML del servidor y el de la hidratación son el mismo; sin almacenamiento
  * (modo privado, cuota) la lista vive hasta cerrar la pestaña y nunca es un error.
  *
  * Dos instancias con la misma clave en la misma página (la lista y la vista rápida) comparten el
@@ -36,6 +37,7 @@ export function useListingMarks(storageKey: string, limits: ListingMarkLimits) {
     try {
       if (list.value.length) window.localStorage.setItem(storageKey, JSON.stringify(list.value))
       else window.localStorage.removeItem(storageKey)
+      announceSavedList(storageKey)
     } catch {
       // Sin almacenamiento la lista vive hasta que se cierra la pestaña.
     }

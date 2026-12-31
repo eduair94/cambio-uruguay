@@ -78,6 +78,7 @@ choose whether it may also make changes. End the access at any time in your acco
 |---|---|
 | `my_account` | Favourites, discount cards, exchange list, saved results, import cart, competitor monitor. |
 | `my_followed_properties` | Every home you follow against what similar ones ask, how long it has been listed, last price change. |
+| `my_saved_listings` | The adverts you saved in any of your devices, with the price of that day and, for homes, today's. |
 | `my_alerts` | Rate alerts, saved searches and followed adverts, with their ids. |
 | `follow_property` / `unfollow_property` | Follow an advert by its link; stop following it or an agency. |
 | `create_rate_alert` / `create_search_alert` | Get told when a currency reaches your price, or when something new matches a search. |

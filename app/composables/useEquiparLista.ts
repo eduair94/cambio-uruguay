@@ -1,3 +1,4 @@
+import { announceSavedList } from '~/utils/accountListEvent'
 import {
   EQUIPAR_LISTA_MAX,
   equiparListaValida,
@@ -8,8 +9,8 @@ const STORAGE_KEY = 'cu_equipar_lista'
 
 /**
  * The reader's list for /equipar-casa-uruguay: snapshots of the listings they picked, in the
- * browser only (same shape as usePropertySaleFavorites). Nothing here reaches a server: the list
- * is theirs, and "mi lista" is `noindex` for the same reason.
+ * browser and, when they are signed in, in their account (services/accountListSync.ts). The list is
+ * theirs: "mi lista" is `noindex`.
  *
  * `ready` flips after the first mount reads storage, so SSR renders the empty state and the client
  * fills it in without a hydration mismatch. Every storage access sits in a try/catch: private
@@ -21,8 +22,7 @@ export function useEquiparLista() {
   const limited = ref(false)
   const storageFailed = ref(false)
 
-  onMounted(() => {
-    if (ready.value) return
+  function read() {
     try {
       const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
       if (Array.isArray(stored)) {
@@ -36,13 +36,23 @@ export function useEquiparLista() {
       /* Private browsing and malformed local data must not block the directory. */
     }
     ready.value = true
+  }
+  // Another tab, or another device of the same account, changed the list.
+  const onStorage = (event: StorageEvent) => {
+    if (event.key === STORAGE_KEY || event.key === null) read()
+  }
+  onMounted(() => {
+    if (!ready.value) read()
+    window.addEventListener('storage', onStorage)
   })
+  onBeforeUnmount(() => window.removeEventListener('storage', onStorage))
 
   function persist(next: EquiparListaLine[]) {
     lines.value = next
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(next))
       storageFailed.value = false
+      announceSavedList(STORAGE_KEY)
     } catch {
       storageFailed.value = true
     }
