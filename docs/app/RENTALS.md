@@ -497,6 +497,11 @@ el box vuelven al muro (medido; el TLS no es el de Chrome). Por eso la lectura n
   por `ssh -R 127.0.0.1:9333`. La IP doméstica es la que ML deja pasar.
 - El puerto del túnel es el de `mlBrowser.ts` por defecto; `RENTALS_ML_CDP=off` vuelve al fetch. Sin el
   túnel, la corrida falla con "muro de captcha sin pasar" y no escribe: no hay guardado a medias.
+- El muro se detecta **por la página** (`abuse-captcha-container`, `captchaSiteKey`), no por la barra
+  de direcciones: el 31/12 el 302 a veces no llegaba a la URL y la corrida tomaba el muro por ficha.
+- Con la IP castigada el paso blando (`/gz/account-verification`) pide **ingresar a la cuenta** y no
+  hay nada que cliquear: el perfil del Chrome tiene que quedar con una sesión de Mercado Libre
+  iniciada (una vez, a mano). Con imágenes de reCAPTCHA, `RENTALS_ML_CAPTCHA_KEY` (2captcha).
 
 **Gastos comunes que dice la descripción** (`classes/rentals/textFacts.ts`, `RENTALS_GC_FROM_TEXT=1`).
 Entre el 21 % y el 40 % de los avisos de InfoCasas y El País sin gastos comunes del portal los dicen
