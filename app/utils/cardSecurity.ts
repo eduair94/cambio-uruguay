@@ -754,7 +754,7 @@ export const ISSUERS: readonly Issuer[] = Object.freeze([
     report: whileOperating(
       'midinero',
       'Bloqueo desde la app o por el Centro de Atención al Cliente',
-      'Por el Centro de Atención al Cliente; el bloqueo desde la app hoy no funciona'
+      'Por el Centro de Atención al Cliente. Bloquear desde la app hoy no figura entre lo disponible'
     ),
     reportSource: MIDINERO_FUNC,
     controls: {
