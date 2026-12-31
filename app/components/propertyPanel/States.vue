@@ -22,9 +22,9 @@
         >Para revisar primero: piden 15 % más que las parecidas, o más, y llevan más de una vez y
         media lo de su zona.</span
       >
-      <span v-if="summary.unlike" class="ms-1"
-        >Muy distintas de las parecidas, sin contar: {{ formatNumber(summary.unlike, 0) }}.</span
-      >
+      <span v-if="summary.unlike">
+        Muy distintas de las parecidas, sin contar: {{ formatNumber(summary.unlike, 0) }}.
+      </span>
     </p>
   </div>
 </template>
