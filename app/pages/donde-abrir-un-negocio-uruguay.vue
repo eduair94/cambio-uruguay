@@ -296,7 +296,8 @@ const chosen = computed(() => ({
 }))
 const rubro = computed(() => negocioRubro(query.value.rubro))
 const zone = computed(() => (rubro.value ? null : (zones.value.get(query.value.zona) ?? null)))
-const total = computed(() => view.value.rubros.reduce((sum, one) => sum + one.count, 0))
+/** Por zona y no por rubro: una pizzería que también es bar está en los dos. */
+const total = computed(() => view.value.zones.reduce((sum, zone) => sum + zone.commerce, 0))
 const nameOf = (cell: { zone: string }) => zones.value.get(cell.zone)?.name ?? ''
 
 /** La portada: cada rubro con su dibujo, primero los que faltan en más zonas. */

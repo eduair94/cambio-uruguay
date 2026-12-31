@@ -807,6 +807,8 @@ export const CONTENIDO_PATHS = new Set([
   "/donde-abrir-un-negocio-uruguay",
   // 2026-12-30: página nueva, clasificada en el mismo commit que la publica.
   "/web-para-tu-casa-uruguay",
+  // 2026-12-30: página nueva, clasificada en el mismo commit que la publica.
+  "/emprendimiento-de-ropa-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

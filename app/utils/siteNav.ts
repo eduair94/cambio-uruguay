@@ -1702,6 +1702,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'local para negocio',
         ],
       },
+      {
+        to: '/emprendimiento-de-ropa-uruguay',
+        labelKey: 'nav.clothingStart',
+        icon: 'mdi-hanger',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'emprendimiento de ropa',
+          'vender ropa',
+          'ropa por mayor',
+          'mayoristas de ropa',
+          'ropa argentina para revender',
+          'revender ropa',
+          'consignación de ropa',
+        ],
+      },
     ],
   },
   {

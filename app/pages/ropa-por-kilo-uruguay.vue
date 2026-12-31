@@ -362,6 +362,12 @@
           <ProseText class="text-body-2 mb-0" :text="item.body" />
         </VListItem>
       </VList>
+      <p class="mt-4 mb-0">
+        ¿Preferís ropa nueva y pocas prendas? Mirá
+        <NuxtLink :to="localePath('/emprendimiento-de-ropa-uruguay')"
+          >los mayoristas que venden desde 4 o 6</NuxtLink
+        >.
+      </p>
 
       <h3 class="text-subtitle-1 font-weight-bold mt-6 mb-3">Lotes con precio publicado</h3>
       <VTable density="comfortable" class="ropa-table cu-mobile-cards">

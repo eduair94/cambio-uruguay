@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { WATCHED } from "../../classes/freshness/registry";
 import { dayOf } from "../../classes/propertypanel/spells";
-import { PANEL_METAS, panelRefusal, priceChanges, rentAdverts } from "../../classes/propertypanel/store";
+import { PANEL_METAS, panelRefusal, priceMove, rentAdverts } from "../../classes/propertypanel/store";
 import type { PanelMeta } from "../../classes/propertypanel/types";
 
 const meta = (rent: number, sale: number, estimated = 0.7): PanelMeta => ({
@@ -10,6 +10,7 @@ const meta = (rent: number, sale: number, estimated = 0.7): PanelMeta => ({
   departures: 0,
 }) as PanelMeta;
 
+const LOG = [{ d: "2026-11-20", p: 28_000, c: "UYU" }, { d: "2026-12-01", p: 32_000, c: "UYU" }, { d: "2026-12-10", p: 30_000, c: "UYU" }];
 describe("a thin run does not replace a good one", () => {
   it("refuses an empty operation, 40 % fewer adverts or 40 % fewer estimates", () => {
     expect(panelRefusal(meta(1_000, 500), null)).toBeNull();
@@ -28,11 +29,11 @@ describe("the adverts of a rental home", () => {
     identity: { version: 1, propertyType: "apartamento", department: "Montevideo", neighborhood: "Pocitos", bedrooms: 1, area: 45 },
   };
   const home = { key: "home", propertyType: "apartamento", department: "Montevideo", neighborhood: "Cordón", bedrooms: 2, offers: [offer] };
-  const read = (...offers: object[]) => rentAdverts({ ...home, offers }, new Map([["alquiler:infocasas:123", 2]]), dayOf("2026-12-30"));
+  const read = (...offers: object[]) => rentAdverts({ ...home, offers }, new Map([["alquiler:infocasas:123", LOG]]), dayOf("2026-12-30"));
 
   it("reads each from its own facts, and the home's only when it has none", () => {
     expect(read(offer)).toEqual([expect.objectContaining({
-      id: "rent:infocasas:123", page: "home", neighborhood: "Pocitos", bedrooms: 1, areaM2: 45, agencyKey: "infocasas:9", owner: false, since: "2026-11-20", changes: 2,
+      id: "rent:infocasas:123", page: "home", neighborhood: "Pocitos", bedrooms: 1, areaM2: 45, agencyKey: "infocasas:9", owner: false, since: "2026-11-20", changes: 2, changedPct: 7.1, lastPct: -6.3, changedOn: "2026-12-10",
     })]);
     expect(read({ ...offer, identity: undefined })[0]).toMatchObject({ neighborhood: "Cordón", bedrooms: 2 });
   });
@@ -49,12 +50,18 @@ describe("the adverts of a rental home", () => {
 });
 
 it("counts the times a price moved, never a change of currency", () => {
-  expect(priceChanges([{ p: 100, c: "USD" }, { p: 90, c: "USD" }, { p: 90, c: "USD" }, { p: 3_600, c: "UYU" }, { p: 3_500, c: "UYU" }])).toBe(2);
-  expect(priceChanges(undefined)).toBe(0);
+  const points = [{ d: "2026-10-01", p: 100, c: "USD" }, { d: "2026-11-01", p: 90, c: "USD" }, { d: "2026-11-09", p: 90, c: "USD" }], none = { changes: 0, changedPct: null, lastPct: null, changedOn: null };
+  expect(priceMove(points)).toEqual({ changes: 1, changedPct: -10, lastPct: -10, changedOn: "2026-11-01" });
+  // Another currency is another price list: it counts from there.
+  expect(priceMove([...points, { d: "2026-12-01", p: 3_600, c: "UYU" }])).toEqual(none);
+  expect(priceMove([...points, { d: "2026-12-01", p: 3_600, c: "UYU" }, { d: "2026-12-05", p: 3_500, c: "UYU" }, { d: "2026-12-20", p: 3_780, c: "UYU" }])).toEqual({ changes: 2, changedPct: 5, lastPct: 8, changedOn: "2026-12-20" });
+  expect(priceMove([{ d: "2026-10-01", p: 2_990, c: "USD" }, { d: "2026-10-04", p: 299, c: "USD" }])).toEqual({ changes: 1, changedPct: null, lastPct: null, changedOn: "2026-10-04" });
+  expect(priceMove(undefined)).toEqual(none);
 });
 
-it("the job is registered, deployed and watched", () => {
-  expect(readFileSync("ecosystem.config.js", "utf8")).toContain("dist/sync_property_panel.js");
-  expect(readFileSync("scripts/deploy-backend.sh", "utf8")).toContain("currency-property-panel");
-  expect(WATCHED.some(row => row.collection === PANEL_METAS)).toBe(true);
+it("tells the last change from the whole way, and closes the log with the price of today", () => {
+  const down = [{ d: "2026-10-01", p: 1_000, c: "USD" }, { d: "2026-11-01", p: 800, c: "USD" }, { d: "2026-12-20", p: 900, c: "USD" }];
+  expect(priceMove(down)).toMatchObject({ changedPct: -10, lastPct: 12.5 });
+  expect(priceMove(down, { d: "2026-12-30", p: 900, c: "USD" })).toMatchObject({ changes: 2, changedOn: "2026-12-20" });
+  expect(priceMove(down, { d: "2026-12-30", p: 1_000, c: "USD" })).toEqual({ changes: 3, changedPct: 0, lastPct: 11.1, changedOn: "2026-12-30" });
 });

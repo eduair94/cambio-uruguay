@@ -749,6 +749,8 @@ export interface NegociosHub {
     /** En cuántos departamentos hay alguno. */
     departments: number
   }[]
+  /** Entre todos. Una pizzería que también es bar está en dos listas y es una sola. */
+  total: number
   unavailable: boolean
 }
 export function negociosHub(
@@ -765,6 +767,7 @@ export function negociosHub(
         departments: new Set(snapshot?.entries.map(entry => entry.department)).size,
       }
     }),
+    total: new Set(snapshots.flatMap(one => one?.entries.map(({ placeId }) => placeId) ?? [])).size,
     unavailable: !snapshots.some(Boolean),
   }
 }
