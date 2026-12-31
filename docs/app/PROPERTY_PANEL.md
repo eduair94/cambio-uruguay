@@ -150,7 +150,8 @@ apartamento con `rows.ts` (sin base de datos) y la guarda con `store.ts`. Colecc
   corre unos once días atrás, porque un aviso se da por ido a los diez de no verlo. `leftDays` dice cuántos días
   cubre: el registro empezó el 1/12/2026, así que llega a 30 el 10/1/2027. En venta es `null`.
 - `changedPct` compara el precio de hoy con el primero que leímos en la misma moneda; `lastPct`, con el anterior.
-  Bajó o subió se dice con `lastPct`. Un primer cambio posterior al registro del día (13:03 UTC) aparece al día siguiente. Un precio partido en tres o triplicado era un error de tipeo: cuenta como
+  Bajó o subió se dice con `lastPct`. Un primer cambio posterior al registro del día (13:03 UTC) aparece al día
+  siguiente. Un precio partido en tres o triplicado era un error de tipeo: cuenta como
   cambio y no da porcentaje.
 - `zoneAgeDays` es cuánto lleva publicada la mitad de lo que hoy se ofrece en la zona, y `late` marca a la otra
   mitad. No es lo que tarda en alquilarse: eso es `time`.
@@ -170,3 +171,28 @@ Medido el 30/12/2026 con `--dry-run` contra producción, 54 s en total (36 s de 
 | Con inmobiliaria | 26.121 | 21.920 |
 | Error mediano, sin ver lo de su inmobiliaria | 12,3 % | 15,0 % |
 | El rango contiene lo que se pide | 82,9 % | 79,3 % |
+
+## La página
+
+`/panel-inmobiliario` (noindex, sin anuncios) y `/panel-inmobiliario/informe/<id>`. Sin sesión muestra un ejemplo
+real de Pocitos, sin nombrar inmobiliarias. Una sesión de invitado no tiene panel: se perdería con el navegador.
+
+| Plan | Propiedades sueltas | Inmobiliarias | Cartera de una inmobiliaria |
+|---|---|---|---|
+| Gratis | 10 | 1 | las 10 más lejos de lo estimado, con los totales de todas |
+| Completo | 100 | 5 | entera, competencia por zona y descarga |
+| Empresa | 1.000 | 30 | entera, competencia por zona y descarga |
+
+- **Lo que alguien sigue** está en `propertypanels`: un documento por cuenta con avisos (por `id` de fila),
+  inmobiliarias (por su nombre en un portal, más operación, departamento y barrio) y estimaciones guardadas. Una
+  inmobiliaria se guarda con el PRIMER nombre de su documento, así no se sigue dos veces por dos portales.
+- **El tope se controla en la misma escritura** (`$expr` sobre el tamaño de la lista): 25 pedidos a la vez dejan 10.
+  Bajar de plan no borra nada: lo que sobra queda en pausa (`paused`).
+- **Un solo filtro** (`panelFilters`) alimenta la tabla, los totales, las zonas y la descarga.
+- **«Por encima»** es pedir 15 % más que las parecidas o más (`PANEL_GAP_PCT`): el error mediano del cálculo es de
+  12 % en alquiler y 15 % en venta.
+- **El informe** se abre con el enlace, sin sesión: la inmobiliaria se lo manda al dueño. La cifra es la de la fila,
+  que se calculó sin ver los avisos de su propia inmobiliaria; del estimador salen sólo las semanas y las parecidas.
+- Los cambios de precio son de la vivienda: si dos inmobiliarias la publican, el que bajó puede ser el aviso de la otra.
+  Por eso el texto dice «Bajó» y nunca «bajaste».
+- `/api/property-panel/inmobiliarias` guarda los nombres en memoria 10 minutos y nunca guarda una lista vacía.
