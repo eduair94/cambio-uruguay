@@ -160,8 +160,18 @@ interface Point {
 
 export interface EstimateOptions { hidden?: (row: { id: string; copy: string; seller: string; askUsd: number }) => boolean }
 
+/** What a model took from every advert, enough to estimate one home later from the adverts of its zone alone. */
+export interface LearnedAsking {
+  slopes: { key: string; values: number[]; medianLogArea: number }[];
+  calibration: CalibrationStep[];
+}
+
 export interface AskingModel {
   size: number;
+  /** The adverts it compares with: one per home and copy. */
+  observations: AskingObservation[];
+  /** After `measure`, with its range. */
+  learned(): LearnedAsking;
   estimate(home: HomeFeatures, scopes: Partial<Record<YieldScope, string>>, options?: EstimateOptions): AskingEstimate | null;
   /** Estimates adverts whose figure is known with their own advert hidden, and sets the published range. */
   measure(sample: number, options?: { hideSeller?: boolean }): AskingAccuracy;
@@ -294,7 +304,8 @@ function push<K, T>(map: Map<K, T[]>, key: K, value: T): void {
   if (list) list.push(value); else map.set(key, [value]);
 }
 
-export function buildAskingModel(observations: readonly AskingObservation[]): AskingModel {
+/** `learned`: what a model of the whole country took; without it, it is fitted on these adverts. */
+export function buildAskingModel(observations: readonly AskingObservation[], learned?: LearnedAsking): AskingModel {
   // One observation per home and per copy: a flat that four agencies list is one opinion of its price.
   const seen = new Set<string>(), points: Point[] = [];
   for (const row of observations) {
@@ -306,10 +317,10 @@ export function buildAskingModel(observations: readonly AskingObservation[]): As
     points.push({ row, logAsk: Math.log(row.askUsd), logArea: area === null ? null : Math.log(area), bare: 0, copy, seller: flatten(row.seller) });
   }
   const groups = new Map<string, Point[]>();
-  for (const point of points) for (const key of [`${point.row.propertyType}|${region(point.row.department)}`, point.row.propertyType]) {
+  if (!learned) for (const point of points) for (const key of [`${point.row.propertyType}|${region(point.row.department)}`, point.row.propertyType]) {
     push(groups, key, point);
   }
-  const slopes = new Map([...groups].map(([key, members]) => [key, fit(members)]));
+  const slopes = new Map<string, Slopes | null>(learned ? learned.slopes.map(({ key, ...own }) => [key, own]) : [...groups].map(([key, members]) => [key, fit(members)]));
   const slopesOf = (home: HomeFeatures): Slopes | null =>
     slopes.get(`${home.propertyType}|${region(home.department)}`) || slopes.get(home.propertyType) || null;
   const worth = (home: HomeFeatures, logArea: number | null): number => {
@@ -329,7 +340,7 @@ export function buildAskingModel(observations: readonly AskingObservation[]): As
   }
   for (const shelves of [byZone, ...byCell.values()]) for (const { sized } of shelves.values()) sized.sort((a, b) => a.logArea! - b.logArea!);
   /** Range and expected error by how much the comparables disagree; set by `measure`. 2 is a cautious start. */
-  let calibration: CalibrationStep[] = [{ upTo: Infinity, factor: 2, errorPct: null }];
+  let calibration: CalibrationStep[] = learned?.calibration ?? [{ upTo: Infinity, factor: 2, errorPct: null }];
 
   const estimate: AskingModel["estimate"] = (home, scopes, options = {}) => {
     const area = usableArea(home.areaM2), logArea = area === null ? null : Math.log(area);
@@ -418,12 +429,15 @@ export function buildAskingModel(observations: readonly AskingObservation[]): As
       rangeHoldsPct: half ? share(judged, Math.floor(known.length / 2)) : null,
     };
   };
-  return { size: points.length, estimate, measure };
+  return {
+    size: points.length, observations: points.map(point => point.row), estimate, measure,
+    learned: () => ({ slopes: [...slopes].flatMap(([key, own]) => (own ? [{ key, ...own }] : [])), calibration }),
+  };
 }
 
 const UNNAMED = new Set(["mercado libre", "facebook", "particular"]);
 
-interface CalibrationStep { upTo: number; factor: number; errorPct: number | null }
+export interface CalibrationStep { upTo: number; factor: number; errorPct: number | null }
 
 /** In fifths of spread: the factor that makes the range hold `coverage` of the known adverts, and their median error. */
 function calibrate(rows: readonly KnownAsk[]): CalibrationStep[] | null {

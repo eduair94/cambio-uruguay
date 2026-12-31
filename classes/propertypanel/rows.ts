@@ -9,7 +9,8 @@ import { rentObservations, saleObservations, summerZones } from "../propertyyiel
 import type { SeasonalRentalListing } from "../propertyyield/types";
 import { flatten } from "../rentals/normalize";
 import { buildAgencies, type PanelAdvert } from "./agencies";
-import type { Spell, TimeCheck, TimeModel } from "./time";
+import { estimatorOf } from "./estimator";
+import type { LearnedTime, Spell, TimeCheck, TimeModel } from "./time";
 import type { PanelAccuracy, PanelResult, PanelRow } from "./types";
 
 /** An advert on offer, as its portal gives it. */
@@ -35,7 +36,7 @@ export interface PanelInput {
   seasonal: readonly SeasonalRentalListing[];
   /** The business of Google Maps of each name of an agency, from the last run of `currency-agency-business`. */
   places?: ReadonlyMap<string, string>;
-  time: { model: TimeModel; check: TimeCheck; live: ReadonlyMap<string, Spell>; today: number; departures: number };
+  time: { model: TimeModel; check: TimeCheck; learned: LearnedTime; live: ReadonlyMap<string, Spell>; today: number; departures: number };
 }
 
 const ACCURACY_SAMPLE = 3_000;
@@ -110,7 +111,7 @@ export function buildPanel(input: PanelInput): PanelResult {
     return { total: own.length, estimated: own.filter(row => row.estimate).length, timed: own.filter(row => row.time).length, withAgency: own.filter(row => row.agencyId).length };
   };
   return {
-    rows, agencies: index.agencies,
+    rows, agencies: index.agencies, estimator: estimatorOf(models, { generatedAt: input.now, usdUyu, accuracy, time: { learned: time.learned, check: time.check } }),
     meta: {
       key: "uy", version: 1, generatedAt: input.now, usdUyu, rows: { rent: count("rent"), sale: count("sale") }, accuracy, departures: time.departures, timeCheck: time.check, agencies: index.agencies.length,
     },
