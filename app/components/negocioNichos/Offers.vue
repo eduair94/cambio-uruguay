@@ -10,7 +10,7 @@
     <template #default="{ item }">
       <strong class="photo-tiles__figure">{{ item.price }}</strong>
       <span class="photo-tiles__meta">
-        <span>{{ formatCount(item.m2) }} m²</span>
+        {{ formatCount(item.m2) }} m²
         <span class="photo-tiles__dot">·</span>{{ ' ' }}
         <span class="photo-tiles__line">
           <template v-if="item.against <= -NOTABLE">
