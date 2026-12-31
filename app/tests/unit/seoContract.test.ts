@@ -272,6 +272,7 @@ const NOINDEXED = [
   'cuanto-vale-mi-auto-uruguay.vue',
   // Lo mismo el de motos: la URL limpia se indexa y cada moto tasada se sale.
   'cuanto-vale-mi-moto-uruguay.vue',
+  'cuanto-vale-mi-propiedad-uruguay.vue',
   'cuenta/index.vue',
   // El aporte sin anuncios: plumbing de la cuenta, como el panel (docs/app/SIN_PUBLICIDAD.md).
   'cuenta/sin-publicidad.vue',

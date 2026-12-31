@@ -161,6 +161,7 @@ import {
   type PropertyEstimateReply,
   type PropertyEstimateZones,
 } from '~/utils/propertyEstimate'
+import { scrollMotion } from '~/utils/motionPresets'
 import { rentalTextMatches } from '~/utils/rentals'
 
 const TYPES = [
@@ -261,7 +262,7 @@ async function ask() {
   else await router.push({ path: route.path, query: next })
   track('property_estimate', { operation: draft.operation })
   await nextTick()
-  answer.value?.scrollIntoView({ block: 'start', behavior: 'smooth' })
+  answer.value?.scrollIntoView({ block: 'start', behavior: scrollMotion() })
 }
 </script>
 
