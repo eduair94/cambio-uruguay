@@ -15,7 +15,7 @@
 // sitemap never lists one — a page whose whole job is to print a phone number
 // and cannot is the definition of thin.
 
-import { deptLabel, displayableHours, telHref, type BranchPage } from './branches'
+import { deptLabel, displayableHours, type BranchPage } from './branches'
 import {
   CURRENCY_SLUG_TO_CODE,
   currencyDisplayName,
@@ -366,9 +366,9 @@ export function branchesWithHours(branches: readonly BranchPage[]): BranchPage[]
   return branches.filter(branch => displayableHours(branch.hoursLabel))
 }
 
-/** Branches with a phone number. */
+/** Branches with a phone to show. «1747 interno 0500» counts: it is read out, not dialled in one tap. */
 export function branchesWithPhone(branches: readonly BranchPage[]): BranchPage[] {
-  return branches.filter(branch => telHref(branch.phoneLabel) !== null)
+  return branches.filter(branch => branch.phoneLabel.replace(/\D/g, '').length >= 7)
 }
 
 /** The minimum a caller must know to decide which intent pages exist. */

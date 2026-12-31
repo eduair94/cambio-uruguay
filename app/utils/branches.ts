@@ -709,14 +709,35 @@ export function displayableHours(raw: string): string {
 }
 
 /**
+ * A whole Uruguayan number inside a phone field: eight digits of a fixed line, `09x` and six more, or
+ * a national service. The groups come written in every way («2605 93 37», «234715.44»).
+ */
+const PHONE = /(?<!\d)(?:(?:0800|1896)[ .-]?\d{4}|[24](?:[ .-]?\d){7}|09\d(?:[ .-]?\d){6})(?!\d)/
+
+/**
  * A phone in `tel:` form: digits only, with Uruguay's +598 country code. The short services (the
  * BROU's `1896 5044`) and the 0800 lines exist only inside the country: behind +598 they reach nobody.
+ * A field with several numbers gives the first one; one with none, null.
  */
 export function telHref(phone: string): string | null {
-  const digits = tidy(phone).replace(/\D/g, '')
-  if (digits.length < 7) return null
-  if (/^(?:1|0800)/.test(digits)) return `tel:${digits}`
-  return `tel:+598${digits.replace(/^0+/, '')}`
+  const clean = tidy(phone)
+  const number = clean.match(PHONE)?.[0] ?? clean
+  if (/[a-z]{2}/i.test(number)) return null
+  const digits = number.replace(/\D/g, '').replace(/^598(?=\d{8}$)/, '')
+  if (digits.length < 7 || digits.length > 9) return null
+  if (/^(?:1896|0800)\d{4}$/.test(digits)) return `tel:${digits}`
+  return digits.startsWith('1') ? null : `tel:+598${digits.replace(/^0+/, '')}`
+}
+
+/**
+ * A phone field cut into the numbers that can be called and the text around them. The BCU's field
+ * holds two numbers, an extension or even the hours, so only a whole number becomes a link.
+ */
+export function phoneLinks(raw: string): { text: string; href: string | null }[] {
+  return tidy(raw)
+    .split(new RegExp(`(${PHONE.source})`))
+    .filter(Boolean)
+    .map(text => ({ text, href: PHONE.test(text) ? telHref(text) : null }))
 }
 
 // ---------------------------------------------------------------------------

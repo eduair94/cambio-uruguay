@@ -20,6 +20,7 @@ import {
   openingHoursSpecification,
   parseOpeningHours,
   siblingBranches,
+  phoneLinks,
   telHref,
   weeklyHoursTable,
   type Branch,
@@ -365,6 +366,40 @@ describe('phone links', () => {
   it('returns null for a number too short to dial', () => {
     expect(telHref('123')).toBeNull()
     expect(telHref('')).toBeNull()
+  })
+
+  it('dials the first whole number of a field, never two run together', () => {
+    expect(telHref('26199945 26137525')).toBe('tel:+59826199945')
+    expect(telHref('2622 1218 int. 8330')).toBe('tel:+59826221218')
+    expect(telHref('+598 99 123 456')).toBe('tel:+59899123456')
+    expect(telHref('132 interno 8501')).toBeNull()
+    expect(telHref('Lunes a Sabados de 04:30 a 14:00 hs')).toBeNull()
+  })
+
+  // Every shape is a real field of /locations (545 distinct ones, 2026-12-31).
+  it.each([
+    ['42236980 - 42236981', ['42236980', '42236981']],
+    ['&nbsp;44722765 -  44723900', ['44722765', '44723900']],
+    ['26227298-26284367', ['26227298', '26284367']],
+    ['47244142 y 47244143', ['47244142', '47244143']],
+    ['2-70895.59 y 2-708.76.55', ['2-70895.59', '2-708.76.55']],
+    ['4522 9558, 9560', ['4522 9558']],
+    ['23095202/3', ['23095202']],
+    ['2622 1218 int. 8330', ['2622 1218']],
+    ['2605 93 37', ['2605 93 37']],
+    ['18965001', ['18965001']],
+    ['189650177', []],
+    ['1747 interno 2100', []],
+    ['954060-61', []],
+    ['1784', []],
+    ['Lunes a Viernes: 09:00 a 19:30hs Sabados: 09:00 a 13:00hs', []],
+    ['', []],
+  ])('links only whole numbers: %s', (field, numbers) => {
+    const parts = phoneLinks(field)
+    expect(parts.filter(part => part.href).map(part => part.text)).toEqual(numbers)
+    expect(parts.map(part => part.text).join('')).toBe(
+      field.replace('&nbsp;', '').replace(/\s+/g, ' ')
+    )
   })
 })
 

@@ -371,6 +371,11 @@ describe('branch filters', () => {
     expect(branchesWithPhone(pages)).toHaveLength(1)
   })
 
+  it('keeps an extension that no link can dial: the reader still sees it', () => {
+    const pages = buildBranchPages([branch({ id: '1', phone: '1747 interno 0500' })])
+    expect(branchesWithPhone(pages)).toHaveLength(1)
+  })
+
   it('lists departments deduped and alphabetical', () => {
     const pages = buildBranchPages([
       branch({ id: '1', dept: 'MONTEVIDEO' }),
