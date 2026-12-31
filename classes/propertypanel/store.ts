@@ -14,6 +14,8 @@ import type { PanelMeta, PanelResult } from "./types";
 export const PANEL_ROWS = "propertypanelrows";
 export const PANEL_AGENCIES = "propertypanelagencies";
 export const PANEL_METAS = "propertypanelmetas";
+/** The adverts the estimator compares a home with, and what it learned from all of them (`key: "estimator"`). */
+export const PANEL_HOMES = "propertypanelhomes";
 
 const DAY = 86_400_000;
 const HOMES = ["apartamento", "casa"];
@@ -97,14 +99,15 @@ export function panelRefusal(next: PanelMeta, previous: PanelMeta | null): strin
 }
 
 /** Writes the rows, then removes what is gone, and the meta last: a page never sees an empty panel. */
-export async function savePanel({ rows, agencies, meta }: PanelResult): Promise<{ removed: number }> {
-  const db = appConnection().db!, stored = db.collection(PANEL_ROWS), names = db.collection(PANEL_AGENCIES), metas = db.collection(PANEL_METAS);
+export async function savePanel({ rows, agencies, meta, estimator }: PanelResult): Promise<{ removed: number }> {
+  const db = appConnection().db!, stored = db.collection(PANEL_ROWS), names = db.collection(PANEL_AGENCIES), metas = db.collection(PANEL_METAS), homes = db.collection(PANEL_HOMES);
   await Promise.all([
     stored.createIndex({ id: 1 }, { unique: true }), stored.createIndex({ agencyId: 1, operation: 1 }), stored.createIndex({ zone: 1, propertyType: 1, bedrooms: 1 }),
-    names.createIndex({ id: 1 }, { unique: true }), names.createIndex({ "names.node": 1 }), metas.createIndex({ key: 1 }, { unique: true }),
+    names.createIndex({ id: 1 }, { unique: true }), names.createIndex({ "names.node": 1 }), metas.createIndex({ key: 1 }, { unique: true }), homes.createIndex({ id: 1 }, { unique: true }),
+    ...["barrio", "localidad", "departamento"].map(scope => homes.createIndex({ [`home.scopes.${scope}`]: 1, operation: 1, "home.propertyType": 1, "home.bedrooms": 1 })),
   ]);
   let removed = 0;
-  for (const [collection, documents] of [[stored, rows], [names, agencies]] as const) {
+  for (const [collection, documents] of [[stored, rows], [names, agencies], [homes, estimator.homes]] as const) {
     const ids = new Set(documents.map(document => document.id));
     for (let offset = 0; offset < documents.length; offset += BATCH) {
       await collection.bulkWrite(documents.slice(offset, offset + BATCH).map(document => ({
@@ -115,6 +118,7 @@ export async function savePanel({ rows, agencies, meta }: PanelResult): Promise<
     for (let offset = 0; offset < gone.length; offset += BATCH) await collection.deleteMany({ id: { $in: gone.slice(offset, offset + BATCH) } });
     if (collection === stored) removed = gone.length;
   }
+  await metas.replaceOne({ key: "estimator" }, { key: "estimator", ...estimator.model }, { upsert: true });
   await metas.replaceOne({ key: "uy" }, { ...meta }, { upsert: true });
   return { removed };
 }

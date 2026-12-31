@@ -28,6 +28,8 @@ import { loadBcuRates, loadCapEditions } from "./classes/bcurates/store";
 import { BASELINE_FIGURES } from "./classes/figures/bands";
 import { loadFigures } from "./classes/figures/store";
 import { buildFuelResponse } from "./classes/combustibles/api";
+import { questionOf } from "./classes/propertypanel/estimator";
+import { estimateProperty, estimatorZones } from "./classes/propertypanel/estimatorStore";
 import { loadSalarioReal } from "./classes/salarioreal/store";
 import { BASELINE_FUEL_ROWS } from "./classes/combustibles/baseline";
 import { loadFuelMeta, loadFuelRows } from "./classes/combustibles/store";
@@ -3099,6 +3101,55 @@ const main = async () => {
       },
       1800
     );
+  });
+
+  /**
+   * @openapi
+   * /property-estimate/zones:
+   *   get:
+   *     tags:
+   *       - Indicators
+   *     summary: Zonas donde el estimador de precios de viviendas tiene avisos
+   *     responses:
+   *       200:
+   *         description: generatedAt y zones (department, name, avisos de alquiler y de venta), o null
+   */
+  server.getJson("property-estimate/zones", async (): Promise<any> => await estimatorZones());
+
+  /**
+   * @openapi
+   * /property-estimate:
+   *   get:
+   *     tags:
+   *       - Indicators
+   *     summary: Cuánto se pediría por una vivienda en Uruguay
+   *     description: |
+   *       Precio pedido estimado para alquilar todo el año, alquilar en temporada o vender, con los avisos
+   *       parecidos de la zona. Son precios pedidos, no de cierre: no es una tasación. En alquiler dice además en
+   *       cuántas semanas suelen salir los avisos parecidos, según lo que se pida.
+   *     parameters:
+   *       - { in: query, name: operation, required: true, schema: { type: string, enum: [rent, season, sale] } }
+   *       - { in: query, name: department, required: true, schema: { type: string } }
+   *       - { in: query, name: zone, required: true, schema: { type: string }, description: Un nombre de /property-estimate/zones }
+   *       - { in: query, name: type, required: true, schema: { type: string, enum: [apartamento, casa] } }
+   *       - { in: query, name: bedrooms, required: true, schema: { type: integer } }
+   *       - { in: query, name: bathrooms, schema: { type: integer } }
+   *       - { in: query, name: area, schema: { type: number }, description: Metros cuadrados }
+   *       - { in: query, name: garage, schema: { type: string, enum: ["1"] } }
+   *       - { in: query, name: furnished, schema: { type: string, enum: ["1"] } }
+   *       - { in: query, name: new, schema: { type: string, enum: ["1"] }, description: A estrenar }
+   *       - { in: query, name: asking, schema: { type: number }, description: Lo que se piensa pedir }
+   *       - { in: query, name: currency, schema: { type: string, enum: [USD, UYU] } }
+   *     responses:
+   *       200:
+   *         description: status (ok, too_few, unknown_zone), estimate o season; null si no hay datos al día
+   *       400:
+   *         description: Falta un dato o está mal escrito
+   */
+  server.getJson("property-estimate", async (req): Promise<any> => {
+    const question = questionOf(req.query);
+    if (!question) throw new ValidationError("Invalid property", { error: "Check operation, department, zone, type and bedrooms" });
+    return await redisCache.getOrSet(`property-estimate:v2:${JSON.stringify(question).toLowerCase()}`, () => estimateProperty(question), 1800);
   });
 
   /**

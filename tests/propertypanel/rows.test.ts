@@ -30,7 +30,7 @@ const model: TimeModel = { of: home => ({ fromWeeks: 3, halfWeeks: 9, toWeeks: n
 const panel = (adverts: PanelListing[], over: Partial<Parameters<typeof buildPanel>[0]> = {}) => buildPanel({
   now: NOW, usdUyu: 40, adverts, rentals: adverts.filter(row => row.operation === "rent").map(row => rental(row)), sales: [], seasonal: [],
   time: {
-    model, check: { n: 0, heldOutDays: 9, portals: [] }, today: TODAY, departures: 0,
+    model, check: { n: 0, heldOutDays: 9, portals: [] }, today: TODAY, departures: 0, learned: { portals: [], factors: [] },
     live: new Map(adverts.map(row => [row.listingId, { start: dayOf(row.since!), end: TODAY, gone: 0, source: row.source, department: "", neighborhood: "", propertyType: "", bedrooms: 2, gapPct: 0 }])),
   }, ...over,
 });

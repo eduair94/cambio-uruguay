@@ -11,6 +11,8 @@
 // The daily chance of leaving depends on the age of the advert and its portal (Mercado Libre's expire
 // at 30 days), times what its price and its place change it. docs/app/PROPERTY_PANEL.md.
 
+import { flatten } from "../rentals/normalize";
+
 export interface Spell {
   /** Days since the epoch: published, and last seen. */
   start: number;
@@ -91,7 +93,8 @@ const AGES = [0, 7, 14, 28, 35, 60, 90];
 const GAPS = [-15, -5, 5, 15];
 const stretch = (age: number): number => AGES.filter(from => age >= from).length - 1;
 const gapBand = (gapPct: number | null): string => (gapPct === null ? "" : String(GAPS.filter(edge => gapPct >= edge).length));
-const placeOf = (row: Pick<Spell, "department" | "neighborhood">): string => (row.neighborhood ? `${row.department}|${row.neighborhood}` : "");
+const placeOf = (row: Pick<Spell, "department" | "neighborhood">): string => (row.neighborhood ? `${flatten(row.department)}|${flatten(row.neighborhood)}` : "");
+const departmentOf = (row: Pick<Spell, "department">): string => flatten(row.department);
 const kindOf = (row: Pick<Spell, "propertyType" | "bedrooms">): string => (row.bedrooms === null ? "" : `${row.propertyType}|${Math.min(row.bedrooms, 4)}`);
 
 interface Range {
@@ -128,7 +131,17 @@ interface Fitted {
   place(home: TimeHome): { scope: TimeEstimate["scope"]; n: number } | null;
 }
 
-function fitHazards(spells: readonly Spell[], range: Range): Fitted {
+/** What was learned from the spells, without them: the estimator answers with it (estimator.ts). */
+export interface LearnedTime {
+  portals: { source: string; departures: number; hazard: number[] }[];
+  /** Departures seen and expected by price band, type and bedrooms, department and place, in that order. */
+  factors: [key: string, seen: number, expected: number][][];
+}
+/** What each list of `factors` is about. */
+const CAUSES: ((row: TimeHome) => string)[] = [row => gapBand(row.gapPct), kindOf, departmentOf, placeOf];
+const DEPARTMENT = 2, PLACE = 3;
+
+function learnHazards(spells: readonly Spell[], range: Range): LearnedTime {
   const rows = spells.flatMap(row => {
     const at = exposure(row, range);
     return at ? [{ row, ...at }] : [];
@@ -140,38 +153,44 @@ function fitHazards(spells: readonly Spell[], range: Range): Fitted {
     days.forEach((value, i) => (count.days[i]! += value));
     if (left >= 0) count.left[left]! += row.gone;
   }
-  const baseline: Fitted["baseline"] = new Map();
+  const portals: LearnedTime["portals"] = [];
   for (const [source, { days, left }] of counts) {
     const departures = left.reduce((sum, value) => sum + value, 0);
     if (departures < TIME_POLICY.minimumDepartures) continue;
     const overall = departures / days.reduce((sum, value) => sum + value, 0);
     // A stretch nobody reached yet takes the portal's average.
-    baseline.set(source, { departures, hazard: days.map((value, i) => (left[i]! + 5) / (value + 5 / overall)) });
+    portals.push({ source, departures, hazard: days.map((value, i) => (left[i]! + 5) / (value + 5 / overall)) });
   }
 
   // Each cause is measured on what the previous ones leave unexplained.
-  const gaps = new Map<string, Factor>(), kinds = new Map<string, Factor>(), departments = new Map<string, Factor>(), places = new Map<string, Factor>();
-  const steps: [Map<string, Factor>, (row: TimeHome) => string][] = [
-    [gaps, row => gapBand(row.gapPct)], [kinds, kindOf], [departments, row => row.department], [places, placeOf],
-  ];
-  const factor = (map: Map<string, Factor>, key: string): number => (map.has(key) ? ratio(map.get(key)!) : 1);
+  const baseline = new Map(portals.map(portal => [portal.source, portal]));
   const known = rows.flatMap(({ row, days, left }) => {
     const base = baseline.get(row.source);
     return base ? [{ row, left, expected: days.reduce((sum, value, i) => sum + value * base.hazard[i]!, 0) }] : [];
   });
-  for (const [map, keyOf] of steps) {
+  const factors = CAUSES.map(keyOf => {
+    const map = new Map<string, Factor>();
     for (const item of known) add(map, keyOf(item.row), item.left >= 0 ? item.row.gone : 0, item.expected);
-    for (const item of known) item.expected *= factor(map, keyOf(item.row));
-  }
-  const seen = (map: Map<string, Factor>, key: string): number => map.get(key)?.seen ?? 0;
+    for (const item of known) item.expected *= factorOf(map, keyOf(item.row));
+    return [...map].map(([key, { seen, expected }]): [string, number, number] => [key, seen, expected]);
+  });
+  return { portals, factors };
+}
+
+const factorOf = (map: ReadonlyMap<string, Factor>, key: string): number => (map.has(key) ? ratio(map.get(key)!) : 1);
+
+function fittedFrom({ portals, factors }: LearnedTime): Fitted {
+  const baseline: Fitted["baseline"] = new Map(portals.map(portal => [portal.source, portal]));
+  const maps = factors.map(rows => new Map(rows.map(([key, seen, expected]) => [key, { seen, expected }])));
+  const seen = (cause: number, key: string): number => maps[cause]!.get(key)?.seen ?? 0;
   return {
     baseline,
-    multiplier: home => steps.reduce((product, [map, keyOf]) => product * factor(map, keyOf(home)), 1),
+    multiplier: home => maps.reduce((product, map, cause) => product * factorOf(map, CAUSES[cause]!(home)), 1),
     hazardAt: (home, age, multiplier) => Math.min(0.5, baseline.get(home.source)!.hazard[stretch(age)]! * multiplier),
     place: home => {
       const base = baseline.get(home.source);
       if (!base) return null;
-      const here = seen(places, placeOf(home)), around = seen(departments, home.department);
+      const here = seen(PLACE, placeOf(home)), around = seen(DEPARTMENT, departmentOf(home));
       if (here >= TIME_POLICY.minimumPlaceDepartures) return { scope: "barrio", n: Math.round(here) };
       if (around >= TIME_POLICY.minimumPlaceDepartures) return { scope: "departamento", n: Math.round(around) };
       return { scope: "pais", n: Math.round(base.departures) };
@@ -183,7 +202,12 @@ const tierOf = (multiplier: number): TimeTier => (multiplier >= TIME_POLICY.tier
 
 /** `check`: without it, everything the model says comes out (the tests of the fit itself). */
 export function fitTime(spells: readonly Spell[], range: Range, check?: TimeCheck): TimeModel {
-  const fitted = fitHazards(spells, range);
+  return timeModelFrom(learnHazards(spells, range), check);
+}
+
+/** The model back from what it learned. */
+export function timeModelFrom(learned: LearnedTime, check?: TimeCheck): TimeModel {
+  const fitted = fittedFrom(learned);
   return {
     of: home => {
       const place = fitted.place(home), portal = check?.portals.find(item => item.source === home.source);
@@ -216,7 +240,7 @@ const cameTrue = ({ n, foretoldPct, observedPct }: ReturnType<typeof percentages
 /** Learns without the last days, foretells them, and says how far each portal fell. */
 export function checkTime(spells: readonly Spell[], range: Range, previous?: TimeCheck | null): TimeCheck {
   const cut = range.to - TIME_POLICY.heldOutDays;
-  const fitted = fitHazards(spells, { from: range.from, to: cut });
+  const fitted = fittedFrom(learnHazards(spells, { from: range.from, to: cut }));
   const portals = new Map<string, Map<TimeTier, Tally>>();
   for (const row of spells) {
     if (row.start > cut || row.end <= cut || !fitted.baseline.has(row.source)) continue;
@@ -248,7 +272,7 @@ export function checkTime(spells: readonly Spell[], range: Range, previous?: Tim
 }
 
 /** `previous`: the check of the last run, so that a portal changes only after several equal ones. */
-export function buildTimeModel(spells: readonly Spell[], range: Range, previous?: TimeCheck | null): { model: TimeModel; check: TimeCheck } {
-  const check = checkTime(spells, range, previous);
-  return { model: fitTime(spells, range, check), check };
+export function buildTimeModel(spells: readonly Spell[], range: Range, previous?: TimeCheck | null): { model: TimeModel; check: TimeCheck; learned: LearnedTime } {
+  const check = checkTime(spells, range, previous), learned = learnHazards(spells, range);
+  return { model: timeModelFrom(learned, check), check, learned };
 }

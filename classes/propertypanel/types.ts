@@ -1,4 +1,5 @@
 import type { Agency } from "./agencies";
+import type { EstimatorHome, EstimatorModel } from "./estimator";
 import type { TimeCheck, TimeEstimate } from "./time";
 
 /** One advert of a flat or a house, with what the owners' panel says about it. */
@@ -57,4 +58,9 @@ export interface PanelMeta {
   agencies: number;
 }
 
-export interface PanelResult { rows: PanelRow[]; agencies: Agency[]; meta: PanelMeta }
+export interface PanelResult {
+  rows: PanelRow[];
+  agencies: Agency[];
+  meta: PanelMeta;
+  estimator: { homes: EstimatorHome[]; model: EstimatorModel };
+}
