@@ -15,7 +15,7 @@
                 {{ t('simpleTitle') }}
               </h1>
               <p class="hero-subtitle hero-anim">
-                {{ t('simpleSubtitle') }}
+                {{ heroSubtitle }}
               </p>
 
               <!-- Trust signals: BCU source, coverage, freshness, Trustpilot -->
@@ -2773,6 +2773,13 @@ const homeDescription = computed(() => {
     count: usdQuotes.value.length,
   })
 })
+
+/** La respuesta a «dólar hoy» en la primera línea y en el HTML: la tarjeta de abajo llega como esqueleto. */
+const heroSubtitle = computed(() =>
+  usdBestSell.value === null || usdBestBuy.value === null
+    ? t('simpleSubtitle')
+    : homeDescription.value
+)
 
 /**
  * El título también lleva las cifras de hoy, no sólo la descripción.
