@@ -698,6 +698,10 @@ module.exports = {
       script: "dist/sync_rentals_ml_detail.js",
       cron_restart: "35 * * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
+      // El muro antibots de ML no deja leer la ficha desde la IP del box (2026-12-30): la lectura va
+      // por el Chrome del PC de la casa, que llega por el túnel de tools/ml-bridge. Sin el túnel, la
+      // corrida falla con "muro de captcha sin pasar" y no escribe nada.
+      env: { RENTALS_ML_CDP: "http://127.0.0.1:9333" },
     },
     {
       // The map pin of Casasweb's advert pages for /alquileres-uruguay: its search card carries no
