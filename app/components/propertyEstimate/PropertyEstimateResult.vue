@@ -163,8 +163,8 @@ const portals = computed(() =>
 const weekHeaders = computed(() => [{ key: 'label', title: 'Si pedís' }, ...portals.value])
 
 const seasonStats = computed(() =>
-  (season.value?.periods ?? []).map(({ key, usd, lowUsd, highUsd, n }) => ({
-    label: ESTIMATE_PERIOD_LABELS[key],
+  (season.value?.periods ?? []).map(({ key, year, usd, lowUsd, highUsd, n }) => ({
+    label: `${ESTIMATE_PERIOD_LABELS[key]} ${year}`,
     value: money(usd),
     note: `La mitad pide entre ${money(lowUsd)} y ${money(highUsd)}. ${n} avisos.`,
   }))

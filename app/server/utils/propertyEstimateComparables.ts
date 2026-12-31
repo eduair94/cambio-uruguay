@@ -9,7 +9,8 @@ import {
   type PropertySaleSummary,
 } from '../../utils/propertySales'
 import { propertySalesVisibleFilter } from '../../utils/propertySalesQuery'
-import { rentalPropertyPath, rentalSavedSafeUrl } from '../../utils/rentalPresentation'
+import { rentalPropertyPath } from '../../utils/rentalPresentation'
+import { rentalSavedSafeUrl } from '../../utils/rentalSaved'
 import { RENTAL_STALE_DAYS, rentalValidKey } from '../../utils/rentals'
 import { propertySaleSummaryProjection, publicPropertySaleSummary } from './propertySalesPublic'
 
@@ -38,6 +39,10 @@ export async function estimateComparables(
 
 type Card = Omit<PropertyEstimateComparable, 'key' | 'usd'>
 
+/** The photo belongs to the adverts of a home, not to the home. */
+const firstPhoto = (offers: readonly { image?: unknown }[] | undefined): string | null =>
+  (offers ?? []).map(offer => rentalSavedSafeUrl(offer.image)).find(Boolean) ?? null
+
 async function rentals(keys: string[]): Promise<Map<string, Card>> {
   // `lastSeen` is stored as a day.
   const since = new Date(Date.now() - RENTAL_STALE_DAYS * 86_400_000).toISOString().slice(0, 10)
@@ -48,7 +53,7 @@ async function rentals(keys: string[]): Promise<Map<string, Card>> {
       title: 1,
       department: 1,
       neighborhood: 1,
-      image: 1,
+      'offers.image': 1,
       bedrooms: 1,
       area: 1,
       price: 1,
@@ -65,7 +70,7 @@ async function rentals(keys: string[]): Promise<Map<string, Card>> {
           path: rentalPropertyPath(row.key),
           title: String(row.title ?? '').slice(0, 200),
           place: propertyCardPlace(row.neighborhood, row.department),
-          photo: rentalSavedSafeUrl(row.image) || null,
+          photo: firstPhoto(row.offers),
           bedrooms: row.bedrooms ?? null,
           areaM2: row.area ?? null,
           price: { amount: row.price, currency: row.currency === 'USD' ? 'USD' : 'UYU' },

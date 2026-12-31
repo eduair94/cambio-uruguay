@@ -145,8 +145,11 @@ export interface PropertyEstimateReply {
   estimate: PropertyEstimateFigure | null
   season: {
     scope: EstimateScope
+    /** The day those prices were read. */
+    readAt: string
     periods: {
       key: 'enero' | 'febrero' | 'reveillon'
+      year: number
       lowUsd: number
       usd: number
       highUsd: number
