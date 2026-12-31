@@ -48,12 +48,17 @@
               </tr>
             </tbody>
           </VTable>
+          <SourceDiscrepancyAlert
+            v-if="month.discrepancy"
+            :discrepancy="month.discrepancy"
+            class="mb-3"
+          />
           <p
             v-if="!month.rows.some(row => row.id === 'construccion')"
             class="text-body-2 text-medium-emphasis mb-2"
           >
-            Construcción y trabajo a domicilio tienen calendario propio, que el BPS publica cerca de
-            cada mes en su
+            Construcción, trabajo a domicilio y asistentes personales tienen calendario propio, que
+            el BPS publica cerca de cada mes en su
             <a
               href="https://www.bps.gub.uy/22437/calendario-de-cobros.html"
               target="_blank"

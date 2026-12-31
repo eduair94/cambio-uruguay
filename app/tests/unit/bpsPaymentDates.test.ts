@@ -18,6 +18,7 @@ import {
   cobroSmsHref,
   cobroSmsText,
 } from '../../utils/bpsPaymentDates'
+import { discrepancyProblems } from '../../utils/sourceDiscrepancy'
 
 describe('cobroSmsHref abre el mensaje al 1997 ya escrito', () => {
   it('con la cédula completa lleva COBRO y los dígitos; sin ella, COBRO y un espacio', () => {
@@ -88,7 +89,7 @@ describe('el catálogo de cobro del BPS', () => {
       expect(source.url).toMatch(/^https:\/\/www\.bps\.gub\.uy\//)
       expect(source.label.length).toBeGreaterThan(5)
     }
-    expect(BPS_COBRO_VERIFIED_AT).toBe('2026-12-18')
+    expect(BPS_COBRO_VERIFIED_AT).toBe('2026-12-31')
   })
 
   it('el FAQ contesta con texto propio y sin ids repetidos', () => {
@@ -138,7 +139,7 @@ describe('el calendario del mes', () => {
       ['banco', '2027-01-05', null],
       ['red', '2027-01-05', '2027-01-20'],
       ['sede', '2027-01-05', '2027-01-20'],
-      ['giras', '2027-01-05', '2027-01-13'],
+      ['giras', '2027-01-05', '2027-01-12'],
     ])
     const diciembre = bpsCalendarFor(new Date('2027-12-10T15:00:00Z'))
     expect(diciembre?.paysFor).toBe('noviembre de 2027')
@@ -146,6 +147,16 @@ describe('el calendario del mes', () => {
       from: '2027-12-03',
       to: '2027-12-22',
     })
+  })
+
+  // El calendario de enero (22/12/2026) corta las giras un día antes que la resolución.
+  it('enero sigue al calendario del mes y avisa que la resolución dice otra fecha', () => {
+    const [enero, ...resto] = BPS_MONTH_CALENDARS.filter(c => c.month.startsWith('2027-'))
+    expect(discrepancyProblems(enero!.discrepancy!)).toEqual([])
+    const giras = enero!.rows.find(r => r.id === 'giras')!
+    expect(enero!.discrepancy!.versions[0]!.says).toContain(`el ${Number(giras.to!.slice(8))} de`)
+    expect(resto).toHaveLength(11)
+    expect(resto.every(c => !c.discrepancy)).toBe(true)
   })
 
   it('la tabla del año lista los meses que faltan', () => {

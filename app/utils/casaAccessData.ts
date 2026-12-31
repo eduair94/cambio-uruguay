@@ -40,6 +40,7 @@
 // el bloque los agrupa en el orden en que están.
 
 import type { CasaAccessProfile } from './casaProfile'
+import { GALES_BRANCH_WHATSAPP } from './galesNetwork'
 
 const CHECKED = '2026-11-30'
 
@@ -458,16 +459,7 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   },
 
   gales: {
-    branchWhatsapp: {
-      'cambio-gales-av-dr-luis-alberto-de-herrera-1248-local-020': '59899493872',
-      'cambio-gales-av-18-de-julio-1046': '59892300889',
-      'cambio-gales-av-gorlero-esq-29': '59891899304',
-      'cambio-gales-rincon-483': '59891772177',
-      'cambio-gales-21-de-setiembre-2850': '59898664990',
-      'cambio-gales-av-alfredo-arocena-1625': '59892319990',
-      'cambio-gales-avda-de-las-americas-6000-local-003': '59891411611',
-      'cambio-gales-juan-carlos-patron-1804-bis': '59891500004',
-    },
+    branchWhatsapp: GALES_BRANCH_WHATSAPP,
     whatsapp: { number: '59891001976', purpose: 'Operativa online y consultas' },
     facts: [
       {

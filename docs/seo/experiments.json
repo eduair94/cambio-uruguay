@@ -6895,6 +6895,13 @@
       "routes": ["/"],
       "queries": ["dolar hoy", "cotizacion del dolar hoy", "cotizaciones dolar", "dolares"],
       "hypothesis": "La portada sale entre los puestos 8 y 12 en 'dolar hoy' y sus variantes. Su primera linea era una frase generica y la cifra recien aparecia muchas pantallas mas abajo en el HTML. Ahora la frase bajo el titulo dice a cuanto se vende y se compra el dolar hoy y entre cuantas casas, en el HTML del servidor. A los 28 dias se espera mas porcion de clics de la portada en esas consultas."
+    },
+    {
+      "id": "sucursales-gales-horarios-propios-y-whatsapp",
+      "shippedOn": "2026-12-31",
+      "routes": ["/sucursales/gales", "/sucursales/gales/*"],
+      "queries": ["cambio gales", "cambio gales montevideo", "cambio gales horarios", "gales cotizaciones"],
+      "hypothesis": "Nueve de los trece horarios que mostraba la pagina eran los del registro del BCU y no los que la casa publica hoy. Ahora siguen a la casa y dicen al lado que figura en el BCU, cada local suma su WhatsApp, y arriba de todo esta el dolar de hoy y que locales abren los domingos y de noche, que la casa reparte en trece bloques. No se tocan titulo ni descripcion. A los 28 dias se espera mas porcion de clics en las consultas de la casa."
     }
   ]
 }

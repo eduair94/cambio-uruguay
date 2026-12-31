@@ -98,6 +98,9 @@
                 la UR de hoy</NuxtLink
               >. La ficha oficial declara ese valor vigente del {{ vigenciaFrom }} al
               {{ vigenciaTo }}.
+              <template v-if="vencida">
+                Esa fecha ya pasó: confirmá el costo en la ficha antes de pagar.
+              </template>
             </p>
             <p v-else class="text-caption text-medium-emphasis cat-note">
               No pudimos leer el valor de la UR en este momento, así que la tasa va sólo en UR. La
@@ -286,6 +289,7 @@ import {
   REVISION_REQUISITOS,
   TASA_CATASTRAL_UR,
   TASA_CATASTRAL_VIGENCIA,
+  tasaVigenciaVencida,
   pesosForCost,
   pesosForUr,
   type CadastralCost,
@@ -378,6 +382,9 @@ const displayDate = (iso: string): string =>
 
 const verifiedDisplay = computed(() => displayDate(CADASTRAL_VERIFIED_AT))
 const vigenciaFrom = computed(() => displayDate(TASA_CATASTRAL_VIGENCIA.from))
+// El instante viaja en el payload: el servidor y el navegador leen el mismo día al hidratar.
+const now = useState('catastro-now', () => Date.now())
+const vencida = computed(() => tasaVigenciaVencida(new Date(now.value)))
 const vigenciaTo = computed(() => displayDate(TASA_CATASTRAL_VIGENCIA.to))
 
 const canonicalUrl = `https://cambio-uruguay.com${CADASTRAL_PATH}`

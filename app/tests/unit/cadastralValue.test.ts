@@ -14,6 +14,7 @@ import {
   TASA_CATASTRAL_VIGENCIA,
   pesosForCost,
   pesosForUr,
+  tasaVigenciaVencida,
   urForCost,
 } from '../../utils/cadastralValue'
 
@@ -59,6 +60,11 @@ describe('el catálogo del valor catastral', () => {
 describe('la tasa catastral se publica en UR y con su vigencia', () => {
   it('vale 0,5 UR', () => {
     expect(TASA_CATASTRAL_UR).toBe(0.5)
+  })
+
+  it('avisa que la ventana venció recién al otro día, en hora de Uruguay', () => {
+    expect(tasaVigenciaVencida(new Date('2027-01-01T02:59:00Z'))).toBe(false)
+    expect(tasaVigenciaVencida(new Date('2027-01-01T03:01:00Z'))).toBe(true)
   })
 
   // El importe sin su ventana es media verdad: la DNC lo republica cada semestre, y
