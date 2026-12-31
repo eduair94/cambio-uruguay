@@ -1118,10 +1118,13 @@ const {
       )
 
       if (result.error) {
-        // La API contesta 400 a una casa que no conoce («Invalid origin parameter»): esa URL no
-        // existe y es un 404, no una falla nuestra.
+        // La API contesta 400 a una casa que no conoce («Invalid origin parameter») y 404, con la casa
+        // en el cuerpo, a una sin filas de esa moneda o ese tipo: esa URL no existe y es un 404. Un 404
+        // sin esa respuesta es la API recién arrancada, que todavía no registró sus rutas: una falla.
+        const { status, data } = result.error
+        const missing = status === 400 || (status === 404 && !!data?.origin)
         throw createError({
-          statusCode: result.error.status === 400 ? 404 : 503,
+          statusCode: missing ? 404 : 503,
           statusMessage: result.error.message || 'Error loading evolution data',
         })
       }
