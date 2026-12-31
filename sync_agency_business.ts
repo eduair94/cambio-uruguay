@@ -20,7 +20,7 @@ import { agencyProfiles } from "./classes/propertypanel/business";
 import { businessRefusal, dropOptedOut, judgeBusinesses, knownPlaces, loadAgencyContacts, loadBusinesses, readBusinesses, saveBusinesses } from "./classes/propertypanel/businessStore";
 import { placesReader } from "./classes/propertypanel/google";
 import { LINK_SCHEMA, LINK_SYSTEM, pendingPairs, type LinkAnswer } from "./classes/propertypanel/links";
-import { judgeLink, linkQuestions, loadAgencyLinks, saveAgencyLink, type AskLink, type LinkMarket } from "./classes/propertypanel/linkStore";
+import { judgeLink, keepingAnswers, linkQuestions, loadAgencyLinks, saveAgencyLink, type AskLink, type LinkMarket } from "./classes/propertypanel/linkStore";
 import { PANEL_AGENCIES, PANEL_METAS, PANEL_ROWS } from "./classes/propertypanel/store";
 
 const TAG = "[agency-business]";
@@ -29,6 +29,7 @@ const GOOGLE = process.env.ARMADORES_GMAPS_URL || process.env.STORES_GMAPS_URL |
 /** New names a day are two or three; the plan answers 120 questions a day for every job. */
 const LINKS_PER_RUN = 10;
 
+/** Null too when the plan has no room or two questions in a row went wrong (askWork stops by itself). */
 const askOnPlan: AskLink = async prompt => {
   const reply = await askWork({ system: LINK_SYSTEM, prompt, schema: LINK_SCHEMA, model: "sonnet" });
   return reply && { value: reply.value as LinkAnswer, pages: reply.pages };
@@ -38,9 +39,11 @@ const askOnPlan: AskLink = async prompt => {
 async function judgeNames(market: LinkMarket, today: string, dryRun: boolean): Promise<void> {
   const { pairs, sideOf, sharedHomes } = linkQuestions(market);
   const pending = pendingPairs(pairs, await loadAgencyLinks(), today), counts = { pairs: pairs.length, pending: pending.length, same: 0, different: 0, unknown: 0 };
-  for (const pair of dryRun ? [] : pending.slice(0, LINKS_PER_RUN)) {
-    const link = await judgeLink(pair, sideOf(pair.a.id), sideOf(pair.b.id), sharedHomes(pair.a.id, pair.b.id), today, askOnPlan, url => readCitedPage(url, "live"));
-    if (!link) break;
+  // From another pair each day: one that never gets an answer does not hold back the others.
+  const from = pending.length ? Math.floor(Date.parse(today) / 86_400_000) % pending.length : 0, ask = keepingAnswers(askOnPlan, today);
+  for (const pair of dryRun ? [] : [...pending.slice(from), ...pending.slice(0, from)].slice(0, LINKS_PER_RUN)) {
+    const link = await judgeLink(pair, sideOf(pair.a.id), sideOf(pair.b.id), sharedHomes(pair.a.id, pair.b.id), today, ask, url => readCitedPage(url, "live"));
+    if (!link) continue;
     await saveAgencyLink(link);
     counts[link.verdict]++;
   }

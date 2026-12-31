@@ -20,6 +20,8 @@ export interface AgencyLink {
   verdict: LinkVerdict;
   /** The page that proves it, when it is the same one. */
   url: string | null;
+  /** Without a page: the homes both publish, that prove it together with a name alike. */
+  homes?: number;
   /** The day it was asked. */
   on: string;
 }
@@ -32,6 +34,10 @@ export const LINK_POLICY = Object.freeze({
   /** Homes in common that make a question of two names that do not look alike. */
   sharedHomes: 5,
   sharedHomesShare: 0.8,
+  /** Homes in common that prove a «same» of Claude without a page, if the names are alike. */
+  provenHomes: 3,
+  /** Days an answer is checked again without asking, while the page it cites does not load. */
+  recheckDays: 14,
   /** Days before asking again. A search that found nothing may find something later. */
   askAgainDays: { same: 365, different: 365, unknown: 120 },
 });
@@ -155,47 +161,54 @@ export const linkPrompt = (a: LinkSide, b: LinkSide, sharedHomes: number): strin
 const phonesIn = (text: string): Set<string> =>
   new Set((text.match(/\+?\d[\d\s().-]{6,16}\d/g) ?? []).map(digitsOf).filter(digits => /^598\d{8}$/.test(digits)));
 
+/** Whether whole words of the page say the name, however they are split: «Tu Dupla», not «mas info titulos» for Foti. */
+function writes(text: string, core: string): boolean {
+  if (core.length < 4) return false;
+  const words = text.split(" ");
+  return words.some((_, from) => {
+    let said = "";
+    for (let i = from; i < words.length && said.length < core.length; i++) said += words[i];
+    return said === core;
+  });
+}
+
 /** What a page says of a side: something only that agency has, or just its name. */
 function mentions(side: LinkSide, page: { url: string; words: string; phones: ReadonlySet<string> }): "own" | "name" | null {
   const phones = [...side.phones, digitsOf(side.google?.phone)].filter(Boolean), domains = [...side.domains, ownDomain(side.google?.website)].filter(Boolean);
   if (phones.some(phone => page.phones.has(phone)) || domains.includes(ownDomain(page.url))) return "own";
-  const compact = page.words.replace(/ /g, "");
-  return side.names.some(name => { const core = businessCore(name); return core.length >= 4 && compact.includes(core); }) ? "name" : null;
+  return side.names.some(name => writes(page.words, businessCore(name))) ? "name" : null;
 }
 
 const hasOwn = (side: LinkSide): boolean => side.phones.length + side.domains.length > 0 || side.google !== null;
 
-/**
- * Whether the page has to show something of BOTH that only each one has. Google knows them as two
- * businesses, or their names differ and each has its own phone or site: «Meikle» is written on the
- * website of Alejandra Meikle, and that does not make them one.
- */
-function needsBoth(a: LinkSide, b: LinkSide): boolean {
-  if (a.google && b.google && a.google.placeId !== b.google.placeId) return true;
-  const cores = new Set(b.names.map(businessCore));
-  return !a.names.some(name => cores.has(businessCore(name))) && hasOwn(a) && hasOwn(b);
-}
-
 export type ReadLinkPage = (url: string) => Promise<string | null>;
 const MIN_QUOTE = 15;
+const plainUrl = (url: string): string => url.replace(/[#?].*$/, "").replace(/\/$/, "");
+
+/** `unread`: a cited page did not answer, so the lack of proof may be only today's. */
+export interface LinkProof {
+  url: string | null;
+  unread: boolean;
+}
 
 /**
- * The page that proves the answer «same», or null when none does. The sentence has to be on the page, the
- * page has to speak of both, and at least one of the two by something only it has: its phone, its site.
- * The name alone proves nothing: two agencies of one name are both on any page with that name.
+ * The page that proves the answer «same». The sentence has to be on the page and the page has to speak of
+ * both: of each side that has a phone or a site of its own, by that, and of one of them at least. A name
+ * proves nothing: «Meikle» is written on the website of Alejandra Meikle, and there are two «Nieto».
  */
-export async function provenBy(answer: LinkAnswer, a: LinkSide, b: LinkSide, seen: readonly string[], read: ReadLinkPage): Promise<string | null> {
-  if (answer.verdict !== "same") return null;
-  const opened = new Set(seen.map(url => url.replace(/[#?].*$/, "").replace(/\/$/, "")));
+export async function provenBy(answer: LinkAnswer, a: LinkSide, b: LinkSide, seen: readonly string[], read: ReadLinkPage): Promise<LinkProof> {
+  let unread = false;
+  if (answer.verdict !== "same") return { url: null, unread };
+  const opened = new Set(seen.map(plainUrl)), needsBoth = hasOwn(a) && hasOwn(b);
   for (const { url, quote } of answer.evidence) {
     const sentence = plainWords(quote);
-    if (sentence.length < MIN_QUOTE || !opened.has(url.replace(/[#?].*$/, "").replace(/\/$/, ""))) continue;
+    if (sentence.length < MIN_QUOTE || !opened.has(plainUrl(url))) continue;
     const text = await read(url);
-    if (!text) continue;
+    if (!text) { unread = true; continue; }
     const page = { url, words: plainWords(text), phones: phonesIn(text) };
     if (!` ${page.words} `.includes(` ${sentence} `)) continue;
     const said = [mentions(a, page), mentions(b, page)];
-    if (needsBoth(a, b) ? said.every(kind => kind === "own") : said.every(Boolean) && said.includes("own")) return url;
+    if (needsBoth ? said.every(kind => kind === "own") : said.every(Boolean) && said.includes("own")) return { url, unread: false };
   }
-  return null;
+  return { url: null, unread };
 }

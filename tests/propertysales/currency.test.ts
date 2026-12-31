@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isPriceEvidence, resolveSaleCurrencies, saleCurrencyVerdict, saleMarket } from "../../classes/propertysales/currency";
+import { isPriceEvidence, resolveSaleCurrencies, saleCurrencyReader, saleCurrencyVerdict, saleMarket } from "../../classes/propertysales/currency";
 import { buildSaleCatalog, publicSaleListing, saleOpportunityInputs } from "../../classes/propertysales/project";
 import type { OpportunityListing } from "../../classes/propertyopportunities/types";
 
@@ -19,8 +19,27 @@ describe("a sale published in pesos that is in dollars", () => {
   it("is read in dollars and says so", () => {
     // The advert the owner saw: a flat of Punta del Este at "$ 1.150.000", which would be US$ 27.000.
     expect(published(advert(1, 1_150_000, "UYU", { area: { value: 212, basis: "built" } }))).toMatchObject({ price: { amount: 1_150_000, currency: "USD" }, currencyInferred: true });
-    // Without a surface, the whole price decides.
-    expect(published(advert(2, 900_000, "UYU", { area: null }))).toMatchObject({ price: { currency: "USD" }, currencyInferred: true });
+  });
+
+  it("needs a second measure, or a publisher that made the same mistake elsewhere", () => {
+    const bare = advert(2, 900_000, "UYU", { area: null }), caught = advert(12, 1_150_000, "UYU", { sellerName: "Agencia Uno" });
+    expect(published(bare)!.price.currency).toBe("UYU");
+    expect(catalog(bare, caught).find(({ id }) => id === bare.id)).toMatchObject({ price: { currency: "USD" }, currencyInferred: true });
+    expect(catalog({ ...bare, sellerName: "Otra" }, caught).find(({ id }) => id === bare.id)!.price.currency).toBe("UYU");
+  });
+
+  it("believes the advert that asks pesos with its own words", () => {
+    expect(published(advert(13, 1_150_000, "UYU", { description: "Se vende en pesos uruguayos: 1.150.000." }))!.price.currency).toBe("UYU");
+    expect(published(advert(14, 1_150_000, "UYU", { description: "Gastos comunes de 6.000 pesos." }))!.price.currency).toBe("USD");
+  });
+
+  it("reads one advert against the published catalogue, whose own deduced prices teach nothing", () => {
+    const rows = catalog(advert(15, 1_150_000, "UYU")), read = saleCurrencyReader(rows, RATE);
+    const closed = publicSaleListing({ listing: advert(16, 900_000, "UYU", { area: null }) }, NOW, RATE)!;
+    expect(rows.filter(row => !isPriceEvidence(row))).toHaveLength(1);
+    expect(read(closed)).toMatchObject({ price: { amount: 900_000, currency: "USD" }, currencyInferred: true });
+    expect(read(publicSaleListing({ listing: advert(17, 3_900_000, "UYU") }, NOW, RATE)!)).toBeNull();
+    expect(saleMarket(rows)(closed)).toEqual(saleMarket(catalog())(closed));
   });
 
   it("stays in pesos when the pesos buy such a home", () => {

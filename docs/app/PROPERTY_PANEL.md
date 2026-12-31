@@ -36,9 +36,9 @@ una palabra que usan 3 inmobiliarias o menos, los que comparten un teléfono o u
 las viviendas en común. Nunca las oficinas de una marca (RE/MAX).
 
 **Cuándo se unen** (`provenBy`): Claude cita una página y una frase. El código abre la página, busca la frase y exige
-que hable de las dos, y de una por algo que sólo ella tiene: su teléfono o su sitio. Si Google las tiene como dos
-negocios, o si cada una tiene su teléfono o su sitio y no se llaman igual, tiene que mostrar los de las dos. Sin esa
-página queda «en duda» y siguen separadas: unir dos inmobiliarias distintas es peor que repetir una.
+que muestre el teléfono o el sitio propio de cada una que tenga alguno. El nombre solo nunca prueba nada. Sin esa
+página vale un «sí» de Claude con nombres parecidos y 3 viviendas o más que publican las dos. Lo demás queda «en
+duda» y sigue separado: unir dos inmobiliarias distintas es peor que repetir una.
 
 «Meikle» de Mercado Libre es Meikle Bienes Raíces, de Carrasco. «Alejandra Meikle» de InfoCasas trabaja en El Pinar,
 con otro sitio, otro teléfono y otra ficha de Google. Son dos.
@@ -46,10 +46,13 @@ con otro sitio, otro teléfono y otra ficha de Google. Son dos.
 - La primera tanda está leída y versionada en `reviewedLinks.json` (`npm run panel_agency_links`, con el Claude CLI y
   sin clave de API). Cada respuesta se guarda antes de comprobarla.
 - Después pregunta el job `currency-agency-business`, sólo por los pares nuevos: 10 por corrida, con el plan
-  (`askWork`), y guarda cada respuesta en `propertypanelagencylinks` apenas llega. La unión se ve en la corrida
-  siguiente del panel.
+  (`askWork`). Guarda cada respuesta en `propertypanelagencyanswers` apenas llega y el veredicto en
+  `propertypanelagencylinks`. La unión se ve en la corrida siguiente del panel.
+- Si la página citada no carga, no hay veredicto: se vuelve a mirar cada día, hasta 14, sin preguntar de nuevo.
 - Un «sí» o un «no» vale un año; una duda se vuelve a preguntar a los 120 días.
-- Una cadena de pares no une a dos que alguien separó.
+- Un «no» manda sobre todo lo demás: ni una cadena de pares, ni Google, ni los avisos en común las unen.
+
+Medido el 31/12/2026 sobre 1.045 inmobiliarias: 124 pares preguntados, 28 son la misma, 59 no y 37 quedan en duda.
 
 ## Qué negocio de Google Maps es cada una
 

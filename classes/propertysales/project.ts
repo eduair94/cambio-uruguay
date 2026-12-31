@@ -172,14 +172,14 @@ export function buildSaleCatalog(inputs: readonly SaleCatalogInput[], now: strin
     const previous = own.get(input.listing.id);
     if (!previous || Date.parse(input.listing.lastSeen) > Date.parse(previous.listing.lastSeen)) own.set(input.listing.id, input);
   }
-  const projected = resolveSaleCurrencies([...own.values()].map(input => publicSaleListing(input, now, usdUyu)).filter((row): row is PublicSaleListing => row !== null)
-    .sort((a, b) => a.key.localeCompare(b.key)), usdUyu).listings;
+  const { listings: projected, inferred, withheld } = resolveSaleCurrencies([...own.values()].map(input => publicSaleListing(input, now, usdUyu)).filter((row): row is PublicSaleListing => row !== null)
+    .sort((a, b) => a.key.localeCompare(b.key)), usdUyu);
   const listings = enrich ? enrich(projected) : projected;
   if (listings.length !== projected.length) throw new Error("Sale catalogue enrichment must not add or drop rows");
   const lastSeen = listings.map(row => row.lastSeen).sort().at(-1) || null;
   return { listings, meta: {
     key: "uy-sales", version: 1, generatedAt: new Date(now).toISOString(), lastSourceReadAt: lastSeen, usdUyu,
-    total: listings.length, freshDays: 21, sourceCoverage: "partial",
+    total: listings.length, freshDays: 21, sourceCoverage: "partial", currencies: { inferred, withheld },
     sources: (["infocasas", "casasweb"] as const).flatMap(key => {
       const own = listings.filter(row => row.source === key);
       return own.length ? [{ key, listings: own.length, lastSeen: own.map(row => row.lastSeen).sort().at(-1)!, complete: false as const }] : [];

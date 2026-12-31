@@ -76,15 +76,43 @@ export function linkQuestions({ agencies, adverts, contacts, businesses, optedOu
   };
 }
 
-export type AskLink = (prompt: string) => Promise<{ value: LinkAnswer; pages: string[] } | null>;
+/** What Claude said, as it came. `on`: the day, when it is kept to be checked again. */
+export interface LinkReply {
+  value: LinkAnswer;
+  pages: string[];
+  on?: string;
+}
+export type AskLink = (prompt: string, key: { a: string; b: string }) => Promise<LinkReply | null>;
 
-/** The verdict on one pair. Null when nobody answered: nothing is known and it is asked again. */
+const PANEL_AGENCY_ANSWERS = "propertypanelagencyanswers";
+const daysBetween = (from: string, to: string): number => (Date.parse(to) - Date.parse(from)) / 86_400_000;
+
+/** `ask`, keeping each answer the moment it arrives: a cut, or a cited page that is down, does not ask again. */
+export const keepingAnswers = (ask: AskLink, today: string): AskLink => async (prompt, key) => {
+  const collection = appConnection().db!.collection(PANEL_AGENCY_ANSWERS);
+  await collection.createIndex({ a: 1, b: 1 }, { unique: true });
+  const kept = await collection.findOne(key, { projection: { _id: 0, value: 1, pages: 1, on: 1 } }) as unknown as Required<LinkReply> | null;
+  if (kept && daysBetween(kept.on, today) <= LINK_POLICY.recheckDays) return kept;
+  const reply = await ask(prompt, key);
+  if (reply) await collection.replaceOne(key, { ...key, value: reply.value, pages: reply.pages, on: today }, { upsert: true });
+  return reply && { ...reply, on: today };
+};
+
+/**
+ * The verdict on one pair. Null when nobody answered, or when the page that would prove it did not load
+ * and the answer is kept: nothing is known yet and it is looked at again.
+ */
 export async function judgeLink(pair: LinkPair, a: LinkSide, b: LinkSide, sharedHomes: number, today: string, ask: AskLink, read: ReadLinkPage): Promise<AgencyLink | null> {
-  const reply = await ask(linkPrompt(a, b, sharedHomes));
-  if (!reply) return null;
-  const url = await provenBy(reply.value, a, b, reply.pages, read);
-  // «Same» without a page that proves it is a doubt, and a doubt joins nobody.
-  const verdict = reply.value.verdict === "same" && !url ? "unknown" : reply.value.verdict;
   const [first, second] = [pair.a.id, pair.b.id].sort() as [string, string];
-  return { a: first, b: second, verdict, url, on: today };
+  const reply = await ask(linkPrompt(a, b, sharedHomes), { a: first, b: second });
+  if (!reply) return null;
+  const link = { a: first, b: second, url: null, on: today }, said = reply.value.verdict;
+  if (said !== "same") return { ...link, verdict: said };
+  const { url, unread } = await provenBy(reply.value, a, b, reply.pages, read);
+  if (url) return { ...link, verdict: said, url };
+  // Without a page, our own data can still prove it: a name alike and several homes that both publish.
+  if (pair.reasons.includes("name") && sharedHomes >= LINK_POLICY.provenHomes) return { ...link, verdict: said, homes: sharedHomes };
+  if (unread && reply.on && daysBetween(reply.on, today) < LINK_POLICY.recheckDays) return null;
+  // A doubt joins nobody.
+  return { ...link, verdict: "unknown" };
 }

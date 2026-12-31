@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildAgencies, type PanelAdvert } from "../../classes/propertypanel/agencies";
 import type { GooglePlace } from "../../classes/propertypanel/business";
 import { linkCandidates, linkPrompt, pendingPairs, provenBy, type AgencyLink, type LinkAnswer, type LinkSide } from "../../classes/propertypanel/links";
-import { judgeLink, latestLinks, linkQuestions, REVIEWED_LINKS } from "../../classes/propertypanel/linkStore";
+import { judgeLink, latestLinks, linkQuestions, REVIEWED_LINKS, type LinkReply } from "../../classes/propertypanel/linkStore";
 
 const agency = (id: string, name: string, adverts = 10, more: string[] = []) => ({ id, name, adverts, matched: 0, place: null, names: [name, ...more].map((one, i) => ({ node: i ? `${id}/${i}` : id, source: id.split(":")[0]!, name: one })) });
 const nobody = { phone: new Map<string, Set<string>>(), site: new Map<string, Set<string>>() };
@@ -55,39 +55,63 @@ const same = (over: Partial<LinkAnswer> = {}): LinkAnswer => ({ verdict: "same",
 const page = (text: string) => async () => text;
 
 describe("what makes «the same agency» stand", () => {
-  const own = side({ domains: ["loop.com.uy"] }), other = side({ names: ["LOOP INMOBILIARIA S.A.S"], phones: ["59826000001"] });
-  const text = "Contacto. Loop Inmobiliaria, Tel. 2600 0001. Montevideo";
+  const own = side({ domains: ["loop.com.uy"] }), other = side({ names: ["LOOP INMOBILIARIA S.A.S"] }), withPhone = side({ phones: ["59826000001"] });
+  const text = "Contacto. Loop Inmobiliaria, Tel. 2600 0001. Montevideo", none = { url: null, unread: false };
 
   it("the page is open, has the sentence and speaks of both", async () => {
-    expect(await provenBy(same(), own, other, [URL_], page(text))).toBe(URL_);
+    expect(await provenBy(same(), own, other, [URL_], page(text))).toEqual({ url: URL_, unread: false });
+    expect(await provenBy(same(), own, withPhone, [URL_], page(text))).toEqual({ url: URL_, unread: false });
   });
 
   it("falls with a page nobody opened, a sentence that is not there or a page that does not answer", async () => {
-    expect(await provenBy(same(), own, other, [], page(text))).toBeNull();
-    expect(await provenBy(same(), own, other, [URL_], page("Otra cosa de Loop, 2600 0001"))).toBeNull();
-    expect(await provenBy(same(), own, other, [URL_], async () => null)).toBeNull();
-    expect(await provenBy(same({ verdict: "different" }), own, other, [URL_], page(text))).toBeNull();
+    expect(await provenBy(same(), own, other, [], page(text))).toEqual(none);
+    expect(await provenBy(same(), own, other, [URL_], page("Otra cosa de Loop, 2600 0001"))).toEqual(none);
+    expect(await provenBy(same(), own, other, [URL_], async () => null)).toEqual({ url: null, unread: true });
+    expect(await provenBy(same({ verdict: "different" }), own, other, [URL_], page(text))).toEqual(none);
   });
 
   it("the name alone proves nothing: any namesake is on the page", async () => {
-    expect(await provenBy(same(), side(), side({ names: ["LOOP S.A.S"] }), [URL_], page(text))).toBeNull();
+    expect(await provenBy(same(), side(), side({ names: ["LOOP S.A.S"] }), [URL_], page(text))).toEqual(none);
+    // Two agencies of one name, each with its own phone, on the website of one of them.
+    expect(await provenBy(same(), own, side({ phones: ["59899111222"] }), [URL_], page(text))).toEqual(none);
+  });
+
+  it("a name is whole words, not letters in a row", async () => {
+    const answer = same({ evidence: [{ url: URL_, quote: "mas info titulos en regla" }] }), foti = side({ names: ["Foti"] });
+    expect(await provenBy(answer, own, foti, [URL_], page("mas info titulos en regla"))).toEqual(none);
+    expect(await provenBy(answer, own, foti, [URL_], page("mas info titulos en regla. Foti"))).toEqual({ url: URL_, unread: false });
+    expect(await provenBy(answer, own, side({ names: ["Tu Dupla"] }), [URL_], page("mas info titulos en regla. Tu Dupla SAS"))).toEqual({ url: URL_, unread: false });
   });
 
   it("does not join Meikle with Alejandra Meikle, whose website has both words", async () => {
     const meikle = side({ names: ["Meikle"], google: place("carrasco", "+598 2600 0001", "https://meiklebienesraices.com") });
     const alejandra = side({ names: ["Alejandra Meikle Negocios Inmobiliarios"], google: place("pinar", "+598 2600 0002", "https://meikle.com.uy") });
     const answer = same({ evidence: [{ url: "https://meikle.com.uy/", quote: "Alejandra Meikle Negocios Inmobiliarios" }] });
-    expect(await provenBy(answer, meikle, alejandra, ["https://meikle.com.uy"], page("Alejandra Meikle Negocios Inmobiliarios, 2600 0002"))).toBeNull();
-    expect(await provenBy(answer, meikle, alejandra, ["https://meikle.com.uy"], page("Alejandra Meikle Negocios Inmobiliarios, 2600 0002 y 2600 0001"))).not.toBeNull();
+    const read = (words: string) => provenBy(answer, meikle, alejandra, ["https://meikle.com.uy"], page(words));
+    expect(await read("Alejandra Meikle Negocios Inmobiliarios, 2600 0002")).toEqual(none);
+    expect((await read("Alejandra Meikle Negocios Inmobiliarios, 2600 0002 y 2600 0001")).url).not.toBeNull();
   });
 
+  const [pair] = linkCandidates([agency("in:1", "Loop"), agency("el:1", "LOOP")], nobody, new Map());
+  const judge = (reply: LinkReply | null, homes = 0, read = page(text)) => judgeLink(pair!, own, other, homes, "2026-12-31", async () => reply, read);
+
   it("keeps as a doubt a «same» without proof, and nothing when nobody answered", async () => {
-    const [pair] = linkCandidates([agency("in:1", "Loop"), agency("el:1", "LOOP")], nobody, new Map());
-    const judge = (reply: { value: LinkAnswer; pages: string[] } | null) => judgeLink(pair!, own, other, 3, "2026-12-31", async () => reply, page(text));
     expect(await judge({ value: same(), pages: [URL_] })).toEqual({ a: "el:1", b: "in:1", verdict: "same", url: URL_, on: "2026-12-31" });
     expect(await judge({ value: same(), pages: [] })).toMatchObject({ verdict: "unknown", url: null });
-    expect(await judge({ value: same({ verdict: "different" }), pages: [] })).toMatchObject({ verdict: "different" });
+    expect(await judge({ value: same({ verdict: "different" }), pages: [] }, 9)).toMatchObject({ verdict: "different" });
     expect(await judge(null)).toBeNull();
+  });
+
+  it("takes several homes in common as proof of a «same», never of a doubt", async () => {
+    expect(await judge({ value: same(), pages: [] }, 3)).toMatchObject({ verdict: "same", url: null, homes: 3 });
+    expect(await judge({ value: same(), pages: [] }, 2)).toMatchObject({ verdict: "unknown" });
+    expect(await judge({ value: same({ verdict: "unknown" }), pages: [] }, 9)).toMatchObject({ verdict: "unknown" });
+  });
+
+  it("looks again for two weeks at a page that did not load, without a verdict", async () => {
+    const down = async () => null;
+    expect(await judge({ value: same(), pages: [URL_], on: "2026-12-30" }, 0, down)).toBeNull();
+    expect(await judge({ value: same(), pages: [URL_], on: "2026-12-17" }, 0, down)).toMatchObject({ verdict: "unknown" });
   });
 });
 
@@ -124,15 +148,19 @@ describe("agencies with the names somebody looked into", () => {
     expect(names([{ a: nodes[0], b: nodes[1], verdict: "unknown" }, { a: nodes[0], b: "elpais:no-esta", verdict: "same" }])).toEqual([1, 1, 1, 1]);
     const chain = [{ a: nodes[0], b: nodes[1], verdict: "same" as const }, { a: nodes[1], b: nodes[2], verdict: "same" as const }, { a: nodes[2], b: nodes[0], verdict: "different" as const }];
     expect(names(chain)).toEqual([1, 1, 2]);
+    // Nor through Google, that has one place for both.
+    const places = new Map([["elpais:loop", "p"], ["casasweb:loop-uruguay", "p"]]);
+    const together = (links: Parameters<typeof buildAgencies>[2]) => buildAgencies(rows, places, links).agencies.length;
+    expect([together([]), together([chain[2]!])]).toEqual([3, 4]);
   });
 });
 
 describe("the batch that was read before publishing", () => {
-  it("has one answer per pair, and a page behind every «same»", () => {
+  it("has one answer per pair, and a page or several homes behind every «same»", () => {
     expect(latestLinks(REVIEWED_LINKS)).toHaveLength(REVIEWED_LINKS.length);
-    for (const { a, b, verdict, url, on } of REVIEWED_LINKS) {
+    for (const { a, b, verdict, url, homes = 0, on } of REVIEWED_LINKS) {
       expect(a < b).toBe(true);
-      expect(verdict === "same", `${a} ~ ${b}`).toBe(url !== null);
+      expect(verdict === "same", `${a} ~ ${b}`).toBe(url !== null || homes >= 3);
       expect(on).toMatch(/^\d{4}-\d\d-\d\d$/);
     }
   });

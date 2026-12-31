@@ -39,6 +39,10 @@ por metro cuadrado y en total (mismos dormitorios):
 - **En dólares es normal**: hasta cuatro veces el 10 % más caro.
 - Si cumple las dos, se publica en dólares con `currencyInferred: true`. La tarjeta, la ficha y la vista rápida lo dicen.
 - Si no tiene sentido en ninguna moneda, el aviso no se publica.
+- Sin superficie hay una sola medida, y una vivienda barata de verdad se ve igual. Sólo se cambia si la misma
+  inmobiliaria tiene otro aviso con el mismo error.
+- Si el aviso pide pesos con sus palabras, no se toca.
+- Un aviso cerrado se lee con la misma regla. La corrida anota cuántos cambió y cuántos retiró (`currencies`).
 - Con menos de 20 ventas en dólares para comparar, queda como está.
 
 Un precio con la moneda deducida no sirve de prueba: no entra en oportunidades, en los precios de las parecidas ni en

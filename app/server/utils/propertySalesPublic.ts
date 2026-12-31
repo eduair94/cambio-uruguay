@@ -90,6 +90,7 @@ export const propertySaleMapPointProjection = {
   key: 1,
   'price.amount': 1,
   'price.currency': 1,
+  currencyInferred: 1,
   propertyType: 1,
   bedrooms: 1,
   department: 1,
@@ -109,6 +110,7 @@ export function publicPropertySaleMapPoint(
     PropertySaleSummary,
     | 'key'
     | 'price'
+    | 'currencyInferred'
     | 'propertyType'
     | 'bedrooms'
     | 'department'
@@ -125,6 +127,7 @@ export function publicPropertySaleMapPoint(
     lng: row.geo!.lng,
     precision: row.geo!.precision === 'exact' ? 'exact' : 'approximate',
     price,
+    ...(row.currencyInferred === true && { currencyInferred: true as const }),
     propertyType: row.propertyType === 'casa' ? 'casa' : 'apartamento',
     bedrooms: nullableNumber(row.bedrooms),
     neighborhood: string(row.neighborhood, 90),

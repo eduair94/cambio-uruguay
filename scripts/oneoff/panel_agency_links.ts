@@ -3,6 +3,7 @@
 //
 //   npm run panel_agency_links                  → cuenta los pares pendientes, no pregunta
 //   npm run panel_agency_links -- --ask=150     → pregunta hasta 150
+//   … --recheck                                 → vuelve a comprobar todas las respuestas guardadas
 //   … --market=<archivo>                        → los datos de un archivo, no de la base
 //
 // Pregunta con el Claude CLI (el plan de la sesión abierta), nunca con una clave de API. Cada respuesta se
@@ -61,9 +62,10 @@ const ask: AskLink = async prompt => {
 
 async function main(): Promise<void> {
   const started = Date.now(), { pairs, sideOf, sharedHomes } = linkQuestions(await market());
-  const today = new Date().toISOString().slice(0, 10), pending = pendingPairs(pairs, REVIEWED_LINKS, today);
+  const today = new Date().toISOString().slice(0, 10), recheck = process.argv.includes("--recheck");
+  const pending = recheck ? pairs : pendingPairs(pairs, REVIEWED_LINKS, today);
   console.log(`${pairs.length} pares en duda, ${pending.length} sin respuesta, ${Date.now() - started} ms`);
-  const max = Number(option("ask") ?? 0), queue = pending.slice(0, max), links: AgencyLink[] = [...REVIEWED_LINKS];
+  const max = recheck ? pairs.length : Number(option("ask") ?? 0), queue = pending.slice(0, max), links: AgencyLink[] = [...REVIEWED_LINKS];
   if (!max) for (const { a, b, reasons } of pending) console.log(`${reasons.join("+")}\t${a.name} (${a.adverts}) ~ ${b.name} (${b.adverts})`);
   fs.mkdirSync(ANSWERS, { recursive: true });
   await Promise.all(Array.from({ length: CONCURRENCY }, async () => {
@@ -75,7 +77,7 @@ async function main(): Promise<void> {
       const rows = latestLinks(links).sort((x, y) => x.a.localeCompare(y.a) || x.b.localeCompare(y.b));
       fs.writeFileSync(REVIEWED, `[\n${rows.map(row => `  ${JSON.stringify(row)}`).join(",\n")}\n]\n`);
       const said = JSON.parse(fs.readFileSync(answerFile(linkPrompt(a, b, shared)), "utf8")).value as LinkAnswer;
-      console.log(`${link.verdict}${said.verdict === link.verdict ? "" : ` (dijo ${said.verdict})`}\t${pair.a.name} ~ ${pair.b.name}\t${link.url ?? ""}\t${said.reason.slice(0, 220)}\t[quedan ${queue.length}]`);
+      console.log(`${link.verdict}${said.verdict === link.verdict ? "" : ` (dijo ${said.verdict})`}\t${pair.a.name} ~ ${pair.b.name}\t${link.url ?? (link.homes ? `${link.homes} viviendas en común` : "")}\t${said.reason.slice(0, 220)}\t[quedan ${queue.length}]`);
     }
   }));
 }

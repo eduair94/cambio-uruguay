@@ -72,5 +72,8 @@ describe("closedSale", () => {
     const kept = closedSale(row, 42.5);
     expect(kept).toMatchObject({ key: "infocasas-1", price: { amount: 5_100_000, currency: "UYU" }, sellerName: "" });
     expect(JSON.stringify(kept)).not.toContain("Ana Pérez");
+    // The currency is read as the directory read it while the advert was live.
+    expect(closedSale(row, 42.5, sale => ({ ...sale, price: { ...sale.price, currency: "USD" }, currencyInferred: true }))).toMatchObject({ price: { amount: 5_100_000, currency: "USD" }, currencyInferred: true, sellerName: "" });
+    expect(closedSale(row, 42.5, () => null)).toBeNull();
   });
 });

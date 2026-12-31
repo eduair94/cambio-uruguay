@@ -175,22 +175,26 @@ export function rentalClosed(row: Row, down = false): ClosedListing | null {
   return closedListing({ ...rental(row), id: `alquiler:${row.advertId}`, part: "portales", rubro: "alquileres", state, since: row.lastSeen, title: row.title, source: String(row.source ?? "") });
 }
 
+/** The currency of a closed home, read as the directory read it (classes/propertysales/currency.ts). */
+export type SaleCurrencyRead = (sale: PublicSaleListing) => PublicSaleListing | null;
+
 /**
  * A home for sale that is down, as the sales directory published it the day it was last seen: the same
  * vetoes on token prices, partial prices, peso/dollar mix-ups and land. A private person's name and
  * contact went away with their advert.
  */
-export function closedSale(row: Row, usdUyu?: number): PublicSaleListing | null {
+export function closedSale(row: Row, usdUyu?: number, readCurrency: SaleCurrencyRead = sale => sale): PublicSaleListing | null {
   const lastSeen = Date.parse(String(row.lastSeen));
   if (!row.id || !row.listing || !Number.isFinite(lastSeen)) return null;
-  const listing = publicSaleListing({ listing: row.listing, firstSeen: row.firstSeen }, new Date(lastSeen + DAY).toISOString(), usdUyu);
+  const published = publicSaleListing({ listing: row.listing, firstSeen: row.firstSeen }, new Date(lastSeen + DAY).toISOString(), usdUyu);
+  const listing = published && readCurrency(published);
   if (!listing) return null;
   return { ...listing, sellerName: listing.sellerType === "inmobiliaria" ? listing.sellerName : "", ownerDirect: null };
 }
 
 /** `usdUyu`: without it a home priced in pesos cannot be checked and is not told. */
-export function saleClosed(row: Row, usdUyu?: number): ClosedListing | null {
-  const listing = closedSale(row, usdUyu);
+export function saleClosed(row: Row, usdUyu?: number, readCurrency?: SaleCurrencyRead): ClosedListing | null {
+  const listing = closedSale(row, usdUyu, readCurrency);
   if (!listing) return null;
   const { built, total, reported } = listing.areas;
   return closedListing({

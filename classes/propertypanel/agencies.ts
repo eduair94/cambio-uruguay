@@ -68,7 +68,7 @@ export const AGENCY_POLICY = Object.freeze({
 /** The portals where a name is a business's, best source of the name first. */
 const PORTALS = ["infocasas", "elpais", "casasweb", "alquileresuy", "mercadolibre"];
 const NOBODY = /^(?:|mercado ?libre|particular|infocasas|casasweb|sin dato|dueno directo|inmuebles el pais|el pais|test|prueba)$/;
-const TRADE = /\b(?:inmobiliari[ao]s?|inm|propiedades|negocios|servicios|real estate|bienes raices|estudio|desarrolladora|group|grupo|uruguay|uy|s ?a|s ?r ?l|y)\b/g;
+const TRADE = /\b(?:inmobiliari[ao]s?|inm|propiedades|negocios|servicios|real estate|bienes raices|estudio|desarrolladora|group|grupo|uruguay|uy|s ?a ?s|s ?a|s ?r ?l|cia|y)\b/g;
 
 const plain = (text: string): string => flatten(text || "").replace(/[^a-z0-9]+/g, " ").trim();
 
@@ -140,9 +140,11 @@ export function buildAgencies(adverts: readonly PanelAdvert[], places: ReadonlyM
   }
 
   const members = new Map([...names.keys()].map(node => [node, [node]]));
+  // Two that somebody told apart are never one, not even through a third.
+  const apart = new Set(links.flatMap(({ a, b, verdict }) => (verdict === "different" ? [`${a}\n${b}`, `${b}\n${a}`] : [])));
   const join = (a: string, b: string): void => {
     const first = members.get(a)!, second = members.get(b)!;
-    if (first === second) return;
+    if (first === second || first.some(one => second.some(other => apart.has(`${one}\n${other}`)))) return;
     first.push(...second);
     for (const node of second) members.set(node, first);
   };
@@ -171,13 +173,8 @@ export function buildAgencies(adverts: readonly PanelAdvert[], places: ReadonlyM
     if (!known) byPlace.set(key, node);
     else join(known, node);
   }
-  // Last, a public page that proves it. A chain of pairs never joins two that somebody told apart.
-  const apart = new Set(links.flatMap(({ a, b, verdict }) => (verdict === "different" ? [`${a}\n${b}`, `${b}\n${a}`] : [])));
-  for (const { a, b, verdict } of links) {
-    const first = members.get(a), second = members.get(b);
-    if (verdict !== "same" || !first || !second) continue;
-    if (!first.some(one => second.some(other => apart.has(`${one}\n${other}`)))) join(a, b);
-  }
+  // Last, what somebody looked into and proved.
+  for (const { a, b, verdict } of links) if (verdict === "same" && members.has(a) && members.has(b)) join(a, b);
 
   const placeOf = (group: readonly string[]): Agency["place"] => {
     const total = new Map<string, number>();

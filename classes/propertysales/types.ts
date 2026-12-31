@@ -48,6 +48,8 @@ export interface PublicSaleCatalogMeta {
   total: number;
   freshDays: 21;
   sourceCoverage: "partial";
+  /** Peso prices read in dollars, and the ones not published because they mean nothing. */
+  currencies: { inferred: number; withheld: number };
   sources: { key: "infocasas" | "casasweb"; listings: number; lastSeen: string; complete: false }[];
   inputCount: number;
   excludedCount: number;

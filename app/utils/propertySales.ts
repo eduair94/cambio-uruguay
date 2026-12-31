@@ -242,6 +242,7 @@ export interface PropertySaleMapPoint {
   lng: number
   precision: 'exact' | 'approximate'
   price: PropertySaleMoney
+  currencyInferred?: true
   propertyType: PropertySaleListing['propertyType']
   bedrooms: number | null
   neighborhood: string
