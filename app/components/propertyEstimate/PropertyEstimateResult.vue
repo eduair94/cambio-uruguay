@@ -217,7 +217,8 @@ const tiles = computed(() =>
 <style scoped>
 .estimate-result__row {
   display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  /* La tabla de semanas necesita 433 px para sus tres portales; con mitades iguales tenía 23 menos. */
+  grid-template-columns: minmax(0, 4fr) minmax(0, 5fr);
   gap: var(--cu-space-4);
 }
 @media (max-width: 959px) {
