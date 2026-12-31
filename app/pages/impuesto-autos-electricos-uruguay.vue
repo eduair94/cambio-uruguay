@@ -401,7 +401,13 @@
             <p class="text-body-2 mb-0">
               No hay tarifa específica de movilidad eléctrica: se carga con la tarifa Residencial
               Triple Horario — valle $ 2,65/kWh, llano $ 5,354/kWh, punta $ 12,611/kWh (sin IVA),
-              más un cargo por potencia contratada de $ 86,7 + IVA por kW al mes.
+              más un cargo por potencia contratada de $ 86,7 + IVA por kW al mes. En la red pública
+              el precio es otro:
+              <NuxtLink
+                :to="localePath('/guias/cuanto-sale-cargar-un-auto-electrico-uruguay')"
+                class="cu-link"
+                >cuánto sale cargar un auto eléctrico</NuxtLink
+              >.
             </p>
           </VCard>
         </VCol>
