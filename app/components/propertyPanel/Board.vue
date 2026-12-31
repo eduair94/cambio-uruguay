@@ -6,9 +6,9 @@
         <VTab value="propiedades">Propiedades</VTab>
         <VTab value="competencia" :disabled="!data?.zones.length">Competencia</VTab>
       </VTabs>
-      <VBtn color="primary" prepend-icon="mdi-plus" data-testid="panel-add" @click="adding = true"
-        >Seguir una propiedad</VBtn
-      >
+      <VBtn color="primary" prepend-icon="mdi-plus" data-testid="panel-add" @click="adding = true">
+        Seguir una propiedad
+      </VBtn>
     </div>
 
     <LoadError v-if="failed" @retry="load" />
