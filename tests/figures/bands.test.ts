@@ -3,10 +3,18 @@ import { applyFigureBands, baselineFigures, BASELINE_FIGURES } from "../../class
 
 describe("applyFigureBands", () => {
   it("takes a plausible value and records that it was updated", () => {
-    const out = applyFigureBands(BASELINE_FIGURES, { salarioMinimo: 26500, bpc: 6900 });
+    const now = new Date("2027-01-02T12:00:00Z");
+    const out = applyFigureBands(baselineFigures(now), { salarioMinimo: 26500, bpc: 6900 }, now);
     expect(out.figures.salarioMinimo).toBe(26500);
     expect(out.figures.bpc).toBe(6900);
     expect(out.updated.sort()).toEqual(["bpc", "salarioMinimo"]);
+  });
+
+  it("el mismo salario deja de ser una suba en julio", () => {
+    const now = new Date("2027-07-01T03:00:00Z");
+    const out = applyFigureBands(baselineFigures(now), { salarioMinimo: 26500, bpc: 6900 }, now);
+    expect(out.figures.salarioMinimo).toBe(27150);
+    expect(out.updated).toEqual(["bpc"]);
   });
 
   it("rejects an out-of-band value and keeps the baseline — a hallucinated number never ships", () => {

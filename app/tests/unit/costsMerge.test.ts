@@ -22,12 +22,15 @@ describe('applyCostOverrides', () => {
   })
 
   it('a boleto of 52 becomes transportPerAdult 2288 (52 x 2 x 22, rounded to the nearest 100)', () => {
-    const out = applyCostOverrides({
-      figures: { boletoStm: 52 },
-      asOf: '2026-07-13T00:00:00.000Z',
-      updated: ['boletoStm'],
-      sources: [],
-    })
+    const out = applyCostOverrides(
+      {
+        figures: { boletoStm: 52 },
+        asOf: '2026-07-13T00:00:00.000Z',
+        updated: ['boletoStm'],
+        sources: [],
+      },
+      new Date('2026-07-13T12:00:00Z')
+    )
     expect(out.model.transportPerAdult).toBe(2300)
   })
 
@@ -42,12 +45,15 @@ describe('applyCostOverrides', () => {
   })
 
   it('applies salarioMinimo to salary.minimoNacional verbatim (no rounding)', () => {
-    const out = applyCostOverrides({
-      figures: { salarioMinimo: 26500 },
-      asOf: '2026-07-13T00:00:00.000Z',
-      updated: ['salarioMinimo'],
-      sources: [],
-    })
+    const out = applyCostOverrides(
+      {
+        figures: { salarioMinimo: 26500 },
+        asOf: '2026-07-13T00:00:00.000Z',
+        updated: ['salarioMinimo'],
+        sources: [],
+      },
+      new Date('2026-07-13T12:00:00Z')
+    )
     expect(out.salary.minimoNacional).toBe(26500)
     // Untouched fields keep the baseline.
     expect(out.model.transportPerAdult).toBe(COST_MODEL.transportPerAdult)

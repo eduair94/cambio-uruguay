@@ -12,6 +12,7 @@
 // no relevamos rutas" un buen rato después de que la base volvió. Es la misma regla que ya está
 // escrita en `/api/movilidad/<categoria>`: un fallo de base devuelve la forma vacía con `no-store`,
 // nunca un 404 y nunca un error cacheado.
+import { figuresCacheKey } from '../../utils/uyFiguresFallback'
 import { TransportSnapshotModel } from '../../models/TransportSnapshot'
 import { connectDb } from '../../utils/db'
 import {
@@ -61,7 +62,7 @@ const cached = defineCachedEventHandler(
     name: 'transporte-comparador-v1',
     getKey: event => {
       const query = getQuery(event)
-      return `${zoneParam(query.desde) || '-'}:${zoneParam(query.hasta) || '-'}`
+      return `${figuresCacheKey()}:${zoneParam(query.desde) || '-'}:${zoneParam(query.hasta) || '-'}`
     },
   }
 )

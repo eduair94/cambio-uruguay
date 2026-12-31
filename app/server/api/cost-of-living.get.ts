@@ -16,6 +16,7 @@
 //     legumbres) sino que la acompaña para que sea auditable
 //
 // Cada uno falla por su cuenta: si el de precios se cae, el modelo sale igual.
+import { figuresCacheKey } from '../utils/uyFiguresFallback'
 import { projectBasket, type MeasuredBasket } from '../utils/basketProjection'
 import {
   applyCostOverrides,
@@ -73,6 +74,6 @@ export default defineCachedEventHandler(
     // Bumped from cost-of-living-v3: el payload ahora trae `food` y `basket`, y no conviene
     // servir entradas viejas con la forma anterior.
     name: 'cost-of-living-v4',
-    getKey: () => 'live',
+    getKey: () => figuresCacheKey(),
   }
 )
