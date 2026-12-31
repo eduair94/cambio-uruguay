@@ -1,5 +1,5 @@
 // Follows an advert (its link or its id), an agency or part of it, or a home not published yet.
-import type { PanelAdvertLink } from '../../../../utils/propertyPanel'
+import { panelAdvertIds, type PanelAdvertLink } from '../../../../utils/propertyPanel'
 import { PanelRowModel, type StoredPanelRow } from '../../../models/PropertyPanelData'
 import { connectDb } from '../../../utils/db'
 import { agenciesByNode } from '../../../utils/propertyPanel'
@@ -16,7 +16,7 @@ function findAdvert(advert: PanelAdvertLink | { id: string }): Promise<StoredPan
       ? { id: advert.id }
       : 'page' in advert
         ? { page: advert.page, operation: advert.operation }
-        : { id: { $in: [`rent:${advert.listingId}`, `sale:${advert.listingId}`] } }
+        : { id: { $in: panelAdvertIds(advert.listingId) } }
   return PanelRowModel.findOne(where)
     .sort({ lead: -1, id: 1 })
     .select({ _id: 0, id: 1, title: 1 })
@@ -41,7 +41,7 @@ export default defineEventHandler(async event => {
     if (!row) {
       throw refuse(
         404,
-        'Todavía no tenemos ese aviso. Leemos casas y apartamentos una vez por día: probá mañana.'
+        'Todavía no tenemos ese aviso. Leemos casas y apartamentos una vez por día: probá mañana. Las ventas las leemos sólo de InfoCasas y Casasweb.'
       )
     }
     const title = String(row.title ?? '').slice(0, 200)

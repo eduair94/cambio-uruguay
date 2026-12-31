@@ -27,9 +27,12 @@
             <span translate="no">{{ panelPlace(item) }}</span>
             <template v-if="panelSize(item)"> · {{ panelSize(item) }}</template>
           </span>
-          <span v-if="item.agency" class="panel-homes__meta" translate="no">{{
-            item.agency.name
-          }}</span>
+          <span v-if="item.agency" class="panel-homes__meta">
+            <span translate="no">{{ item.agency.name }}</span>
+            <template v-if="item.agency.deduced">
+              · <span>Reconocida por el mismo aviso en otro portal</span></template
+            >
+          </span>
         </span>
       </div>
     </template>
@@ -137,7 +140,7 @@ const headers = computed<DataTableToolsHeader<PanelHome>[]>(() => {
       sortable: false,
       stack: 'fact',
     },
-    { key: 'actions', title: '', sortable: false, stack: 'fact' },
+    { key: 'actions', title: '', sortable: false, stack: 'prose' },
   ]
   return all.filter(header => header !== false)
 })

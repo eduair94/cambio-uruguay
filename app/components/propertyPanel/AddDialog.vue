@@ -36,7 +36,8 @@
             <p class="text-body-2 text-medium-emphasis mt-2">
               <span>También sirve la dirección de nuestra ficha. Leemos estos portales:</span
               >{{ ' ' }}
-              <span translate="no">InfoCasas, Mercado Libre, El País, Casasweb, Facebook</span>.
+              <span translate="no">InfoCasas, Casasweb, Mercado Libre, El País, Facebook</span>.
+              <span>Las ventas, sólo de los dos primeros.</span>
             </p>
           </template>
           <template v-else>

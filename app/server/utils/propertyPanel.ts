@@ -97,14 +97,21 @@ export function agencyFilter(
 const anyOf = (filters: RowFilter[]): RowFilter =>
   filters.length ? { $or: filters } : { id: { $in: [] } }
 
-/** Everything followed, and what of it the plan shows one by one. */
+/**
+ * Everything followed, and what of it the plan shows one by one. A home followed by itself is that
+ * advert: its agency's own one, on another portal, does not count it again.
+ */
 export async function panelFilters(
-  ids: readonly string[],
-  portfolios: readonly RowFilter[],
+  own: readonly { id: string; home: string }[],
+  agencies: readonly RowFilter[],
   limit: number | null
 ): Promise<{ all: RowFilter; shown: RowFilter }> {
-  const own: RowFilter[] = ids.length ? [{ id: { $in: [...ids] } }] : []
-  const all = anyOf([...own, ...portfolios])
+  const adverts: RowFilter[] = own.length ? [{ id: { $in: own.map(({ id }) => id) } }] : []
+  const homes = own.map(({ home }) => home)
+  const portfolios = homes.length
+    ? agencies.map(filter => ({ ...filter, home: { $nin: homes } }))
+    : agencies
+  const all = anyOf([...adverts, ...portfolios])
   if (limit === null || !portfolios.length) return { all, shown: all }
   // The furthest from their estimate: what the free plan shows of an agency.
   const furthest = await PanelRowModel.aggregate<{ id: string }>([
@@ -113,7 +120,7 @@ export async function panelFilters(
     { $sort: { away: -1, id: 1 } },
     { $limit: limit },
   ]).option({ maxTimeMS: MAX_TIME_MS })
-  return { all, shown: anyOf([...own, { id: { $in: furthest.map(row => row.id) } }]) }
+  return { all, shown: anyOf([...adverts, { id: { $in: furthest.map(row => row.id) } }]) }
 }
 
 const STATE_FILTER: Record<string, RowFilter> = {

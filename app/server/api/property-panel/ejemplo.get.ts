@@ -39,6 +39,8 @@ export default defineEventHandler(
       homes
         .filter(home => home.photo && priceStateOf(home.estimate!.gapPct) === state)
         .slice(0, most)
+        // The address of an advert may carry the name of its agency.
+        .map(home => ({ ...home, url: '' }))
     ).sort((a, b) => b.estimate!.gapPct - a.estimate!.gapPct)
     setResponseHeader(
       event,

@@ -36,11 +36,16 @@ const HEADER = [
   'fecha_cambio',
   'portales',
   'inmobiliaria',
+  'inmobiliaria_deducida',
   'aviso',
   'informe',
 ]
 /** A title that starts like a formula would run when the file is opened in Excel. */
 const plain = (text: string): string => (/^[=+\-@\t\r]/.test(text) ? `'${text}` : text)
+
+/** Excel in Spanish reads «12.3» as text. */
+const decimal = (cell: unknown): unknown =>
+  typeof cell === 'number' ? String(cell).replace('.', ',') : cell
 
 const line = (home: PanelHome, site: string): unknown[] => [
   PANEL_OPERATION_LABEL[home.operation],
@@ -64,6 +69,7 @@ const line = (home: PanelHome, site: string): unknown[] => [
   home.changedOn,
   home.portals.join(', '),
   plain(home.agency?.name ?? ''),
+  home.agency && (home.agency.deduced ? 'si' : 'no'),
   home.url,
   `${site}${propertyPanelReportPath(home.id)}`,
 ]
@@ -80,7 +86,7 @@ export default defineEventHandler(async event => {
   const { homes } = await panelExport(uid, plan, panelQueryOf(getQuery(event)), MOST)
   const body = csvDocument(
     HEADER,
-    homes.map(home => line(home, 'https://cambio-uruguay.com'))
+    homes.map(home => line(home, 'https://cambio-uruguay.com').map(decimal))
   )
   const day = new Date().toISOString().slice(0, 10)
   return sendFile(event, body, 'text/csv; charset=utf-8', `panel-inmobiliario-${day}.csv`)

@@ -75,10 +75,14 @@ export default defineEventHandler(async (event): Promise<PanelAgencyFound[]> => 
   }
   const wanted = fold(typeof q === 'string' ? q.slice(0, 80) : '')
   if (wanted.length < 2) return []
+  // «remax» is written «RE/MAX».
+  const joined = (text: string) => text.replaceAll(' ', '')
   const starts = (agency: { folded: string[] }) =>
-    agency.folded.some(name => name.startsWith(wanted))
+    agency.folded.some(name => joined(name).startsWith(joined(wanted)))
   return (await allAgencies())
-    .filter(agency => agency.folded.some(name => ` ${name}`.includes(` ${wanted}`)))
+    .filter(
+      agency => starts(agency) || agency.folded.some(name => ` ${name}`.includes(` ${wanted}`))
+    )
     .sort((a, b) => Number(starts(b)) - Number(starts(a)) || b.adverts - a.adverts)
     .slice(0, MOST)
     .map(found)
