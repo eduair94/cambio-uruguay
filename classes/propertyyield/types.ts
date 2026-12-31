@@ -126,6 +126,8 @@ export interface Presale {
   deliveryOn: string | null;
   /** Paid on handover over the price, in percent; null when the advert does not say. */
   costPct: number | null;
+  /** So far from what finished ones ask that its price is likely misread: no figures. */
+  outOfScale: boolean;
   /** The advert says it is under the promoted-housing law. */
   promoted: boolean;
   /** The price with that cost, or with the usual one. */

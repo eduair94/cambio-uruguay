@@ -197,22 +197,26 @@ terminada; los que piden 25 % menos o todavía menos van al final), `presale_net
 `rentDeal`, `rent` y `minYield`, que miden viviendas terminadas.
 
 **Qué cuenta como pozo**: el riesgo `project` del análisis de oportunidades. Desde el 31/12/2026 suma los
-avisos que dicen «en pozo», «en construcción» o una entrega futura en el texto (`soldBeforeBuilt`): 360
-avisos que antes contaban como viviendas terminadas y entraban en los comparables.
+avisos que dicen «en pozo», «en construcción» o una entrega futura en el texto (`soldBeforeBuilt`): 356
+avisos que antes contaban como viviendas terminadas y entraban en los comparables (30 leídos al azar, 30
+correctos). Una fecha después de «hasta», «alquilado» o «renta» no es una entrega, ni un año suelto que puede ser el
+número de una calle. Queda afuera del pozo el aviso que dice «entrega inmediata» o que sólo da una fecha ya pasada
+(`saysFinished`, 92).
 
 **La cuenta** (`PRESALE_POLICY`), en `propertysalecatalog.presale`:
 
 - **Precio con gastos**: el precio más los gastos de ocupación que dice el aviso. Si no los dice, 4 %, la
   mediana de los que sí; la página lo aclara (`costPct: null`).
 - **Contra una terminada**: lo que pide hoy una terminada parecida según `askingModel.ts`, a estrenar. Nunca
-  entra otra en pozo entre las parecidas. Más de 45 % de diferencia no se publica: es un error del aviso.
+  entra otra en pozo entre las parecidas. Más de 45 % de diferencia no se publica: es un error
+  del aviso, y la ficha lo dice (`outOfScale`).
 - **Alquiler**: el que pediría hoy si estuviera terminada, con la cuenta neta de `net.ts`. `decadePct` reparte
   ese neto en los diez años que empiezan hoy, con los meses hasta la entrega sin renta.
 - **No se supone** que el precio o el alquiler suban, ni se descuenta la exoneración de vivienda promovida.
 - Sin fecha de entrega o sin superficie no hay comparación: el aviso queda en la lista, sin cifra, al final.
 
-Medido sobre producción el 30/12/2026: 22.127 avisos en venta, 3.218 en pozo, 2.340 con fecha de entrega,
-2.004 comparados con una terminada y 2.044 con alquiler. La diferencia mediana es −1 % (p5 −23 %, p95
+Medido sobre producción el 30/12/2026: 22.127 avisos en venta, 3.127 en pozo, 2.335 con fecha de entrega,
+unos 2.000 comparados con una terminada y 2.044 con alquiler. La diferencia mediana es −1 % (p5 −23 %, p95
 +28 %), con un error típico de 15,4 % en el precio. La cuenta suma unos 4 s a la corrida. La espera, en
 la mediana, **no viene con descuento**: es lo que dice la página, con la diferencia por barrio (`presale` en
 `propertyyieldsnapshots`).

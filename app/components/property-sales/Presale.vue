@@ -9,7 +9,11 @@
   <section aria-labelledby="sale-presale-title" data-testid="sale-presale-detail">
     <h2 id="sale-presale-title" class="cu-block-title mb-3">Comprar en pozo: la cuenta</h2>
     <FactsGrid :facts="facts" class="mb-3" />
-    <p v-if="!presale.finished && !presale.rent" class="mb-3">
+    <p v-if="presale.outOfScale" class="mb-3">
+      El precio está tan lejos del de las terminadas parecidas que puede haber un error en el aviso.
+      Por eso no lo comparamos: preguntá qué incluye antes de señar.
+    </p>
+    <p v-else-if="!presale.finished" class="mb-3">
       No la comparamos con una terminada: falta la fecha de entrega o la superficie, o hay pocas
       parecidas en la zona.
     </p>

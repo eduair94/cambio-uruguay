@@ -9,7 +9,7 @@ export const PRESALE_VERIFIED = '2026-12-31'
 
 export const PRESALE_STEPS: readonly string[] = [
   '**Leemos la entrega y los gastos de ocupación en el aviso.** Si no dice los gastos, sumamos 4 %, lo habitual entre los que sí los dicen.',
-  '**Buscamos terminados parecidos** en el barrio y las cuadras cercanas, y los corregimos por superficie, dormitorios, baños, cochera y si están a estrenar.',
+  '**Buscamos terminados parecidos** en la misma zona, y los corregimos por superficie, dormitorios, baños, cochera y si están a estrenar.',
   '**Comparamos el precio con gastos** contra lo que piden hoy esos terminados.',
   '**Ordenamos por esa diferencia.** Los que piden 25 % menos o todavía menos van al final: casi siempre hay un error o un motivo que averiguar.',
   '**Estimamos el alquiler** que pediría hoy si ya estuviera terminado, y restamos un mes vacío por año, arreglos, IRPF y gastos de compra.',
@@ -20,7 +20,6 @@ export const PRESALE_LEFT_OUT: readonly string[] = [
   'Los que no dicen la fecha de entrega o la superficie.',
   'Los que tienen menos de 10 parecidos, o parecidos que piden precios muy distintos entre sí.',
   'Los que quedan a más de 45 % de un terminado: casi siempre hay un error en el aviso.',
-  'Los que publican un precio «desde», una cuota o un anticipo en lugar del precio de la unidad.',
 ]
 
 export const PRESALE_CHECKS: readonly string[] = [

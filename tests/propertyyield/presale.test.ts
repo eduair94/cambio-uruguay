@@ -37,7 +37,7 @@ describe("presaleOf", () => {
       expect(of(estimate(120_000, over)).finished, JSON.stringify(over)).toBeNull();
   });
   it("reads an impossible price as an error, for the rent too", () => {
-    expect(of(estimate(250_000))).toMatchObject({ finished: null, rent: null });
+    expect(of(estimate(250_000))).toMatchObject({ outOfScale: true, finished: null, rent: null });
     expect(of(null, estimate(3_000)).rent).toBeNull();
   });
 });

@@ -326,9 +326,13 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
   const presale = checked(input.presale) || isPresaleSort(chosen)
   // No home that does not exist yet is an opportunity to rent out: together they would list nothing.
   const rentDeal = !presale && (checked(input.rentDeal) || chosen === PROPERTY_SALE_RENT_DEAL_SORT)
+  // Measured on finished homes: on the others they would order nothing.
+  const finishedOnly =
+    chosen === PROPERTY_SALE_RENT_DEAL_SORT ||
+    chosen === PROPERTY_SALE_DEFAULT_SORT ||
+    propertySaleRentSort(chosen) !== null
   let sort =
-    (presale && chosen === PROPERTY_SALE_RENT_DEAL_SORT ? undefined : chosen) ||
-    propertySaleFirstSort({ rentDeal, presale })
+    (presale && finishedOnly ? undefined : chosen) || propertySaleFirstSort({ rentDeal, presale })
   // An order or a floor on the estimate only means something through one of the two rents. Links
   // from before the lens (`sort=yield_desc`, `minYield=6`) carry no `rent` and keep their meaning.
   const ranked = propertySaleRentSort(sort)

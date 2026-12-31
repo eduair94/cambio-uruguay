@@ -5,7 +5,7 @@ type Panel = Record<string, any> & { uid: string }
 let panels: Panel[] = []
 const sent: string[] = []
 let fail = (_to: string): boolean => false
-const tiers: Record<string, string> = {}
+const tiers = new Map<string, string>()
 const query = <T>(value: T) => {
   const chain = { select: () => chain, lean: () => chain, exec: () => Promise.resolve(value) }
   return chain
@@ -34,7 +34,7 @@ vi.mock('../../server/models/PropertyPanel', () => ({
 }))
 vi.mock('../../server/utils/db', () => ({ connectDb: () => Promise.resolve() }))
 vi.mock('../../server/utils/leadAlertAccess', () => ({
-  leadAlertTier: (uid: string) => Promise.resolve(tiers[uid] ?? 'completo'),
+  leadAlertTier: (uid: string) => Promise.resolve(tiers.get(uid) ?? 'completo'),
 }))
 vi.mock('../../server/utils/mailer', () => ({
   isMailerConfigured: () => true,
@@ -66,7 +66,7 @@ describe('the weekly email', () => {
   beforeEach(() => {
     sent.length = 0
     fail = () => false
-    for (const uid of Object.keys(tiers)) delete tiers[uid]
+    tiers.clear()
     panels = ['a', 'b', 'c'].map(uid => ({ uid, weeklyEmail: `${uid}@example.org` }))
   })
   it('goes once to each, with two workers', async () => {
@@ -77,7 +77,7 @@ describe('the weekly email', () => {
   })
   it('skips who left it and who has no plan', async () => {
     panels[0]!.weeklyEmail = null
-    tiers.b = 'none'
+    tiers.set('b', 'none')
     await run()
     expect(sent).toEqual(['c@example.org'])
   })

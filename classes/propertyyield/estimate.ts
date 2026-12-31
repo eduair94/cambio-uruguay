@@ -28,6 +28,7 @@ import { declaredRentUsd } from "./advertText";
 import { rentalDeals, type RentEvidence } from "./deals";
 import { netYieldPct } from "./net";
 import { presaleOf, presaleSummary } from "./presale";
+import { saysFinished } from "../propertysales/presaleText";
 import { februaryOf, januaryOf } from "./seasonalSource";
 import type {
   AnnualRentEstimate, AnnualZoneRow, HousingType, Presale, PropertyYieldSnapshot, SaleRentability, SeasonRentEstimate,
@@ -290,7 +291,7 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
     priceErrorPct = prices().measure(YIELD_POLICY.accuracySample, { hideSeller: true }).medianErrorPct;
     return new Map(input.sales.flatMap(row => {
       const bedrooms = bedroomsKey(row.bedrooms), priceUsd = saleUsd(row.price, input.usdUyu);
-      if (bedrooms === null || priceUsd === null || !row.conditions.includes("project")) return [];
+      if (bedrooms === null || priceUsd === null || !row.conditions.includes("project") || saysFinished(`${row.title}. ${row.description}`, row.lastSeen)) return [];
       // Whoever moves in finds it new, whether or not the advert has the words.
       const home = { ...saleFeatures(row, bedrooms), brandNew: true }, zones = zoneKeys(row.department, row.locality, row.neighborhood);
       return [[row.key, presaleOf(row, input.now,

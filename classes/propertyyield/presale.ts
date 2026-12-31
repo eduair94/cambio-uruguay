@@ -48,17 +48,17 @@ export function presaleOf(
   const text = `${row.title}. ${row.description}`, deliveryOn = deliveryMonth(text, row.lastSeen), costPct = occupancyCostPct(text);
   const totalUsd = home.priceUsd * (1 + (costPct ?? PRESALE_POLICY.usualCostPct) / 100);
   const said = { version: 1 as const, deliveryOn, costPct, promoted: saysPromoted(text), totalUsd: round(totalUsd) };
-  if (!deliveryOn || home.areaM2 === null) return { ...said, finished: null, rent: null };
+  if (!deliveryOn || home.areaM2 === null) return { ...said, outOfScale: false, finished: null, rent: null };
 
   const finished = estimates.finished(), rent = estimates.rent();
   const gapPct = finished ? 100 * (totalUsd / finished.usd - 1) : NaN;
   // A price that cannot be this home's says nothing about its rent either.
-  if (supports(finished, home.areaM2) && Math.abs(gapPct) > PRESALE_POLICY.impossibleGapPct) return { ...said, finished: null, rent: null };
+  if (supports(finished, home.areaM2) && Math.abs(gapPct) > PRESALE_POLICY.impossibleGapPct) return { ...said, outOfScale: true, finished: null, rent: null };
   const grossPct = rent ? 1200 * rent.usd / totalUsd : NaN;
   const months = PRESALE_POLICY.years * 12, net = supports(rent, home.areaM2) && grossPct >= PRESALE_POLICY.grossBand[0] && grossPct <= PRESALE_POLICY.grossBand[1]
     ? netYieldPct({ priceUsd: totalUsd, rentUsd: rent.usd, expensesUsd: home.expensesUsd, summerMarket: home.summerMarket }) : null;
   return {
-    ...said,
+    ...said, outOfScale: false,
     finished: supports(finished, home.areaM2)
       ? { usd: round(finished.usd), lowUsd: round(finished.lowUsd), highUsd: round(finished.highUsd), n: finished.n, scope: finished.scope, gapPct: round(gapPct, 1) } : null,
     rent: rent && net !== null ? {

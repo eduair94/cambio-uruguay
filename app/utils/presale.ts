@@ -14,6 +14,8 @@ export interface PublicPresale {
   costPct: number | null
   promoted: boolean
   totalUsd: number
+  /** So far from a finished one that the advert is likely wrong: it is not compared. */
+  outOfScale: boolean
   /** What a finished home like it asks. `gapPct`: how much more (or less) `totalUsd` is. */
   finished: { usd: number; lowUsd: number; highUsd: number; n: number; gapPct: number } | null
   /** `decadePct`: net, a year, over the next ten, the wait without rent included. */
@@ -52,6 +54,7 @@ export const PRESALE_PROJECTION = {
   'presale.costPct': 1,
   'presale.promoted': 1,
   'presale.totalUsd': 1,
+  'presale.outOfScale': 1,
   'presale.finished': 1,
   'presale.rent': 1,
 } as const
@@ -82,6 +85,7 @@ export function publicPresale(raw: unknown): PublicPresale | null {
     costPct: finite(row.costPct, 0, 10),
     promoted: row.promoted === true,
     totalUsd,
+    outOfScale: row.outOfScale === true,
     finished: finished && gapPct !== null ? { ...finished, gapPct } : null,
     rent:
       rent && grossPct !== null && netPct !== null && decadePct !== null

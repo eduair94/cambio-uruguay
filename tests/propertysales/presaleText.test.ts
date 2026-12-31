@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { deliveryMonth, occupancyCostPct, saysPromoted, soldBeforeBuilt } from "../../classes/propertysales/presaleText";
+import { deliveryMonth, occupancyCostPct, saysFinished, saysPromoted, soldBeforeBuilt } from "../../classes/propertysales/presaleText";
 
 const READ = "2026-12-30T10:00:00.000Z";
 const month = (text: string) => deliveryMonth(text, READ);
@@ -30,6 +30,10 @@ describe("deliveryMonth", () => {
     expect(month("Gastos de ocupación bonificados hasta 31/12/2027")).toBeNull();
     expect(month("Desocupación prevista para marzo de 2027")).toBeNull();
     expect(month("Entrega inmediata. Ley vigente hasta 2030")).toBeNull();
+    expect(month("Entrega inmediata, exonerado de IRPF hasta 2030")).toBeNull();
+    expect(month("se entrega alquilado en $22.000 hasta abril de 2027")).toBeNull();
+    expect(month("A estrenar en Av Italia 2030, piso 4")).toBeNull();
+    expect(month("A estrenar - renta asegurada hasta marzo 2028")).toBeNull();
   });
   it("skips a date already past", () => {
     expect(month("Entrega octubre 2026")).toBeNull();
@@ -48,9 +52,14 @@ describe("occupancyCostPct", () => {
     ["durante obra 10%, ocupación 80% gastos de ocupación 4%", 4],
     ["Gastos de ocupación incluidos", 0],
     ["No se cobran gastos de ocupación", 0],
+    ["5% gastos de ocupación (incluye gastos de conexión y reglamento)", 5],
+    ["Incluye gastos de ocupación (4%)", 0],
+    ["El precio incluye gastos de conexión", 0],
   ])("%s", (text, expected) => expect(occupancyCostPct(text)).toBe(expected));
   it("is unknown when the advert does not say it, and never a share of the plan", () => {
     expect(occupancyCostPct("El precio no incluye gastos de ocupación ni honorarios.")).toBeNull();
+    expect(occupancyCostPct("El precio no incluye gastos de ocupación ni comisión inmobiliaria (3% + IVA)")).toBeNull();
+    expect(occupancyCostPct("No se incluyen gastos de ocupación")).toBeNull();
     expect(occupancyCostPct("20% compromiso, 60% durante obra, 20% ocupación")).toBeNull();
   });
 });
@@ -63,9 +72,17 @@ describe("soldBeforeBuilt", () => {
   });
   it("leaves a well, a light shaft and a finished home alone", () => {
     for (const text of ["Ventana a pozo de aire y luz", "Cuenta con pozo de agua propio", "No tiene saneamiento, dispone de pozo.",
-      "Compra a precio de pozo con entrega inmediata", "Precio de pozo. A estrenar en abril de 2026", "Alquilado hasta marzo 2028"])
+      "Compra a precio de pozo con entrega inmediata", "Precio de pozo. A estrenar en abril de 2026", "Alquilado hasta marzo 2028",
+      "En venta se entrega a partir de marzo 2027", "Se entrega alquilado en $22.000 hasta abril de 2027"])
       expect(soldBeforeBuilt(text, READ), text).toBe(false);
   });
+});
+
+it("tells a home that exists from one that does not", () => {
+  expect(saysFinished("Apartamento Tres Cruces. Entrega inmediata", READ)).toBe(true);
+  expect(saysFinished("Entrega estimada: noviembre 2026", READ)).toBe(true);
+  expect(saysFinished("Primera torre: entrega 2025. Segunda torre: entrega junio 2028", READ)).toBe(false);
+  expect(saysFinished("En pozo, consultá la entrega", READ)).toBe(false);
 });
 
 it("knows the promoted-housing law by its names", () => {

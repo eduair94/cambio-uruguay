@@ -59,7 +59,9 @@ describe('the search', () => {
     expect(search({ presale: '1', rentDeal: '1', rent: 'annual', minYield: '5' })).toMatchObject({
       ...{ presale: true, rentDeal: false, rent: '', minYield: null, sort: 'presale_gap' },
     })
-    expect(search({ presale: '1', sort: 'rent_deal' }).sort).toBe('presale_gap')
+    for (const sort of ['rent_deal', 'opportunity', 'yield_desc', 'january_desc'])
+      expect(search({ presale: '1', sort }).sort, sort).toBe('presale_gap')
+    expect(search({ presale: '1', sort: 'price_asc' }).sort).toBe('price_asc')
     const query = search({ presale: '1', department: 'Salto', page: '3' })
     expect(propertySalesWithRentDeal(query, true)).toMatchObject({
       presale: false,
