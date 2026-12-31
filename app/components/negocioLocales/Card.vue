@@ -73,7 +73,7 @@
         <span>También:</span>{{ ' ' }}
         <template v-for="option in others" :key="option.rubro">
           <span>{{ kindOf(option.rubro).title.toLowerCase() }}</span>
-          {{ option.share }}
+          {{ option.share }}{{ ' ' }}
         </template>
       </p>
 

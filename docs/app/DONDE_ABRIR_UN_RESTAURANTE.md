@@ -61,16 +61,18 @@ Sin ese tope, los tres efectos se multiplicaban y el local del medio cubría sus
 
 - **Por tamaño**: por m² se vende como mucho un cuarto más que el típico.
 - **Balnearios** (`SEASONAL`): la buena cuadra no suma. Las opiniones son del verano, y el alquiler es de todo el año.
-- **En venta**: el mes se calcula de nuevo con los gastos del dueño del local en lugar del alquiler, y con el impuesto que
-  corresponde a esa ganancia (`buyCase`). Se suma el precio pedido, con la escritura. Las chances son las de quien paga alquiler.
+- **En venta**: `buyCase` calcula el mes de nuevo. En lugar del alquiler van los gastos del dueño del local, y el impuesto es
+  el de esa ganancia. Se suma el precio pedido, con la escritura. Las chances son las de quien paga alquiler.
 - **Cuánto podés poner**: el filtro mira todos los tipos que entran en el local, no sólo el que mejor cierra.
 
 ## La vista rápida
 
 Tocar un local abre la vista rápida común a los directorios (`MODO_REPASO.md`): fotos, Anterior y Siguiente, Ocultar, Guardar,
 cartas, y pantalla completa en el teléfono. Abajo van las cuentas de cada tipo (`components/negocioLocales/Accounts.vue`), que
-se piden recién al abrirla. Un alquiler trae todas sus fotos de su ficha; una venta, la del aviso. En el mapa, Siguiente lleva
-al local más cercano del que se tocó.
+se piden recién al abrirla.
+
+Un alquiler trae todas las fotos de su ficha. Una venta trae la del aviso. En el mapa, Siguiente lleva al local más cercano del
+que se tocó.
 
 ## Lo que hay que decir
 

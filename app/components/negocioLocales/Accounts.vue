@@ -119,12 +119,13 @@ const visible = computed(() =>
   gap: var(--cu-space-6);
   margin-top: var(--cu-space-2);
 }
-/* El título de un bloque mide lo mismo que los demás de la vista rápida. */
-.lc-accounts :deep(.cu-block-title) {
-  font-size: var(--cu-font-list);
-}
 .lc-accounts__kinds {
   display: grid;
   gap: var(--cu-space-1);
+}
+/* Con el alto de renglón de Vuetify se cortaban las letras que bajan. */
+.lc-accounts__kinds :deep(.v-list-item-subtitle) {
+  line-height: 1.4;
+  letter-spacing: normal;
 }
 </style>
