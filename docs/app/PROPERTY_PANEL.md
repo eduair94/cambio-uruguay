@@ -137,14 +137,16 @@ apartamento con `rows.ts` (sin base de datos) y la guarda con `store.ts`. Colecc
 - **La estimación no se mira a sí misma**: esconde la propia vivienda, sus copias y todo lo de su
   inmobiliaria, también lo que retiró en el último mes. Usa las mismas observaciones que la rentabilidad (`classes/propertyyield/observations.ts`).
 - **La zona cuenta viviendas, no avisos** (`homes.ts`): son la misma los avisos que el directorio reunió en una
-  ficha y el mismo aviso en dos portales. Un edificio publica unidades iguales, y ahí hay tantas viviendas como
-  avisos tenga el portal que más tiene: una copia en otro portal no convierte cinco apartamentos en uno.
+  ficha y el mismo aviso en dos portales. Un edificio publica unidades iguales: dos viviendas que ya comparten un
+  portal nunca se unen, así que una copia en otro no convierte cinco apartamentos en uno. Primero se juntan las
+  copias de una misma inmobiliaria: dos con el mismo apartamento lo cuentan una vez cada una.
 - `lead` marca el aviso que representa a la vivienda dentro de una inmobiliaria: una cartera se cuenta con esos.
+  `homeSince`, `homeLastPct` y `homeChangedOn` son de la vivienda, estén en el aviso que estén.
 - `entered` son las que salieron en 30 días **y siguen publicadas**. `left` son avisos de alquiler que se fueron, y
   corre unos once días atrás, porque un aviso se da por ido a los diez de no verlo. `leftDays` dice cuántos días
   cubre: el registro empezó el 1/12/2026, así que llega a 30 el 10/1/2027. En venta es `null`.
 - `changedPct` compara el precio de hoy con el primero que leímos en la misma moneda; `lastPct`, con el anterior.
-  Bajó o subió se dice con `lastPct`. Un precio partido en tres o triplicado era un error de tipeo: cuenta como
+  Bajó o subió se dice con `lastPct`. Un primer cambio posterior al registro del día (13:03 UTC) aparece al día siguiente. Un precio partido en tres o triplicado era un error de tipeo: cuenta como
   cambio y no da porcentaje.
 - `zoneAgeDays` es cuánto lleva publicada la mitad de lo que hoy se ofrece en la zona, y `late` marca a la otra
   mitad. No es lo que tarda en alquilarse: eso es `time`.

@@ -65,3 +65,14 @@ it("tells the last change from the whole way, and closes the log with the price 
   expect(priceMove(down, { d: "2026-12-30", p: 900, c: "USD" })).toMatchObject({ changes: 2, changedOn: "2026-12-20" });
   expect(priceMove(down, { d: "2026-12-30", p: 1_000, c: "USD" })).toEqual({ changes: 3, changedPct: 0, lastPct: 11.1, changedOn: "2026-12-30" });
 });
+
+it("a price that means «ask» is not a change, today nor any other day", () => {
+  const log = [{ d: "2026-12-01", p: 25_000, c: "UYU" }, { d: "2026-12-10", p: 24_000, c: "UYU" }];
+  expect(priceMove(log, { d: "2026-12-30", p: 11_111, c: "UYU" })).toEqual(priceMove(log));
+});
+
+it("the job is registered, deployed and watched", () => {
+  expect(readFileSync("ecosystem.config.js", "utf8")).toContain("dist/sync_property_panel.js");
+  expect(readFileSync("scripts/deploy-backend.sh", "utf8")).toContain("currency-property-panel");
+  expect(WATCHED.some(row => row.collection === PANEL_METAS)).toBe(true);
+});

@@ -1,4 +1,5 @@
 // Reads what the owners' panel is built from and saves its rows. APP DB, private collections.
+import { isPlaceholderPrice } from "../pricehistory/placeholder";
 import { appConnection } from "../appdb";
 import { MARKET_LOG_COLLECTION } from "../marketseries/store";
 import { RENTAL_OPPORTUNITY_SELECT, rentalOpportunityListings } from "../propertyopportunities/rentalAdapter";
@@ -34,9 +35,10 @@ const pctBetween = (from: number, to: number): number | null => (to / from > 1 /
 /** PURE. How the price of an advert moved, in the currency it has now: an advert that goes from dollars to
  *  pesos did not change its price a thousand times over. A price cut to a third or tripled was a typo
  *  somebody put right: it counts as a change and says no percentage. The log is written once a day and the
- *  catalogue every hour, so the price of today closes it. */
+ *  catalogue every hour, so the price of today closes it (`now`): not one that says «ask» («11111»), which
+ *  the log never takes and would count as a change every day. */
 export function priceMove(logged: readonly PricePoint[] | undefined, now?: PricePoint): PriceMove {
-  const points = [...(logged ?? []), ...(now && logged?.length ? [now] : [])], last = points.at(-1);
+  const points = [...(logged ?? []), ...(now && logged?.length && !isPlaceholderPrice(now.p) ? [now] : [])], last = points.at(-1);
   if (!last) return STILL;
   let start = points.length - 1;
   while (start > 0 && points[start - 1]!.c === last.c) start--;

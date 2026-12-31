@@ -6,6 +6,7 @@ import { buildZones } from "../../classes/propertypanel/zones";
 
 const TODAY = dayOf("2026-12-30"), range = { today: TODAY, from: TODAY - 90, to: TODAY - 11 };
 const row = (i: number, over: Partial<PanelRow> = {}): PanelRow => ({
+  homeSince: over.since ?? "2026-10-01", homeLastPct: over.lastPct ?? null, homeChangedOn: over.changedOn ?? null,
   id: `rent:infocasas:${i}`, operation: "rent", source: "infocasas", listingId: `infocasas:${i}`, page: `h-${i}`, url: "", title: "", department: "Montevideo", neighborhood: "Pocitos", zone: "rent|montevideo|pocitos",
   propertyType: "apartamento", bedrooms: 2, areaM2: 60, price: { amount: 1_000, currency: "USD" }, priceUsd: 1_000 + 10 * i, estimate: { usd: 1_000, lowUsd: 800, highUsd: 1_200, n: 20, gapPct: i }, time: null,
   since: "2026-10-01", changes: 0, changedPct: null, lastPct: null, changedOn: null, zoneAgeDays: null, late: false, agencyId: null, agencyBasis: null, copies: [], home: `rent:infocasas:${i}`, portals: ["infocasas"], lead: true, ...over,
@@ -15,8 +16,9 @@ const agencies = [{ id: "a", name: "Agencia A", names: [], adverts: 5, matched: 
 
 describe("the summary of a zone", () => {
   it("counts a home on two portals once, from the day it came out", () => {
-    const copy = row(1, { id: "rent:elpais:1", since: "2026-12-20", agencyId: "a", lastPct: -10, changedOn: "2026-12-22" });
-    const [zone] = buildZones([...Array.from({ length: 9 }, (_, i) => row(i)), copy], agencies, [], range);
+    const same = { homeLastPct: -10, homeChangedOn: "2026-12-22", homeSince: "2026-10-01" };
+    const copy = row(1, { id: "rent:elpais:1", since: "2026-12-20", agencyId: "a", ...same });
+    const [zone] = buildZones([...Array.from({ length: 9 }, (_, i) => row(i, i === 1 ? same : {})), copy], agencies, [], range);
     expect(zone).toMatchObject({ id: "rent|montevideo|pocitos|apartamento", homes: 9, entered: 0, lowered: 1, ageDays: 90, agencies: [{ id: "a", homes: 1 }], byBedrooms: [{ bedrooms: 2, n: 9, lowUsd: 1_020, usd: 1_040, highUsd: 1_060 }] });
   });
 
