@@ -47,11 +47,10 @@
 
       <p v-if="others.length" class="lc-card__others">
         <span>También:</span>{{ ' ' }}
-        <span v-for="(option, index) in others" :key="option.rubro"
-          ><span>{{ kindOf(option.rubro).title.toLowerCase() }}</span> ({{ option.chance }}){{
-            index < others.length - 1 ? ', ' : ''
-          }}</span
-        >
+        <template v-for="option in others" :key="option.rubro">
+          <span>{{ kindOf(option.rubro).title.toLowerCase() }}</span>
+          {{ option.share }}
+        </template>
       </p>
 
       <ul class="lc-card__why cu-list-reset text-medium-emphasis">
@@ -86,7 +85,12 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ open: [rubro: string] }>()
 const best = computed(() => props.premise.options[0]!)
-const others = computed(() => props.premise.options.slice(1))
+const others = computed(() =>
+  props.premise.options.slice(1).map(({ rubro, chance }, index, { length }) => ({
+    rubro,
+    share: `(${chance})${index < length - 1 ? ',' : ''}`,
+  }))
+)
 </script>
 
 <style scoped>
