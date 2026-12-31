@@ -235,14 +235,20 @@ const data = shallowRef<PanelReply | null>(null)
 const failed = ref(false)
 const pending = ref(false)
 let round = 0
+// A deletion may still be saving when the page is left: its answer moves nothing any more.
+let left = false
+onBeforeUnmount(() => {
+  left = true
+})
 async function load() {
+  if (left) return
   const mine = ++round
   pending.value = true
   failed.value = false
   try {
     const { page, ...filters } = query.value
     const found = await authFetch<PanelReply>('/api/me/panel', { query: { ...filters, page } })
-    if (mine !== round) return
+    if (mine !== round || left) return
     data.value = found
     // The last home of the last page left: go back to a page that has some.
     if (pages.value && found.page > pages.value) void set({ page: String(pages.value) })

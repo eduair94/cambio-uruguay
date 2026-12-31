@@ -98,18 +98,21 @@ const anyOf = (filters: RowFilter[]): RowFilter =>
 
 /**
  * Everything followed, and what of it the plan shows one by one. A home followed by itself is that
- * advert: its agency's own one, on another portal, does not count it again.
+ * advert: its agency's own one, on another portal, does not count it again. The same home offered by
+ * another followed agency does: it is the competition.
  */
 export async function panelFilters(
-  own: readonly { id: string; home: string }[],
+  own: readonly Pick<StoredPanelRow, 'id' | 'home' | 'agencyId'>[],
   agencies: readonly RowFilter[],
   limit: number | null
 ): Promise<{ all: RowFilter; shown: RowFilter }> {
   const adverts: RowFilter[] = own.length ? [{ id: { $in: own.map(({ id }) => id) } }] : []
-  const homes = own.map(({ home }) => home)
-  const portfolios = homes.length
-    ? agencies.map(filter => ({ ...filter, home: { $nin: homes } }))
-    : agencies
+  const portfolios = agencies.map((filter): RowFilter => {
+    const homes = own
+      .filter(({ agencyId }) => agencyId === null || agencyId === filter.agencyId)
+      .map(({ home }) => home)
+    return homes.length ? { ...filter, home: { $nin: homes } } : filter
+  })
   const all = anyOf([...adverts, ...portfolios])
   if (limit === null || !portfolios.length) return { all, shown: all }
   // The furthest from their estimate: what the free plan shows of an agency.
