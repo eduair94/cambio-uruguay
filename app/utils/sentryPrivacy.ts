@@ -249,6 +249,7 @@ const pageFamilies = [
   'venta-viviendas-uruguay',
   'oportunidades-inmobiliarias-uruguay',
   'oportunidades-compra-para-alquilar-uruguay',
+  'apartamentos-en-pozo-uruguay',
   'terrenos-en-venta-uruguay',
   'oportunidades-terrenos-uruguay',
   'terrenos-en-venta',

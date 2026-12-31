@@ -219,6 +219,7 @@ export const DIRECTORIO_PATHS = new Set([
   "/casas-en-venta",
   "/apartamentos-en-venta",
   "/oportunidades-compra-para-alquilar-uruguay",
+  "/apartamentos-en-pozo-uruguay",
   // Terrenos, chacras y campos (2026-12-26): directorio de avisos relevado por un job, como viviendas.
   "/terrenos-en-venta-uruguay",
   "/oportunidades-terrenos-uruguay",

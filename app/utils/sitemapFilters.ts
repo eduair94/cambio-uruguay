@@ -41,6 +41,8 @@ export const SITEMAP_NOINDEX_PATHS: readonly string[] = Object.freeze([
   '/autos-usados-uruguay/comparar',
   // El de avisos de motos (23/11/2026): la misma herramienta, la selección la elige el lector.
   '/motos-usadas-uruguay/comparar',
+  // El panel de dueños e inmobiliarias: depende de la cuenta.
+  '/panel-inmobiliario',
   // El panel privado de contactos comerciales (requireAdmin).
   '/contactos-comerciales',
 ])

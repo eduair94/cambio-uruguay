@@ -136,7 +136,7 @@
           @clear="clearFilters"
         />
         <PropertySalesRentLens
-          v-if="!closed"
+          v-if="!closed && !query.presale"
           :rent="query.rent"
           :min-yield="query.minYield"
           :rent-deal="query.rentDeal"
@@ -263,6 +263,7 @@
                   :compared="compared.includes(item.key)"
                   :rent="query.rent"
                   :deal-shown="query.rentDeal"
+                  :presale-shown="query.presale"
                   photo-first
                   quick-view
                   @compare="toggleCompare"
@@ -401,6 +402,7 @@ import {
   PROPERTY_SALES_TRACKED_VALUES,
   propertySalesQueryToParams,
   propertySalesFiltered,
+  propertySalesWithPresale,
   propertySalesWithRent,
   propertySalesWithRentDeal,
   propertySaleMoney,
@@ -415,6 +417,7 @@ import { landingLocation, type SearchLanding } from '~/utils/searchLandings/core
 import {
   APARTMENT_LANDINGS,
   HOUSE_LANDINGS,
+  PRESALE_LANDING,
   RENT_DEALS_LANDING,
 } from '~/utils/searchLandings/sales'
 import { propertyCardPlace } from '~/utils/propertyCard'
@@ -547,6 +550,13 @@ const sortItems = computed(() => {
   ]
   // Oportunidades y rentabilidad se miden contra lo que se ofrece hoy.
   if (closed) return own
+  const presaleSorts = [
+    item('presale_gap', 'presaleGapSort'),
+    item('presale_net', 'presaleNetSort'),
+    item('presale_soon', 'presaleSoonSort'),
+  ]
+  // Lo demás se mide sobre viviendas terminadas.
+  if (query.value.presale) return [...presaleSorts, ...own]
   return [
     item('opportunity', 'dealSort'),
     item('rent_deal', 'rentalDealSort'),
@@ -595,13 +605,14 @@ const filterLabels: Record<string, string> = {
   rent: 'rentLens',
   minYield: 'minYield',
   rentDeal: 'rentalDeals',
+  presale: 'presale',
 }
 /** Los filtros que son un sí: el nombre alcanza, sin valor al lado. */
-const FLAG_FILTERS = ['agency', 'owner', 'parking', 'furnished', 'photos', 'rentDeal']
+const FLAG_FILTERS = ['agency', 'owner', 'parking', 'furnished', 'photos', 'rentDeal', 'presale']
 /** Los que son una cifra: se escribe como en el resto de la página («400.000», no «400000»). */
 const NUMBER_FILTERS = ['minPrice', 'maxPrice', 'minArea', 'maxArea']
 /** Los que hablan del aviso publicado hoy: en lo que ya no se ofrece no filtran nada. */
-const TODAY_FILTERS = ['rent', 'minYield', 'rentDeal', 'recent']
+const TODAY_FILTERS = ['rent', 'minYield', 'rentDeal', 'presale', 'recent']
 /** Los que se explican solos: va el valor («Maldonado», no «Departamento: Maldonado»). */
 const PLACE_FILTERS = ['department', 'locality', 'neighborhood']
 function chipLabel(key: string, value: string): string {
@@ -671,7 +682,11 @@ function navigate(next: PropertySalesQuery, confirmed = false) {
     values: PROPERTY_SALES_TRACKED_VALUES,
   })
   // Un orden que cambió con el alquiler o con las oportunidades lo eligió la página, no la persona.
-  if (normalized.rent === query.value.rent && normalized.rentDeal === query.value.rentDeal)
+  if (
+    normalized.rent === query.value.rent &&
+    normalized.rentDeal === query.value.rentDeal &&
+    normalized.presale === query.value.presale
+  )
     trackSortChange(
       track,
       'ventas',
@@ -726,6 +741,7 @@ function removeFilter(key: string) {
   // Apagar la rentabilidad se lleva su orden y su piso: solos la volverían a encender.
   if (key === 'rent') return setRent('')
   if (key === 'rentDeal') return setRentDeal(false)
+  if (key === 'presale') return navigate(propertySalesWithPresale(query.value, false))
   if (closed?.chips.value.some(chip => chip.key === key)) return closed.apply({ [key]: '' })
   const next = {
     ...query.value,
@@ -862,6 +878,7 @@ onBeforeUnmount(() => facetController?.abort())
 /** The other pages of the family: on one of them, first the ones of the same kind of home. */
 const landingLinks = computed(() => [
   RENT_DEALS_LANDING,
+  PRESALE_LANDING,
   ...(props.landing?.filters.type === 'apartamento'
     ? [...APARTMENT_LANDINGS, ...HOUSE_LANDINGS]
     : [...HOUSE_LANDINGS, ...APARTMENT_LANDINGS]),

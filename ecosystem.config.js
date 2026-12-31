@@ -1982,7 +1982,7 @@ module.exports = {
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_property_panel.js",
-      cron_restart: "51 14 * * *",
+      cron_restart: "52 14 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {

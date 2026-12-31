@@ -37,7 +37,7 @@ export interface PanelRow {
   changedOn: string | null;
   /** Half of the homes on offer in its zone, of its type, have been published for longer. */
   zoneAgeDays: number | null;
-  /** Its home is one of that half. */
+  /** Its home has been on offer for much longer than that (`LATE_TIMES`). */
   late: boolean;
   agencyId: string | null;
   /** `matched`: deduced from the same advert on another portal, and labelled so. */

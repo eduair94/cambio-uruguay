@@ -115,7 +115,7 @@ const DIRECTORIES: Directory[] = [
     values: PROPERTY_SALES_TRACKED_VALUES,
     sorts: PROPERTY_SALES_TRACKED_SORTS,
     sortParam: 'sort',
-    sortAsFilter: { rent_deal: 'rentDeal' },
+    sortAsFilter: { rent_deal: 'rentDeal', presale_gap: 'presale' },
     roundTrip: input => propertySalesQueryToParams(normalizePropertySalesQuery(input)),
   },
   {

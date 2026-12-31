@@ -102,6 +102,7 @@ describe('end-of-page share invitation', () => {
     expect(shareAudienceFor('/terrenos-en-venta-uruguay')).toBe('home')
     expect(shareAudienceFor('/oportunidades-terrenos-uruguay')).toBe('home')
     expect(shareAudienceFor('/oportunidades-compra-para-alquilar-uruguay')).toBe('home')
+    expect(shareAudienceFor('/apartamentos-en-pozo-uruguay')).toBe('home')
     expect(shareAudienceFor('/autos-usados-uruguay/precios/toyota-hilux')).toBe('vehicle')
     expect(shareAudienceFor('/motos-usadas-uruguay')).toBe('vehicle')
     expect(shareAudienceFor('/')).toBe('rates')

@@ -10,6 +10,8 @@
 // reader changes. Nothing projects price appreciation or rent increases: like buyVsRent.ts, that
 // would be an opinion presented as data.
 
+import { publicPresaleSummary, type PublicPresaleSummary } from './presale'
+
 export type RentabilityScope = 'barrio' | 'localidad' | 'departamento'
 
 export interface AnnualRentEstimate {
@@ -482,6 +484,7 @@ export interface PublicYieldSnapshot {
   validation: YieldValidation[]
   coverage: { withAnnual: number; withSeason: number; deals: number }
   accuracy: YieldAccuracy | null
+  presale: PublicPresaleSummary | null
 }
 
 const text = (value: unknown, max = 120) => (typeof value === 'string' ? value.slice(0, max) : '')
@@ -602,5 +605,6 @@ export function publicYieldSnapshot(raw: unknown): PublicYieldSnapshot | null {
       deals: count(doc.coverage?.deals) ?? 0,
     },
     accuracy: publicAccuracy(doc.accuracy),
+    presale: publicPresaleSummary(doc.presale),
   }
 }

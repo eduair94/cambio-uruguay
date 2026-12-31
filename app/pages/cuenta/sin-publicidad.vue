@@ -780,6 +780,7 @@ import { hasAdFreeAccount } from '~/composables/useAdFreeOffer'
 import { API_PLAN_LIMITS, formatCount } from '~/utils/apiKeys'
 import { LEAD_EXPORT_LIMITS } from '~/utils/propertyLeads'
 import { LEAD_ALERT_LIMITS } from '~/utils/leadAlerts'
+import { PANEL_LIMITS } from '~/utils/propertyPanel'
 import {
   AD_FREE_AMOUNTS,
   AD_FREE_FOUNDER,
@@ -980,6 +981,7 @@ const PLANS_SHOWN: { id: AdFreePlan; name: string; for: string; lines: string[] 
       'Monitor de competencia con correo verificado y una clave activa',
       `Descargas de hasta ${EMPRESA_ROWS} filas, ${EMPRESA_PER_HOUR} por hora`,
       `${LEAD_ALERT_LIMITS.empresa} búsquedas con aviso diario de contactos nuevos`,
+      `Panel inmobiliario con hasta ${formatCount(PANEL_LIMITS.empresa.properties)} propiedades y ${PANEL_LIMITS.empresa.agencies} inmobiliarias`,
     ],
   },
   {
@@ -991,6 +993,7 @@ const PLANS_SHOWN: { id: AdFreePlan; name: string; for: string; lines: string[] 
       'Teléfonos completos de inmobiliarias y de quienes venden autos',
       `Descargas en CSV (abre en Excel) y vCard de hasta ${STANDARD_ROWS} contactos`,
       `${LEAD_ALERT_LIMITS.completo} búsquedas con aviso diario de contactos nuevos`,
+      `Panel inmobiliario con hasta ${PANEL_LIMITS.completo.properties} propiedades, ${PANEL_LIMITS.completo.agencies} inmobiliarias y resumen semanal`,
     ],
   },
   {

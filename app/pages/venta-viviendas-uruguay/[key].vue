@@ -111,6 +111,12 @@
               labelled-by="sale-price-history-title"
             />
           </section>
+          <PropertyPanelListingTime
+            v-if="!property.closed"
+            operation="venta"
+            :property-key="property.key"
+            class="sale-detail__section"
+          />
           <DirectoryInterest
             v-if="!property.closed"
             directory="viviendas"
@@ -247,6 +253,11 @@
         operation="venta"
         :property-key="data.property.key"
         @ready="insightReady = true"
+      />
+      <PropertySalesPresale
+        v-if="!property.closed && data.property.presale"
+        :presale="data.property.presale"
+        class="sale-detail__section"
       />
       <PropertySalesRentability
         v-if="!property.closed"
@@ -401,6 +412,13 @@ const sections = computed(() => {
       icon: 'mdi-scale-balance',
       note: t('compareNote'),
     },
+    !sale.closed &&
+      sale.presale && {
+        href: '#sale-presale-title',
+        label: t('presaleShort'),
+        icon: 'mdi-crane',
+        note: t('presale'),
+      },
     sale.rentability && {
       href: '#sale-yield-title',
       label: t('rentShort'),

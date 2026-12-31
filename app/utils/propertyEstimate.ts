@@ -194,8 +194,10 @@ export function askingVerdict({
 }
 
 /** «+29 %». */
-export const signedPct = (pct: number): string =>
-  `${pct > 0 ? '+' : pct < 0 ? '−' : ''}${formatNumber(Math.abs(Math.round(pct)), 0)} %`
+export function signedPct(pct: number): string {
+  const size = Math.round(Math.abs(pct))
+  return `${size === 0 ? '' : pct > 0 ? '+' : '−'}${formatNumber(size, 0)} %`
+}
 
 export const askingGapLabel = ({ gapPct, asked }: PropertyEstimateWeeks): string => {
   if (asked) return 'Tu precio'

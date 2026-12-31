@@ -363,6 +363,9 @@ const NOINDEXED = [
   // un filtro o el orden A–Z se salen, como /guias.
   'paginas/[tema].vue',
   'paginas/index.vue',
+  // El panel de dueños e inmobiliarias depende de la cuenta, y un informe es de un solo aviso.
+  'panel-inmobiliario/index.vue',
+  'panel-inmobiliario/informe/[id].vue',
   // Equipos solares: la URL limpia se indexa; filtros, páginas y la espera del primer relevamiento no.
   'paneles-solares-uruguay/equipos.vue',
   // La ficha por articulo del SIPC es INDEXABLE cuando la muestra alcanza; opta

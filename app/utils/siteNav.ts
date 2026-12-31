@@ -1383,6 +1383,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/apartamentos-en-pozo-uruguay',
+        labelKey: 'nav.presaleHomes',
+        icon: 'mdi-crane',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'apartamentos en pozo',
+          'comprar en pozo uruguay',
+          'apartamentos en construccion montevideo',
+          'invertir en pozo',
+          'proyectos inmobiliarios uruguay',
+          'gastos de ocupacion',
+          'vivienda promovida',
+        ],
+      },
+      {
         // La deuda del BCU en pesos: el sitio la nombraba en prosa en cinco páginas y ninguna
         // decía a qué tasa cortó la última licitación ni cuándo es la próxima. La tasa la lee
         // `currency-lrm` de la planilla oficial del BCU dos veces por día.
@@ -6895,6 +6912,8 @@ export const EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/oportunidades-reddit',
   // El panel privado de contactos comerciales (requireAdmin, noindex): no es contenido.
   '/contactos-comerciales',
+  // El panel de dueños e inmobiliarias: depende de la cuenta (noindex). Se llega desde el estimador.
+  '/panel-inmobiliario',
   // Las mesas de leads: se comparten por enlace y se indexan, pero no son contenido del menú.
   '/contactos-inmobiliarios-uruguay',
   '/contactos-autos-uruguay',
@@ -6957,6 +6976,8 @@ export const UNLISTED_ROUTES: ReadonlyArray<{ to: string; priority: number; chan
 export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   // Saved public selections are deliberately excluded from the sitemap in nuxt.config.ts.
   's/[id]': 'consumer',
+  // The price report of one advert (noindex), from the panel of owners and agencies.
+  'panel-inmobiliario/informe/[id]': 'housing',
   'alquileres/[key]': 'housing',
   'alquiler/[departamento]/[barrio]': 'housing',
   // Los directorios con un filtro puesto (docs/app/PAGINAS_DE_BUSQUEDA.md).

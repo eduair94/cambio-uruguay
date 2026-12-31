@@ -9,6 +9,7 @@ import * as apiKeys from '../../utils/apiKeys'
 import * as alerts from '../../utils/leadAlerts'
 import * as motion from '../../utils/motionPresets'
 import * as leads from '../../utils/propertyLeads'
+import * as propertyPanel from '../../utils/propertyPanel'
 import * as messages from '../../utils/serverMessage'
 import { compileComponent, evaluateComponent, registerStubs } from './helpers/sfc'
 
@@ -117,6 +118,7 @@ function mount(query: Record<string, string>, account = false, mercadopagoPublic
       '~/utils/motionPresets': motion,
       '~/utils/apiKeys': apiKeys,
       '~/utils/propertyLeads': leads,
+      '~/utils/propertyPanel': propertyPanel,
       '~/utils/serverMessage': messages,
       '~/utils/emailTypo': emailTypo,
       '~/utils/leadAlerts': alerts,

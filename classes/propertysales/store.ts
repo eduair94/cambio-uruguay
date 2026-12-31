@@ -82,6 +82,7 @@ export async function publishSaleCatalog(inputs: readonly SaleCatalogInput[], no
   await collection.createIndex({ "rentability.season.januaryPct": -1 });
   // The opportunities to buy and rent out (?rentDeal=1): a few hundred of the catalogue.
   await collection.createIndex({ "rentability.deal.score": -1 }, { sparse: true });
+  await collection.createIndex({ "presale.totalUsd": 1 }, { sparse: true });
   await metas.createIndex({ key: 1 }, { unique: true });
   for (let offset = 0; offset < listings.length; offset += 300) {
     await collection.bulkWrite(listings.slice(offset, offset + 300).map(listing => ({

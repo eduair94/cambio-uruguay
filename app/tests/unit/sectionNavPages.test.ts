@@ -22,6 +22,10 @@ const IN_COMPONENT: Readonly<Record<string, { tag: string; file: string }>> = {
     tag: '<PropertyPriceInsight',
     file: 'components/property/PriceInsight.vue',
   },
+  'sale-presale-title': {
+    tag: '<PropertySalesPresale',
+    file: 'components/property-sales/Presale.vue',
+  },
   'sale-yield-title': {
     tag: '<PropertySalesRentability',
     file: 'components/property-sales/Rentability.vue',

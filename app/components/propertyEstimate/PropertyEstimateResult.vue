@@ -107,6 +107,11 @@
         </SurfaceCard>
       </div>
 
+      <PropertyPanelKeep
+        :follow="{ kind: 'draft', params: propertyEstimateParams(query) }"
+        class="cu-gap-above"
+      />
+
       <section v-if="tiles.length" class="cu-gap-above">
         <h3 class="cu-block-title">Las más parecidas entre las publicadas</h3>
         <PhotoTiles :items="tiles" icon="mdi-home-outline" heading="h4" />
@@ -120,18 +125,19 @@
 </template>
 
 <script setup lang="ts">
-import { formatNumber, formatUSD, formatUYU } from '~/utils/format'
-import type { PhotoTile } from '~/utils/photoTile'
+import { formatNumber, formatUYU } from '~/utils/format'
 import {
   askingVerdict,
   estimatePeriodLabel,
   PROPERTY_ESTIMATE_LIMITS,
   propertyEstimateMoney,
+  propertyEstimateParams,
   signedPct,
   weeksTable,
   type PropertyEstimateQuery,
   type PropertyEstimateReply,
 } from '~/utils/propertyEstimate'
+import { comparableTiles } from '~/utils/propertyEstimateTiles'
 import { RENTAL_SOURCE_LABEL } from '~/utils/rentals'
 
 const props = defineProps<{ reply: PropertyEstimateReply; query: PropertyEstimateQuery }>()
@@ -198,23 +204,10 @@ const scopeNote = (scope: 'barrio' | 'localidad' | 'departamento'): string =>
       ? 'Son avisos de toda la localidad.'
       : ''
 
-const tiles = computed<PhotoTile[]>(() =>
-  (figure.value?.comparables ?? []).map(item => ({
-    key: item.key,
-    title: item.place || item.title,
-    alt: item.title,
-    href: localePath(item.path),
-    photo: item.photo,
-    value:
-      item.price.currency === 'USD'
-        ? formatUSD(item.price.amount, 0)
-        : formatUYU(item.price.amount, 0),
-    note: [
-      item.bedrooms === null ? '' : item.bedrooms === 0 ? 'monoambiente' : `${item.bedrooms} dorm.`,
-      item.areaM2 ? `${formatNumber(item.areaM2, 0)} m²` : '',
-    ]
-      .filter(Boolean)
-      .join(' · '),
+const tiles = computed(() =>
+  comparableTiles(figure.value?.comparables ?? []).map(tile => ({
+    ...tile,
+    href: localePath(tile.href),
   }))
 )
 </script>

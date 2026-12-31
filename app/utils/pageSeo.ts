@@ -51,6 +51,8 @@ export interface PageSeo {
   readonly keywords?: readonly string[]
   /** The text on the social card when it should differ from the title and description. */
   readonly card?: { readonly title?: string; readonly subtitle?: string; readonly tag?: string }
+  /** The site's image instead of a card with the title: one page per record, and a bot would draw them all. */
+  readonly fixedImage?: boolean
   /** Only for a page that must stay out of the index. */
   readonly robots?: string
 }
