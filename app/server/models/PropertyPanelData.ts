@@ -30,6 +30,8 @@ export interface StoredPanelRow {
   agencyId: string | null
   agencyBasis: 'named' | 'matched' | null
   portals: string[]
+  /** The home behind the advert: the same on every portal and agency that publishes it. */
+  home: string
   /** False on the adverts of a home that another advert of the same agency already stands for. */
   lead: boolean
 }

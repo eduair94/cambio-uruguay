@@ -2,6 +2,7 @@ import { describe, expect, it } from 'vitest'
 import {
   isPanelNode,
   isPanelRowId,
+  panelAdvertIds,
   panelAdvertOf,
   panelPlanOf,
   panelQueryOf,
@@ -40,6 +41,14 @@ describe('the advert somebody pasted', () => {
     expect(
       panelAdvertOf('https://www.cambio-uruguay.com/venta-viviendas-uruguay/infocasas-123?x=1')
     ).toEqual({ page: 'infocasas-123', operation: 'sale' })
+  })
+
+  it('finds a sale of Casasweb, whose stored reference has no letters', () => {
+    expect(panelAdvertIds('casasweb:CW234567')).toEqual([
+      'rent:casasweb:CW234567',
+      'sale:casasweb:234567',
+    ])
+    expect(panelAdvertIds('elpais:66aa')).toEqual(['rent:elpais:66aa', 'sale:elpais:66aa'])
   })
 
   it('says no to anything else', () => {
@@ -121,6 +130,14 @@ describe('what the figures say', () => {
     expect(panelWeeksRange({ fromWeeks: 9, halfWeeks: 20, toWeeks: null })).toBe('9+')
     expect(panelWeeksRange({ fromWeeks: null, halfWeeks: null, toWeeks: null })).toBe('26+')
     expect(panelWeeksRange(null)).toBeNull()
+  })
+
+  it('keeps thirty agencies in the filter', () => {
+    const nodes = Array.from(
+      { length: 31 },
+      (_, n) => `mercadolibre:inmobiliaria-con-nombre-largo-${n}`
+    )
+    expect(panelQueryOf({ agency: nodes.join(',') }).agency.split(',')).toEqual(nodes.slice(0, 30))
   })
 
   it('opens what each plan includes', () => {

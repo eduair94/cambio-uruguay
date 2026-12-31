@@ -2,7 +2,7 @@
 // each plan opens, and what the figures of an advert mean. The figures come from the daily job
 // currency-property-panel (docs/app/PROPERTY_PANEL.md); nothing is estimated here.
 import { tierAtLeast, type AdFreeTier } from './adFree'
-import { multiFilterOf, multiFilterParts } from './multiFilter'
+import { multiFilterOf } from './multiFilter'
 import { formatNumber, formatUSD, formatUYU } from './format'
 import type { PropertyEstimateComparable, PropertyEstimateWeeks } from './propertyEstimate'
 
@@ -99,6 +99,15 @@ export function panelAdvertOf(text: unknown): PanelAdvertLink | null {
   return null
 }
 
+/**
+ * The rows an advert may be stored as: its link does not say whether it rents or sells, and our
+ * catalogue of sales keeps the reference of Casasweb without its letters.
+ */
+export const panelAdvertIds = (listingId: string): string[] => [
+  `rent:${listingId}`,
+  `sale:${listingId.replace(/^casasweb:[A-Z]+/, 'casasweb:')}`,
+]
+
 const ROW_ID = /^(?:rent|sale):[a-z]{3,20}:[\w-]{3,40}$/
 export const isPanelRowId = (value: unknown): value is string =>
   typeof value === 'string' && ROW_ID.test(value)
@@ -159,7 +168,17 @@ export function panelQueryOf(query: Record<string, unknown>): PanelQuery {
     operation: multiFilterOf(query.operation, ['rent', 'sale']),
     zone: zoneList(query.zone).join(';'),
     state: multiFilterOf(query.state, PANEL_STATES),
-    agency: multiFilterParts(query.agency).filter(isPanelNode).slice(0, 30).join(','),
+    // Not `multiFilterParts`: thirty names are longer than the text it reads.
+    agency: [
+      ...new Set(
+        String(query.agency ?? '')
+          .slice(0, 4_000)
+          .split(',')
+      ),
+    ]
+      .filter(isPanelNode)
+      .slice(0, 30)
+      .join(','),
     sort: PANEL_SORTS.find(sort => sort === query.sort) ?? 'gap',
     page: Number.isInteger(page) && page > 0 && page <= 400 ? page : 1,
   }

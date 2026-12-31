@@ -33,8 +33,14 @@ async function followed(uid: string, plan: PanelPlan) {
     const agency = known.get(follow.node)
     return agency ? [agencyFilter(agency.id, follow)] : []
   })
-  const ids = properties.map(({ id }) => id)
-  const { all, shown } = await panelFilters(ids, portfolios, limits.portfolio)
+  // The ones still published.
+  const live = await PanelRowModel.find({ id: { $in: properties.map(({ id }) => id) } })
+    .select({ _id: 0, id: 1, home: 1 })
+    .maxTimeMS(8_000)
+    .lean<{ id: string; home: string }[]>()
+    .exec()
+  const ids = new Set(live.map(({ id }) => id))
+  const { all, shown } = await panelFilters(live, portfolios, limits.portfolio)
   const names = new Map([...known.values()].map(agency => [agency.id, agency.name]))
   return { properties, agencies, drafts, paused, known, ids, all, shown, names }
 }
@@ -47,15 +53,11 @@ export async function panelReply(
   const [meta, own] = await Promise.all([panelMeta(), followed(uid, plan)])
   const picked = query.agency.split(',').flatMap(node => own.known.get(node)?.id ?? [])
   const view = { $and: [own.shown, viewFilter(query, picked)] }
-  const [totals, shown, total, rows, live, businesses, agencies] = await Promise.all([
+  const [totals, shown, total, rows, businesses, agencies] = await Promise.all([
     panelTotals(own.all),
     panelCount(own.shown),
     panelCount(view),
     panelRows(view, query.sort, query.page),
-    PanelRowModel.find({ id: { $in: own.ids } })
-      .select({ _id: 0, id: 1 })
-      .lean<{ id: string }[]>()
-      .exec(),
     panelBusinesses(own.agencies.map(({ node }) => node)),
     Promise.all(
       own.agencies.map(async follow => {
@@ -70,7 +72,6 @@ export async function panelReply(
       })
     ),
   ])
-  const alive = new Set(live.map(({ id }) => id))
   return {
     plan,
     generatedAt: meta?.generatedAt ?? null,
@@ -89,11 +90,11 @@ export async function panelReply(
         gone: !agency,
       }
     }),
-    properties: own.properties.map(({ id, title }) => ({ id, title, gone: !alive.has(id) })),
+    properties: own.properties.map(({ id, title }) => ({ id, title, gone: !own.ids.has(id) })),
     drafts: own.drafts.map(({ key, params }) => ({ key, params })),
     paused: own.paused,
     ...totals,
-    homes: await homesOfRows(rows, own.names, new Set(own.ids)),
+    homes: await homesOfRows(rows, own.names, own.ids),
     total,
     page: query.page,
     hidden: Math.max(0, totals.summary.homes - shown),
@@ -111,7 +112,7 @@ export async function panelExport(
   const picked = query.agency.split(',').flatMap(node => own.known.get(node)?.id ?? [])
   const view = { $and: [own.shown, viewFilter(query, picked)] }
   const rows = await panelRows(view, query.sort, 1, most)
-  const context = { today: today(), own: new Set(own.ids), agencies: own.names }
+  const context = { today: today(), own: own.ids, agencies: own.names }
   return { homes: rows.map(row => panelHome(row, context)), usdUyu: meta?.usdUyu ?? 0 }
 }
 

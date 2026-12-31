@@ -242,7 +242,10 @@ async function load() {
   try {
     const { page, ...filters } = query.value
     const found = await authFetch<PanelReply>('/api/me/panel', { query: { ...filters, page } })
-    if (mine === round) data.value = found
+    if (mine !== round) return
+    data.value = found
+    // The last home of the last page left: go back to a page that has some.
+    if (pages.value && found.page > pages.value) void set({ page: String(pages.value) })
   } catch {
     if (mine === round) failed.value = true
   } finally {
@@ -306,14 +309,14 @@ const leave = (body: Record<string, unknown>) => async () => {
 const FAILED = 'No pudimos sacarla. Probá de nuevo.'
 function removeProperty({ id }: { id: string }) {
   removed.value = new Set(removed.value).add(id)
+  const show = () => {
+    removed.value = new Set([...removed.value].filter(other => other !== id))
+  }
   undo.offer({
     text: 'Dejaste de seguir la propiedad',
-    undo: () => {
-      const next = new Set(removed.value)
-      next.delete(id)
-      removed.value = next
-    },
-    commit: leave({ kind: 'property', id }),
+    undo: show,
+    // Once the server knows, its answer decides: the home may still be one of a followed agency.
+    commit: () => leave({ kind: 'property', id })().then(show),
     failed: FAILED,
   })
 }

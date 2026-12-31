@@ -73,7 +73,7 @@
       <SurfaceCard>
         <h2 class="cu-block-title">El tiempo</h2>
         <FactsGrid v-if="facts.length" :facts="facts" class="mb-4" />
-        <p v-if="weeks.length" class="text-body-2 text-medium-emphasis">
+        <p v-if="weeks.length || home.time" class="text-body-2 text-medium-emphasis">
           Que un aviso se vaya no prueba que se alquiló: puede vencer o bajarlo el dueño.
         </p>
         <p v-else class="text-body-2 text-medium-emphasis">
@@ -146,9 +146,11 @@ const { data: report, error } = await useFetch<PanelReport>(
   { key: `property-panel-report-${id.value}` }
 )
 if (error.value || !report.value) {
+  const statusCode = error.value?.statusCode ?? 404
   throw createError({
-    statusCode: error.value?.statusCode ?? 404,
-    statusMessage: 'El aviso ya no está publicado',
+    statusCode,
+    statusMessage:
+      statusCode === 404 ? 'El aviso ya no está publicado' : 'No pudimos armar el informe',
     fatal: true,
   })
 }
