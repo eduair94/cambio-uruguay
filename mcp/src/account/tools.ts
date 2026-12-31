@@ -110,12 +110,15 @@ export async function followProperty(account: AccountApi, input: { link: string 
 
 export async function unfollowProperty(account: AccountApi, input: { id: string }): Promise<ToolOutput> {
   const id = input.id.trim();
+  const panel = await account.request<Raw>("GET", "/api/me/panel");
   if (/^(?:rent|sale):/.test(id)) {
+    // A home can be in the panel only because its agency is followed: taking it out alone changes nothing.
+    if (!list(panel.properties).some((p) => p.id === id))
+      throw new UserInputError(`No seguís "${id}" por separado: no cambió nada. Si está en el panel, es por su inmobiliaria: dejá de seguir la inmobiliaria con su nodo.`);
     await account.request("POST", "/api/me/panel/dejar", { body: { kind: "property", id } });
     return { text: `Listo: dejaste de seguir ${id}.`, data: { ok: true, id } };
   }
   // An agency is followed whole or by parts, each with its own row: all of them go.
-  const panel = await account.request<Raw>("GET", "/api/me/panel");
   const parts = list(panel.agencies).filter((a) => a.node === id);
   if (!parts.length) throw new UserInputError(`No seguís "${id}". Mirá los id y los nodos en my_followed_properties.`);
   for (const { node, operation, department, neighborhood } of parts)
@@ -343,7 +346,8 @@ export async function myAccount(account: AccountApi): Promise<ToolOutput> {
 
 export async function setFavorite(account: AccountApi, input: { type: "casa" | "currency" | "pair"; key: string; favorite: boolean }): Promise<ToolOutput> {
   const key = input.key.trim();
-  if (!/^[\w.:/-]{1,60}$/.test(key) || key.includes("..")) throw new UserInputError('key es la clave de la casa (origin, "cambio_18") o el código de la moneda ("USD").');
+  // Without "/": the site does not take one in the address of a request made with a token.
+  if (!/^[\w.:-]{1,60}$/.test(key) || key.includes("..")) throw new UserInputError('key es la clave de la casa (origin, "cambio_18") o el código de la moneda ("USD").');
   if (input.favorite) await account.request("POST", "/api/me/favorites", { body: { type: input.type, key } });
   else await account.request("DELETE", `/api/me/favorites/${encodeURIComponent(key)}`, { query: { type: input.type } });
   return { text: `Listo: ${key} ${input.favorite ? "está en" : "salió de"} tus favoritos.`, data: { ok: true, ...input, key } };

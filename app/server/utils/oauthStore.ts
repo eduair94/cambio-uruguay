@@ -34,7 +34,7 @@ const DAY = 24 * 60 * MINUTE
 const CLIENT_MS = 180 * DAY
 /** Anyone can register: until a person says yes, the application is kept only this long. */
 const UNUSED_CLIENT_MS = 7 * DAY
-/** Registering stops adding rows here. The applications already known keep working. */
+/** At this many, a new application takes the place of the one that expires first: never one in use. */
 export const MAX_CLIENTS = 20_000
 const CODE_MS = 2 * MINUTE
 /** A used code is remembered a while, to notice a second use. */
@@ -85,7 +85,7 @@ export async function registerClient(body: unknown): Promise<OAuthClientDoc> {
   const known = await OAuthClientModel.updateOne({ _id }, { $max: { expiresAt } }).exec()
   if (!known.matchedCount) {
     if ((await OAuthClientModel.estimatedDocumentCount().exec()) >= MAX_CLIENTS)
-      throw new OAuthError('temporarily_unavailable', 'Too many applications, try later', 503)
+      await OAuthClientModel.findOneAndDelete({}, { sort: { expiresAt: 1 } }).exec()
     await retryUpsertRace(() =>
       OAuthClientModel.updateOne(
         { _id },

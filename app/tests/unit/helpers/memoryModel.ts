@@ -49,6 +49,13 @@ export function memoryModel() {
     estimatedDocumentCount: () => answer(() => rows.size),
     create: async (doc: Doc) => void rows.set(doc._id, structuredClone(doc)),
     insertMany: async (docs: Doc[]) => docs.forEach(doc => rows.set(doc._id, structuredClone(doc))),
+    findOneAndDelete: (filter: Filter, { sort }: { sort: Record<string, number> }) =>
+      answer(() => {
+        const [key, way] = Object.entries(sort)[0]!
+        const [doc] = all(filter).sort((a, b) => (a[key] > b[key] ? way : -way))
+        if (doc) rows.delete(doc._id)
+        return doc ?? null
+      }),
     deleteOne: (filter: Filter) =>
       answer(() =>
         all(filter)

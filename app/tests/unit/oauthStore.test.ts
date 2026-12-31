@@ -117,14 +117,15 @@ describe('registering', () => {
     expect(days(id)).toBe(180)
   })
 
-  it('stops adding applications at the limit, and the known ones keep working', async () => {
+  it('makes room at the limit with the unused application that expires first', async () => {
     const id = await register()
+    await exchange(id, await codeFor(id))
     const rows = models().OAuthClientModel!.rows
-    for (let i = rows.size; i < store.MAX_CLIENTS; i++) rows.set(`x${i}`, { _id: `x${i}` })
-    await expect(
-      store.registerClient({ client_name: 'New', redirect_uris: [REDIRECT] })
-    ).rejects.toMatchObject({ code: 'temporarily_unavailable', status: 503 })
-    expect(await register()).toBe(id)
+    for (let i = rows.size; i < store.MAX_CLIENTS; i++)
+      rows.set(`x${i}`, { _id: `x${i}`, expiresAt: new Date(Date.now() + i) })
+    const { _id } = await store.registerClient({ client_name: 'New', redirect_uris: [REDIRECT] })
+    expect(rows.size).toBe(store.MAX_CLIENTS)
+    expect([rows.has(_id), rows.has(id), rows.has('x1')]).toEqual([true, true, false])
   })
 })
 

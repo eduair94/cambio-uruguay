@@ -249,6 +249,14 @@ describe("followed properties", () => {
     ]);
     await expect(tools.unfollowProperty(account, { id: "infocasas:92" })).rejects.toThrow("No seguís");
   });
+
+  it("does not say it dropped a home that is there because of its agency", async () => {
+    const { account, calls } = fakeAccount({ "GET /api/me/panel": panel, "POST /api/me/panel/dejar": { ok: true } });
+    await expect(tools.unfollowProperty(account, { id: "rent:infocasas:123" })).rejects.toThrow("no cambió nada");
+    expect(calls.filter((c) => c.method === "POST")).toEqual([]);
+    await tools.unfollowProperty(account, { id: "sale:infocasas:9" });
+    expect(calls.at(-1)!.body).toEqual({ kind: "property", id: "sale:infocasas:9" });
+  });
 });
 
 describe("alerts", () => {
@@ -330,6 +338,7 @@ describe("the rest of the account", () => {
     await tools.setFavorite(account, { type: "casa", key: "cambio_18", favorite: true });
     await tools.setFavorite(account, { type: "casa", key: "cambio_18", favorite: false });
     expect(calls).toMatchObject([{ body: { type: "casa", key: "cambio_18" } }, { query: { type: "casa" } }]);
-    await expect(tools.setFavorite(account, { type: "casa", key: "../profile", favorite: false })).rejects.toThrow();
+    for (const key of ["../profile", "USD/UYU"])
+      await expect(tools.setFavorite(account, { type: "casa", key, favorite: false })).rejects.toThrow();
   });
 });
