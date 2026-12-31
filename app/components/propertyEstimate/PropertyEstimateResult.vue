@@ -107,7 +107,10 @@
         </SurfaceCard>
       </div>
 
-      <PropertyPanelKeep :query="query" class="cu-gap-above" />
+      <PropertyPanelKeep
+        :follow="{ kind: 'draft', params: propertyEstimateParams(query) }"
+        class="cu-gap-above"
+      />
 
       <section v-if="tiles.length" class="cu-gap-above">
         <h3 class="cu-block-title">Las más parecidas entre las publicadas</h3>
@@ -128,6 +131,7 @@ import {
   estimatePeriodLabel,
   PROPERTY_ESTIMATE_LIMITS,
   propertyEstimateMoney,
+  propertyEstimateParams,
   signedPct,
   weeksTable,
   type PropertyEstimateQuery,

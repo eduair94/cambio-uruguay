@@ -1004,6 +1004,12 @@ useHead(() => ({
             labelled-by="rental-price-history-title"
           />
         </section>
+        <PropertyPanelListingTime
+          v-if="!closed"
+          operation="alquiler"
+          :property-key="property.key"
+          class="rental-page__section"
+        />
         <DirectoryInterest
           v-if="!closed"
           directory="alquileres"

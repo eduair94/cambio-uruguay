@@ -10,6 +10,7 @@ import {
   type PanelBusiness,
   type PanelHome,
   type PanelLimits,
+  type PanelListing,
   type PanelQuery,
   type PanelSort,
   type PanelSummary,
@@ -279,6 +280,15 @@ export function panelHome(row: StoredPanelRow, context: HomeContext): PanelHome 
     agency: agency ? { name: agency, deduced: row.agencyBasis === 'matched' } : null,
     own: context.own?.has(row.id) ?? false,
   }
+}
+
+/** The home of a page: the row its zone counts speaks for it, and any of them may bring the weeks. */
+export function listingTime(rows: readonly StoredPanelRow[], today: string): PanelListing | null {
+  const lead = rows.find(row => row.lead) ?? rows[0]
+  if (!lead) return null
+  const timed = lead.time ? lead : (rows.find(row => row.time) ?? lead)
+  const { days, zoneDays, late, time } = panelHome({ ...lead, time: timed.time }, { today })
+  return { id: timed.id, days, zoneDays, late, time }
 }
 
 /** The photo of each row, from the page of its home. Without it the row is still a row. */

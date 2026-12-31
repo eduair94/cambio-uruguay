@@ -111,6 +111,12 @@
               labelled-by="sale-price-history-title"
             />
           </section>
+          <PropertyPanelListingTime
+            v-if="!property.closed"
+            operation="venta"
+            :property-key="property.key"
+            class="sale-detail__section"
+          />
           <DirectoryInterest
             v-if="!property.closed"
             directory="viviendas"

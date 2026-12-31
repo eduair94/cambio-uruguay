@@ -208,6 +208,9 @@ export interface PanelHome {
   own: boolean
 }
 
+/** What the page of an advert says about its time on offer. */
+export type PanelListing = Pick<PanelHome, 'id' | 'days' | 'zoneDays' | 'late' | 'time'>
+
 export interface PanelSummary {
   homes: number
   estimated: number
