@@ -39,21 +39,26 @@ export interface AccountListRow extends AccountListEntry {
   link?: string | null
 }
 
-/** Every list of the account, with the page of each advert. */
-export async function readAccountLists(uid: string): Promise<Record<string, AccountListRow[]>> {
+/** Every list of the account, with the page of each advert and the number of its last change. */
+export async function readAccountLists(
+  uid: string
+): Promise<{ lists: Record<string, AccountListRow[]>; revs: Record<string, number> }> {
   await connectDb()
-  const docs = await AccountListModel.find({ uid }, { _id: 0, list: 1, entries: 1 })
+  const docs = await AccountListModel.find({ uid }, { _id: 0, list: 1, entries: 1, rev: 1 })
     .limit(MAX_ACCOUNT_LISTS)
     .lean()
     .exec()
-  return Object.fromEntries(
-    docs.map(({ list, entries }) => [
-      list,
-      entries.map(entry =>
-        entry.item === undefined ? entry : { ...entry, link: linkOf(list, entry) }
-      ),
-    ])
-  )
+  return {
+    lists: Object.fromEntries(
+      docs.map(({ list, entries }) => [
+        list,
+        entries.map(entry =>
+          entry.item === undefined ? entry : { ...entry, link: linkOf(list, entry) }
+        ),
+      ])
+    ),
+    revs: Object.fromEntries(docs.map(({ list, rev }) => [list, rev])),
+  }
 }
 
 const TRIES = 4
@@ -63,7 +68,7 @@ export async function saveAccountList(
   uid: string,
   list: string,
   sent: unknown
-): Promise<AccountListEntry[]> {
+): Promise<{ entries: AccountListEntry[]; rev: number }> {
   const kind = accountListKind(list)
   if (!kind) throw createError({ statusCode: 404, statusMessage: 'Unknown list' })
   const changes = accountListSent(kind, sent)
@@ -76,7 +81,7 @@ export async function saveAccountList(
         throw createError({ statusCode: 409, statusMessage: 'Too many lists' })
       try {
         await AccountListModel.create({ uid, list, entries, rev: 1 })
-        return entries
+        return { entries, rev: 1 }
       } catch (error) {
         if (!isDuplicateKeyError(error)) throw error
         continue
@@ -86,7 +91,7 @@ export async function saveAccountList(
       { uid, list, rev: doc.rev },
       { $set: { entries }, $inc: { rev: 1 } }
     )
-    if (matchedCount) return entries
+    if (matchedCount) return { entries, rev: doc.rev + 1 }
   }
   throw createError({ statusCode: 409, statusMessage: 'The list is changing, try again' })
 }

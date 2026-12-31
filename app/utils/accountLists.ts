@@ -121,10 +121,15 @@ const HOME: AccountListKind = {
 
 const short = (value: unknown, max: number) =>
   typeof value === 'string' ? value.trim().slice(0, max) : ''
-const webUrl = (value: unknown) =>
-  typeof value === 'string' && value.length <= 2000 && /^https?:\/\/[^\s\\]+$/i.test(value)
-    ? value
-    : null
+function webUrl(value: unknown): string | null {
+  if (typeof value !== 'string' || !/^https?:\/\//i.test(value)) return null
+  try {
+    const { href } = new URL(value)
+    return href.length <= 2000 ? href : null
+  } catch {
+    return null
+  }
+}
 
 /** The line of «Mi lista» with only its own fields, each with a limit. */
 function homeLine(line: EquiparListaLine): EquiparListaLine | null {
@@ -174,7 +179,8 @@ const OWN: Readonly<Record<string, AccountListKind>> = {
   ventas: SALES,
   'mi-lista-hogar': HOME,
 }
-export const MAX_ACCOUNT_LISTS = 40
+/** More than the lists of the site: about 50 on 2026-12-31. */
+export const MAX_ACCOUNT_LISTS = 100
 
 export const accountListKind = (list: string): AccountListKind | null =>
   Object.hasOwn(OWN, list)
@@ -198,13 +204,15 @@ export const accountListAck = (entries: readonly AccountListEntry[]): AccountLis
 
 /**
  * The browser's list as entries: what is there, and what was there when the server last confirmed it and
- * is gone now. `synced`: this browser already shared this list with the account.
+ * is gone now. `synced`: this browser already shared this list with the account. `stored`: whether the
+ * advert is in the browser although it cannot be read.
  */
 export function localEntries(
   items: readonly Required<AccountListEntry>[],
   ack: AccountListAck,
   synced: boolean,
-  now: number
+  now: number,
+  stored: (key: string) => boolean = () => false
 ): AccountListEntry[] {
   const live = items.map(({ key, at, item }) => {
     const known = ack[key]
@@ -216,7 +224,7 @@ export function localEntries(
   // At least one more than what the account has: a device with its clock behind can also take one out.
   const here = new Set(live.map(({ key }) => key))
   const gone = Object.entries(ack)
-    .filter(([key]) => !here.has(key))
+    .filter(([key]) => !here.has(key) && !stored(key))
     .map(([key, at]) => ({ key, at: at > 0 ? Math.max(now, at + 1) : -at }))
   return [...live, ...gone]
 }

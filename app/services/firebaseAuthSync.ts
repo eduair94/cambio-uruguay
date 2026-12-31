@@ -28,11 +28,20 @@ export function createAuthStateSync(nuxtApp: NuxtApp): (fbUser: any | null) => P
     const bankosFavorites = useBankosFavoritesStore()
 
     let savedLists: { stop: () => void } | null = null
+    async function startSavedLists(uid: string) {
+      const { startAccountListSync } = await import('~/services/accountListSync')
+      // The session can change while this loads.
+      if (store.user?.uid !== uid) return
+      savedLists?.stop()
+      savedLists = startAccountListSync(uid, authFetch)
+    }
 
     return async (fbUser: any | null) => {
       store.setUser(fbUser)
       savedLists?.stop()
       savedLists = null
+      // First of all: what is saved from now on belongs to this account. A guest has none to go back to.
+      if (fbUser && !fbUser.isAnonymous) startSavedLists(fbUser.uid).catch(() => {})
       // The conversations with the assistant live in the account: they leave this browser with it,
       // from whichever page the session ended.
       void openChatStore()
@@ -58,9 +67,6 @@ export function createAuthStateSync(nuxtApp: NuxtApp): (fbUser: any | null) => P
         await watchlist.hydrateFromAccount(authFetch)
         await bankosCards.hydrateFromAccount(authFetch)
         await bankosFavorites.hydrateFromAccount(authFetch)
-        const { startAccountListSync } = await import('~/services/accountListSync')
-        // The session can change while the rest of the account loads.
-        if (store.user?.uid === fbUser.uid) savedLists = startAccountListSync(fbUser.uid, authFetch)
       } else {
         resetFavoritesState()
         cart.onLogout()

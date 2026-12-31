@@ -1,7 +1,16 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { ACCOUNT_LISTS_STORAGE, startAccountListSync } from '../../services/accountListSync'
+import {
+  ACCOUNT_LISTS_STORAGE,
+  flushAccountLists,
+  startAccountListSync,
+} from '../../services/accountListSync'
 import { announceSavedList } from '../../utils/accountListEvent'
-import { accountListKind, mergeAccountList, type AccountListEntry } from '../../utils/accountLists'
+import {
+  accountListKind,
+  accountListSent,
+  mergeAccountList,
+  type AccountListEntry,
+} from '../../utils/accountLists'
 
 const SALES = 'cu_property_sale_favorites'
 const MOTOS = 'cu_saved_v1:motos'
@@ -9,14 +18,24 @@ const [A, B, C] = ['infocasas-1', 'infocasas-2', 'infocasas-3']
 
 /** The account of each person, with the rules of the server. */
 const accounts = new Map<string, Record<string, AccountListEntry[]>>()
+const revs = new Map<string, Record<string, number>>()
 let online = true
+/** Holds the next read of the account, already answered. */
+let held: Promise<void> | null = null
+const live = (uid: string, list = 'ventas') =>
+  (accounts.get(uid)?.[list] ?? []).filter(({ item }) => item !== undefined).map(({ key }) => key)
 const server = (uid: string) =>
   vi.fn(async (url: string, opts?: Record<string, any>) => {
     if (!online) throw new Error('offline')
     const lists = accounts.get(uid) ?? {}
-    if (!opts) return structuredClone({ lists })
+    const known = revs.get(uid) ?? {}
+    if (!opts) {
+      const answer = structuredClone({ lists, revs: known })
+      await held
+      return answer
+    }
     const list = url.split('/').pop()!
-    const sent = structuredClone(opts.body.entries) as AccountListEntry[]
+    const sent = accountListSent(accountListKind(list)!, structuredClone(opts.body.entries))
     lists[list] = mergeAccountList(
       lists[list] ?? [],
       sent,
@@ -24,7 +43,9 @@ const server = (uid: string) =>
       Date.now()
     )
     accounts.set(uid, lists)
-    return structuredClone({ entries: lists[list] })
+    known[list] = (known[list] ?? 0) + 1
+    revs.set(uid, known)
+    return structuredClone({ entries: lists[list], rev: known[list] })
   }) as any
 
 class FakeStorage {
@@ -80,7 +101,9 @@ beforeEach(() => {
     }
   )
   accounts.clear()
+  revs.clear()
   online = true
+  held = null
   running = []
   device()
 })
@@ -179,5 +202,74 @@ describe('the saved adverts of an account', () => {
     expect(accounts.get('beto')!.ventas).toMatchObject([{ key: B }])
     expect(accounts.get('ana')!.motos).toMatchObject([{ key: 'm1' }])
     expect(JSON.parse(storage.getItem(ACCOUNT_LISTS_STORAGE)!).uid).toBe('beto')
+  })
+
+  it('go to the account before signing out, and never to the next person', async () => {
+    const ana = await signIn('ana')
+    save([A])
+    await flushAccountLists()
+    ana.sync.stop()
+    expect(live('ana')).toEqual([A])
+    await signIn('beto')
+    expect(sales()).toEqual([])
+
+    online = false
+    save([C])
+    await flushAccountLists()
+    for (const sync of running) sync.stop()
+    online = true
+    await signIn('ana')
+    expect(live('ana')).toEqual([A])
+    expect(sales()).toEqual([A])
+  })
+
+  it('go with the next change when the account did not answer at first', async () => {
+    online = false
+    await signIn()
+    online = true
+    save([A])
+    await settle()
+    expect(live('ana')).toEqual([A])
+
+    online = false
+    device()
+    await signIn()
+    online = true
+    window.dispatchEvent(new Event('online'))
+    await settle()
+    expect(sales()).toEqual([A])
+  })
+
+  it('stay on the screen when an older answer arrives late', async () => {
+    await signIn()
+    save([A])
+    await settle()
+    let answer = () => {}
+    held = new Promise(resolve => {
+      answer = resolve
+    })
+    const tab = startAccountListSync('ana', server('ana'))
+    running.push(tab)
+    await vi.advanceTimersByTimeAsync(1)
+    save([A, B])
+    await settle()
+    answer()
+    await tab.ready
+    await settle()
+    expect(sales().sort()).toEqual([A, B])
+    expect(live('ana').sort()).toEqual([A, B])
+  })
+
+  it('stay in the account when this version of the site cannot read one', async () => {
+    accounts.set('ana', {
+      ventas: [
+        { key: A, at: 5, item: A },
+        { key: 'nuevoportal-9', at: 5, item: 'nuevoportal-9' },
+      ],
+    })
+    await signIn()
+    save([A, B])
+    await settle()
+    expect(live('ana').sort()).toEqual([A, B, 'nuevoportal-9'])
   })
 })

@@ -37,12 +37,14 @@ export function useEquiparLista() {
     }
     ready.value = true
   }
-  // Another tab, or another device of the same account, changed the list.
+  // Another tab, or another device of the same account, changed the list. It can happen while no page
+  // listens, so what is stored is read again on each mount and before each change: writing an old copy
+  // would take out of the account what is missing in it.
   const onStorage = (event: StorageEvent) => {
     if (event.key === STORAGE_KEY || event.key === null) read()
   }
   onMounted(() => {
-    if (!ready.value) read()
+    read()
     window.addEventListener('storage', onStorage)
   })
   onBeforeUnmount(() => window.removeEventListener('storage', onStorage))
@@ -60,7 +62,12 @@ export function useEquiparLista() {
 
   const has = (listingId: string) => lines.value.some(line => line.listingId === listingId)
 
+  const refresh = () => {
+    if (!storageFailed.value) read()
+  }
+
   function add(line: EquiparListaLine) {
+    refresh()
     if (has(line.listingId)) return
     limited.value = lines.value.length >= EQUIPAR_LISTA_MAX
     if (limited.value) return
@@ -68,6 +75,7 @@ export function useEquiparLista() {
   }
 
   function remove(listingId: string) {
+    refresh()
     persist(lines.value.filter(line => line.listingId !== listingId))
   }
 
@@ -76,9 +84,12 @@ export function useEquiparLista() {
     else add(line)
   }
 
-  /** Replaces lines wholesale (after a price refresh), keeping the reader's order. */
+  /** Puts these lines (new prices, or an undone removal) in the reader's order, and keeps any other. */
   function replace(next: EquiparListaLine[]) {
-    persist(next.filter(equiparListaValida).slice(0, EQUIPAR_LISTA_MAX))
+    refresh()
+    const given = new Set(next.map(line => line.listingId))
+    const others = lines.value.filter(line => !given.has(line.listingId))
+    persist([...next, ...others].filter(equiparListaValida).slice(0, EQUIPAR_LISTA_MAX))
   }
 
   function clear() {

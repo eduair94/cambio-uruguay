@@ -19,16 +19,19 @@ export function usePropertySaleFavorites() {
     ready.value = true
   }
   // Another tab, or another device of the same account (services/accountListSync.ts), changed the list.
+  // It can happen while no page listens, so what is stored is read again on each mount and before each
+  // change: writing an old copy would take out of the account what is missing in it.
   const onStorage = (event: StorageEvent) => {
     if (event.key === STORAGE_KEY || event.key === null) read()
   }
   onMounted(() => {
-    if (!ready.value) read()
+    read()
     window.addEventListener('storage', onStorage)
   })
   onBeforeUnmount(() => window.removeEventListener('storage', onStorage))
   function toggle(key: string) {
     if (!propertySaleValidKey(key)) return
+    if (!storageFailed.value) read()
     limited.value = !keys.value.includes(key) && keys.value.length >= 48
     if (limited.value) return
     keys.value = keys.value.includes(key)

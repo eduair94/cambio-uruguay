@@ -7,6 +7,7 @@ import {
   reconcile,
   type AccountListAck,
   type AccountListEntry,
+  type AccountListKind,
 } from '~/utils/accountLists'
 
 // The saved adverts of a signed-in reader, the same in every device (docs/app/LISTAS_EN_LA_CUENTA.md).
@@ -18,36 +19,45 @@ type AuthFetch = <T>(url: string, opts?: Record<string, unknown>) => Promise<T>
 /** What the account confirmed, and whose it is. */
 export const ACCOUNT_LISTS_STORAGE = 'cu_account_lists_v1'
 const WAIT_MS = 800
+/** How long signing out waits for the last changes. */
+const FLUSH_MS = 3000
 
 interface Memory {
   uid: string
-  lists: Record<string, AccountListAck>
+  /** The last answer of the account for each list. */
+  lists: Record<string, { ack: AccountListAck; rev: number }>
+  /** Adverts this person saved here that the account has not confirmed yet. */
+  unsent: Record<string, string[]>
 }
 
-function readMemory(uid: string): { memory: Memory; other: Memory | null } {
+function readMemory(): Memory | null {
   try {
     const saved = JSON.parse(localStorage.getItem(ACCOUNT_LISTS_STORAGE) || 'null') as Memory | null
-    if (saved?.uid && saved.lists && typeof saved.lists === 'object')
-      return saved.uid === uid
-        ? { memory: saved, other: null }
-        : { memory: { uid, lists: {} }, other: saved }
+    return saved?.uid && saved.lists && saved.unsent ? saved : null
   } catch {
     /* Unreadable: as if this browser had never shared its lists. */
+    return null
   }
-  return { memory: { uid, lists: {} }, other: null }
 }
+
+let running: { flush: () => Promise<void> } | null = null
+/** Sends what is waiting. Signing out calls it while there is still a session. */
+export const flushAccountLists = () => running?.flush() ?? Promise.resolve()
 
 export function startAccountListSync(uid: string, authFetch: AuthFetch) {
   let stopped = false
+  let loaded = false
+  let loading: Promise<void> | null = null
   const timers = new Map<string, ReturnType<typeof setTimeout>>()
   /** One request at a time for each list. */
-  const busy = new Set<string>()
+  const turns = new Map<string, Promise<void>>()
 
-  function remember(list: string, ack: AccountListAck) {
-    const { memory } = readMemory(uid)
-    memory.lists[list] = ack
-    localStorage.setItem(ACCOUNT_LISTS_STORAGE, JSON.stringify(memory))
+  const memoryOf = (): Memory => {
+    const saved = readMemory()
+    return saved?.uid === uid ? saved : { uid, lists: {}, unsent: {} }
   }
+  const keep = (memory: Memory) =>
+    localStorage.setItem(ACCOUNT_LISTS_STORAGE, JSON.stringify(memory))
 
   /** Writes the list and tells the page. False: this browser could not keep it. */
   function store(storage: string, value: string | null): boolean {
@@ -62,52 +72,82 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
     return true
   }
 
-  /** Joins what the account answered with what is in the browser now. */
-  function join(list: string, remote: AccountListEntry[], sent: readonly AccountListEntry[] = []) {
-    const kind = accountListKind(list)
-    if (!kind || stopped) return
+  /** What the browser has now, and what of it the account does not know. Null: it cannot be read. */
+  function local(kind: AccountListKind, ack: AccountListAck, synced: boolean) {
     const raw = localStorage.getItem(kind.storage)
     const items = kind.read(raw)
-    if (!items) return
-    const before = readMemory(uid).memory.lists[list]
-    const answered = accountListAck(remote)
-    const ack = { ...before }
-    for (const [key, at] of Object.entries(accountListAck(sent))) ack[key] = answered[key] ?? at
-    const local = localEntries(items, ack, Boolean(before), Date.now())
-    const { live, push } = reconcile(local, remote, ack, kind.limit)
-    const same =
-      live.length === items.length && live.every(({ key }) => items.some(item => item.key === key))
-    // Without the list in the browser, remembering it would read as the reader taking everything out.
-    if (!same && !store(kind.storage, kind.write(live, raw))) return
-    remember(list, answered)
-    if (push.length) schedule(list)
-  }
-
-  async function send(list: string) {
-    const kind = accountListKind(list)
-    if (!kind || stopped) return
-    if (busy.has(list)) return schedule(list)
-    const items = kind.read(localStorage.getItem(kind.storage))
-    if (!items) return
-    const ack = readMemory(uid).memory.lists[list]
-    const changed = localEntries(items, ack ?? {}, Boolean(ack), Date.now()).filter(
-      ({ key, at, item }) => ack?.[key] !== (item === undefined ? -at : at)
-    )
-    if (!changed.length) return
-    busy.add(list)
-    try {
-      const answer = await authFetch<{ entries: AccountListEntry[] }>(`/api/me/lists/${list}`, {
-        method: 'PUT',
-        body: { entries: changed },
-      })
-      join(list, answer.entries, changed)
-    } catch {
-      /* Offline: the next change, or the next visit, sends it. */
-    } finally {
-      busy.delete(list)
+    if (!items) return null
+    // An advert that is stored and this version cannot read was not taken out.
+    const here = (key: string) => raw !== null && raw.includes(JSON.stringify(key))
+    return {
+      raw,
+      items,
+      entries: localEntries(items, ack, synced, Date.now(), here),
     }
   }
 
+  /** Joins what the account answered with what is in the browser now. */
+  function join(
+    list: string,
+    answer: { entries: AccountListEntry[]; rev: number },
+    sent: readonly AccountListEntry[] = []
+  ) {
+    const kind = accountListKind(list)
+    if (!kind || stopped) return
+    const before = memoryOf().lists[list]
+    // Another tab already joined a newer answer, which has everything this one has.
+    if (before && answer.rev < before.rev) return schedule(list)
+    const answered = accountListAck(answer.entries)
+    const ack = { ...before?.ack }
+    for (const [key, at] of Object.entries(accountListAck(sent))) ack[key] = answered[key] ?? at
+    const mine = local(kind, ack, Boolean(before))
+    if (!mine) return
+    const { live, push } = reconcile(mine.entries, answer.entries, ack, kind.limit)
+    const same =
+      live.length === mine.items.length &&
+      live.every(({ key }) => mine.items.some(item => item.key === key))
+    // Without the list in the browser, remembering it would read as the reader taking everything out.
+    if (!same && !store(kind.storage, kind.write(live, mine.raw))) return
+    // For the same reason, only what this browser can read back is remembered.
+    const readable = new Set(kind.read(localStorage.getItem(kind.storage))?.map(({ key }) => key))
+    const memory = memoryOf()
+    memory.lists[list] = {
+      rev: answer.rev,
+      ack: Object.fromEntries(
+        Object.entries(answered).filter(([key, at]) => at < 0 || readable.has(key))
+      ),
+    }
+    memory.unsent[list] = (memory.unsent[list] ?? []).filter(key => answered[key] === undefined)
+    keep(memory)
+    if (push.length) schedule(list)
+  }
+
+  async function sendNow(list: string) {
+    const kind = accountListKind(list)
+    if (!kind || stopped) return
+    try {
+      const ack = memoryOf().lists[list]?.ack
+      const changed = local(kind, ack ?? {}, Boolean(ack))?.entries.filter(
+        ({ key, at, item }) => ack?.[key] !== (item === undefined ? -at : at)
+      )
+      if (!changed?.length) return
+      const answer = await authFetch<{ entries: AccountListEntry[]; rev: number }>(
+        `/api/me/lists/${list}`,
+        { method: 'PUT', body: { entries: changed } }
+      )
+      join(list, answer, changed)
+    } catch {
+      /* Offline: the next change, or the next visit, sends it. */
+    }
+  }
+  function send(list: string): Promise<void> {
+    clearTimeout(timers.get(list))
+    timers.delete(list)
+    if (!loaded) return load()
+    const turn = (turns.get(list) ?? Promise.resolve()).then(() => sendNow(list))
+    turns.set(list, turn)
+    return turn
+  }
   function schedule(list: string) {
     if (stopped) return
     clearTimeout(timers.get(list))
@@ -119,53 +159,104 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
 
   const onChange = (event: Event) => {
     const list = accountListOfStorage(String((event as CustomEvent).detail))
-    if (list) schedule(list)
+    const kind = list && accountListKind(list)
+    if (!kind) return
+    try {
+      const memory = memoryOf()
+      const ack = memory.lists[list]?.ack ?? {}
+      const keys = kind.read(localStorage.getItem(kind.storage))?.map(({ key }) => key)
+      if (keys) memory.unsent[list] = keys.filter(key => !((ack[key] ?? 0) > 0))
+      keep(memory)
+    } catch {
+      /* Without room to remember whose it is, it is sent all the same. */
+    }
+    schedule(list)
+  }
+  const onOnline = () => {
+    if (!loaded) void load()
   }
 
-  /** Somebody else was signed in here: what they shared is in their account, not for this one. */
+  /** Somebody else was signed in here: what they saved is theirs, not for this account. */
   function leaveTheirs(other: Memory) {
-    for (const [list, ack] of Object.entries(other.lists)) {
+    for (const list of new Set([...Object.keys(other.lists), ...Object.keys(other.unsent)])) {
       const kind = accountListKind(list)
       if (!kind) continue
+      const theirs = new Set(other.unsent[list])
+      for (const [key, at] of Object.entries(other.lists[list]?.ack ?? {}))
+        if (at > 0) theirs.add(key)
       const raw = localStorage.getItem(kind.storage)
       const items = kind.read(raw)
-      const mine = items?.filter(({ key }) => !((ack[key] ?? 0) > 0))
+      const mine = items?.filter(({ key }) => !theirs.has(key))
       if (mine && mine.length !== items!.length) store(kind.storage, kind.write(mine, raw))
     }
-    localStorage.setItem(ACCOUNT_LISTS_STORAGE, JSON.stringify({ uid, lists: {} }))
   }
 
-  async function start() {
+  async function loadNow() {
     try {
-      const { lists } = await authFetch<{ lists: Record<string, AccountListEntry[]> }>(
-        '/api/me/lists'
-      )
+      const { lists, revs } = await authFetch<{
+        lists: Record<string, AccountListEntry[]>
+        revs: Record<string, number>
+      }>('/api/me/lists')
       if (stopped) return
-      const { other } = readMemory(uid)
-      if (other) leaveTheirs(other)
       const here = Object.keys(localStorage)
         .map(accountListOfStorage)
         .filter((list): list is string => list !== null)
       // The account answers with every list it ever had, also an empty one. One that is missing there is
       // sent again: to read it as «everything was taken out» would empty this browser.
-      const { memory } = readMemory(uid)
+      const memory = memoryOf()
       memory.lists = Object.fromEntries(
         Object.entries(memory.lists).filter(([list]) => lists[list])
       )
-      localStorage.setItem(ACCOUNT_LISTS_STORAGE, JSON.stringify(memory))
-      window.addEventListener(ACCOUNT_LIST_EVENT, onChange)
-      for (const list of new Set([...Object.keys(lists), ...here])) join(list, lists[list] ?? [])
+      keep(memory)
+      loaded = true
+      for (const list of new Set([...Object.keys(lists), ...here]))
+        join(list, { entries: lists[list] ?? [], rev: revs[list] ?? 0 })
     } catch {
-      /* Offline or without storage: the lists stay in this browser, as before signing in. */
+      /* Offline or without room: the lists stay in this browser. The next change asks again. */
     }
   }
+  function load(): Promise<void> {
+    loading ??= loadNow().finally(() => {
+      loading = null
+    })
+    return loading
+  }
 
-  return {
+  function start(): Promise<void> {
+    try {
+      const saved = readMemory()
+      if (saved && saved.uid !== uid) leaveTheirs(saved)
+      keep(memoryOf())
+    } catch {
+      // Without storage there are no lists to share.
+      return Promise.resolve()
+    }
+    window.addEventListener(ACCOUNT_LIST_EVENT, onChange)
+    window.addEventListener('online', onOnline)
+    return load()
+  }
+
+  const sync = {
     ready: start(),
+    async flush() {
+      const all = async () => {
+        // Twice: joining the first answer can find something else to send.
+        for (let i = 0; i < 2; i++)
+          await Promise.all([...[...timers.keys()].map(send), ...turns.values()])
+      }
+      const late = new Promise<void>(resolve => {
+        setTimeout(resolve, FLUSH_MS)
+      })
+      await Promise.race([all(), late])
+    },
     stop() {
       stopped = true
+      if (running === sync) running = null
       for (const timer of timers.values()) clearTimeout(timer)
       window.removeEventListener(ACCOUNT_LIST_EVENT, onChange)
+      window.removeEventListener('online', onOnline)
     },
   }
+  running = sync
+  return sync
 }
