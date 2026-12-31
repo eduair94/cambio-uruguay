@@ -2598,6 +2598,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'tiempo para alquilar',
         ],
       },
+      {
+        to: '/panel-inmobiliario',
+        labelKey: 'nav.propertyPanelPage',
+        icon: 'mdi-home-analytics',
+        priority: 0.7,
+        changefreq: 'weekly',
+        keywords: [
+          'panel inmobiliario',
+          'panel para inmobiliarias',
+          'seguir mis propiedades',
+          'mi propiedad no se alquila',
+          'mi casa no se vende',
+          'competencia inmobiliaria',
+          'software para inmobiliarias',
+        ],
+      },
     ],
   },
   {
@@ -6912,8 +6928,6 @@ export const EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/oportunidades-reddit',
   // El panel privado de contactos comerciales (requireAdmin, noindex): no es contenido.
   '/contactos-comerciales',
-  // El panel de dueños e inmobiliarias: depende de la cuenta (noindex). Se llega desde el estimador.
-  '/panel-inmobiliario',
   // Las mesas de leads: se comparten por enlace y se indexan, pero no son contenido del menú.
   '/contactos-inmobiliarios-uruguay',
   '/contactos-autos-uruguay',

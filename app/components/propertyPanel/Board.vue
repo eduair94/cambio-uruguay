@@ -33,10 +33,6 @@
       />
 
       <template v-else>
-        <section v-if="data.agencies.length" class="mb-6" aria-label="Inmobiliarias que seguís">
-          <PropertyPanelAgencies :agencies="data.agencies" @remove="removeAgency" />
-        </section>
-
         <section v-if="data.drafts.length || missing.length" class="mb-6">
           <h2 class="cu-block-title">Sin publicar</h2>
           <RowList stack>
@@ -166,6 +162,11 @@
             <VBtn color="primary" variant="flat" :to="plans">Verlas con el plan Completo</VBtn>
           </VAlert>
         </template>
+
+        <section v-if="data.agencies.length" class="cu-gap-above">
+          <h2 class="cu-block-title">Inmobiliarias que seguís</h2>
+          <PropertyPanelAgencies :agencies="data.agencies" @remove="removeAgency" />
+        </section>
       </template>
       <VSwitch
         v-if="!empty && (data.weekly || data.plan !== 'gratis')"

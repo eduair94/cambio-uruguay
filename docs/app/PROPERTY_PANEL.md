@@ -174,7 +174,8 @@ Medido el 30/12/2026 con `--dry-run` contra producción, 54 s en total (36 s de 
 
 ## La página
 
-`/panel-inmobiliario` (noindex, sin anuncios) y `/panel-inmobiliario/informe/<id>`. Sin sesión muestra un ejemplo
+`/panel-inmobiliario` (sin anuncios; se indexa en su dirección limpia, con filtros es la vista de una cuenta y va
+`noindex`) y `/panel-inmobiliario/informe/<id>` (siempre `noindex`). Sin sesión muestra un ejemplo
 real de Pocitos, sin nombrar inmobiliarias. Una sesión de invitado no tiene panel: se perdería con el navegador.
 
 | Plan | Propiedades sueltas | Inmobiliarias | Cartera de una inmobiliaria |

@@ -10,7 +10,7 @@ const refuse = (statusCode: number, statusMessage: string) =>
   createError({ statusCode, statusMessage })
 
 /** The advert of a link. A page of ours may gather several: the first one stands for the home. */
-function findAdvert(advert: PanelAdvertLink | { id: string }): Promise<StoredPanelRow | null> {
+function findAdvert(advert: PanelAdvertLink): Promise<StoredPanelRow | null> {
   const where =
     'id' in advert
       ? { id: advert.id }

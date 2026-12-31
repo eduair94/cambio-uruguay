@@ -162,7 +162,6 @@ describe('the navigation model has no dead links', () => {
       '/opinion-detallada',
       '/opiniones-alquileres',
       '/oportunidades-reddit',
-      '/panel-inmobiliario',
       '/ranking-usuarios-charruadevs',
       '/widget',
     ])

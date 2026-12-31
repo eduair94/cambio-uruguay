@@ -60,7 +60,8 @@ export const PANEL_OPERATION_LABEL: Readonly<Record<PanelOperation, string>> = O
 })
 
 /** An advert somebody pasted. Its id does not say whether it rents or sells: both are looked up. */
-export type PanelAdvertLink = { listingId: string } | { page: string; operation: PanelOperation }
+export type PanelAdvertLink =
+  { listingId: string } | { page: string; operation: PanelOperation } | { id: string }
 
 const PORTAL_LINKS: readonly [host: RegExp, id: RegExp, listing: (id: string) => string][] = [
   [/(?:^|\.)infocasas\.com\.uy$/, /\/(\d{5,})\/?$/, id => `infocasas:${id}`],
@@ -96,6 +97,11 @@ export function panelAdvertOf(text: unknown): PanelAdvertLink | null {
   }
   const host = url.hostname.toLowerCase()
   if (/(?:^|\.)cambio-uruguay\.com$/.test(host)) {
+    const report = url.pathname.match(/\/panel-inmobiliario\/informe\/([^/]+)\/?$/)?.[1]
+    if (report) {
+      const id = report.replace(/%3a/gi, ':')
+      return isPanelRowId(id) ? { id } : null
+    }
     for (const [pattern, operation] of OWN_PAGES) {
       const page = url.pathname.match(pattern)?.[1]
       if (page) return { page, operation }
