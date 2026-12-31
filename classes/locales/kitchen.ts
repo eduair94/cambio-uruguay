@@ -39,8 +39,8 @@ const READY = new RegExp(
 );
 /** Una casa también tiene campana: vale sólo si el aviso habla de servir comida. */
 const HOOD = /\bcampana (?:de |con |para |y )*(?:extrac\w*|cocina|industrial|gastronomica|ducto)\b|\bcampana conectada\b|\bductos? (?:de |para |y )*(?:extraccion|humos?|cocina|campana)\b|(?<!posibilidad de )\b(?:puntos?|salidas?|sistema|extractor) (?:de )?(?:extraccion|humo|industrial)\b/g;
-/** Lo que se podría hacer no está hecho. */
-const COULD = /\b(?:posibilidad(?:es)?|se puede\w*|podria\w*|permite|ideal(?:es)?|perfect[oa]|apt[oa]|proyecto|para (?:instalar|poner|hacer|colocar|armar))\b[^.,;:]{0,30}$/;
+/** Lo que se podría hacer no está hecho. «Ideal», «apto» y «perfecto» hablan de lo que sigue, hasta un «con»: «perfecto estado con cocina industrial». */
+const COULD = /\b(?:posibilidad(?:es)?|se puede\w*|podria\w*|permite|proyecto|para (?:instalar|poner|hacer|colocar|armar))\b[^.,;:]{0,30}$|\b(?:ideal(?:es)?|perfect[oa]|apt[oa])\b(?:(?!\bcon\b)[^.,;:]){0,30}$/;
 /** El aviso lo dice, sin negarlo y sin dejarlo para después. */
 const has = (text: string, what: RegExp): boolean =>
   [...text.matchAll(what)].some(({ index }) => !denied(text, index) && !COULD.test(text.slice(Math.max(0, index - 60), index)));

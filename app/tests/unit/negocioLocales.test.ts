@@ -303,6 +303,12 @@ describe('en pantalla', () => {
     const bought = premiseQuickView(sale!, { photos: [], detailTo: premisePath(sale!) })
     expect(bought).toMatchObject({ detailTo: null, externalHref: SALE_URL, compare: null })
     expect(bought.externalLabel).toBe('Ver en InfoCasas')
+    // Las chances son las de quien paga alquiler: en una compra se dice.
+    const labels = ({ facts }: typeof bought) => facts!.map(({ label }) => label)
+    expect(labels(bought)).toContain('Cubrirían los costos, alquilando')
+    expect(labels(rented)).toContain('Cubrirían los costos')
+    // Con filtros, el primero no es siempre el que mejor cierra en ese local.
+    expect(labels(rented)[0]).toBe('Qué abrir')
     expect(bought.notices!.map(({ text }) => text).join()).toContain('30 % más')
     expect(premiseListingMark(cheap!).href).toMatch(/^https:.*\/alquileres\/x$/)
     expect(premiseListingMark(sale!).href).toBe(SALE_URL)

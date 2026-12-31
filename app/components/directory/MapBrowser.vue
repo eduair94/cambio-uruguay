@@ -392,8 +392,13 @@ const nearest = computed(() =>
 )
 const byNearest = () => nearest.value.map(({ entry }) => entry)
 /** Desde un punto elegido se sigue por los que tiene más cerca. */
-const byChosen = () =>
-  chosen.value ? nearestTo(located.value, chosen.value, NEIGHBORS).map(({ entry }) => entry) : []
+const byChosen = () => {
+  const from = chosen.value
+  if (!from) return []
+  // El elegido va primero aunque haya muchos en el mismo punto.
+  const others = located.value.filter(({ id }) => id !== from.id)
+  return [from, ...nearestTo(others, from, NEIGHBORS - 1).map(({ entry }) => entry)]
+}
 const visible = computed<Item[]>(() => {
   const box = view.value?.bounds
   if (!box) return []

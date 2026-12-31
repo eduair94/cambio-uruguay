@@ -60,9 +60,13 @@ export function premiseQuickView(
     notices: notices.filter(notice => !!notice),
     // Las tres primeras son las de la carta.
     facts: quickFacts([
-      ['Lo que mejor cierra', rubroOfKey(best.rubro).title],
+      // El primero de los que pidió el lector: con filtros o con otro orden no es siempre el que mejor cierra.
+      ['Qué abrir', rubroOfKey(best.rubro).title],
       ['Te quedaría', `${roughPesos(best.takesUyu)} por mes`],
-      ['Cubrirían los costos', `${best.chance} de cada 100`],
+      [
+        buying ? 'Cubrirían los costos, alquilando' : 'Cubrirían los costos',
+        `${best.chance} de cada 100`,
+      ],
       [buying ? 'Hay que poner, con el local' : 'Hay que poner', roughDollars(best.totalUsd)],
       ['Cocina', kitchen && KITCHENS[kitchen]],
       ['Vecinos a 1 km', roughCount(around.people)],

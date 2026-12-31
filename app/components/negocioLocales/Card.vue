@@ -54,7 +54,8 @@
         </p>
         <ul class="cu-list-reset">
           <li>
-            <span>Cubrirían los costos</span>
+            <span v-if="premise.op === 'venta'">Cubrirían los costos, alquilando</span>
+            <span v-else>Cubrirían los costos</span>
             <strong class="cu-num">{{ formatCount(best.chance) }} de 100</strong>
           </li>
           <li>

@@ -28,6 +28,9 @@ describe("foodNotes", () => {
     ["Local con posibilidad de instalar cocina industrial", null],
     ["Sin ducto de extracción. Ideal cafetería", "apta"],
     ["Ideal para restaurante, con cocina industrial", "hecha"],
+    ["Local en perfecto estado con cocina industrial", "hecha"],
+    ["Local apto gastronomía con cocina industrial", "hecha"],
+    ["Local apto para cocina industrial", null],
     ["Rubro gastronómico no excluyente", "apta"],
   ])("%s → %s", (text, kitchen) => {
     expect(foodNotes(text).kitchen).toBe(kitchen);
