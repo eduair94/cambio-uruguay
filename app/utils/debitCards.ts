@@ -805,7 +805,7 @@ const EDITORIAL_CARDS: readonly EditorialCard[] = [
     fxSpreadNote:
       'Cuenta y tarjeta solo en pesos: NO podés tener saldo en dólares, así que toda compra en USD se convierte. La referencia en los T&C es el dólar vendedor BROU; la prensa estima que el tipo efectivo queda ~4% por encima del oficial.',
     feeNote:
-      'Sin comisión del emisor (0%) ni cargo fijo por compra internacional; la prepaga Mastercard internacional (física y virtual) no cobra emisión, mantenimiento ni recargo por compra en el exterior, y el retiro en cajeros Banred es sin comisión. El costo real está escondido en el spread del "dólar tarjeta" (~4% estimado sobre el oficial).',
+      'Sin comisión del emisor (0%) ni cargo fijo por compra internacional; la prepaga Mastercard internacional (física y virtual) no cobra emisión, mantenimiento ni recargo por compra en el exterior, y Mercado Pago no cobra comisión por retirar en cajeros, aunque la red puede sumar un costo. El costo real está escondido en el spread del "dólar tarjeta" (~4% estimado sobre el oficial).',
     // Press estimate of its «dólar tarjeta» over the official rate; see fxSpreadNote.
     spreadPct: 4,
     estimate: true,
@@ -827,7 +827,7 @@ const EDITORIAL_CARDS: readonly EditorialCard[] = [
     pros: [
       'Sin comisión de compra ni cargos fijos, y prepaga internacional gratis',
       'El saldo en pesos rinde solo, sin mínimo y sin inmovilizar nada',
-      'Retiro sin comisión en cajeros Banred',
+      'Mercado Pago no cobra comisión por retirar en cajeros Banred (la red puede sumar un costo)',
     ],
     cons: [
       'No hay saldo en dólares: la conversión es inevitable',
