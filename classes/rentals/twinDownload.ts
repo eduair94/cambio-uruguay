@@ -16,6 +16,7 @@ const PAUSE_MS = 250;
  * el servidor por esta corrida y esas fallas no se anotan.
  */
 const HOST_DOWN_AFTER = 20;
+const PROBES = 3;
 const SAVE_EVERY = 200;
 const SAVE_EVERY_MS = 30_000;
 
@@ -43,16 +44,19 @@ export async function downloadPrints(urls: readonly string[], options: DownloadO
     else byHost.set(hostOf(url), [url]);
   }
 
-  const probes = new Map<string, string[]>();
+  // Tres al azar entre todas: tres fijas que un día se borran darían por caído a un servidor sano.
+  const probes = new Map<string, { seen: number; urls: string[] }>();
   for (const url of knownGood) {
     const host = hostOf(url);
     if (!byHost.has(host)) continue;
-    const list = probes.get(host);
-    if (!list) probes.set(host, [url]);
-    else if (list.length < 3) list.push(url);
+    const sample = probes.get(host) ?? { seen: 0, urls: [] };
+    probes.set(host, sample);
+    const place = sample.urls.length < PROBES ? sample.urls.length : Math.floor(Math.random() * (sample.seen + 1));
+    if (place < PROBES) sample.urls[place] = url;
+    sample.seen++;
   }
-  const answers = async (host: string): Promise<boolean> => {
-    for (const url of probes.get(host) ?? []) {
+  const answers = async (host: string, justRead: string): Promise<boolean> => {
+    for (const url of [justRead, ...(probes.get(host)?.urls ?? [])].filter(Boolean)) {
       const data = await fetchPhoto(url, () => undefined);
       if (data && sniffImageMime(data)) return true;
     }
@@ -76,9 +80,11 @@ export async function downloadPrints(urls: readonly string[], options: DownloadO
     const failures: PhotoOutcome[] = [];
     let next = 0;
     let streak = 0;
+    /** La mejor prueba de que contesta: una foto leída en esta misma corrida. */
+    let justRead = "";
     let checking: Promise<void> | null = null;
     const check = async (): Promise<void> => {
-      if (await answers(host)) streak = 0;
+      if (await answers(host, justRead)) streak = 0;
       else {
         result.down = true;
         failures.splice(failures.length - streak, streak);
@@ -98,8 +104,10 @@ export async function downloadPrints(urls: readonly string[], options: DownloadO
         if (gone || (data && sniffImageMime(data))) {
           streak = 0;
           const print = data ? (photoPrint(data) ?? "") : "";
-          if (print) result.read++;
-          else result.unreadable++;
+          if (print) {
+            result.read++;
+            justRead = url;
+          } else result.unreadable++;
           pending.push({ url, print });
         } else {
           result.failed++;

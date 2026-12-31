@@ -36,6 +36,7 @@ import {
   mlDetailTargets,
   mlDetailTextEnabled,
   mlPhotoCount,
+  mlPhotosToKeep,
   mlRereadRefusal,
   parseMlOfficialStore,
   parseMlRentalBedrooms,
@@ -85,7 +86,7 @@ async function main(): Promise<void> {
   const summary = {
     targets: targets.length, rereads: targets.filter(target => target.reread).length, read: 0, stated: 0, zeroOrAbsent: 0,
     unreadable: 0, failed: 0, implausible: 0, written: 0, pinned: 0, located: 0, bedrooms: 0, bedroomsWritten: 0,
-    withImages: 0, wholeGalleries: 0, photos: 0, galleriesWritten: 0, withDescription: 0, descriptionsWritten: 0, publishedAt: 0,
+    withImages: 0, wholeGalleries: 0, galleriesKept: 0, photos: 0, galleriesWritten: 0, withDescription: 0, descriptionsWritten: 0, publishedAt: 0,
     publishedAtWritten: 0, officialStores: 0, sellersWritten: 0, freshAtRepaired, freshAtError, publishText, note: "",
   };
   if (!targets.length) {
@@ -130,6 +131,8 @@ async function main(): Promise<void> {
         const every = gallery ? parseMlRentalGallery(gallery, images) : null;
         if (every) { images = every; summary.wholeGalleries++; }
       }
+      const kept = mlPhotosToKeep(images ?? [], mlPhotoCount(html), target.storedImages);
+      if (kept === target.storedImages) summary.galleriesKept++;
       const description = parseMlRentalDescription(html);
       const publishedAt = parseMlRentalPublishedAgo(html, readAt);
       const officialStore = parseMlOfficialStore(html);
@@ -141,7 +144,7 @@ async function main(): Promise<void> {
         latitude: pin?.latitude ?? null,
         longitude: pin?.longitude ?? null,
         bedrooms,
-        images: images ?? [],
+        images: [...kept],
         // Written together, nulls included: `mlDetailIsCurrent` reads them as one field.
         description,
         publishedAt,
@@ -149,7 +152,8 @@ async function main(): Promise<void> {
         ok: true,
       };
       rows.push(row);
-      reads.push({ before: target.stated, after: row });
+      // The guard judges what the page gave, not what was kept from before.
+      reads.push({ before: target.stated, after: { ...row, images: images ?? [] } });
       if (publishedAt) {
         summary.publishedAt++;
         if (!dryRun && (await writeMlDetailPublishedAt(target, publishedAt))) summary.publishedAtWritten++;

@@ -132,9 +132,13 @@ function offersSeveralUnits(advert: TwinAdvert): boolean {
   return (profile.severalUnits ??= SEVERAL_UNITS.test(plain(`${advert.title} ${advert.description}`)));
 }
 
-/** Lo que un número cuenta o mide no identifica nada: "2 dormitorios", "73 m2", "a 3 cuadras". */
+/**
+ * Lo que un número cuenta o mide no identifica nada: "2 dormitorios", "2 o 3 dormitorios", "73 m2",
+ * "a 3 cuadras". El número de antes sólo es parte de la cantidad si algo los une: en "Brusco 1202,
+ * 1 dormitorio" y en "Casa 3 a 2 cuadras" es la vivienda.
+ */
 const QUANTITY =
-  /\b(?:\d+\s+(?:o\s+|y\s+|a\s+)?)?\d+\s*(?:d|do?r\w*|dom\w*|hab\w*|cuartos?|ban\w*|amb\w*|m2?|mts?2?|mt|metros|hectareas?|has?|plantas?|garages?|garajes?|cocheras?|autos?|vehiculos?|personas?|cuadras?|minutos?|min|anos?|meses|pesos|usd|uyu|dolares|x|por)\b|\b(?:usd|uyu|u s|us|gc|gastos comunes)\s*\d+/g;
+  /\b(?:\d{1,2}\s+(?:o|y|a)\s+(?=\d{1,2}\s*(?:d|do?r|dom|hab|cuarto|ban|amb)))?\d+\s*(?:d|do?r\w*|dom\w*|hab\w*|cuartos?|ban\w*|amb\w*|m2?|mts?2?|mt|metros|hectareas?|has?|plantas?|garages?|garajes?|cocheras?|autos?|vehiculos?|personas?|cuadras?|minutos?|min|anos?|meses|pesos|usd|uyu|dolares|x|por)\b|\b(?:usd|uyu|u s|us|gc|gastos comunes)\s*\d+/g;
 const DATE_STREET = /\b\d{1,2} de (?:enero|febrero|marzo|abril|mayo|junio|julio|agosto|se(?:p)?tiembre|octubre|noviembre|diciembre)\b/g;
 
 /** Los números que quedan de un texto: puerta, unidad, torre, casa 3, PH 2. */
@@ -156,7 +160,7 @@ const addressNumbers = (advert: TwinAdvert): Set<string> => (profileOf(advert).d
 const approximateDoor = (numbers: ReadonlySet<string>): boolean => numbers.size === 1 && [...numbers].every(value => /^\d+00$/.test(value));
 
 const UNIT_LABEL =
-  /\b(?:ap|apt|apto|apartamento|depto|dpto|dto|departamento|unidad)\s+(?:n\s+|nro\s+|no\s+|numero\s+)?(\d{1,4}[a-z]?|[a-z]\d{1,3})\b(?!\s*(?:(?:o|y|a)\s+)?(?:\d{1,2}\s*)?(?:d|do?r\w*|dom\w*|hab\w*|cuartos?|ban\w*|amb\w*|m2?|mts?2?|metros|pesos|usd|uyu|dolares|plantas?|pisos?)\b)/g;
+  /\b(?:ap|apt|apto|apartamento|depto|dpto|dto|departamento|unidad)\s+(?:n\s+|nro\s+|no\s+|numero\s+)?(\d{1,4}[a-z]?|[a-z]\d{1,3})\b(?!\s*(?:(?:o|y|a)\s+\d{1,2}\s*)?(?:d|do?r\w*|dom\w*|hab\w*|cuartos?|ban\w*|amb\w*|m2?|mts?2?|metros|pesos|usd|uyu|dolares|plantas?|pisos?)\b)/g;
 
 /**
  * Unidades con cualquier rótulo ("ap 302", "depto 14"), también en la descripción. Es más amplio que
@@ -190,10 +194,11 @@ export function twinUnitConflict(a: TwinAdvert, b: TwinAdvert): boolean {
 
 /**
  * Los dos avisos dicen la misma unidad en el título o la dirección. Tienen que leerla los dos
- * lectores: el estricto toma "Apartamento 2 cuartos" por la unidad 2.
+ * lectores: el estricto toma "Apartamento 2 cuartos" por la unidad 2. Un dígito solo no prueba:
+ * "apto 2/3 dormitorios" es una cantidad.
  */
 const sameNamedUnit = (a: TwinAdvert, b: TwinAdvert): boolean =>
-  unitsOf(a)[0]!.units.some(unit => labelledUnits(a).has(unit) && labelledUnits(b).has(unit) && unitsOf(b)[0]!.units.includes(unit));
+  unitsOf(a)[0]!.units.some(unit => unit.length > 1 && labelledUnits(a).has(unit) && labelledUnits(b).has(unit) && unitsOf(b)[0]!.units.includes(unit));
 
 /** Sólo avisos con el mismo bloque se comparan: todo lo que tiene que coincidir exacto. */
 export function twinBlockKey(advert: TwinAdvert): string | null {
@@ -419,6 +424,9 @@ const specificTitle = (title: string, place: string): boolean => {
   return title.split(" ").some(word => word.length > 2 && !GENERIC_TITLE_WORDS.has(word) && !own.has(word) && !/^\d/.test(word));
 };
 
+/** El único "possible" que se decide sin mirar fotos y que igual vale la pena medir (`twinGroups`). */
+const FEW_PHOTOS = "pocas fotos publicadas para probarlo";
+
 const verdict = (level: TwinVerdict["level"], reason: string, matched = 0, share = 0): TwinVerdict => ({ level, reason, matched, share });
 
 /** Sin ser una casa suelta, puede haber otra unidad igual que ningún aviso nombra. */
@@ -457,7 +465,7 @@ function proofFor(a: TwinAdvert, b: TwinAdvert, sharedBuildings: ReadonlySet<str
     // Republicado en el mismo portal: uno dejó de verse cuando apareció el otro.
     else if ((isCoverOnly(a) || isCoverOnly(b)) && older.lastSeen <= newer.firstSeen && older.firstSeen < newer.firstSeen) cover = "republicado";
   }
-  return gallery || cover ? { gallery, cover } : verdict("possible", "pocas fotos publicadas para probarlo");
+  return gallery || cover ? { gallery, cover } : verdict("possible", FEW_PHOTOS);
 }
 
 /** El par se puede llegar a probar con sus fotos: sólo esas vale la pena bajar. */
@@ -465,14 +473,16 @@ export const twinProvable = (a: TwinAdvert, b: TwinAdvert, sharedBuildings: Read
 
 export function twinVerdict(a: TwinAdvert, b: TwinAdvert, photos: TwinPhotos, sharedBuildings: ReadonlySet<string>): TwinVerdict {
   const proof = proofFor(a, b, sharedBuildings);
-  if ("level" in proof) return proof;
+  const few = "level" in proof && proof.reason === FEW_PHOTOS;
+  if ("level" in proof && !few) return proof;
   const photosA = photos.get(a.id);
   const photosB = photos.get(b.id);
-  if (!photosA?.complete || !photosB?.complete) return verdict("pending", "faltan fotos por mirar");
+  if (!photosA?.complete || !photosB?.complete) return "level" in proof ? proof : verdict("pending", "faltan fotos por mirar");
   const [small, large] = photosA.own.length <= photosB.own.length ? [photosA.own, photosB.own] : [photosB.own, photosA.own];
-  if (!small.length) return verdict(photosA.all.length && photosB.all.length ? "possible" : "different", "sólo fotos del edificio o sin fotos legibles");
+  if (!small.length && !("level" in proof)) return verdict(photosA.all.length && photosB.all.length ? "possible" : "different", "sólo fotos del edificio o sin fotos legibles");
   const matched = small.filter(print => large.some(other => near(print, other))).length;
-  const share = matched / small.length;
+  const share = small.length ? matched / small.length : 0;
+  if ("level" in proof) return { ...proof, matched, share };
   if (!matched) return verdict("different", "ninguna foto en común");
   if (Math.max(photosA.unreadable, photosB.unreadable) > MAX_UNREADABLE) return verdict("possible", "demasiadas fotos ilegibles", matched, share);
   if (proof.gallery && matched >= proof.gallery.photos && share >= proof.gallery.share) return verdict("same", "galería", matched, share);
@@ -489,7 +499,8 @@ export interface TwinGroup { ids: string[]; keys: string[]; reasons: string[] }
 /**
  * Los grupos: unión por pares probados, con dos frenos para que un aviso no haga de puente.
  *   * Nadie entra si contradice en datos o unidad a ALGUNO del grupo, ni si los dos tienen galería y
- *     entre ellos no está probado que sean la misma.
+ *     entre ellos no está probado que sean la misma. Dos galerías iguales y cortas (Mercado Libre
+ *     con sus cinco fotos) no llegan a probarse solas, y tampoco se contradicen: no separan.
  *   * El aviso que coincide con dos que no están probados entre sí no se une a ninguno: es a lo sumo
  *     uno de los dos, y no se sabe cuál.
  */
@@ -498,11 +509,14 @@ export function twinGroups(adverts: ReadonlyMap<string, TwinAdvert>, edges: read
   const all = edges.filter(edge => edge.verdict.level === "same");
   const partners = new Map<string, Set<string>>();
   for (const { a, b } of all) for (const [from, to] of [[a, b], [b, a]] as const) partners.set(from, (partners.get(from) ?? new Set()).add(to));
+  const alike = new Set<string>();
+  for (const { a, b, verdict } of edges)
+    if (verdict.reason === FEW_PHOTOS && verdict.matched > TWIN_COVER_ONLY && verdict.share >= TWIN_SAME_SELLER_MIN_SHARE) alike.add(`${a}|${b}`).add(`${b}|${a}`);
   const apart = (i: string, j: string): boolean => {
     const a = adverts.get(i)!;
     const b = adverts.get(j)!;
     if (!twinFactsAgree(a, b) || twinUnitConflict(a, b)) return true;
-    return !isCoverOnly(a) && !isCoverOnly(b) && !partners.get(i)?.has(j);
+    return !isCoverOnly(a) && !isCoverOnly(b) && !partners.get(i)?.has(j) && !alike.has(`${i}|${j}`);
   };
   const bridges = new Set<string>();
   for (const [id, set] of partners) {

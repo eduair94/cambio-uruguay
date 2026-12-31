@@ -508,6 +508,8 @@ el box vuelven al muro (medido; el TLS no es el de Chrome). Por eso la lectura n
 - **Cuándo se acepta:** `parseMlRentalGallery` exige tantas fotos como dice la pestaña y, entre ellas, las
   cinco de la ficha. Si no, quedan las cinco. Medido en tres avisos: 21, 13 y 21 fotos, de 0,4 a 3,8 s
   cada pedido. El log lo cuenta en `wholeGalleries`.
+- **Una relectura que no abre la galería** no pisa las fotos guardadas con las cinco de la ficha
+  (`mlPhotosToKeep`; el log lo cuenta en `galleriesKept`).
 - **Ritmo:** la primera corrida que pasó el muro (04:35 UTC del 31/12) leyó 45 fichas en sus diez
   minutos, sin fallas. Unas 1.000 por día: la vuelta a todos los avisos lleva semanas.
 
@@ -2086,7 +2088,7 @@ Medido el 30/12: 71.047 avisos vigentes, 71.045 viviendas, 2 con más de un avis
 | portada, sólo casas | otro portal, título propio idéntico, y la portada está en la otra galería |
 | republicado, sólo casas | mismo portal, mismo título y foto, y el viejo dejó de verse cuando apareció el nuevo |
 | testigos | hasta 10 avisos parecidos por par probado que no sea una casa suelta: se bajan sus fotos, por si muestran que eran del edificio |
-| grupo | dos avisos con galería entran juntos sólo si están probados entre sí. El que coincide con dos no probados queda solo |
+| grupo | dos avisos con galería entran juntos sólo si están probados entre sí. El que coincide con dos no probados queda solo. Dos galerías iguales pero cortas no se separan |
 
 Ante la duda el par queda en «posible» y no se une. Una sola foto no prueba un apartamento: la portada
 suele ser la fachada, y la inmobiliaria la usa otra vez para la unidad siguiente. Barrio, referencia

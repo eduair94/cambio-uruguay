@@ -55,6 +55,16 @@ describe("downloadPrints", () => {
     expect(list.filter(url => saved.has(url) && saved.get(url) === undefined)).toHaveLength(40);
   });
 
+  it("una foto leída en la corrida prueba que contesta, aunque las guardadas ya no estén", async () => {
+    const { hosts } = await run(urls("cdn.example", 60), async (url, onFailure) => {
+      const position = Number(/(\d+)\.jpg$/.exec(url)![1]);
+      if (position < 5 || (position >= 40 && position < 60)) return JPEG;
+      onFailure("HTTP 403");
+      return null;
+    }, undefined, ["https://cdn.example/997.jpg", "https://cdn.example/998.jpg", "https://cdn.example/999.jpg"]);
+    expect(hosts.get("cdn.example")).toMatchObject({ tried: 60, read: 25, failed: 35, down: false });
+  });
+
   it("no pide más de tres a la vez por servidor, guarda por tandas y respeta el tope de tiempo", async () => {
     let active = 0;
     let peak = 0;

@@ -62,6 +62,7 @@ import {
   parseMlRentalDescription,
   parseMlRentalExpenses,
   mlPhotoCount,
+  mlPhotosToKeep,
   parseMlRentalGallery,
   parseMlRentalImages,
   parseMlRentalPin,
@@ -223,6 +224,7 @@ describe("which item pages are read first", () => {
     expect(targets.map(target => [target.listingId, target.reread ?? false])).toEqual([["mercadolibre:MLU2", false], ["mercadolibre:MLU1", true]]);
     expect(targets[0]!.stated).toBeUndefined();
     expect(targets[1]!.stated).toEqual({ expenses: true, pin: true, photos: true, bedrooms: true });
+    expect([targets[0]!.storedImages, targets[1]!.storedImages]).toEqual([undefined, ["x"]]);
     db.docs = [];
   });
 });
@@ -593,6 +595,20 @@ describe("the photos of a Mercado Libre rental item page", () => {
       expect(parseMlRentalGallery(gallery(9), listed)).toBeNull();
       expect(parseMlRentalGallery(gallery(7), [full("111111-MLU100000000001_112026")])).toBeNull();
       expect(parseMlRentalGallery("<html>otra cosa</html>", listed)).toBeNull();
+    });
+    it("never trades a stored gallery for the page's five when the gallery could not be read", () => {
+      const whole = Array.from({ length: 21 }, (_, i) => `foto-${i}`);
+      const five = whole.slice(0, 5);
+      expect(mlPhotosToKeep(five, 21, whole)).toBe(whole);
+      // The page no longer says how many it has: that is no reason to lose them either.
+      expect(mlPhotosToKeep(five, 0, whole)).toBe(whole);
+      // The advertiser left five photos, or the whole gallery was read again: the new read wins.
+      expect(mlPhotosToKeep(five, 5, whole)).toBe(five);
+      const fewer = whole.slice(0, 18);
+      expect(mlPhotosToKeep(fewer, 18, whole)).toBe(fewer);
+      // Nothing better stored, and a first read.
+      expect(mlPhotosToKeep(five, 21, whole.slice(0, 5))).toBe(five);
+      expect(mlPhotosToKeep(five, 21)).toBe(five);
     });
     it("knows from the page how many photos there are", () => {
       expect(mlPhotoCount('<figure class="x" aria-label="Imagen 1 de 21 de Alquiler Casa">')).toBe(21);

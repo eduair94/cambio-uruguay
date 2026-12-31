@@ -221,6 +221,16 @@ export function parseMlRentalGallery(html: string, listed: readonly string[]): s
   return images.length ? images : null;
 }
 
+/**
+ * The photos a read leaves stored. A reread that could not open the gallery comes back with the
+ * page's five, and saving them over the whole gallery of a month ago would take photos off the
+ * advert. So the stored ones stay while the page says it has more than were read, or does not say
+ * how many it has (`listed` 0).
+ */
+export function mlPhotosToKeep(read: readonly string[], listed: number, stored: readonly string[] = []): readonly string[] {
+  return stored.length > read.length && (listed === 0 || listed > read.length) ? stored : read;
+}
+
 const squash = (text: string): string => text.replace(/\s+/g, " ").trim();
 
 /**
@@ -333,6 +343,8 @@ export interface MlDetailTarget {
   reread?: boolean;
   /** On a reread, what the stored read stated: `mlRereadRefusal` compares the new read against it. */
   stated?: MlDetailStated;
+  /** On a reread, the photos already stored: `mlPhotosToKeep` never trades them for fewer. */
+  storedImages?: string[];
 }
 
 /** What a read stated, per field a later read of the same page could blank. */
@@ -427,7 +439,7 @@ export async function mlDetailTargets(now: Date, budget: number, days = 10): Pro
   }
   const fresh = new Date(now.getTime() - ML_DETAIL_REFRESH_DAYS * 86_400_000).toISOString();
   const current = new Set<string>();
-  const readBefore = new Map<string, MlDetailStated>();
+  const readBefore = new Map<string, Required<Pick<MlDetailTarget, "stated" | "storedImages">>>();
   for (let i = 0; i < targets.length; i += 5_000) {
     const ids = targets.slice(i, i + 5_000).map(target => target.listingId);
     const docs = await details()
@@ -438,12 +450,12 @@ export async function mlDetailTargets(now: Date, budget: number, days = 10): Pro
       .toArray();
     for (const doc of docs) {
       if (mlDetailIsCurrent(doc, fresh)) current.add(String(doc.listingId));
-      else readBefore.set(String(doc.listingId), mlDetailStated(doc as Partial<MlRentalDetail>));
+      else readBefore.set(String(doc.listingId), { stated: mlDetailStated(doc as Partial<MlRentalDetail>), storedImages: Array.isArray(doc.images) ? doc.images : [] });
     }
   }
   const pending = targets
     .filter(target => !current.has(target.listingId))
-    .map(target => (readBefore.has(target.listingId) ? { ...target, reread: true, stated: readBefore.get(target.listingId) } : target));
+    .map(target => (readBefore.has(target.listingId) ? { ...target, reread: true, ...readBefore.get(target.listingId) } : target));
   return prioritizeMlDetailTargets(pending, budget);
 }
 

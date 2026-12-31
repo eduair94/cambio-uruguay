@@ -56,6 +56,20 @@ describe("la casa de Patria e Ibiray", () => {
   });
 });
 
+// Mercado Libre muestra cinco fotos en la ficha y la lista entera aparte: por semanas conviven avisos
+// con la portada, con cinco y con todas.
+describe("la misma casa con galerías de distinto largo", () => {
+  const mlWith = (id: string, from: number, to: number) => ml(id, { title: mlPunta.title, images: gallery(id, from, to) });
+  it.each([[5, 1], [21, 5], [5, 5], [21, 21]])("dos avisos de Mercado Libre con %i y %i fotos no separan a los de InfoCasas", (one, other) => {
+    const adverts = [punta, rodo, mlWith(`x${one}-${other}`, 1, one), mlWith(`y${one}-${other}`, 1, other)];
+    expect(groupsOf(adverts)).toEqual([adverts.map(a => a.id).sort()]);
+  });
+  it("dos galerías cortas que muestran otra cosa siguen separadas: el aviso largo puede mezclar dos casas", () => {
+    expect(groupsOf([punta, mlWith("z1", 1, 5), mlWith("z2", 10, 14)])).toEqual([]);
+    expect(groupsOf([punta, mlWith("z3", 1, 5), mlWith("z4", 3, 7)])).toEqual([]);
+  });
+});
+
 describe("lo que no se une", () => {
   const brusco = (unit: string, over: Partial<TwinAdvert> = {}) => advert(`brusco-${unit}`, {
     title: `Alquiler Apartamento 1 Dormitorio en Centro - Brusco Torre A ${unit}, a estrenar`, address: "", seller: "Arquibrokers", neighborhood: "Centro",
@@ -176,6 +190,17 @@ describe("uniones falsas que ya pasaron", () => {
     // Cantidades, medidas, precio y la fecha de una calle no son números de la vivienda.
     expect(twinUnitConflict(advert("s5", { title: "Casa 2 dormitorios, 1 baño, 73 m2, 2 autos a 3 cuadras" }), advert("s6", { title: "Casa 2 dorm 1 garaje $ 45.500 a 5 minutos" }))).toBe(false);
     expect(twinUnitConflict(advert("s7", { address: "18 de Julio y Yaro" }), advert("s8", { address: "Yaro 1032" }))).toBe(false);
+  });
+  it("la unidad escrita justo antes de una cantidad", () => {
+    const titles = [["Brusco 1202, 1 dormitorio", "Brusco 1203, 1 dormitorio"], ["Apto 501 - 1 dorm", "Apto 502 - 1 dorm"], ["Casa 3 - 2 dormitorios", "Casa 4 - 2 dormitorios"], ["Casa 3 a 2 cuadras del mar", "Casa 4 a 2 cuadras del mar"], ["Brusco 1202 a 3 minutos", "Brusco 1203 a 3 minutos"]];
+    for (const [a, b] of titles) expect([a, twinUnitConflict(flat("q1", { title: a }), flat("q2", { title: b }))]).toEqual([a, true]);
+    // Sólo en la descripción, donde el número suelto no se lee.
+    expect(twinUnitConflict(flat("q3", { description: "Apto 501 1 dormitorio" }), flat("q4", { description: "Apto 502 1 dormitorio" }))).toBe(true);
+    expect(twinUnitConflict(flat("q5", { title: "Apartamento 2 o 3 dormitorios Malvin" }), flat("q6", { title: "Apartamento 1 a 2 dormitorios Malvin" }))).toBe(false);
+  });
+  it("'apto 2/3 dormitorios' no nombra la unidad 2", () => {
+    const title = "Nostrum apto 2/3 dormitorios";
+    expect(judge(flat("k1", { title, images: gallery("k1", 340, 351) }), flat("k2", { title, images: gallery("k2", 340, 351) })).level).toBe("possible");
   });
   it("'2 cuartos' no es la unidad 2: no levanta ningún veto", () => {
     const title = "Apartamento 2 cuartos Nostrum";
