@@ -6,11 +6,11 @@ import {
   mergeAccountList,
   type AccountListEntry,
 } from '../../utils/accountLists'
+import { SITE_URL } from '../../utils/authorEntity'
 import { carPath } from '../../utils/cars'
 import { computerAvisoPath } from '../../utils/computadoras'
 import { landPath } from '../../utils/land'
 import { motoAvisoPath } from '../../utils/motos'
-import { SITE_URL } from '../../utils/siteUrl'
 import { connectDb } from './db'
 import { isDuplicateKeyError } from './upsertRace'
 
