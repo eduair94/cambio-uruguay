@@ -104,9 +104,9 @@
             </BulletList>
             <p class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
               El pago lo procesan Mercado Pago o PayPal con sus propios términos. Podés pedir la
-              devolución completa dentro de los 5 días hábiles del pago escribiendo a contacto (Ley
-              17.250, artículo 16); un aporte devuelto o desconocido ante el banco termina su
-              período.
+              devolución completa escribiendo a contacto (Ley 17.250, artículo 16). Tenés 10 días
+              corridos si pagaste desde el 1/1/2027, o 5 días hábiles si pagaste antes. Un aporte
+              devuelto o desconocido ante el banco termina su período.
             </p>
           </section>
 
@@ -140,7 +140,7 @@ import { AD_FREE_FOUNDER_ONCE, AD_FREE_MONTHS } from '~/utils/adFree'
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 
-const LAST_UPDATED = '2026-12-22'
+const LAST_UPDATED = '2026-12-31'
 const lastUpdatedDisplay = computed(() =>
   new Date(LAST_UPDATED).toLocaleDateString(dateLocale(locale.value), {
     timeZone: siteTimeZone(LAST_UPDATED),

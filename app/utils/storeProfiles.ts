@@ -479,7 +479,7 @@ export interface StoreBuyingAdvice {
  * customs regime, so the advice is about the franchise/IVA/customs, not consumer law; everything
  * bought in Uruguay (`tienda-uy` and `marketplace`, i.e. Mercado Libre) falls under the Ley 17.250
  * consumer-rights regime instead. Text kept consistent with `app/utils/consumerRights.ts`'s own
- * wording of the art. 16 arrepentimiento (5 días hábiles).
+ * wording of the art. 16 arrepentimiento (10 días corridos desde el 1/1/2027, 5 hábiles antes).
  */
 export function storeBuyingAdvice(kind: StoreKind): StoreBuyingAdvice {
   if (kind === 'compra-exterior') {
@@ -507,8 +507,8 @@ export function storeBuyingAdvice(kind: StoreKind): StoreBuyingAdvice {
     items: [
       {
         text:
-          'Tenés derecho de arrepentimiento de 5 días hábiles en las compras a distancia, sin dar ' +
-          'motivo (Ley 17.250 art. 16).',
+          'En las compras a distancia podés arrepentirte sin dar motivo (Ley 17.250 art. 16). ' +
+          'Tenés 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes.',
         to: '/derechos-consumidor-compras-online',
       },
       {

@@ -155,7 +155,7 @@ export const DEFENSE_POWERS: readonly DefensePower[] = Object.freeze([
 
 /** El malentendido más común del país en materia de consumo. */
 export const IN_STORE_RETRACT_RULE =
-  'El derecho de arrepentimiento de cinco días es de la compra a distancia, no de la tienda física. La razón está en el propio criterio del MEF: en la tienda física el consumidor pudo ver el producto, por lo tanto no aplica el derecho de retracto. Si comprás en el local y después no te gusta, no te queda el talle o cambiaste de idea, la ley no obliga al comercio a aceptarte el cambio.'
+  'El derecho de arrepentimiento es de la compra a distancia, no de la tienda física. La razón está en el propio criterio del MEF: en la tienda física el consumidor pudo ver el producto, por lo tanto no aplica el derecho de retracto. Si comprás en el local y después no te gusta, no te queda el talle o cambiaste de idea, la ley no obliga al comercio a aceptarte el cambio.'
 
 /** Y el matiz que da vuelta el caso a tu favor. */
 export const IN_STORE_POLICY_RULE =
@@ -333,7 +333,7 @@ export const DEFENSE_FAQ: readonly DefenseFaq[] = Object.freeze([
   },
   {
     question: 'Compré en el local y quiero devolverlo. ¿Estoy en mi derecho?',
-    short: 'En general no: el arrepentimiento de 5 días es de la compra a distancia.',
+    short: 'En general no: el arrepentimiento es de la compra a distancia.',
     answer:
       'No, si no te gustó, no te quedó el talle o cambiaste de idea: en la compra presencial el comercio no está obligado a aceptarte el cambio. Distinto es si el producto salió fallado.\n' +
       '- Ofertas hechas fuera del local: el derecho de retracto aplica a las hechas por medio postal, telefónico, informático o similar.\n' +

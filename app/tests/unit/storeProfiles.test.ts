@@ -681,13 +681,14 @@ describe('storeBuyingAdvice', () => {
     expect(links).toContain('/problemas-con-la-aduana-uruguay')
   })
 
-  it('links to consumer-rights pages and cites the 5-business-day withdrawal for tienda-uy', () => {
+  it('links to consumer-rights pages and cites both withdrawal periods for tienda-uy', () => {
     const advice = storeBuyingAdvice('tienda-uy')
     const links = advice.items.map(i => i.to)
     expect(links).toContain('/derechos-consumidor-compras-online')
     expect(links).toContain('/defensa-al-consumidor-uruguay')
     const text = advice.items.map(i => i.text).join(' ')
-    expect(text).toContain('5 días hábiles')
+    expect(text).toContain('10 días corridos si compraste desde el 1/1/2027')
+    expect(text).toContain('5 días hábiles si compraste antes')
     expect(text).toContain('17.250')
   })
 })

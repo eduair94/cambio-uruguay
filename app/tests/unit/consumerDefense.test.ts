@@ -56,7 +56,7 @@ describe('la tesis: qué puede y qué no puede el organismo', () => {
 
 describe('compra presencial', () => {
   // El malentendido más común del país en materia de consumo.
-  it('dice que el retracto de 5 días NO aplica en la tienda física', () => {
+  it('dice que el retracto NO aplica en la tienda física', () => {
     expect(IN_STORE_RETRACT_RULE).toMatch(/compra a distancia|no aplica/i)
     expect(IN_STORE_RETRACT_RULE).toMatch(/pudo ver el producto/i)
   })

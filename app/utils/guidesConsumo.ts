@@ -12,9 +12,9 @@ export const consumoGuides: readonly Guide[] = [
     slug: 'devoluciones-y-cambios-en-tiendas-uruguay',
     title: 'Devolver en el local no es un derecho',
     description:
-      'Los cinco días del artículo 16 son para la compra a distancia. En el local rige la política que el comercio anunció, y el vale de cambio no puede vencer.',
+      'El arrepentimiento del art. 16 es para la compra a distancia. En el local rige la política que el comercio anunció, y el vale de cambio no puede vencer.',
     tag: 'CONSUMO',
-    updatedAt: '2026-09-13',
+    updatedAt: '2026-12-31',
     sections: [
       {
         heading: '¿La ley te da derecho a devolver algo que compraste en el local?',
@@ -22,7 +22,7 @@ export const consumoGuides: readonly Guide[] = [
         blocks: [
           {
             type: 'text',
-            text: 'El derecho de arrepentimiento de cinco días hábiles (artículo 16 de la Ley 17.250) es para la oferta hecha fuera del local empresarial, por medio postal, telefónico, televisivo, informático o similar: compras por internet, por teléfono o en un stand.',
+            text: 'El derecho de arrepentimiento (artículo 16 de la Ley 17.250) es para la oferta hecha fuera del local empresarial, por medio postal, telefónico, televisivo, informático o similar: compras por internet, por teléfono o en un stand.',
           },
           {
             type: 'text',
@@ -33,7 +33,7 @@ export const consumoGuides: readonly Guide[] = [
             items: [
               '**Política de cambios:** decide tu caso la que el propio comercio anunció. Suele jugar más a tu favor de lo que parece.',
               '**Garantía legal:** también decide, si el producto sale fallado, y también suele jugar más a tu favor de lo que parece.',
-              '**Si compraste online:** esta guía no es la tuya. Ahí sí corren los cinco días hábiles, con las excepciones que enumera el artículo 16 bis.',
+              '**Si compraste online:** esta guía no es la tuya. Ahí sí podés arrepentirte, con las excepciones que enumera el artículo 16 bis. Tenés 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes.',
             ],
           },
         ],
@@ -222,7 +222,7 @@ export const consumoGuides: readonly Guide[] = [
     faqs: [
       {
         q: '¿Me tienen que aceptar una devolución si compré en la tienda?',
-        a: 'No por ley. El arrepentimiento de cinco días hábiles del artículo 16 de la Ley 17.250 es para compras hechas fuera del local, como las online o telefónicas. En la tienda física rige la política de cambios que el comercio informó antes de la compra, y esa política sí lo obliga.',
+        a: 'No por ley. El arrepentimiento del artículo 16 de la Ley 17.250 es para compras hechas fuera del local, como las online o telefónicas. En la tienda física rige la política de cambios que el comercio informó antes de la compra, y esa política sí lo obliga.',
       },
       {
         q: '¿Me pueden negar el cambio por talle?',
@@ -253,8 +253,14 @@ export const consumoGuides: readonly Guide[] = [
     sources: [
       {
         label:
-          'Ley 17.250, texto vigente — art. 14 (toda información difundida "obliga al oferente que ordenó su difusión"), art. 16 (arrepentimiento para la oferta "que se realice fuera del local empresarial", cinco días hábiles), art. 19 (saldos defectuosos o usados), art. 33 (opciones ante el incumplimiento) y art. 37 (vicios aparentes: 30 días no duraderos, 90 duraderos; ocultos: evidenciarse en seis meses y caducar a los tres)',
+          'Ley 17.250, texto vigente — art. 14 (toda información difundida "obliga al oferente que ordenó su difusión"), art. 16 (arrepentimiento para la oferta "que se realice fuera del local empresarial"), art. 19 (saldos defectuosos o usados), art. 33 (opciones ante el incumplimiento) y art. 37 (vicios aparentes: 30 días no duraderos, 90 duraderos; ocultos: evidenciarse en seis meses y caducar a los tres)',
         url: 'https://www.impo.com.uy/bases/leyes/17250-2000',
+        publisher: 'IMPO',
+      },
+      {
+        label:
+          'Ley 20.531, art. 108 — plazo de arrepentimiento de "diez días corridos" desde el 1/1/2027. Antes eran "cinco días hábiles"',
+        url: 'https://www.impo.com.uy/bases/leyes/20531-2026/108',
         publisher: 'IMPO',
       },
       {

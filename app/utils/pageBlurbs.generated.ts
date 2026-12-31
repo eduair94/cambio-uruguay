@@ -244,7 +244,7 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
   '/depositos-y-galpones-en-venta-uruguay':
     'Venta de depósitos, galpones y locales industriales en Uruguay: precio por m² según tamaño y zona, con filtros de altura, camiones y venta con renta.',
   '/derechos-consumidor-compras-online':
-    'El art. 33 de la Ley 17.250 te deja elegir cumplimiento, sustitución o devolución actualizada, y la venta a distancia tiene retracto de 5 días hábiles.',
+    'Compras a distancia: 10 días corridos para arrepentirte desde el 1/1/2027 (antes, 5 hábiles). Si no cumplen, el art. 33 de la Ley 17.250 te deja elegir.',
   '/desalojo-de-alquiler-uruguay':
     'Son dos regímenes y lo decide el contrato: sin garantía, 6 días hábiles para desocupar y 5 para el lanzamiento; común, 20 días y se frena pagando +40 %.',
   '/desarmaderos-de-autos-uruguay':

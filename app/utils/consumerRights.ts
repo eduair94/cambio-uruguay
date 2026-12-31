@@ -76,13 +76,19 @@
 //      que ENVIAR. En el concurso no lo hay: art. 95 textual, "Los acreedores deberán presentarse en
 //      el Juzgado en escrito dirigido al síndico o al interventor". No existe canal de envío que
 //      ofrecer, así que se publica esa ausencia en vez de inventarle uno.
+//
+//   g. (2026-12-31) El art. 108 de la Ley 20.531 cambió el art. 16: el plazo pasó de «cinco días hábiles»
+//      a «diez días corridos». Rige desde el 1/1/2027 (art. 2). La ley no trae una regla para las compras
+//      anteriores. Las leyes no tienen efecto retroactivo (Código Civil, art. 7), así que para esas
+//      compras se publica el plazo viejo, que es el prudente. Los textos nombran los dos plazos.
 
 /**
  * Último contraste con fuente primaria (IMPO / gub.uy) de lo que se agregó o corrigió ese día.
  * NO significa que todo el módulo se haya recorrido de nuevo: el núcleo de la Ley 17.250
- * (retracto, garantía, cláusulas abusivas, sanciones) se verificó en la fecha de abajo.
+ * (garantía, cláusulas abusivas, sanciones) se verificó en la fecha de abajo. El plazo del
+ * retracto (art. 16) se contrastó el 2026-12-31 con la Ley 20.531, art. 108.
  */
-export const CONSUMER_RIGHTS_VERIFIED_AT = '2026-08-10'
+export const CONSUMER_RIGHTS_VERIFIED_AT = '2026-12-31'
 
 /** Fecha en que se contrastó artículo por artículo el núcleo de la Ley 17.250. */
 export const CONSUMER_RIGHTS_CORE_VERIFIED_AT = '2026-07-19'
@@ -210,7 +216,7 @@ export const RETRACT_EXCEPTIONS: readonly string[] = Object.freeze([
 export const INTRO =
   'Comprar por internet, teléfono, TV o catálogo en Uruguay está amparado por la Ley 17.250 de Relaciones de Consumo, una norma de ORDEN PÚBLICO.\n' +
   '- Derechos IRRENUNCIABLES: ninguna letra chica ni "términos y condiciones" te los puede quitar.\n' +
-  '- Derecho de arrepentimiento: tenés 5 días hábiles, propio de las ventas a distancia.\n' +
+  '- Derecho de arrepentimiento, propio de las ventas a distancia: tenés 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes.\n' +
   '- Ante cualquier incumplimiento del vendedor: elegís vos entre exigir la entrega, aceptar un reemplazo o recuperar tu plata actualizada, siempre con derecho a daños y perjuicios.\n' +
   '- Reclamos: todos se canalizan gratis ante el Área de Defensa del Consumidor del Ministerio de Economía y Finanzas (0800 7005).'
 
@@ -236,18 +242,18 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
       '- Exigir el cumplimiento forzado: que te entreguen.\n' +
       '- Aceptar un producto sustituto.\n' +
       '- Resolver el contrato: reclamar la devolución de todo lo pagado monetariamente actualizado, más daños y perjuicios.\n' +
-      'Además, si estás dentro de los 5 días hábiles de la compra a distancia, podés arrepentirte sin causa (art. 16).\n' +
+      'Además, en una compra a distancia podés arrepentirte sin causa (art. 16). Tenés 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes.\n' +
       'Lo que podés hacer en paralelo depende de cómo pagaste:\n' +
       '- Con tarjeta: podés pedir el contracargo a tu emisor (no es un derecho de la ley, sino una regla de las redes Visa/Mastercard y de tu contrato de tarjeta).\n' +
       '- Por transferencia o por Abitab/RedPagos: no hay contracargo; reclamá al vendedor y ante Defensa del Consumidor.\n' +
       'La denuncia penal corresponde solamente si hay indicios de una estafa, no por cualquier atraso.',
     articles: [
       'Ley 17.250 art. 33 — incumplimiento: cumplimiento forzado, sustitución o resolución con devolución actualizada, a tu elección',
-      'Ley 17.250 art. 16 — arrepentimiento en la venta a distancia (5 días hábiles)',
+      'Ley 17.250 art. 16 — arrepentimiento en la venta a distancia',
       'Ley 17.250 arts. 12 y 14 — la oferta y la publicidad obligan e integran el contrato',
     ],
     deadlines: [
-      'Arrepentimiento: 5 días hábiles desde el contrato o desde la entrega, a tu opción.',
+      'Arrepentimiento: 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes. Contalos desde el contrato o desde la entrega, a tu opción.',
       'Contracargo con tarjeta: el plazo depende del emisor, la red y tu contrato — confirmalo con tu banco apenas detectes el incumplimiento.',
     ],
     evidence: [
@@ -285,17 +291,18 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     icon: 'mdi-cart-off',
     lever: 'Art. 16: arrepentimiento ipso jure',
     answer:
-      'Si estás dentro de los 5 días hábiles de una compra a distancia, el arrepentimiento opera de pleno ' +
+      'En una compra a distancia tenés 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes.\n' +
+      'Dentro de ese plazo, el arrepentimiento opera de pleno ' +
       'derecho (ipso jure) y sin responsabilidad: no necesitás el permiso del vendedor ni dar motivo. El ' +
       'contrato queda sin efecto y deben devolverte todo lo pagado de inmediato, anulándose además las ' +
       'cuotas pactadas con tarjeta. Una cláusula que diga "no se aceptan cancelaciones" es NULA por abusiva ' +
       'si recorta este derecho.',
     articles: [
-      'Ley 17.250 art. 16 — rescisión "ipso jure" dentro de los 5 días hábiles, sin causa ni penalidad',
+      'Ley 17.250 art. 16 — rescisión "ipso jure" dentro del plazo, sin causa ni penalidad',
       'Ley 17.250 art. 31 — la cláusula que impide arrepentirte es abusiva y se tiene por no puesta',
     ],
     deadlines: [
-      '5 días hábiles desde el contrato o desde la entrega, a tu opción.',
+      '10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes. Contalos desde el contrato o desde la entrega, a tu opción.',
       'Si el vendedor no te informó por escrito ese derecho, el plazo NO corre y podés arrepentirte en cualquier momento.',
     ],
     evidence: [
@@ -595,7 +602,7 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
     ],
     deadlines: [
       'No hay plazo especial: el reclamo es por el aviso, no por un defecto del producto. Capturá la publicidad el mismo día, porque las campañas se bajan apenas terminan.',
-      'Si ya compraste online, corren igual los 5 días hábiles del retracto (art. 16) desde el contrato o la entrega, a tu opción.',
+      'Si ya compraste online, el retracto corre igual (art. 16): 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes. Contalos desde el contrato o la entrega, a tu opción.',
       'No existe plazo legal de vigencia del precio anterior: no reclames "los 30 días", que son de la norma europea y no rigen en Uruguay.',
     ],
     evidence: [
@@ -1014,7 +1021,7 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
       'Ley 17.250 arts. 16 y 16-BIS lit. H — retracto, parte ejecutada y excepción del contenido digital iniciado',
     ],
     deadlines: [
-      'Si usás el retracto y no aplica una excepción: 5 días hábiles desde el contrato o la entrega, a tu opción.',
+      'Si usás el retracto y no aplica una excepción: 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes. Contalos desde el contrato o la entrega, a tu opción.',
       'Si es incumplimiento, reclamá apenas venza el plazo o compruebes que el servicio no coincide.',
     ],
     evidence: [
@@ -1089,12 +1096,12 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
 /** Los derechos de fondo, para la sección "qué te da la ley". */
 export const CONSUMER_RIGHTS: readonly ConsumerRight[] = Object.freeze([
   {
-    title: 'Derecho de arrepentimiento (retracto) en 5 días hábiles',
+    title: 'Derecho de arrepentimiento (retracto)',
     plain:
-      'En toda compra hecha fuera del local (web, teléfono, TV, catálogo) podés dejar la compra sin efecto ' +
-      'dentro de 5 días hábiles, sin dar ninguna explicación y sin multa. El vendedor debe devolverte de ' +
-      'inmediato todo lo pagado.',
-    articles: ['Ley 17.250 art. 16'],
+      'En toda compra hecha fuera del local (web, teléfono, TV, catálogo) podés dejar la compra sin efecto, ' +
+      'sin dar ninguna explicación y sin multa. Tenés 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes. ' +
+      'El vendedor debe devolverte de inmediato todo lo pagado.',
+    articles: ['Ley 17.250 art. 16', 'Ley 20.531 art. 108'],
     practical:
       'Comunicá tu arrepentimiento por un medio fehaciente (mail verificable, WhatsApp con constancia, ' +
       'telegrama colacionado o carta con acuse). Contás el plazo desde que firmaste el contrato o desde que ' +
@@ -1228,7 +1235,7 @@ export const COMPLAINT_STEPS: readonly ComplaintStep[] = Object.freeze([
     detail:
       'Contactá a la tienda por un medio que deje constancia (mail, WhatsApp, formulario) explicando el problema y ' +
       'qué exigís (entrega, cambio o devolución actualizada). Guardá todo. Si es arrepentimiento en compra a ' +
-      'distancia, hacelo dentro de los 5 días hábiles y por medio fehaciente.',
+      'distancia, hacelo por medio fehaciente y dentro del plazo: 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes.',
   },
   {
     step: '2. Intimá formalmente si no responde',
@@ -1271,8 +1278,12 @@ export const CONSUMER_FAQS: readonly Faq[] = Object.freeze([
     a: 'Sí. El art. 16 aplica a las ofertas hechas fuera del local por medio postal, telefónico, televisivo, informático o similar, y el propio MEF confirma que la compra por web queda comprendida.',
   },
   {
-    q: '¿El plazo de 5 días es corrido o hábil?',
-    a: 'Son 5 días hábiles, no corridos. Podés contarlos desde que se formalizó el contrato o desde que recibiste el producto, eligiendo la fecha que más te convenga.',
+    q: '¿Cuántos días tengo para arrepentirme de una compra online?',
+    a: 'Si comprás desde el 1 de enero de 2027, tenés 10 días corridos. Si compraste antes, tenés 5 días hábiles. El cambio lo hizo el art. 108 de la Ley 20.531. Podés contarlos desde que se formalizó el contrato o desde que recibiste el producto, eligiendo la fecha que más te convenga.',
+  },
+  {
+    q: 'Compré antes del 1 de enero de 2027. ¿Tengo 5 días hábiles o 10 días corridos?',
+    a: 'Contá 5 días hábiles, no 10 días corridos. La Ley 20.531 no trae una regla para las compras anteriores, y las leyes no tienen efecto retroactivo (Código Civil, art. 7). La ley tampoco aclara qué pasa si el producto te llega después de esa fecha. Para no depender de esa duda, arrepentite antes de que venza el primero de los dos plazos.',
   },
   {
     q: '¿Tengo que explicar por qué me arrepiento?',
@@ -1284,7 +1295,7 @@ export const CONSUMER_FAQS: readonly Faq[] = Object.freeze([
   },
   {
     q: '¿Qué pasa si la tienda no me informó del derecho de arrepentimiento?',
-    a: 'Si el vendedor no informó por escrito y de forma clara ese derecho, el plazo de 5 días no empieza a correr y podés ejercer la rescisión en cualquier momento.',
+    a: 'Si el vendedor no informó por escrito y de forma clara ese derecho, el plazo no empieza a correr. Podés ejercer la rescisión en cualquier momento.',
   },
   {
     q: 'Me cobraron y no me entregan. ¿Qué exijo?',
@@ -1307,7 +1318,7 @@ export const CONSUMER_FAQS: readonly Faq[] = Object.freeze([
     a: 'No, si esa cláusula recorta tus derechos legales. Son nulas por abusivas las cláusulas que exoneran responsabilidad por vicios, te hacen renunciar a derechos o toman tu silencio como aceptación. La ley es de orden público: esos derechos son irrenunciables.',
   },
   {
-    q: '¿El retracto de 5 días aplica a cualquier compra online?',
+    q: '¿El retracto aplica a cualquier compra online?',
     a:
       'No. El art. 16-BIS excluye varios casos, pero aunque no haya retracto, conservás tus derechos si existe defecto o incumplimiento.\n' +
       'Quedan excluidos, entre otros:\n' +
@@ -1340,7 +1351,9 @@ export const CONSUMER_FAQS: readonly Faq[] = Object.freeze([
   },
   {
     q: 'El producto está bien, pero cambié de opinión. ¿Siempre tienen que aceptarme el cambio?',
-    a: 'No siempre. En una compra online podés usar el retracto dentro de 5 días hábiles si no aplica una excepción del art. 16-BIS. Fuera de ese derecho, el cambio por gusto, talle o preferencia solo es exigible si el comercio lo ofreció en la factura, publicación o condiciones de venta. Esto es distinto de un producto defectuoso o no conforme, que sí habilita un reclamo legal.',
+    a:
+      'No siempre. En una compra online podés usar el retracto si no aplica una excepción del art. 16-BIS. Tenés 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes.\n' +
+      'Fuera de ese derecho, el cambio por gusto, talle o preferencia solo es exigible si el comercio lo ofreció en la factura, publicación o condiciones de venta. Esto es distinto de un producto defectuoso o no conforme, que sí habilita un reclamo legal.',
   },
   {
     q: 'Compré a través de un marketplace. ¿A quién reclamo?',
@@ -1380,6 +1393,16 @@ export const CONSUMER_SOURCES: readonly SourceLink[] = Object.freeze([
   {
     label: 'Ley 17.250 art. 16 — derecho de retracto (arrepentimiento en ventas a distancia)',
     url: 'https://www.impo.com.uy/bases/leyes/17250-2000/16',
+    publisher: 'IMPO — Centro de Información Oficial',
+  },
+  {
+    label: 'Ley 20.531 art. 108 — nuevo plazo de arrepentimiento, desde el 1/1/2027',
+    url: 'https://www.impo.com.uy/bases/leyes/20531-2026/108',
+    publisher: 'IMPO — Centro de Información Oficial',
+  },
+  {
+    label: 'Código Civil art. 7 — las leyes no tienen efecto retroactivo',
+    url: 'https://www.impo.com.uy/bases/codigo-civil/16603-1994/7',
     publisher: 'IMPO — Centro de Información Oficial',
   },
   {
@@ -1517,7 +1540,8 @@ export const CONSUMER_SOURCES: readonly SourceLink[] = Object.freeze([
 ])
 
 export const KEY_FIGURES: readonly KeyFigure[] = Object.freeze([
-  { label: 'Arrepentimiento (venta a distancia)', value: '5 días hábiles' },
+  { label: 'Arrepentimiento, si comprás desde el 1/1/2027', value: '10 días corridos' },
+  { label: 'Mismo derecho, si compraste antes', value: '5 días hábiles' },
   { label: 'Inicio del plazo', value: 'Contrato o entrega, a tu opción' },
   { label: 'Vicios aparentes — no duradero', value: '30 días desde la entrega' },
   { label: 'Vicios aparentes — duradero', value: '90 días desde la entrega' },

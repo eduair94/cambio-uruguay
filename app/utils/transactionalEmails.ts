@@ -77,7 +77,7 @@ export function adFreeThanksEmail(opts: {
         type: 'paragraph',
         tone: 'muted',
         content:
-          'Si querés que te devolvamos el aporte, respondé este correo dentro de los 5 días hábiles.',
+          'Si querés que te devolvamos el aporte, respondé este correo. Tenés 10 días corridos si pagaste desde el 1/1/2027, o 5 días hábiles si pagaste antes.',
       },
     ],
     footer: {

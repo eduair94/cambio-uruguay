@@ -81,7 +81,8 @@ build como el resto del `runtimeConfig`.
 
 ## Devoluciones
 
-Se ofrece la devolución completa dentro de 5 días hábiles (Ley 17.250, art. 16). Se hace desde el
+Se ofrece la devolución completa (Ley 17.250, art. 16). El plazo es de 10 días corridos para los pagos
+desde el 1/1/2027 (Ley 20.531, art. 108), o de 5 días hábiles para los anteriores. Se hace desde el
 panel del proveedor; el webhook (`refunded` / `PAYMENT.CAPTURE.REFUNDED`) termina el período solo.
 Un contracargo (`charged_back` / `REVERSED`) también. El admin recibe aviso por Telegram de cada
 aporte nuevo y de cada devolución.

@@ -107,8 +107,8 @@
     <section id="local" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Compraste en el local</h2>
       <p class="text-medium-emphasis mb-5">
-        Acá está el malentendido más repetido: el arrepentimiento de cinco días es de la compra a
-        distancia, no del mostrador.
+        Acá está el malentendido más repetido: el arrepentimiento es de la compra a distancia, no
+        del mostrador.
       </p>
 
       <VRow class="mb-2">
