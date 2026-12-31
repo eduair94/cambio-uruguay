@@ -126,10 +126,10 @@ const SHORT_STATE = { above: 'Más cara', price: 'En precio', below: 'Más barat
 const headers = computed<DataTableToolsHeader<PanelHome>[]>(() => {
   const all: (DataTableToolsHeader<PanelHome> | false)[] = [
     { key: 'title', title: 'Propiedad', sortable: false, stack: 'title', minWidth: 240 },
-    { key: 'price', title: 'Pide', sortable: false, stack: 'lead' },
+    { key: 'price', title: 'Pide', sortable: false, stack: 'fact' },
     { key: 'estimate', title: 'Piden las parecidas', sortable: false, stack: 'fact' },
     { key: 'gap', title: 'Diferencia', sortable: false, stack: 'fact' },
-    { key: 'days', title: 'Semanas publicada', sortable: false, stack: 'fact' },
+    { key: 'days', title: 'Semanas publicada', align: 'start', sortable: false, stack: 'fact' },
     // Sales have no record of how long they take.
     props.homes.some(home => home.time) && {
       key: 'time',
@@ -167,6 +167,7 @@ const shortDay = (day: string): string => closedDay(`${day}T12:00:00Z`, locale.v
 .panel-homes__meta {
   display: block;
   font-size: 0.8rem;
+  font-weight: 400;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
 .panel-homes__actions {

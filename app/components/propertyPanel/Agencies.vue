@@ -23,14 +23,14 @@
       <p v-if="agency.gone" class="text-body-2">Hoy no tiene avisos en los portales que leemos.</p>
       <template v-else>
         <p>
-          <span>Propiedades publicadas:</span>&#32;
+          <span>Propiedades publicadas:</span>{{ ' ' }}
           <strong>{{ formatNumber(agency.homes, 0) }}</strong>
         </p>
         <p class="text-body-2 text-medium-emphasis" translate="no">
           {{ agency.portals.map(portalName).join(' · ') }}
         </p>
         <p v-if="agency.deduced" class="text-body-2 text-medium-emphasis">
-          <span>Reconocidas por el mismo aviso en otro portal:</span>&#32;
+          <span>Reconocidas por el mismo aviso en otro portal:</span>{{ ' ' }}
           {{ formatNumber(agency.deduced, 0) }}
         </p>
       </template>

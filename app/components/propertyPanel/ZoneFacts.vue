@@ -60,7 +60,13 @@ interface Stat {
 const stats = computed<Stat[]>(() => {
   const { zone } = props
   const all: (Stat | false)[] = [
-    { label: 'Publicadas hoy', value: formatNumber(zone.homes, 0) },
+    {
+      label: 'Publicadas hoy',
+      value: formatNumber(zone.homes, 0),
+      ...(zone.ageDays === null
+        ? {}
+        : { note: 'Semanas publicadas, la del medio:', count: panelWeeks(zone.ageDays) }),
+    },
     { label: 'Entraron', value: formatNumber(zone.entered, 0), note: 'En 30 días' },
     { label: 'Bajaron el precio', value: formatNumber(zone.lowered, 0), note: 'En 30 días' },
     zone.left !== null && {
@@ -68,11 +74,6 @@ const stats = computed<Stat[]>(() => {
       value: formatNumber(zone.left, 0),
       count: zone.leftDays,
       note: 'Días medidos:',
-    },
-    zone.ageDays !== null && {
-      label: 'Semanas publicadas',
-      value: formatNumber(panelWeeks(zone.ageDays), 0),
-      note: 'La mitad lleva más',
     },
   ]
   return all.filter(stat => stat !== false)

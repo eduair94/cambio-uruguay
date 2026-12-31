@@ -36,13 +36,13 @@
       </template>
     </PageHead>
 
-    <div class="panel-report__row">
+    <div class="panel-report__row cu-gap-below">
       <SurfaceCard>
         <h2 class="cu-block-title">El precio</h2>
         <p class="cu-page-title mb-1" data-testid="report-price">{{ panelPrice(home.price) }}</p>
         <template v-if="home.estimate">
           <p class="font-weight-bold">
-            <span class="me-1">{{ signedPct(home.estimate.gapPct) }}</span>
+            <span>{{ signedPct(home.estimate.gapPct) }}</span> ·
             <span>{{ VERDICT[priceStateOf(home.estimate.gapPct)] }}</span>
           </p>
           <RangeScale
@@ -56,9 +56,9 @@
             class="my-4"
           />
           <p>
-            <span>Las parecidas piden cerca de</span>&#32;
+            <span>Las parecidas piden cerca de</span>{{ ' ' }}
             <strong>{{ money(home.estimate.usd) }}</strong
-            >. <span>Ocho de cada diez están en este rango:</span>&#32;
+            >. <span>Ocho de cada diez están en este rango:</span>{{ ' ' }}
             <strong>{{ money(home.estimate.lowUsd) }}</strong> –
             <strong>{{ money(home.estimate.highUsd) }}</strong
             >.
@@ -72,7 +72,7 @@
 
       <SurfaceCard>
         <h2 class="cu-block-title">El tiempo</h2>
-        <StatRow v-if="stats.length" :stats="stats" class="mb-4" />
+        <FactsGrid v-if="facts.length" :facts="facts" class="mb-4" />
         <template v-if="weeks.length">
           <p class="text-body-2">
             <strong>Semanas</strong> hasta que se fue la mitad de los avisos parecidos, desde el día
@@ -104,7 +104,7 @@
     </PageSection>
 
     <p class="text-body-2 text-medium-emphasis cu-gap-above">
-      <span>Calculado con los avisos del</span>&#32;
+      <span>Calculado con los avisos del</span>{{ ' ' }}
       <strong>{{ closedDay(report.generatedAt, locale) }}</strong
       >. <span>Compara precios pedidos: no es una tasación.</span>
     </p>
@@ -193,7 +193,7 @@ const scaleInWords = computed(() => {
   const { usd, lowUsd, highUsd } = home.value.estimate!
   return `Estimado ${money(usd)}, entre ${money(lowUsd)} y ${money(highUsd)}. Este aviso: ${panelPrice(home.value.price)}`
 })
-const stats = computed(() => {
+const facts = computed(() => {
   const { days, zoneDays, time } = home.value
   const left = panelWeeksRange(time)
   return [

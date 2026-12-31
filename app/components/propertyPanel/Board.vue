@@ -161,14 +161,14 @@
               <span
                 >Ves las diez de la inmobiliaria con el precio más lejos de lo estimado. Hay más
                 propiedades suyas:</span
-              >&#32; <strong>{{ formatNumber(data.hidden, 0) }}</strong>
+              >{{ ' ' }} <strong>{{ formatNumber(data.hidden, 0) }}</strong>
             </p>
             <VBtn color="primary" variant="flat" :to="plans">Verlas con el plan Completo</VBtn>
           </VAlert>
         </template>
       </template>
       <p v-if="data.generatedAt" class="text-body-2 text-medium-emphasis mt-4">
-        <span>Calculado con los avisos del</span>&#32;
+        <span>Calculado con los avisos del</span>{{ ' ' }}
         <strong>{{ closedDay(data.generatedAt, locale) }}</strong>
       </p>
     </template>

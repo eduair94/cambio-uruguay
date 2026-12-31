@@ -34,7 +34,8 @@
               data-testid="panel-add-link"
             />
             <p class="text-body-2 text-medium-emphasis mt-2">
-              <span>También sirve la dirección de nuestra ficha. Leemos estos portales:</span>&#32;
+              <span>También sirve la dirección de nuestra ficha. Leemos estos portales:</span
+              >{{ ' ' }}
               <span translate="no">InfoCasas, Mercado Libre, El País, Casasweb, Facebook</span>.
             </p>
           </template>
@@ -92,7 +93,7 @@
                 />
               </div>
               <p class="text-body-2 mt-3" role="status">
-                <span>Propiedades que vas a seguir:</span>&#32;
+                <span>Propiedades que vas a seguir:</span>{{ ' ' }}
                 <strong>{{ agencyPlaces ? formatNumber(homesCount, 0) : '…' }}</strong>
               </p>
             </template>
