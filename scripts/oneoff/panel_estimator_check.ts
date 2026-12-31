@@ -16,7 +16,7 @@ async function main(): Promise<void> {
   await appConnection().asPromise();
   const now = new Date();
   const [market, spells, seasonal, previous] = await Promise.all([loadPanelMarket(now), rentalSpells(now), loadSeasonalListings(now.toISOString()), loadPanelMeta()]);
-  const time = { ...buildTimeModel(spells.spells, spells.range, previous?.timeCheck), live: spells.live, today: dayOf(now.toISOString()), departures: 0 };
+  const time = { ...buildTimeModel(spells.spells, spells.range, previous?.timeCheck), live: spells.live, spells: spells.spells, range: spells.range, today: dayOf(now.toISOString()), departures: 0 };
   const started = Date.now(), { estimator: { homes, model } } = buildPanel({ now: now.toISOString(), usdUyu: previous!.usdUyu, ...market, seasonal, time });
   console.log(JSON.stringify({ buildSeconds: Math.round((Date.now() - started) / 1_000), homes: homes.length, modelKb: Math.round(JSON.stringify(model).length / 1_024), zones: model.zones.length, zonesWith10: model.zones.filter(zone => zone.rent >= 10).length }));
 
