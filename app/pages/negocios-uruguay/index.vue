@@ -123,7 +123,7 @@ const cards = computed(() =>
     }
   })
 )
-const total = computed(() => cards.value.reduce((sum, card) => sum + card.count, 0))
+const total = computed(() => hub.value?.total ?? 0)
 
 const { canonicalUrl } = usePageSeo(() => ({
   path: NEGOCIOS_PATH,

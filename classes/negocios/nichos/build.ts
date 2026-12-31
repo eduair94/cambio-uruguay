@@ -28,7 +28,7 @@ const RATING_REVIEWS = 30;
  */
 export const PHARMACY_PEOPLE = 5_000;
 
-export type NicheBusiness = Pick<NegocioEntry, "lat" | "lng" | "barrio" | "department" | "address" | "rating" | "reviews" | "hours">;
+export type NicheBusiness = Pick<NegocioEntry, "placeId" | "lat" | "lng" | "barrio" | "department" | "address" | "rating" | "reviews" | "hours">;
 export interface NicheDirectory {
   key: string;
   sweptAt: string;
@@ -121,7 +121,16 @@ export function buildNiches({
     else premisesOf.set(unit, [row]);
   }
 
-  const total = units.map((_, unit) => sum(rubros, rubro => rubro.unit.filter(one => one === unit).length));
+  // Una pizzería que también es bar está en los dos rubros, y es un negocio solo.
+  const shops = new Map<string, { lat: number; lng: number; keys: string[]; street: string | null; unit: number }>();
+  for (const { key, entries, unit } of rubros)
+    entries.forEach((entry, i) => {
+      const known = shops.get(entry.placeId);
+      if (known) known.keys.push(key);
+      else shops.set(entry.placeId, { lat: entry.lat, lng: entry.lng, keys: [key], street: streetOf(entry.address), unit: unit[i] });
+    });
+  const total = units.map(() => 0);
+  for (const { unit } of shops.values()) if (unit >= 0) total[unit]++;
   const places = zoneUnits.map((unit): Omit<NicheZone, "rent" | "sale"> => {
     const homes = cellsOf.get(unit)!;
     const people = sum(homes, ({ cell }) => cell.people);
@@ -148,7 +157,7 @@ export function buildNiches({
   const peopleAround = new Float64Array(cells.length);
   for (const unit of zoneUnits) for (const { cell, index } of cellsOf.get(unit)!) peopleAround[index] = sum(everyone.within(cell, AROUND_KM), ({ item }) => item.people);
 
-  const allBusinesses = nearby(rubros.flatMap(({ key, entries }) => entries.map(entry => ({ lat: entry.lat, lng: entry.lng, key, street: streetOf(entry.address) }))));
+  const allBusinesses = nearby([...shops.values()]);
   const published: NicheRubro[] = [];
   const results: NicheCell[] = [];
   const spots: NicheSpot[] = [];
@@ -239,7 +248,7 @@ export function buildNiches({
       }
       if (candidates[1] && candidates[1].people > best.people) continue;
       candidates.shift();
-      const others = allBusinesses.within(best.cell, WALK_KM).filter(({ item }) => item.key !== rubro);
+      const others = allBusinesses.within(best.cell, WALK_KM).filter(({ item }) => !item.keys.includes(rubro));
       for (const { item } of everyone.within(best.cell, WALK_KM)) waiting.delete(item.index);
       if (others.length < SPOT_COMMERCE) continue;
       const street = others.filter(({ item }) => item.street).sort((a, b) => a.km - b.km)[0]?.item.street ?? null;

@@ -202,7 +202,7 @@ describe("una ficha de Google", () => {
     ],
     [
       "hamburgueserias",
-      ["Lady Burger", "POPI'S BURGUER", "Parador Chivitos", "Carrito del Paseo", "La Pancheria Paysandú"],
+      ["Lady Burger", "POPI'S BURGUER", "Parador Chivitos", "Carrito del Paseo", "La Pancheria Paysandú", "McDonald's", "Mostaza 8 de Octubre"],
       ["Carnicería Hamburguesas y Más", "Parrillada Zorrilla"],
     ],
     [
@@ -228,7 +228,7 @@ describe("una ficha de Google", () => {
     [
       "rotiserias",
       ["Rotisería La Cacerola", "Lokotas Empanadas Pocitos", "Pin & Verde Comidas Caseras"],
-      ["Pollería Granja Celina", "Avícola Pollos del Sur", "Viandas para Perros"],
+      ["McDonald's", "Pollería Granja Celina", "Avícola Pollos del Sur", "Viandas para Perros"],
     ],
     [
       "sushi",

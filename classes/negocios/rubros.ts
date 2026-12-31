@@ -54,7 +54,7 @@ const beer = service("cerveza", "Cerveza artesanal", /cervez\w* artesanal|\bcraf
 // Cómo se llama cada lugar de comida. Van aparte porque el restaurante es lo que no es ninguno de los otros.
 const PIZZA = /pizz|\bmuz+a|\bfaina/;
 const GRILL = /parrill|\basador|\basados?\b|\bbrasas?\b|\bgrill|steak/;
-const BURGER = /burg(?:u?er|er)|hamburg|chivit|\bsmash|lomiter|\blomitos?\b|carrito de|pancher|\blanch(?:es|eria)/;
+const BURGER = /burg(?:u?er|er)|hamburg|\bmc ?donald|\bmostaza\b|chivit|\bsmash|lomiter|\blomitos?\b|carrito de|pancher|\blanch(?:es|eria)/;
 const CAFE = /\bcafe\b|\bcaf?fe\b|cafeter|\bcafecito|coffee|brunch|espresso|\bcasa de te\b|\btea ?(?:house|room|shop)|\bkaffe/;
 const BAKERY = /panader|panific|\bpan\b|bakery|\bbake\b|confiter|bizcoch|masa madre|croissant|pasteler|reposter|patisser|boulanger/;
 const ICE_CREAM = /helad(?:eri|os?\b)|gelat|ice ?cream|\b(?:grido|freddo|crufi|la cigale)\b/;

@@ -36,8 +36,11 @@ export interface NearbyPage {
 export type AskNearby = (search: { lat: number; lng: number; radiusM: number; by: number } | { token: string; lat: number; lng: number }) => Promise<NearbyPage | null>;
 
 const ROOT_HALF_KM = 35;
-/** Más chico no se parte: 350 m con sesenta negocios es una galería, no un barrio. */
-const MIN_HALF_KM = 0.35;
+/**
+ * Más chico no se parte. Con 350 m alcanzaba para dentistas y ferreterías; de restaurantes, medido el 31/12/2026, faltaban 15
+ * de 57 en el Centro y 12 de 54 en la Ciudad Vieja.
+ */
+const MIN_HALF_KM = 0.1;
 const TRIES = 3;
 /** Pedidos seguidos sin respuesta con los que el barrido se corta: Google no está, y sigue otro día. */
 const OUTAGE = 12;
