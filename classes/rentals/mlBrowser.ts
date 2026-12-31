@@ -175,6 +175,21 @@ export async function readMlPage(url: string): Promise<string | null> {
   return tab.content();
 }
 
+/**
+ * La galería entera del aviso que está abierto: el mismo pedido que hace el botón "21 Fotos" de la
+ * página, desde la misma pestaña. El HTML de la ficha lista cinco de N (medido el 2026-12-31 en tres
+ * avisos: 21, 13 y 21 fotos, 0,4 a 3,8 s). null si no contesta: la ficha ya leída vale igual.
+ */
+export async function readMlGallery(itemId: string): Promise<string | null> {
+  if (!page || (await isWall(page)) || !/^ML[A-Z]\d{6,15}$/.test(itemId)) return null;
+  return page
+    .evaluate(async (id) => {
+      const answer = await fetch(`/vis-modals/gallery/${id}?parent_origin=${encodeURIComponent(location.origin)}`, { signal: AbortSignal.timeout(15_000) });
+      return answer.ok ? answer.text() : null;
+    }, itemId)
+    .catch(() => null);
+}
+
 export async function closeMlBrowser(): Promise<void> {
   await page?.close().catch(() => undefined);
   page = null;

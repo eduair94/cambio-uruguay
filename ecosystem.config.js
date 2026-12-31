@@ -796,6 +796,17 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // Which adverts of /alquileres-uruguay are the same home, judged by their photos. In the SHADOW:
+      // private collections only, no card or URL changes (docs/app/RENTALS.md). Every two hours at
+      // :03, away from the harvest (:47) and the advert-page jobs (:12 to :35).
+      name: "currency-rental-twins",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_rental_twins.js",
+      cron_restart: "3 */2 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // The TikTok channels that COMMENT on rentals (classes/rentalreactions/channels.ts): reads their
       // new videos of the segment, finds each listing they show in /alquileres-uruguay and keeps only
       // what Claude confirms against the listing's photos (docs/app/RENTAL_REACTIONS.md). Daily at
