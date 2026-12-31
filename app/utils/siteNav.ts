@@ -1400,6 +1400,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/panel-inmobiliario',
+        labelKey: 'nav.propertyPanelPage',
+        icon: 'mdi-home-analytics',
+        priority: 0.7,
+        changefreq: 'weekly',
+        keywords: [
+          'panel inmobiliario',
+          'panel para inmobiliarias',
+          'seguir mis propiedades',
+          'mi propiedad no se alquila',
+          'mi casa no se vende',
+          'competencia inmobiliaria',
+          'software para inmobiliarias',
+        ],
+      },
+      {
         // La deuda del BCU en pesos: el sitio la nombraba en prosa en cinco páginas y ninguna
         // decía a qué tasa cortó la última licitación ni cuándo es la próxima. La tasa la lee
         // `currency-lrm` de la planilla oficial del BCU dos veces por día.
@@ -2596,22 +2612,6 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'valor de mi apartamento',
           'cuanto pedir por mi casa en temporada',
           'tiempo para alquilar',
-        ],
-      },
-      {
-        to: '/panel-inmobiliario',
-        labelKey: 'nav.propertyPanelPage',
-        icon: 'mdi-home-analytics',
-        priority: 0.7,
-        changefreq: 'weekly',
-        keywords: [
-          'panel inmobiliario',
-          'panel para inmobiliarias',
-          'seguir mis propiedades',
-          'mi propiedad no se alquila',
-          'mi casa no se vende',
-          'competencia inmobiliaria',
-          'software para inmobiliarias',
         ],
       },
     ],
