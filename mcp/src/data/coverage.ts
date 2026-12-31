@@ -7,7 +7,7 @@
 
 export const NOT_IN_MCP: Readonly<Record<string, readonly string[]>> = {
   "Of the person who is signed in: only `/mcp/cuenta` reaches the account, by docs/api/OAUTH.md": [
-    "/api/me/**", "/api/oauth/**", "/api/auth/**", "/api/telegram/**", "/api/property-panel/**", "/api/rentals/guardadas", "/api/share-links/*",
+    "/api/me/**", "/api/oauth/**", "/api/auth/**", "/api/telegram/**", "/api/property-panel/**", "/api/share-links/*",
   ],
   "Private: of the owner of the site": [
     "/api/admin/**", "/api/revenue-plan", "/api/search-console", "/api/search-demand", "/api/site-feedback-reply", "/api/site-page-ranking", "/api/site-revenue", "/api/site-review/**",
@@ -28,7 +28,7 @@ export const NOT_IN_MCP: Readonly<Record<string, readonly string[]>> = {
   ],
   "Read by search_directory, which adds the trade to the address": ["/api/negocios/*"],
   "Points or cards of a list that a tool already gives": [
-    "/api/land/mapa", "/api/land/tarjetas", "/api/negocio-locales/mapa", "/api/negocio-locales/local/*", "/api/negocios/*/mapa", "/api/property-sales/mapa", "/api/property-sales/tarjetas", "/api/property-sales/vendidas/mapa", "/api/property-sales/vendidas/tarjetas",
+    "/api/land/mapa", "/api/land/tarjetas", "/api/negocio-locales/mapa", "/api/negocio-locales/local/*", "/api/negocios/*/mapa", "/api/property-sales/mapa", "/api/property-sales/vendidas/mapa", "/api/property-sales/vendidas/tarjetas",
     "/api/rentals/mapa", "/api/rentals/alquilados/mapa", "/api/residenciales/mapa", "/api/bankos/discounts", "/api/bankos/addresses", "/api/bankos/terms", "/api/bankos/brand-info/**", "/api/bankos/location/*",
     "/api/cars/comparables", "/api/cars/compare-listings", "/api/computadoras/comparables", "/api/motos/compare", "/api/directorios/interes/**", "/api/rentals/propiedad/*", "/api/rentals/availability",
     "/api/facebook/**", "/api/rentals/fotos/*", "/api/rentals/videos/**", "/api/emprendimientos/azar", "/api/emprendimientos/cuenta/*",
