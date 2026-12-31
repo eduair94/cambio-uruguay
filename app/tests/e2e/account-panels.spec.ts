@@ -94,6 +94,17 @@ const KEYS = [
   },
 ]
 
+const APPS = [
+  {
+    id: 'g1',
+    name: 'Asistente de prueba',
+    destination: { kind: 'web', label: 'asistente.example', known: false },
+    scopes: ['account:read', 'account:write'],
+    createdAt: now,
+    lastUsedAt: now,
+  },
+]
+
 async function open(page: Page, tab: string, theme = 'dark') {
   await page.context().addCookies(
     ['127.0.0.1', 'localhost'].map(domain => ({
@@ -124,6 +135,7 @@ async function open(page: Page, tab: string, theme = 'dark') {
     ],
     '/api/me/telegram/status': { linked: true },
     '/api/me/newsletter': { email: true, telegram: false, telegramLinked: true },
+    '/api/me/connected-apps': APPS,
     '/api/me/api-keys': { keys: KEYS, usage: null },
   }
   await page.route('**/api/me/**', route => {
@@ -270,4 +282,14 @@ test('un borrado se deshace sin tocar el servidor, y si el servidor falla vuelve
   await expect(page.getByText('No pudimos eliminarlo')).toBeVisible({ timeout: 15000 })
   await expect(card).toBeVisible()
   expect(state.deletes).toEqual(['/api/me/saved/s1'])
+})
+
+test('quitarle el acceso a una aplicación pide confirmar', async ({ page }) => {
+  const state = await open(page, 'api')
+  const section = page.locator('#aplicaciones')
+  await expect(section.getByText('Asistente de prueba')).toBeVisible()
+  await expect(section.getByText('Ve y cambia')).toBeVisible()
+  await section.getByRole('button', { name: 'Quitar acceso' }).click()
+  await page.getByRole('alertdialog').getByRole('button', { name: 'Quitar acceso' }).click()
+  await expect.poll(() => state.deletes).toEqual(['/api/me/connected-apps/g1'])
 })
