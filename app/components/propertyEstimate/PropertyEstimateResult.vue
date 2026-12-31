@@ -133,6 +133,7 @@ import {
   propertyEstimateMoney,
   propertyEstimateParams,
   signedPct,
+  weeksPortals,
   weeksTable,
   type PropertyEstimateQuery,
   type PropertyEstimateReply,
@@ -179,9 +180,10 @@ const scaleInWords = computed(() => {
   }`
 })
 
-const weeks = computed(() => weeksTable(figure.value?.time ?? []))
+const times = computed(() => weeksPortals(figure.value?.time ?? []))
+const weeks = computed(() => weeksTable(times.value))
 const portals = computed(() =>
-  (figure.value?.time ?? []).map(({ source }) => ({
+  times.value.map(({ source }) => ({
     key: source,
     title: (RENTAL_SOURCE_LABEL as Record<string, string>)[source] ?? source,
   }))

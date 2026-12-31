@@ -7,6 +7,7 @@ import {
   propertyEstimateParams,
   propertyEstimateQueryOf,
   signedPct,
+  weeksPortals,
   weeksTable,
 } from '../../utils/propertyEstimate'
 import { PROPERTY_ESTIMATE_EXAMPLES } from '../../utils/propertyEstimatePage'
@@ -142,4 +143,15 @@ describe('the words of the answer', () => {
     ])
     expect(weeksTable([])).toEqual([])
   })
+})
+
+it('shows three portals at most, and no social network among them', () => {
+  const time = ['tiktok', 'infocasas', 'mercadolibre', 'instagram', 'casasweb', 'elpais'].map(
+    source => ({ source, at: [] })
+  )
+  expect(weeksPortals(time).map(({ source }) => source)).toEqual([
+    'infocasas',
+    'mercadolibre',
+    'casasweb',
+  ])
 })
