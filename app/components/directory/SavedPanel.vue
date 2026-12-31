@@ -37,8 +37,7 @@
             <DirectoryListingRow
               v-for="item in items"
               :key="item.key"
-              :to="itemTo ? localePath(itemTo(item.key)) : undefined"
-              :href="item.href"
+              v-bind="linkOf(item)"
               :picture="item.picture"
               :icon="icon"
               :price="item.price"
@@ -93,6 +92,7 @@
 <script setup lang="ts">
 import type { RouteLocationRaw } from 'vue-router'
 import { useDisplay } from 'vuetify'
+import { SITE_URL } from '~/utils/authorEntity'
 import {
   compareSelection,
   facebookStateOfMark,
@@ -128,6 +128,11 @@ const items = computed<readonly ListingMark[]>(() =>
   unavailableLast(props.marks.items.value, props.states)
 )
 const stateOf = (item: ListingMark) => facebookStateOfMark(item, props.states)
+/** Una dirección del propio sitio se abre acá y en el idioma del lector, no como un enlace a otro sitio. */
+const linkOf = ({ key, href }: ListingMark) =>
+  href?.startsWith(`${SITE_URL}/`)
+    ? { to: localePath(href.slice(SITE_URL.length)) }
+    : { to: props.itemTo ? localePath(props.itemTo(key)) : undefined, href }
 /** En un catálogo con ficha, un guardado que lleva al aviso original (un auto 0 km) no se compara. */
 const comparable = (item: ListingMark) => !(props.itemTo && item.href)
 

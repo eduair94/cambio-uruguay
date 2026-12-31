@@ -19,10 +19,11 @@ export interface Nearby<T extends Point> {
 }
 
 export function nearby<T extends Point>(points: readonly T[]): Nearby<T> {
-  const boxes = new Map<string, T[]>();
+  const boxes = new Map<number, T[]>();
   const box = (value: number): number => Math.floor(value / SIDE);
+  const keyOf = (y: number, x: number): number => y * 100_000 + x;
   for (const point of points) {
-    const key = `${box(point.lat)} ${box(point.lng)}`;
+    const key = keyOf(box(point.lat), box(point.lng));
     const found = boxes.get(key);
     if (found) found.push(point);
     else boxes.set(key, [point]);
@@ -33,7 +34,7 @@ export function nearby<T extends Point>(points: readonly T[]): Nearby<T> {
     const found: { item: T; km: number }[] = [];
     for (let y = box(center.lat - dLat); y <= box(center.lat + dLat); y++)
       for (let x = box(center.lng - dLng); x <= box(center.lng + dLng); x++)
-        for (const item of boxes.get(`${y} ${x}`) ?? []) {
+        for (const item of boxes.get(keyOf(y, x)) ?? []) {
           const distance = kmBetween(center, item);
           if (distance <= km) found.push({ item, km: distance });
         }

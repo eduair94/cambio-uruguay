@@ -1426,6 +1426,14 @@ watch(listingId, () => {
 .quick-view--compact .quick-view__position {
   text-align: center;
 }
+/* De a una carta, las flechas también van en la barra: «Aviso 1 de 2179» quedaba en tres renglones. */
+.quick-view--compact.quick-view--deck .quick-view__position {
+  font-size: var(--cu-font-label);
+  line-height: 1.3;
+}
+.quick-view--compact.quick-view--deck .quick-view__back {
+  padding-inline: 8px;
+}
 .quick-view--compact .quick-view__scroll {
   grid-area: scroll;
   display: block;

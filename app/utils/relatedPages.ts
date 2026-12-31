@@ -425,10 +425,18 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
   ],
   // Quien ya sabe qué falta y dónde necesita la forma legal, el local y la plata.
   '/donde-abrir-un-negocio-uruguay': [
+    '/donde-abrir-un-restaurante-uruguay',
     '/que-empresa-abrir-uruguay',
     '/negocios-uruguay',
     '/cuanto-cuesta-un-empleado-uruguay',
     '/ideas-de-negocio-para-retomar-uruguay',
+  ],
+  // Quien encontró el local necesita la empresa, los empleados y cómo pagarlo.
+  '/donde-abrir-un-restaurante-uruguay': [
+    '/donde-abrir-un-negocio-uruguay',
+    '/que-empresa-abrir-uruguay',
+    '/cuanto-cuesta-un-empleado-uruguay',
+    '/negocios-uruguay',
   ],
   // Quien llega a un desarmadero trae una pieza que no consigue o un auto que quiere entregar.
   '/desarmaderos-de-autos-uruguay': [

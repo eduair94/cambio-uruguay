@@ -59,6 +59,13 @@ describe('encabezado de los popups', () => {
     expect(css.slice(0, css.indexOf('@layer'))).toContain('.cu-dialog-tone h2:focus-visible {')
   })
 
+  it('el cuerpo contiene a sus elementos absolutos: si no, el título se va de la pantalla al bajar', () => {
+    const css = readFileSync(join(APP, 'assets/css/dialogs.css'), 'utf8')
+    expect(css).toMatch(
+      /\.v-card:has\(> \.cu-dialog-header\) > \.v-card-text \{[^}]*position: relative;/
+    )
+  })
+
   it('ningún popup le vuelve a dibujar el recuadro a su título', () => {
     const ring = /h2[^{},]*:focus[^{}]*\{[^}]*outline:(?!\s*none)/
     expect(opening.filter(({ text }) => ring.test(text)).map(({ name }) => name)).toEqual([])

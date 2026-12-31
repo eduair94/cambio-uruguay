@@ -770,9 +770,9 @@ module.exports = {
       cron_restart: "35 * * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
       // El muro antibots de ML no deja leer la ficha desde la IP del box (2026-12-30): la lectura va
-      // por el Chrome del PC de la casa, que llega por el túnel de tools/ml-bridge. Sin el túnel, la
-      // corrida falla con "muro de captcha sin pasar" y no escribe nada.
-      env: { RENTALS_ML_CDP: "http://127.0.0.1:9333" },
+      // por el Chrome del PC de la casa, que llega por el túnel de tools/ml-bridge (puerto por
+      // defecto en mlBrowser.ts; `RENTALS_ML_CDP=off` vuelve al fetch). Sin el túnel, la corrida
+      // falla con "muro de captcha sin pasar" y no escribe nada.
     },
     {
       // The map pin of Casasweb's advert pages for /alquileres-uruguay: its search card carries no
@@ -793,6 +793,17 @@ module.exports = {
       exec_mode: "fork",
       script: "dist/sync_photo_facts.js",
       cron_restart: "12 * * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // Which adverts of /alquileres-uruguay are the same home, judged by their photos. In the SHADOW:
+      // private collections only, no card or URL changes (docs/app/RENTALS.md). Every two hours at
+      // :03, away from the harvest (:47) and the advert-page jobs (:12 to :35).
+      name: "currency-rental-twins",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_rental_twins.js",
+      cron_restart: "3 */2 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {

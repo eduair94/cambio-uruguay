@@ -38,6 +38,9 @@
       te acompaña antes de que abras la empresa. Si todavía no sabés qué poner ni en qué lugar, mirá
       <NuxtLink :to="localePath('/donde-abrir-un-negocio-uruguay')"
         >qué negocio falta en cada zona</NuxtLink
+      >. Si va a ser de comida, mirá
+      <NuxtLink :to="localePath('/donde-abrir-un-restaurante-uruguay')"
+        >qué cerraría mejor en cada local</NuxtLink
       >.
     </p>
 

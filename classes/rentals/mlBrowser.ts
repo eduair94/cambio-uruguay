@@ -12,10 +12,16 @@
 // devuelve null como cualquier otra falla (net.ts).
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 
-/** `RENTALS_ML_CDP=http://127.0.0.1:9333`; sin esto la ficha se pide con fetchText, como antes. */
+/**
+ * El Chrome del túnel. `RENTALS_ML_CDP` lo cambia y `off` vuelve a pedir con fetchText, como antes;
+ * por defecto va el puerto del túnel (`tools/ml-bridge`), que el deploy no tiene forma de inyectar
+ * en un job de pm2 ya registrado.
+ */
+const DEFAULT_CDP = "http://127.0.0.1:9333";
 export function mlBrowserConfigured(): boolean {
-  return Boolean(process.env.RENTALS_ML_CDP?.trim());
+  return process.env.RENTALS_ML_CDP?.trim() !== "off";
 }
+const cdpUrl = (): string => process.env.RENTALS_ML_CDP?.trim() || DEFAULT_CDP;
 
 const GOTO_MS = Number(process.env.RENTALS_ML_GOTO_MS) || 40_000;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
@@ -114,7 +120,7 @@ async function clickChallenge(tab: Page): Promise<void> {
 }
 
 async function open(): Promise<Page> {
-  const url = process.env.RENTALS_ML_CDP!.trim();
+  const url = cdpUrl();
   browser = await puppeteer.connect({ browserURL: url, defaultViewport: { width: 1280, height: 900 } });
   browser.on("disconnected", () => {
     browser = null;
@@ -132,8 +138,10 @@ async function current(): Promise<Page> {
   return open();
 }
 
-/** El muro en la URL actual. */
-const walled = (url: string): boolean => /\/captcha\/wall|account-verification/.test(url);
+/** El muro, por URL o por lo que la página trae: el 302 a veces no llega a la barra de direcciones. */
+const walledUrl = (url: string): boolean => /\/captcha\/wall|account-verification/.test(url);
+const wallHtml = (html: string): boolean => /abuse-captcha-container|captchaSiteKey|Por seguridad, complet/i.test(html);
+const isWall = async (tab: Page): Promise<boolean> => walledUrl(tab.url()) || wallHtml(await tab.content().catch(() => ""));
 /**
  * El HTML de la ficha, ya pasado el muro; null si no se pasó o no hay ficha. El llamador cierra con
  * `closeMlBrowser` al terminar la corrida.
@@ -153,18 +161,33 @@ export async function readMlPage(url: string): Promise<string | null> {
   }
   // Hasta ~3 min: el muro blando se va solo y el escalado espera un clic (y, si hay clave, un solver).
   let clicked = false;
-  for (let i = 0; i < 200 && walled(tab.url()); i++) {
-    if (!clicked && /\/captcha\/wall\?/.test(tab.url())) {
+  for (let i = 0; i < 200 && (await isWall(tab)); i++) {
+    if (!clicked && walledUrl(tab.url())) {
       clicked = true;
       await clickChallenge(tab);
       continue;
     }
     await sleep(900);
   }
-  if (walled(tab.url())) return null;
+  if (await isWall(tab)) return null;
   await tab.waitForSelector(CONTENT_SELECTOR, { timeout: 8_000 }).catch(() => undefined);
-  if (walled(tab.url())) return null;
+  if (await isWall(tab)) return null;
   return tab.content();
+}
+
+/**
+ * La galería entera del aviso que está abierto: el mismo pedido que hace el botón "21 Fotos" de la
+ * página, desde la misma pestaña. El HTML de la ficha lista cinco de N (medido el 2026-12-31 en tres
+ * avisos: 21, 13 y 21 fotos, 0,4 a 3,8 s). null si no contesta: la ficha ya leída vale igual.
+ */
+export async function readMlGallery(itemId: string): Promise<string | null> {
+  if (!page || (await isWall(page)) || !/^ML[A-Z]\d{6,15}$/.test(itemId)) return null;
+  return page
+    .evaluate(async (id) => {
+      const answer = await fetch(`/vis-modals/gallery/${id}?parent_origin=${encodeURIComponent(location.origin)}`, { signal: AbortSignal.timeout(15_000) });
+      return answer.ok ? answer.text() : null;
+    }, itemId)
+    .catch(() => null);
 }
 
 export async function closeMlBrowser(): Promise<void> {
