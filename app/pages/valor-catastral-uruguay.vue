@@ -49,7 +49,10 @@
                 pagaste por ella, y no sirve para tasar una venta. Es un valor fiscal, y por eso las
                 dos cuentas de arriba se mueven cuando Catastro lo actualiza. Si vas a vender o
                 alquilar, mirá
-                <NuxtLink :to="estimator" class="cu-link">lo que piden por una parecida</NuxtLink>.
+                <NuxtLink :to="localePath('/cuanto-vale-mi-propiedad-uruguay')" class="cu-link">
+                  cuánto se pide
+                </NuxtLink>
+                por una parecida.
               </p>
             </VAlert>
           </section>
@@ -289,7 +292,6 @@ import {
 } from '~/utils/cadastralValue'
 
 const localePath = useLocalePath()
-const estimator = computed(() => localePath('/cuanto-vale-mi-propiedad-uruguay'))
 const { getProcessedExchangeData } = useApiService()
 
 const faqs = CADASTRAL_FAQ
