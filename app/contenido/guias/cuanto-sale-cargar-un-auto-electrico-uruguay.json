@@ -173,6 +173,13 @@
               "image": "/img/grabados/ficha-costos.webp",
               "alt": "Grabado de un bidón de combustible, una llave y monedas",
               "note": "Patente, seguro, nafta o electricidad y service."
+            },
+            {
+              "title": "Qué auto comprar",
+              "to": "/que-auto-comprar-uruguay",
+              "image": "/img/grabados/autos/hatchback.webp",
+              "alt": "Grabado de un auto hatchback",
+              "note": "Autos usados según tu presupuesto y tu uso."
             }
           ]
         }
