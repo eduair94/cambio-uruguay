@@ -103,7 +103,9 @@ describe("buildNiches", () => {
   const cells: PopulationCell[] = units.flatMap((_, unit) =>
     Array.from({ length: 25 }, (__, i) => ({ unit, people: 400, lat: home(unit).lat + Math.floor(i / 5) * 0.002, lng: home(unit).lng + (i % 5) * 0.002 }))
   );
+  let places = 0;
   const business = (town: number, over: Partial<NicheBusiness> = {}): NicheBusiness => ({
+    placeId: `lugar-${places++}`,
     ...home(town),
     barrio: null,
     department: "Salto",
@@ -194,6 +196,20 @@ describe("buildNiches", () => {
       }).spots.filter(one => one.rubro === key).length;
     expect(spotsWith("gomerias")).toBe(1);
     expect(spotsWith("farmacias")).toBe(0);
+  });
+  it("cuenta una vez al que está en dos rubros", () => {
+    const pizzerias = each(town => (town === last ? 1 : 4));
+    const twice = buildNiches({
+      directories: [
+        { key: "pizzerias", sweptAt: "2026-12-30", entries: pizzerias },
+        { key: "bares", sweptAt: "2026-12-30", entries: [...pizzerias, ...each(() => 1)] },
+      ],
+      population: { units, cells },
+      ...market,
+      now: new Date("2026-12-30T12:00:00Z"),
+    });
+    expect(twice.zones.find(zone => zone.id === "salto")!.commerce).toBe(5);
+    expect(twice.cells.find(one => one.rubro === "bares" && one.zone === "salto")!.count).toBe(5);
   });
   it("no propone un punto sin comercio alrededor", () => {
     const alone = buildNiches({

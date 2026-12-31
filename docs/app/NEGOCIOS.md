@@ -1,6 +1,6 @@
 # Directorio de negocios (`/negocios-uruguay`)
 
-Dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas, gimnasios, peluquerías, barberías y carnicerías de Google Maps, con
+Dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas, gimnasios, peluquerías, barberías, carnicerías y once tipos de local de comida (restaurantes, parrilladas, pizzerías, hamburgueserías, cafeterías, panaderías, heladerías, fábricas de pastas, rotiserías, sushi y bares) de Google Maps, con
 lista, mapa y cercanía, y con lo que cada uno dice en su propio sitio web: qué servicios hace y qué precios
 publica. Desde el 27/12/2026. Por qué se hizo así: `docs/superpowers/specs/2026-12-27-directorio-negocios-design.md`.
 
@@ -25,6 +25,19 @@ publica. Desde el 27/12/2026. Por qué se hizo así: `docs/superpowers/specs/202
 El rubro nuevo se llena en la corrida siguiente, detrás de los publicados que toque releer (`dueRubro`): si el reloj de
 la corrida no alcanza, el que espera es el nuevo. Mientras no tenga ninguno publicado, su página lo dice, va `noindex` y
 los otros rubros no la enlazan.
+
+### Los locales de comida
+
+Desde el 30/12/2026. Google le pone el tipo `restaurant` a casi todo lo que sirve comida, así que manda el nombre:
+
+- Los que dicen qué venden (pizzería, parrilla, sushi…) entran por la palabra. `restaurantes` es el resto: el que tiene el tipo y no dice ser de otro
+  de los once, o el que dice las dos cosas («Restaurante y Parrillada»).
+- Un local puede estar en dos rubros, y es a propósito: «Panadería y Rotisería» vende las dos cosas. Para contar locales
+  de comida de una zona hay que juntarlos por `placeId`.
+- `food: true` deja pasar «Bar» y «Restaurante» en el nombre, que en los demás rubros es señal de otra cosa.
+- `rotiserias` toma además el tipo `meal_delivery`: «Comidas 2 Hermanos» no dice nada más.
+- Medido sobre 5.266 locales de Montevideo y 17 ciudades: 91 % entra en alguno. Lo que queda afuera son
+  almacenes, supermercados, salones de fiesta y clubes.
 
 ## El job
 
