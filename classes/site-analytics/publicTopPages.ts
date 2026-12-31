@@ -67,6 +67,7 @@ export const PUBLIC_EXCLUDED_PATHS: readonly string[] = Object.freeze([
   "/autos-usados-uruguay/comparar",
   "/motos-usadas-uruguay/comparar",
   "/contactos-comerciales",
+  "/panel-inmobiliario",
   "/contactos-inmobiliarios-uruguay",
   "/contactos-autos-uruguay",
   "/contactos-productos-uruguay",

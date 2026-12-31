@@ -6876,6 +6876,8 @@ export const EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/oportunidades-reddit',
   // El panel privado de contactos comerciales (requireAdmin, noindex): no es contenido.
   '/contactos-comerciales',
+  // El panel de dueños e inmobiliarias: depende de la cuenta (noindex). Se llega desde el estimador.
+  '/panel-inmobiliario',
   // Las mesas de leads: se comparten por enlace y se indexan, pero no son contenido del menú.
   '/contactos-inmobiliarios-uruguay',
   '/contactos-autos-uruguay',
@@ -6938,6 +6940,8 @@ export const UNLISTED_ROUTES: ReadonlyArray<{ to: string; priority: number; chan
 export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freeze({
   // Saved public selections are deliberately excluded from the sitemap in nuxt.config.ts.
   's/[id]': 'consumer',
+  // The price report of one advert (noindex), from the panel of owners and agencies.
+  'panel-inmobiliario/informe/[id]': 'housing',
   'alquileres/[key]': 'housing',
   'alquiler/[departamento]/[barrio]': 'housing',
   // Los directorios con un filtro puesto (docs/app/PAGINAS_DE_BUSQUEDA.md).

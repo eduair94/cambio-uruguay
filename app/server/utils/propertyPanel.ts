@@ -174,10 +174,19 @@ export async function panelTotals(
   const known = { $isNumber: gap }
   const [found] = await PanelRowModel.aggregate<{
     summary: PanelSummary[]
-    zones: { _id: string; homes: number }[]
+    zones: PanelZoneOption[]
   }>([
     { $match: filter },
-    { $project: { zone: 1, propertyType: 1, late: 1, 'estimate.gapPct': 1 } },
+    {
+      $project: {
+        zone: 1,
+        department: 1,
+        neighborhood: 1,
+        propertyType: 1,
+        late: 1,
+        'estimate.gapPct': 1,
+      },
+    },
     {
       $facet: {
         summary: [
@@ -197,16 +206,24 @@ export async function panelTotals(
           { $project: { _id: 0 } },
         ],
         zones: [
-          { $group: { _id: { $concat: ['$zone', '|', '$propertyType'] }, homes: { $sum: 1 } } },
+          {
+            $group: {
+              _id: { $concat: ['$zone', '|', '$propertyType'] },
+              department: { $first: '$department' },
+              neighborhood: { $first: '$neighborhood' },
+              homes: { $sum: 1 },
+            },
+          },
           { $sort: { homes: -1, _id: 1 } },
           { $limit: 200 },
+          { $project: { _id: 0, id: '$_id', department: 1, neighborhood: 1, homes: 1 } },
         ],
       },
     },
   ]).option({ maxTimeMS: MAX_TIME_MS })
   return {
     summary: found?.summary[0] ?? { ...EMPTY_PANEL_SUMMARY },
-    zones: (found?.zones ?? []).map(({ _id, homes }) => ({ id: _id, homes })),
+    zones: found?.zones ?? [],
   }
 }
 

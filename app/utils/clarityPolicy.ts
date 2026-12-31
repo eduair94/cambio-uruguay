@@ -42,6 +42,8 @@ export const CLARITY_EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/opiniones-alquileres',
   '/opinion-detallada',
   '/contactos-comerciales',
+  // What an owner or an agency follows.
+  '/panel-inmobiliario',
   '/oportunidades-reddit',
   '/offline',
   '/estado',

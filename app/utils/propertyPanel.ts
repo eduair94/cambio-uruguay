@@ -3,6 +3,7 @@
 // currency-property-panel (docs/app/PROPERTY_PANEL.md); nothing is estimated here.
 import { tierAtLeast, type AdFreeTier } from './adFree'
 import { multiFilterOf, multiFilterParts } from './multiFilter'
+import { formatNumber, formatUSD, formatUYU } from './format'
 import type { PropertyEstimateComparable, PropertyEstimateWeeks } from './propertyEstimate'
 
 export const PROPERTY_PANEL_PATH = '/panel-inmobiliario'
@@ -259,6 +260,8 @@ export interface PanelDraft {
 }
 export interface PanelZoneOption {
   id: string
+  department: string
+  neighborhood: string
   homes: number
 }
 export interface PanelReply {
@@ -341,4 +344,30 @@ export function panelWeeksRange(time: PanelTime | null, longest = 26): string | 
   if (toWeeks === null) return `${from} o más`
   const to = panelWholeWeeks(toWeeks)
   return from === to ? String(from) : `${from} a ${to}`
+}
+
+export const panelPrice = ({ amount, currency }: PanelHome['price']): string =>
+  currency === 'USD' ? formatUSD(amount, 0) : formatUYU(amount, 0)
+
+/** «Pocitos», or the department where nobody wrote the barrio. */
+export const panelPlace = (at: { department: string; neighborhood: string }): string =>
+  at.neighborhood || at.department
+
+/** «2 dorm. · 65 m²». */
+export const panelSize = ({ bedrooms, areaM2 }: Pick<PanelHome, 'bedrooms' | 'areaM2'>): string =>
+  [
+    bedrooms === null ? '' : bedrooms === 0 ? 'monoambiente' : `${bedrooms} dorm.`,
+    areaM2 ? `${formatNumber(areaM2, 0)} m²` : '',
+  ]
+    .filter(Boolean)
+    .join(' · ')
+
+const TYPE_PLURAL: Readonly<Record<string, string>> = {
+  apartamento: 'Apartamentos',
+  casa: 'Casas',
+}
+/** The kind of home and the operation of a zone: «Apartamentos · Alquiler». */
+export function panelZoneKind(id: string): string {
+  const type = id.slice(id.lastIndexOf('|') + 1)
+  return `${TYPE_PLURAL[type] ?? 'Otras'} · ${PANEL_OPERATION_LABEL[id.startsWith('sale') ? 'sale' : 'rent']}`
 }

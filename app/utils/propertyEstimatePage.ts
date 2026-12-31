@@ -76,6 +76,7 @@ export const PROPERTY_ESTIMATE_PAGE: ContentPageMeta = {
   sources: PROPERTY_ESTIMATE_SOURCES,
   faqs: PROPERTY_ESTIMATE_FAQS,
   related: [
+    { to: '/panel-inmobiliario', label: 'Seguir tus propiedades y su precio' },
     { to: '/analisis-alquileres-uruguay', label: 'Cuánto se pide de alquiler en cada zona' },
     { to: '/evolucion-precio-viviendas-uruguay', label: 'Si los precios de venta suben o bajan' },
     { to: '/inmobiliarias-uruguay', label: 'Inmobiliarias y sus avisos' },

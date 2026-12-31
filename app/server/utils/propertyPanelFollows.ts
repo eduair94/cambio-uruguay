@@ -1,6 +1,6 @@
 // What an account follows in the panel, and the change of it. One conditional update per change: two
 // clicks at the same time can never pass the limit of the plan.
-import { createError, type H3Event } from 'h3'
+import type { H3Event } from 'h3'
 import { PANEL_LIMITS, type PanelPlan, panelPlanOf } from '../../utils/propertyPanel'
 import { PropertyPanelModel, type PropertyPanelDoc } from '../models/PropertyPanel'
 import { requireUser } from './auth'
