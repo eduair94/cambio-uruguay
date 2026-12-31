@@ -1432,7 +1432,7 @@ watch(listingId, () => {
   line-height: 1.3;
 }
 .quick-view--compact.quick-view--deck .quick-view__back {
-  padding-inline: 4px;
+  padding-inline: 8px;
 }
 .quick-view--compact .quick-view__scroll {
   grid-area: scroll;
