@@ -53,7 +53,8 @@ con otro sitio, otro teléfono y otra ficha de Google. Son dos.
 - Un «sí» o un «no» vale un año; una duda se vuelve a preguntar a los 120 días.
 - Un «no» manda sobre todo lo demás: ni una cadena de pares, ni Google, ni los avisos en común las unen.
 
-Medido el 31/12/2026 sobre 1.045 inmobiliarias: 124 pares preguntados, 28 son la misma, 59 no y 37 quedan en duda.
+Medido el 31/12/2026 sobre 1.045 inmobiliarias: 124 pares preguntados, 32 son la misma, 59 no y 33 quedan en duda. Cinco
+de los 32 los decidió quien leyó la tanda: Brickell, Tu Dupla (5 viviendas en común) y los tres nombres de Guerra.uy.
 
 ## Qué negocio de Google Maps es cada una
 
