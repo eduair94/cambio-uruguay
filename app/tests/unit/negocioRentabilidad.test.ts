@@ -184,9 +184,25 @@ describe('evaluateCase', () => {
 })
 
 describe('las fichas de los rubros', () => {
-  it('hay una por rubro del directorio', () => {
-    expect(NEGOCIO_RUBROS.filter(({ key }) => !economiaOf(key))).toEqual([])
-    expect(NEGOCIO_ECONOMIA).toHaveLength(NEGOCIO_RUBROS.length)
+  // Los locales de comida entraron al directorio el 30/12/2026. Mientras un rubro no tenga ficha, la página dice cuántos hay
+  // y cuántos faltan, sin las cuentas. La lista es exacta: el que consigue su ficha sale de acá.
+  const PENDING = [
+    'restaurantes',
+    'parrilladas',
+    'pizzerias',
+    'hamburgueserias',
+    'cafeterias',
+    'panaderias',
+    'heladerias',
+    'fabricas-de-pastas',
+    'rotiserias',
+    'sushi',
+    'bares',
+  ]
+  it('hay una por rubro del directorio, salvo los que la esperan', () => {
+    const without = NEGOCIO_RUBROS.map(({ key }) => key).filter(key => !economiaOf(key))
+    expect(without).toEqual(PENDING)
+    expect(NEGOCIO_ECONOMIA).toHaveLength(NEGOCIO_RUBROS.length - PENDING.length)
   })
   it.each(NEGOCIO_ECONOMIA.map(one => [one.rubro, one] as const))('%s es coherente', (_, one) => {
     const ranges = [

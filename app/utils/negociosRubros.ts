@@ -349,10 +349,11 @@ export const NEGOCIO_RUBROS: readonly NegocioRubro[] = Object.freeze([
   },
   {
     key: 'hamburgueserias',
-    title: 'Hamburgueserías y chiviterías',
+    title: 'Hamburgueserías',
     singular: 'hamburguesería',
     feminine: true,
-    summary: 'Hamburguesas, chivitos y panchos, con envío a domicilio y opciones veganas.',
+    summary:
+      'Con chiviterías y carritos: hamburguesas, chivitos y panchos, con envío a domicilio y opciones veganas.',
     icon: 'mdi-hamburger',
     schemaType: 'FastFoodRestaurant',
     prices: false,
@@ -398,10 +399,11 @@ export const NEGOCIO_RUBROS: readonly NegocioRubro[] = Object.freeze([
   },
   {
     key: 'panaderias',
-    title: 'Panaderías y confiterías',
+    title: 'Panaderías',
     singular: 'panadería',
     feminine: true,
-    summary: 'Pan de masa madre, tortas por encargo, sándwiches y opciones sin gluten.',
+    summary:
+      'Con confiterías: pan de masa madre, tortas por encargo, sándwiches y opciones sin gluten.',
     icon: 'mdi-bread-slice-outline',
     schemaType: 'Bakery',
     prices: false,
@@ -472,7 +474,7 @@ export const NEGOCIO_RUBROS: readonly NegocioRubro[] = Object.freeze([
   },
   {
     key: 'rotiserias',
-    title: 'Rotiserías y comida para llevar',
+    title: 'Rotiserías',
     singular: 'rotisería',
     feminine: true,
     summary: 'Empanadas, viandas, milanesas y pollo al spiedo, para llevar o a domicilio.',

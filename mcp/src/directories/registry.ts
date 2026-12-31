@@ -444,7 +444,7 @@ export const DIRECTORIES_BY_KEY = {
     note: "La habilitación es la que publican el MSP y el MIDES; confirmala antes de decidir. Las cuotas casi nunca se publican.",
   },
   negocios: {
-    label: "Dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas, gimnasios, peluquerías, barberías, carnicerías y locales de comida (restaurantes, parrilladas, pizzerías, hamburgueserías, cafeterías, panaderías, heladerías, fábricas de pastas, rotiserías, sushi y bares)",
+    label: "Comercios y locales de comida de cada zona: dentistas, ferreterías, farmacias, peluquerías, restaurantes…",
     // `rubro` is part of the path: see `routeOf`.
     api: "/api/negocios",
     page: "/negocios-uruguay",
