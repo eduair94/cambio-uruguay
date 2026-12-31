@@ -94,6 +94,31 @@ describe('monthOf', () => {
     expect(monthOf({ ...economia, literalE: false }, small).regime).toBe('general')
     expect(monthOf(economia, { ...small, salesUyu: 172_000 }).regime).toBe('general')
   })
+  it('la comisión de los pedidos por aplicación sale de la venta con IVA', () => {
+    const sold = { ...economia, delivery: { sharePct: 40, commissionPct: 25 } }
+    const month = monthOf(sold, setup)
+    expect(month.costs.delivery).toBeCloseTo(61_000)
+    const costs = Object.values(month.costs).reduce((sum, cost) => sum + cost, 0)
+    expect(month.takesUyu).toBeCloseTo(month.netUyu - costs)
+    expect(monthOf(economia, setup).costs.delivery).toBe(0)
+    // Quien no descuenta IVA paga también el de la comisión.
+    const small = monthOf(sold, { ...setup, salesUyu: 150_000, staff: 0 })
+    expect(small.regime).toBe('literalE')
+    expect(small.costs.delivery).toBeCloseTo(18_300)
+  })
+  it('un local que ya fue del rubro cuesta menos para abrir y deja lo mismo', () => {
+    const ready = { ...economia, equipped: { fitOutUsdM2: 20, equipmentUsd: 4_000 } }
+    const bare = setupOf({ ...context, economia: ready }, { m2: 50, salesUyu: 610_000 })
+    const done = setupOf(
+      { ...context, economia: ready },
+      { m2: 50, salesUyu: 610_000, equipped: true }
+    )
+    expect(bare.investmentUsd).toBe(21_000)
+    expect(done.investmentUsd).toBe(11_000)
+    expect(monthOf(ready, done)).toEqual(monthOf(ready, bare))
+    // El rubro que no lo distingue no cambia.
+    expect(setupOf(context, { equipped: true }).investmentUsd).toBe(setupOf(context).investmentUsd)
+  })
   it('un profesional contratado reemplaza al dueño o se suma a él', () => {
     const hiring = (replacesOwner: boolean) =>
       monthOf(
@@ -184,25 +209,9 @@ describe('evaluateCase', () => {
 })
 
 describe('las fichas de los rubros', () => {
-  // Los locales de comida entraron al directorio el 30/12/2026. Mientras un rubro no tenga ficha, la página dice cuántos hay
-  // y cuántos faltan, sin las cuentas. La lista es exacta: el que consigue su ficha sale de acá.
-  const PENDING = [
-    'restaurantes',
-    'parrilladas',
-    'pizzerias',
-    'hamburgueserias',
-    'cafeterias',
-    'panaderias',
-    'heladerias',
-    'fabricas-de-pastas',
-    'rotiserias',
-    'sushi',
-    'bares',
-  ]
-  it('hay una por rubro del directorio, salvo los que la esperan', () => {
-    const without = NEGOCIO_RUBROS.map(({ key }) => key).filter(key => !economiaOf(key))
-    expect(without).toEqual(PENDING)
-    expect(NEGOCIO_ECONOMIA).toHaveLength(NEGOCIO_RUBROS.length - PENDING.length)
+  it('hay una por rubro del directorio', () => {
+    expect(NEGOCIO_RUBROS.map(({ key }) => key).filter(key => !economiaOf(key))).toEqual([])
+    expect(NEGOCIO_ECONOMIA).toHaveLength(NEGOCIO_RUBROS.length)
   })
   it.each(NEGOCIO_ECONOMIA.map(one => [one.rubro, one] as const))('%s es coherente', (_, one) => {
     const ranges = [

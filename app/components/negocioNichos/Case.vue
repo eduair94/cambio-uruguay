@@ -91,6 +91,18 @@
             </span>
           </template>
         </VCheckbox>
+        <VCheckbox
+          v-if="economia.equipped"
+          :model-value="setup.equipped ?? false"
+          label="El local ya fue de comida y tiene la cocina hecha"
+          hide-details
+          data-testid="caso-equipado"
+          @update:model-value="typed.equipped = $event || undefined"
+        />
+        <p v-if="setup.equipped" class="text-body-2">
+          Si el que se va cobra la llave, sumala a lo que ponés: por la de un local de comida piden
+          unos US$ 37.000 (la mitad de 40 avisos pide menos).
+        </p>
         <p class="text-body-2 text-medium-emphasis mt-3">
           Vienen con lo que estimamos para esta zona. Si tenés un presupuesto o un local visto, poné
           esos números.
@@ -148,7 +160,12 @@
           Ingreso de los hogares: {{ formatCount(zone.income) }} si el promedio del país es 100. Es
           una estimación nuestra.
         </li>
-        <li>
+        <li v-if="economia.closedByYear3">
+          De cada 100 locales de comida y hoteles que abren en Uruguay,
+          {{ formatCount(economia.closedByYear3) }} cierran antes de los tres años. Esos años
+          incluyen la pandemia.
+        </li>
+        <li v-else>
           De cada 100 comercios que abren en Uruguay, {{ formatCount(COSTOS.closedByYear3) }}
           cierran antes de los tres años.
         </li>
@@ -185,9 +202,11 @@ const props = defineProps<{
   prices: CasePrices
 }>()
 
-type Field = Exclude<keyof CaseSetup, 'ownerIsProfessional'>
+type Field = Exclude<keyof CaseSetup, 'ownerIsProfessional' | 'equipped'>
 /** Lo que el lector cambió. null: vació el campo y todavía no escribió otro número. */
-const typed = ref<{ [key in Field]?: number | null } & { ownerIsProfessional?: boolean }>({})
+const typed = ref<
+  { [key in Field]?: number | null } & { ownerIsProfessional?: boolean; equipped?: boolean }
+>({})
 watch(
   () => `${props.economia.rubro} ${props.zone.id}`,
   () => (typed.value = {})
@@ -197,7 +216,7 @@ const type = (key: Field, value: number | null) => {
   if (typed.value[key] === null || value !== setup.value[key])
     typed.value[key] = value === null || value < 0 ? null : value
 }
-const touched = computed(() => Object.keys(typed.value).length > 0)
+const touched = computed(() => Object.values(typed.value).some(value => value !== undefined))
 
 const context = computed(() => ({
   economia: props.economia,
@@ -286,6 +305,7 @@ const COST_LABELS: Record<CostKey, string> = {
   goods: 'Mercadería e insumos',
   staff: 'Empleados, con aportes y aguinaldo',
   rent: 'Alquiler, garantía y tributos',
+  delivery: 'Comisión de las aplicaciones de pedidos',
   professional: 'Profesional contratado',
   other: 'Contador, seguros, limpieza y otros',
   energy: 'Luz',

@@ -32,6 +32,8 @@ export interface RubroEconomia {
   goodsPct: Range
   /** Sin contar al dueño, en personas de jornada completa. */
   staff: { role: string; count: Range; nominalUyu: number }[]
+  /** Lo que se vende por aplicaciones y lo que se lleva cada pedido, en %. */
+  delivery?: { sharePct: number; commissionPct: number }
   /** `payUyu`: lo que ganaría como empleado haciendo lo mismo. `feeUyu`: lo que aporta si no va por el BPS común. */
   owner: { role: string; payUyu: number; feeUyu: number | null }
   /** El profesional que exige la ley. `usual`: lo común es que lo sea el dueño. */
@@ -47,11 +49,15 @@ export interface RubroEconomia {
   equipment: { what: string; qty: number; usd: number }[]
   equipmentUsd: Range
   fitOutUsdM2: Range
+  /** Si el local ya fue del mismo rubro: la obra por m² y lo que falta comprar. */
+  equipped?: { fitOutUsdM2: number; equipmentUsd: number }
   stockUsd: Range
   permitsUsd: Range
   permits: { what: string; who: string; url: string }[]
   /** Cuánto más se gasta en el rubro por cada 1 % más de ingreso, en %. */
   elasticity: number
+  /** De 100 que abren, cuántos cerraron antes de cumplir tres años, si no es lo de cualquier comercio. */
+  closedByYear3?: number
   premises: string
   sources: { label: string; url: string }[]
   /** Lo más flojo de la ficha. */
@@ -71,6 +77,8 @@ export interface CaseSetup {
   investmentUsd: number
   /** El dueño es el profesional que exige la ley. Donde no se exige ninguno, da igual. */
   ownerIsProfessional: boolean
+  /** El local ya fue del mismo rubro y tiene la obra hecha. */
+  equipped?: boolean
 }
 
 const clamp = (value: number, low: number, high: number): number =>
@@ -113,10 +121,11 @@ export interface CaseContext {
 }
 
 /** Las partes de lo que cuesta dejar el local listo para abrir, en dólares. `share`: lo que vende contra el típico. */
-export function setupParts(economia: RubroEconomia, m2: number, share: number) {
+export function setupParts(economia: RubroEconomia, m2: number, share: number, equipped = false) {
+  const ready = equipped ? economia.equipped : undefined
   return {
-    equipment: economia.equipmentUsd.mid,
-    fitOut: economia.fitOutUsdM2.mid * m2,
+    equipment: ready?.equipmentUsd ?? economia.equipmentUsd.mid,
+    fitOut: (ready?.fitOutUsdM2 ?? economia.fitOutUsdM2.mid) * m2,
     stock: economia.stockUsd.mid * share,
     permits: economia.permitsUsd.mid,
   }
@@ -149,7 +158,7 @@ export function setupOf(
     staff: near(staffOf(economia, share), 0.1),
     goodsPct: economia.goodsPct.mid,
     investmentUsd: near(
-      sum(Object.values(setupParts(economia, m2, share)), part => part),
+      sum(Object.values(setupParts(economia, m2, share, changed.equipped)), part => part),
       100
     ),
     ownerIsProfessional: economia.professional?.usual ?? true,
@@ -167,7 +176,16 @@ function averagePay({ staff, owner }: RubroEconomia): number {
 }
 
 export type CostKey =
-  'goods' | 'staff' | 'rent' | 'professional' | 'energy' | 'cards' | 'other' | 'ownerBps' | 'taxes'
+  | 'goods'
+  | 'staff'
+  | 'rent'
+  | 'delivery'
+  | 'professional'
+  | 'energy'
+  | 'cards'
+  | 'other'
+  | 'ownerBps'
+  | 'taxes'
 export interface MonthResult {
   salesUyu: number
   /** Lo que se vende sin el IVA que se le pasa a la DGI. En Literal E, todo. */
@@ -225,14 +243,17 @@ export function monthOf(economia: RubroEconomia, setup: CaseSetup): MonthResult 
   // En el régimen general el IVA de lo que se compra se descuenta. En Literal E no, pero tampoco se paga el de lo vendido.
   const energy = C.energy.fixedUyu + C.energy.kwhUyu * economia.energyKwh.mid
   const cards = (salesUyu * C.cardsPct) / 100
-  const income = net - goods - running - (energy + cards) / withVat
+  // La comisión se cobra sobre el pedido con IVA, y la aplicación le suma el suyo.
+  const { sharePct = 0, commissionPct = 0 } = economia.delivery ?? {}
+  const delivery = (salesUyu * sharePct * commissionPct) / 1e4
+  const income = net - goods - running - delivery - (energy + cards) / withVat
   const taxes = irae(net, income, ownerBase)
   const general = income - taxes
 
   const { capUyu, quotaUyu, maxPct } = C.literalE
   const quota = Math.min(quotaUyu, (salesUyu * maxPct) / 100)
   const goodsWithVat = goods * (1 + economia.goodsVatRate / 100)
-  const simple = salesUyu - goodsWithVat - running - energy - cards - quota
+  const simple = salesUyu - goodsWithVat - running - energy - cards - delivery * withVat - quota
   const literalE = economia.literalE && salesUyu * 12 <= capUyu && simple >= general
 
   const takesUyu = literalE ? simple : general
@@ -241,8 +262,8 @@ export function monthOf(economia: RubroEconomia, setup: CaseSetup): MonthResult 
     netUyu: literalE ? salesUyu : net,
     regime: literalE ? 'literalE' : 'general',
     costs: literalE
-      ? { goods: goodsWithVat, ...same, energy, cards, taxes: quota }
-      : { goods, ...same, energy: energy / withVat, cards: cards / withVat, taxes },
+      ? { goods: goodsWithVat, ...same, delivery: delivery * withVat, energy, cards, taxes: quota }
+      : { goods, ...same, delivery, energy: energy / withVat, cards: cards / withVat, taxes },
     takesUyu,
     ownerPayUyu,
     profitUyu: takesUyu - ownerPayUyu,
