@@ -33,7 +33,7 @@
 //    porque escribir "en Montevideo llueve 80 días" a partir de eso sería falso.
 //  * **No hay tasa de siniestralidad por kilómetro.** Uruguay no publica recorrido vehicular por
 //    modo. Ninguna cifra "por km" tendría respaldo.
-import { BOLETO_HOY, BOLETO_SOURCE_URL, precioBoleto } from './boletoMontevideo'
+import { BOLETO_HOY, precioBoleto } from './boletoMontevideo'
 import type {
   TransportAssumptions,
   TransportFigure,
@@ -509,7 +509,7 @@ export const TRANSPORT_CONTEXT_FIGURES = {
     precioBoleto(BOLETO_HOY.conTarjeta, 'dos-horas'),
     BOLETO_HOY.desde,
     'Intendencia de Montevideo — tarifas del transporte colectivo',
-    BOLETO_SOURCE_URL,
+    BOLETO_HOY.fuenteUrl,
     'Con tarjeta STM. El boleto de 1 hora habilita dos ómnibus urbanos, tres en los puntos de intercambio.'
   ),
   hurtoVehiculos: figure(

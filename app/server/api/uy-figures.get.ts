@@ -1,16 +1,16 @@
 // Uruguay's key national figures, proxied from the backend (pm2 `currency-figures` generates
 // them daily) and cached at the edge. Zero business logic, zero Gemini: this route only forwards
 // and falls back to the verified baseline when the backend is unreachable.
-import { UY_FIGURES_FALLBACK, type UyFigures } from '../utils/uyFiguresFallback'
+import { uyFiguresFallback, withDatedFigures, type UyFigures } from '../utils/uyFiguresFallback'
 
 export default defineCachedEventHandler(
   async (): Promise<UyFigures> => {
     const base = useRuntimeConfig().apiBaseServer
     try {
       const res = await $fetch<UyFigures>(`${base}/uy-figures`, { timeout: 8000 })
-      return res?.salarioMinimo ? res : UY_FIGURES_FALLBACK
+      return res?.salarioMinimo ? withDatedFigures(res) : uyFiguresFallback()
     } catch {
-      return UY_FIGURES_FALLBACK
+      return uyFiguresFallback()
     }
   },
   {

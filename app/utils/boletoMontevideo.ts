@@ -86,6 +86,8 @@ export interface TablaBoleto {
   readonly desde: string
   /** El mismo día, escrito. */
   readonly desdeTexto: string
+  /** La página de la Intendencia que publica estos precios. */
+  readonly fuenteUrl: string
   /** Dinero electrónico o pospago. */
   readonly conTarjeta: readonly Tarifa[]
   /** No incluye estudiante ni prepago: la Intendencia no publica precio en efectivo para ellos. */
@@ -192,6 +194,7 @@ export const BOLETO_TABLAS: readonly TablaBoleto[] = Object.freeze([
   {
     desde: '2026-01-05',
     desdeTexto: '5 de enero de 2026',
+    fuenteUrl: BOLETO_SOURCE_URL,
     conTarjeta: conTarjeta({
       unaHora: 52,
       dosHoras: 78,
@@ -219,6 +222,7 @@ export const BOLETO_TABLAS: readonly TablaBoleto[] = Object.freeze([
   {
     desde: '2027-01-01',
     desdeTexto: '1.º de enero de 2027',
+    fuenteUrl: BOLETO_AJUSTE_2027_URL,
     conTarjeta: conTarjeta({
       unaHora: 54.5,
       dosHoras: 83,
@@ -258,7 +262,8 @@ export const precioBoleto = (tarifas: readonly Tarifa[], id: string): number =>
 
 /**
  * La tarifa vigente para las páginas que usan el boleto como un dato más. Se resuelve al cargar el
- * módulo, como `SMN_HOY`: el servidor la toma en cada arranque y cada deploy lo reinicia.
+ * módulo, como `SMN_HOY`: el servidor la toma en cada arranque y cada deploy lo reinicia. Una ruta de
+ * la API usa `boletoEn(new Date())` en cada pedido.
  */
 export const BOLETO_HOY = boletoEn(new Date()).vigente
 

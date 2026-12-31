@@ -42,11 +42,11 @@ describe("figures baseline parity", () => {
   it("never diverges from the app's unreachable-backend fallback copy", () => {
     // El salario mínimo cambia solo por fecha en los dos lados: se compara la escala entera.
     expect(appMinimumWageSteps()).toEqual(MINIMUM_WAGE_STEPS.map(({ from, amount }) => ({ from, amount })));
-    expect(fs.readFileSync(FALLBACK_PATH, "utf8")).toContain("salarioMinimo: SMN_HOY.vigente.mensual");
+    expect(fs.readFileSync(FALLBACK_PATH, "utf8")).toContain("salarioMinimo: smnEn(now).vigente.mensual");
     expect(BASELINE_FIGURES.bpc).toBe(appFallbackConstant("bpc"));
     // El boleto también cambia solo por fecha.
     expect(appBoletoSteps()).toEqual(BOLETO_STEPS.map(({ from, amount }) => ({ from, amount })));
-    expect(fs.readFileSync(FALLBACK_PATH, "utf8")).toContain("boletoStm: precioBoleto(BOLETO_HOY.conTarjeta, 'una-hora')");
+    expect(fs.readFileSync(FALLBACK_PATH, "utf8")).toContain("boletoStm: precioBoleto(boletoEn(now).vigente.conTarjeta, 'una-hora')");
     expect(BASELINE_FIGURES.inflacionAnual).toBe(appFallbackConstant("inflacionAnual"));
   });
 });

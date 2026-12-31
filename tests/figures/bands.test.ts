@@ -111,6 +111,7 @@ describe("el boleto cambia el día que dice la Intendencia", () => {
 
   it("no publica la tarifa nueva antes de que empiece, ni vuelve a la vieja después", () => {
     expect(applyFigureBands(baselineFigures(eve), { boletoStm: 54.5 }, eve).updated).toEqual([]);
+    expect(applyFigureBands(baselineFigures(eve), { boletoStm: 55 }, eve).updated).toEqual([]);
     expect(applyFigureBands(baselineFigures(day), { boletoStm: 52 }, day).updated).toEqual([]);
   });
 });

@@ -123,7 +123,7 @@
     },
     {
       "heading": "Cómo cargar en la red de UTE sin pagar de más",
-      "body": "Necesitás la aplicación UTE Mueve y una tarjeta de crédito o débito. No se puede reservar un cargador.",
+      "body": "Necesitás la aplicación UTE Mueve y una tarjeta: de crédito, de débito o la de carga de UTE. No se puede reservar un cargador.",
       "blocks": [
         {
           "type": "steps",
@@ -181,7 +181,7 @@
             "**Red de UTE:** el mapa de UTE Mueve muestra cuáles están libres en el momento.",
             "**Predios privados con cargador de UTE:** pueden sumar un cargo propio. Preguntá antes de entrar.",
             "**Redes privadas:** el precio no está regulado. El Ministerio de Industria dice que tienen que mostrarte el precio y separar los conceptos.",
-            "**Planta de CUTCSA en Montevideo:** 20 puntos para autos particulares desde el 2 de enero de 2027, de 7 a 18, en José Pedro Varela y Batlle y Ordóñez.",
+            "**Planta de CUTCSA en Montevideo:** 20 puntos para autos particulares desde el 2 de enero de 2027, de 7 a 18, en José Pedro Varela y Batlle y Ordóñez. Los ómnibus de CUTCSA tienen prioridad.",
             "**Motos, bicicletas y monopatines:** no pueden usar la red de UTE."
           ]
         }

@@ -124,8 +124,8 @@ export function applyFigureBands(
         : Math.round(data[k] as number);
     // Más bajo que lo que ya teníamos verificado = dato viejo, no dato nuevo.
     if (monotonic.has(k) && proposed < current[k]) continue;
-    // Un monto ya publicado que rige más adelante todavía no es el vigente.
-    if (DATED_FIGURES[k]?.some((step) => step.from > today && step.amount === proposed)) continue;
+    // Un monto ya publicado que rige más adelante, o ese monto redondeado a pesos, todavía no es el vigente.
+    if (DATED_FIGURES[k]?.some((step) => step.from > today && Math.abs(step.amount - proposed) < 1)) continue;
     figures[k] = proposed;
     updated.push(k);
   }

@@ -7,6 +7,7 @@
 import type { FaqItem } from './faqAnswers'
 import { COST_MODEL } from './costOfLiving'
 import { SMN_2027, SMN_VIGENTE, TRANSPORTE_MES, alquilerNuevoRegion } from './lowWage'
+import { BOLETO_HOY } from './boletoMontevideo'
 import { SMN_HOY } from './salarioMinimoVigente'
 import {
   AGUINALDO_MENSUAL,
@@ -44,7 +45,7 @@ const ASSE: SmnFuente = {
 }
 const BOLETO: SmnFuente = {
   label: 'Tarifas del transporte colectivo urbano — Intendencia de Montevideo',
-  url: 'https://montevideo.gub.uy/areas-tematicas/sistema-de-transporte-metropolitano/tarifas-del-transporte-colectivo-urbano',
+  url: BOLETO_HOY.fuenteUrl,
 }
 const LEY_AGUINALDO: SmnFuente = {
   label: 'Ley N.º 12.840 — sueldo anual complementario (IMPO)',

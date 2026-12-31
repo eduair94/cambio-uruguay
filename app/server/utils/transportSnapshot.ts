@@ -14,7 +14,7 @@
 // corrió, la página tiene que seguir sirviendo: el visitante escribe los kilómetros a mano y la
 // comparación se hace igual con los precios horneados. Lo que NO se hace nunca es inventar el precio
 // de un vehículo: `vehiclePriceUyu` queda vacío y el modelo publica esos modos como "sin datos".
-import { BOLETO_HOY, precioBoleto } from '../../utils/boletoMontevideo'
+import { boletoEn, precioBoleto } from '../../utils/boletoMontevideo'
 import { uteExtraKwhPrice } from '../../utils/householdBills'
 import type { TransportMode, TransportPrices, TransportTiming } from '../../utils/transportModel'
 
@@ -97,12 +97,12 @@ function baselineKwhUyu(): number {
  * uno haría que la página siguiera dando un veredicto cuando en realidad no tiene con qué. Sin
  * precio, el modelo publica ese modo como "sin datos" y no calcula nada.
  */
-export const TRANSPORT_BASELINE_PRICE_SOURCES: readonly TransportPriceSource[] = [
+export const transportBaselinePriceSources = (now = new Date()): TransportPriceSource[] => [
   {
     id: 'boleto',
     label:
       'Intendencia de Montevideo — tarifas del transporte colectivo urbano (boleto de 1 hora, con tarjeta STM)',
-    asOf: BOLETO_HOY.desde,
+    asOf: boletoEn(now).vigente.desde,
   },
   {
     id: 'combustible',
@@ -116,12 +116,12 @@ export const TRANSPORT_BASELINE_PRICE_SOURCES: readonly TransportPriceSource[] =
   },
 ]
 
-export function transportBaselinePrices(): TransportPrices {
+export function transportBaselinePrices(now = new Date()): TransportPrices {
   return {
     // El modelo no usa el dólar en ninguna cuenta: los precios de vehículo llegan del snapshot ya
     // convertidos a pesos. Publicar acá una cotización horneada sería una cifra vieja que nadie mira.
     usdUyu: 0,
-    busFareUyu: precioBoleto(BOLETO_HOY.conTarjeta, 'una-hora'),
+    busFareUyu: precioBoleto(boletoEn(now).vigente.conTarjeta, 'una-hora'),
     // Regla del STM, no un supuesto: dentro de la hora el segundo ómnibus no se paga.
     busTransferWindowMin: 60,
     busMonthlyPassUyu: null,
@@ -146,7 +146,7 @@ export function transportEmptyComparador(
     builtAt: null,
     prices: transportBaselinePrices(),
     pricesAreBaseline: true,
-    priceSources: [...TRANSPORT_BASELINE_PRICE_SOURCES],
+    priceSources: transportBaselinePriceSources(),
     zones: [],
     pair: null,
     coverage: null,
@@ -207,11 +207,14 @@ export function transportProjectZones(raw: unknown): TransportZoneOption[] {
  * build, y un campo que se renombre allá tiene que aparecer acá como "falta", no como `undefined`
  * colándose adentro de una multiplicación.
  */
-export function transportProjectPrices(raw: Record<string, unknown> | null | undefined): {
+export function transportProjectPrices(
+  raw: Record<string, unknown> | null | undefined,
+  now = new Date()
+): {
   prices: TransportPrices
   usable: boolean
 } {
-  const baseline = transportBaselinePrices()
+  const baseline = transportBaselinePrices(now)
   if (!raw) return { prices: baseline, usable: false }
 
   const fare = num(raw.busFareUyu)
@@ -245,7 +248,8 @@ export function transportProjectPrices(raw: Record<string, unknown> | null | und
   return {
     prices: {
       usdUyu: num(raw.usdUyu) ?? 0,
-      busFareUyu: fare && fare > 0 ? fare : baseline.busFareUyu,
+      // El relevamiento es de una vez por día: el día que sube el boleto trae todavía el de ayer.
+      busFareUyu: Math.max(fare ?? 0, baseline.busFareUyu),
       busTransferWindowMin: num(raw.busTransferWindowMin) ?? baseline.busTransferWindowMin,
       busMonthlyPassUyu: num(raw.busMonthlyPassUyu),
       naftaSuper95PerLitreUyu: nafta && nafta > 0 ? nafta : baseline.naftaSuper95PerLitreUyu,
@@ -263,7 +267,7 @@ function projectPriceSources(
   raw: Record<string, unknown> | null | undefined
 ): TransportPriceSource[] {
   const sources = (raw?.sources ?? null) as Record<string, unknown> | null
-  if (!sources || typeof sources !== 'object') return [...TRANSPORT_BASELINE_PRICE_SOURCES]
+  if (!sources || typeof sources !== 'object') return transportBaselinePriceSources()
   const out: TransportPriceSource[] = []
   for (const [id, value] of Object.entries(sources)) {
     const row = value as Record<string, unknown> | null
@@ -271,7 +275,7 @@ function projectPriceSources(
     if (!label) continue
     out.push({ id, label, asOf: typeof row?.asOf === 'string' ? row.asOf : null })
   }
-  return out.length ? out : [...TRANSPORT_BASELINE_PRICE_SOURCES]
+  return out.length ? out : transportBaselinePriceSources()
 }
 
 /**
@@ -422,7 +426,7 @@ export function transportProjectComparador(
     builtAt: isoOf(raw.builtAt),
     prices,
     pricesAreBaseline: !usable,
-    priceSources: usable ? projectPriceSources(raw.prices) : [...TRANSPORT_BASELINE_PRICE_SOURCES],
+    priceSources: usable ? projectPriceSources(raw.prices) : transportBaselinePriceSources(),
     zones,
     pair: pair?.from && pair?.to ? transportProjectPair(raw, zones, pair.from, pair.to) : null,
     coverage,
