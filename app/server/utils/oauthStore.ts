@@ -60,6 +60,10 @@ export class OAuthError extends Error {
   }
 }
 
+/**
+ * What the database keeps in place of a code or a token. A fast hash is enough here: the secrets are 256
+ * random bits (`secret` below), so nobody can guess one. A slow hash is for passwords, which people choose.
+ */
 export const oauthHash = (value: string): string => createHash('sha256').update(value).digest('hex')
 const secret = (prefix = ''): string => prefix + randomBytes(32).toString('base64url')
 const after = (ms: number): Date => new Date(Date.now() + ms)
