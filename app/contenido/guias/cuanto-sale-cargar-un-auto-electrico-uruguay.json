@@ -1,0 +1,279 @@
+{
+  "slug": "cuanto-sale-cargar-un-auto-electrico-uruguay",
+  "title": "Cuánto sale cargar un auto eléctrico 2027",
+  "description": "En la red de UTE, 200 km salen entre $ 501 y $ 571 desde el 1/1/2027. En casa, de madrugada, unos $ 90. Los precios, la regla del 80 % y las cuentas.",
+  "tag": "AUTOS",
+  "updatedAt": "2026-12-31",
+  "sections": [
+    {
+      "heading": "Lo que sale en 2027",
+      "body": "En la red pública de UTE, la carga para andar 200 km cuesta $ 501 si cortás antes del 80 % de la batería. Si llegás al 80 % o lo pasás, cuesta $ 571. En casa, de madrugada y con la tarifa Triple Horario, son unos $ 90.",
+      "blocks": [
+        {
+          "type": "stats",
+          "stats": [
+            { "label": "Red pública, antes del 80 %", "value": "$ 501", "note": "200 km" },
+            { "label": "Red pública, desde el 80 %", "value": "$ 571", "note": "200 km" },
+            { "label": "En casa, de 00 a 07", "value": "$ 90", "note": "200 km" }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Son promedios que publicó UTE el 30 de diciembre de 2026, con los precios que rigen desde el 1.º de enero de 2027. Tu número depende de la batería y del consumo del auto."
+        },
+        {
+          "type": "table",
+          "caption": "Precio de la red pública de UTE, con IVA",
+          "headers": [
+            { "title": "Concepto" },
+            { "title": "2026", "align": "end" },
+            { "title": "Desde el 1/1/2027", "align": "end" }
+          ],
+          "rows": [
+            ["Energía, por kWh", "$ 11,8", "$ 15,4"],
+            ["Cargo base desde el 80 %", "$ 132,9", "$ 139,1"],
+            ["Cargo base si cortás antes del 80 %", "$ 132,9", "$ 69,5"],
+            ["Minutos de gracia al terminar", "20", "10"],
+            ["Promedio de 200 km, desde el 80 %", "$ 462", "$ 571"],
+            ["Promedio de 200 km, sin llegar al 80 %", "$ 462", "$ 501"]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "La columna de 2026 es la de carga rápida (corriente continua). UTE anunció los precios de 2027 sin IVA: $ 12,6 el kWh y $ 114 o $ 57 de cargo base. Les sumamos el 22 %."
+        }
+      ],
+      "links": [
+        { "label": "Comparar autos eléctricos", "to": "/comparar-autos-electricos-uruguay" }
+      ]
+    },
+    {
+      "heading": "Cuánto pagás según lo que cargues",
+      "body": "La cuenta es cargo base más energía. El cargo base se paga una vez por carga, así que una carga corta sale más cara por kWh.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Una carga en 2027, con IVA",
+          "headers": [
+            { "title": "Energía que cargás" },
+            { "title": "Red pública, antes del 80 %", "align": "end" },
+            { "title": "Red pública, desde el 80 %", "align": "end" },
+            { "title": "En casa, de 00 a 07", "align": "end" }
+          ],
+          "rows": [
+            ["10 kWh", "$ 223", "$ 293", "$ 32"],
+            ["20 kWh", "$ 377", "$ 447", "$ 65"],
+            ["30 kWh", "$ 531", "$ 600", "$ 97"],
+            ["40 kWh", "$ 684", "$ 754", "$ 129"]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "**Ejemplo con 30 kWh.** La energía cuesta 30 × $ 15,37 = $ 461. Si cortás antes del 80 %, sumás $ 69,5 y pagás $ 531. Si llegás al 80 % o lo pasás, sumás $ 139 y pagás $ 600."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Dejar el auto enchufado también se cobra",
+          "text": "Cuando la carga termina, UTE da un tiempo de gracia y después cobra por minuto. Con el pliego de 2027 la gracia baja de 20 a 10 minutos. En 2026 el minuto costaba $ 12,3 en carga rápida y $ 9,6 en carga lenta."
+        }
+      ]
+    },
+    {
+      "heading": "Cargar en casa: la tarifa cambia todo",
+      "body": "En casa pagás la tarifa de tu contrato de UTE. La más barata para el auto es la Triple Horario, si cargás entre las 00 y las 07.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Cargar 30 kWh en casa en 2027, con IVA y sin los cargos fijos",
+          "headers": [{ "title": "Tarifa y horario" }, { "title": "30 kWh", "align": "end" }],
+          "rows": [
+            ["Triple Horario, valle (00 a 07)", "$ 97"],
+            ["Doble Horario, fuera de punta", "$ 183"],
+            ["Triple Horario, llano", "$ 196"],
+            ["Simple, entre 101 y 600 kWh al mes", "$ 322"],
+            ["Simple, más de 600 kWh al mes", "$ 401"],
+            ["Doble o Triple Horario, punta", "$ 462"]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "La punta son cuatro horas seguidas que elegís entre las 17 y las 23, de lunes a viernes. Los sábados, domingos y feriados la punta cuesta lo mismo que el llano."
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Con un enchufe común:** UTE admite un cargador portátil en un tomacorriente Schuko. Carga entre 2,2 y 3,5 kW. En las siete horas del valle entran entre 15 y 24 kWh.",
+            "**Antes de enchufar:** UTE recomienda que un técnico autorizado revise la instalación.",
+            "**Potencia contratada:** el auto en un Schuko puede tomar hasta 3,7 kW. Sumale lo que usás a la misma hora.",
+            "**La ventaja de la Triple Horario:** podés contratar más potencia para el valle. UTE te cobra sólo la menor de las dos."
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Desde el 1.º de octubre de 2027 UTE cobra el exceso de potencia",
+          "text": "Alcanza también a los contratos de menos de 10 kW, si superás en más de 30 % lo contratado. En la Triple Horario se mide en punta y llano, no en el valle."
+        }
+      ],
+      "links": [
+        { "label": "Calcular tu factura de UTE por tarifa", "to": "/factura-de-ute-uruguay" },
+        { "label": "¿Me convienen los paneles solares?", "to": "/paneles-solares-uruguay" }
+      ]
+    },
+    {
+      "heading": "Cómo cargar en la red de UTE sin pagar de más",
+      "body": "Necesitás la aplicación UTE Mueve y una tarjeta: de crédito, de débito o la de carga de UTE. No se puede reservar un cargador.",
+      "blocks": [
+        {
+          "type": "steps",
+          "steps": [
+            {
+              "title": "Bajá UTE Mueve y entrá con tu usuario de UTE",
+              "text": "La aplicación muestra cada punto de carga, sus características y si está libre."
+            },
+            {
+              "title": "Buscá una estación en verde",
+              "text": "Verde es que hay al menos un punto libre. Azul es que están todos ocupados. Amarillo es que la estación no se comunica."
+            },
+            {
+              "title": "Enchufá y escaneá el código QR",
+              "text": "Pagás esa carga con tu tarjeta. Con la tarjeta de carga de UTE, que no tiene costo, pagás todo junto a fin de mes."
+            },
+            {
+              "title": "Cortá antes del 80 %",
+              "text": "Mirá el porcentaje en el auto. Si tu auto permite fijar un límite de carga, ponelo por debajo del 80 %."
+            },
+            {
+              "title": "Desenchufá enseguida",
+              "text": "Desde 2027 tenés 10 minutos antes de que empiece el cargo por tiempo."
+            }
+          ]
+        },
+        {
+          "type": "cards",
+          "cards": [
+            {
+              "title": "Comparar autos eléctricos",
+              "to": "/comparar-autos-electricos-uruguay",
+              "image": "/img/grabados/autos/suv.webp",
+              "alt": "Grabado de una camioneta SUV",
+              "note": "Batería, autonomía y potencia de carga de cada modelo."
+            },
+            {
+              "title": "Tu factura de UTE",
+              "to": "/factura-de-ute-uruguay",
+              "image": "/img/grabados/paso-casa.webp",
+              "alt": "Grabado de una casa",
+              "note": "Simple, Doble o Triple Horario con tu consumo."
+            },
+            {
+              "title": "Costos de tener un auto",
+              "to": "/guias/costos-de-tener-auto-uruguay",
+              "image": "/img/grabados/ficha-costos.webp",
+              "alt": "Grabado de un bidón de combustible, una llave y monedas",
+              "note": "Patente, seguro, nafta o electricidad y service."
+            },
+            {
+              "title": "Qué auto comprar",
+              "to": "/que-auto-comprar-uruguay",
+              "image": "/img/grabados/autos/hatchback.webp",
+              "alt": "Grabado de un auto hatchback",
+              "note": "Autos usados según tu presupuesto y tu uso."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Dónde cargar",
+      "body": "UTE tenía 665 puntos en 236 estaciones al 23 de diciembre de 2026, en los 19 departamentos. También hay redes privadas, con su propio precio.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "**Red de UTE:** el mapa de UTE Mueve muestra cuáles están libres en el momento.",
+            "**Predios privados con cargador de UTE:** pueden sumar un cargo propio. Preguntá antes de entrar.",
+            "**Redes privadas:** el precio no está regulado. El Ministerio de Industria dice que tienen que mostrarte el precio y separar los conceptos.",
+            "**Planta de CUTCSA en Montevideo:** 20 puntos para autos particulares desde el 2 de enero de 2027, de 7 a 18, en José Pedro Varela y Batlle y Ordóñez. Los ómnibus de CUTCSA tienen prioridad.",
+            "**Motos, bicicletas y monopatines:** no pueden usar la red de UTE."
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Lo que UTE todavía no publicó",
+      "body": "Al 31 de diciembre de 2026 quedan cuatro puntos sin respuesta oficial. Consultá a UTE en el *1930, opción 4, si tu caso depende de uno.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "**El precio de la carga lenta en 2027.** El aviso da un solo precio y no separa. En 2026 la carga lenta (corriente alterna) costaba menos: $ 10,4 el kWh y $ 54,8 de cargo base.",
+            "**El precio del minuto sin cargar en 2027.** UTE anunció los 10 minutos de gracia, pero no el monto.",
+            "**Cómo mide el 80 %.** El aviso no dice de dónde toma ese dato.",
+            "**El descuento para taxis, Uber y Cabify.** La página de UTE lo publica hasta el 31 de diciembre de 2026. No encontramos una prórroga."
+          ]
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "q": "¿Cuánto sale cargar un auto eléctrico en Uruguay?",
+      "a": "En 2027, cargar 30 kWh en la red pública de UTE cuesta $ 531 si cortás antes del 80 %. Si llegás al 80 % o lo pasás, cuesta $ 600. En casa, de 00 a 07 y con la tarifa Triple Horario, son $ 97. Los tres precios llevan IVA."
+    },
+    {
+      "q": "¿Conviene cargar hasta el 100 % en la calle?",
+      "a": "No, si podés terminar en casa. Al llegar al 80 % pagás el doble de cargo base, unos $ 70 más. UTE dice que ese último tramo es también el más lento."
+    },
+    {
+      "q": "¿Puedo cargar el auto en un enchufe común?",
+      "a": "Sí. UTE lo admite con un cargador portátil en un tomacorriente Schuko, y recomienda que un técnico autorizado revise antes la instalación. Carga entre 2,2 y 3,5 kW."
+    },
+    {
+      "q": "¿Necesito la tarjeta de UTE para cargar?",
+      "a": "No. En UTE Mueve podés pagar cada carga con tarjeta de crédito o débito. La tarjeta de carga sirve para pagar todo junto una vez por mes, y no tiene costo."
+    },
+    {
+      "q": "¿Cuánto subió la carga pública en 2027?",
+      "a": "La energía subió 30 %, de $ 9,7 a $ 12,6 el kWh más IVA. Para 200 km, el promedio de UTE sube 24 % desde el 80 % y 8 % si cortás antes."
+    }
+  ],
+  "related": [
+    { "label": "Impuestos de los autos eléctricos", "to": "/impuesto-autos-electricos-uruguay" },
+    { "label": "Costos de tener un auto", "to": "/guias/costos-de-tener-auto-uruguay" },
+    { "label": "Precio de la nafta", "to": "/precio-de-la-nafta-uruguay" }
+  ],
+  "sources": [
+    {
+      "label": "Nuevas medidas para dinamizar la red de carga pública: precios desde el 1/1/2027 (30/12/2026)",
+      "url": "https://www.ute.com.uy/noticias/nuevas-medidas-para-dinamizar-la-red-de-carga-publica-descuento-del-50-en-el-cargo-base-para",
+      "publisher": "UTE"
+    },
+    {
+      "label": "Carga de vehículos eléctricos: precios de 2026, aplicación y tarjeta de carga",
+      "url": "https://portal.ute.com.uy/movilidad-sostenible-carga",
+      "publisher": "UTE"
+    },
+    {
+      "label": "Preguntas frecuentes de movilidad eléctrica: enchufe Schuko, potencia y colores del mapa",
+      "url": "https://portal.ute.com.uy/movilidad-sostenible-preguntas-frecuentes",
+      "publisher": "UTE"
+    },
+    {
+      "label": "Decreto del 24/12/2026: tarifas de energía eléctrica desde el 1/1/2027",
+      "url": "https://medios.presidencia.gub.uy/legal/2026/decretos/12/miem_268.pdf",
+      "publisher": "Presidencia, MIEM y MEF"
+    },
+    {
+      "label": "Precios y red de carga: los operadores privados fijan su precio y tienen que mostrarlo",
+      "url": "https://www.gub.uy/ministerio-industria-energia-mineria/politicas-y-gestion/precios-red-carga",
+      "publisher": "Ministerio de Industria, Energía y Minería"
+    },
+    {
+      "label": "Convenio con CUTCSA por 20 puntos de carga (8/12/2026)",
+      "url": "https://www.ute.com.uy/noticias/ute-y-cutcsa-firmaron-un-convenio-para-habilitar-20-puntos-de-carga-para-vehiculos-electricos",
+      "publisher": "UTE"
+    }
+  ]
+}

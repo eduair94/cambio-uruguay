@@ -47,6 +47,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-31',
     kind: 'nuevo',
+    title: 'Apartamentos en pozo, contra uno terminado',
+    body: 'Cada aviso en pozo dice cuánto más o menos pide que un terminado parecido, cuándo se entrega y qué dejaría alquilado contando los meses de espera. Abajo, la diferencia por barrio y qué revisar antes de firmar.',
+    to: '/apartamentos-en-pozo-uruguay',
+  },
+  {
+    date: '2026-12-31',
+    kind: 'nuevo',
     title: 'Qué comida poner en cada local en alquiler',
     body: 'Cada local en alquiler o en venta dice qué tipo de comida cerraría mejor ahí, cuánto hay que poner, cuánto quedaría por mes y cuántos compiten cerca. Al abrirlo podés cambiar los números y se vuelve a calcular.',
     to: '/donde-abrir-un-restaurante-uruguay',

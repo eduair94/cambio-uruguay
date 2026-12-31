@@ -87,8 +87,8 @@ async function main(): Promise<void> {
   const enrich = (rows: PublicSaleListing[]): PublicSaleListing[] => {
     try {
       yieldModel = buildYieldModel({ rentals: rentalInputs, seasonal, sales: rows, now: analysisNow, usdUyu: rate });
-      const estimates = yieldModel.estimates();
-      return rows.map(row => ({ ...row, rentability: estimates.get(row.key) ?? null }));
+      const estimates = yieldModel.estimates(), presales = yieldModel.presales();
+      return rows.map(row => ({ ...row, rentability: estimates.get(row.key) ?? null, presale: presales.get(row.key) ?? null }));
     } catch (error) {
       console.warn(`[yield] estimate skipped: ${error instanceof Error ? error.message : "unknown error"}`);
       yieldModel = null;

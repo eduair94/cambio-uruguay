@@ -1,20 +1,31 @@
 <!-- How many followed homes are above, in or below their price. Each figure filters the table. -->
 <template>
-  <div class="panel-states" role="group" aria-label="Filtrar por precio">
-    <VBtn
-      v-for="tile in tiles"
-      :key="tile.state"
-      :variant="tile.active ? 'tonal' : 'outlined'"
-      :color="tile.active ? 'primary' : undefined"
-      :aria-pressed="tile.active"
-      height="auto"
-      class="panel-states__tile"
-      :data-testid="`panel-state-${tile.state}`"
-      @click="emit('toggle', tile.state)"
-    >
-      <span class="panel-states__count">{{ formatNumber(tile.count, 0) }}</span>
-      <span class="panel-states__label">{{ tile.label }}</span>
-    </VBtn>
+  <div>
+    <div class="panel-states" role="group" aria-label="Filtrar por precio">
+      <VBtn
+        v-for="tile in tiles"
+        :key="tile.state"
+        :variant="tile.active ? 'tonal' : 'outlined'"
+        :color="tile.active ? 'primary' : undefined"
+        :aria-pressed="tile.active"
+        height="auto"
+        class="panel-states__tile"
+        :data-testid="`panel-state-${tile.state}`"
+        @click="emit('toggle', tile.state)"
+      >
+        <span class="panel-states__count">{{ formatNumber(tile.count, 0) }}</span>
+        <span class="panel-states__label">{{ tile.label }}</span>
+      </VBtn>
+    </div>
+    <p class="text-body-2 text-medium-emphasis mt-3 mb-0">
+      <span
+        >Para revisar primero: piden 15 % más que las parecidas, o más, y llevan más de una vez y
+        media lo de su zona.</span
+      >
+      <span v-if="summary.unlike">
+        Muy distintas de las parecidas, sin contar: {{ formatNumber(summary.unlike, 0) }}.
+      </span>
+    </p>
   </div>
 </template>
 
@@ -43,7 +54,7 @@ const tiles = computed(() =>
 <style scoped>
 .panel-states {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(5, minmax(0, 1fr));
   gap: 12px;
 }
 .panel-states__tile {
@@ -73,6 +84,9 @@ const tiles = computed(() =>
 @media (max-width: 959px) {
   .panel-states {
     grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .panel-states__tile:first-child {
+    grid-column: 1 / -1;
   }
 }
 </style>

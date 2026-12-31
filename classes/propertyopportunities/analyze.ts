@@ -1,4 +1,5 @@
 import { rentalDescription } from "../rentals/details";
+import { soldBeforeBuilt } from "../propertysales/presaleText";
 import { rentalMatchHasConflicts, type RentalMatchCandidate } from "../rentals/matchEvidence";
 import type {
   OpportunityAnalysisOptions,
@@ -125,6 +126,7 @@ export function opportunityRisks(listing: OpportunityListing): OpportunityRisk[]
     if (Number.isFinite(readDate.getTime()) && (Number(match[2]) > readDate.getUTCFullYear() ||
       (Number(match[2]) === readDate.getUTCFullYear() && months.indexOf(match[1]!) > readDate.getUTCMonth()))) found.add("project");
   }
+  if (listing.operation === "sale" && soldBeforeBuilt(`${listing.title}. ${listing.description}`, listing.lastSeen)) found.add("project");
   if (/\b(?:block de|bloque de|lote de|paquete de) (?:apartamentos|casas|unidades)\b|\b(?:dos|tres|cuatro|[2-9]) (?:casas|apartamentos) (?:en|independientes|juntos)|\bcasa (?:con|mas|y) (?:un |una |dos |[2-9] )?apartamento\b/.test(own))
     found.add("multiple_units");
   if (/\b(?:consultar precio|precio a consultar|precio de referencia|precio ilustrativo)\b/.test(own))

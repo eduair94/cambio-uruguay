@@ -76,6 +76,20 @@
         </p>
       </div>
     </template>
+    <!-- En la lista de lo que se vende en pozo: contra una terminada, y cuándo se entrega. -->
+    <template v-else-if="presale && presaleShown" #notes>
+      <div class="sale-card__roi" data-test="sale-presale">
+        <p class="sale-card__roi-figure">
+          <strong>{{ presale.gap }}</strong>
+          <span>{{ presale.gapLabel }}</span>
+        </p>
+        <p class="sale-card__roi-figure">
+          <strong>{{ presale.delivery }}</strong>
+          <span>{{ presale.deliveryLabel }}</span>
+        </p>
+        <p class="sale-card__roi-basis">{{ presale.total }} {{ presale.rent }}</p>
+      </div>
+    </template>
     <!-- Con la rentabilidad encendida, las cifras del alquiler elegido: lo que ordena la lista. -->
     <template v-else-if="roi" #notes>
       <div class="sale-card__roi" data-test="sale-roi">
@@ -129,6 +143,7 @@ import { propertyDealCardMark } from '~/utils/propertyDealText'
 import { rentFigures, type RentBasis } from '~/utils/propertyRentability'
 import { propertySaleRentTexts, rentPercent } from '~/utils/propertySaleRentText'
 import { propertySaleSourceName, propertySalesMessages } from '~/utils/propertySalesMessages'
+import { presaleMarks, presaleTexts } from '~/utils/presale'
 import { rentalDealMarks, rentalDealTexts } from '~/utils/rentalDealText'
 import { rentalTight } from '~/utils/rentalPresentation'
 
@@ -148,6 +163,8 @@ const props = withDefaults(
     rent?: '' | RentBasis
     /** La lista es la de oportunidades para alquilar: la cuenta de cada una va a la vista. */
     dealShown?: boolean
+    /** La lista es la de viviendas en pozo: la comparación de cada una va a la vista. */
+    presaleShown?: boolean
   }>(),
   {
     areaBasis: 'built',
@@ -158,6 +175,7 @@ const props = withDefaults(
     photoFirst: false,
     rent: '',
     dealShown: false,
+    presaleShown: false,
   }
 )
 const emit = defineEmits<{ compare: [key: string]; 'quick-view': [] }>()
@@ -206,6 +224,9 @@ const rentalDeal = computed(() =>
     locale.value
   )
 )
+const presale = computed(() =>
+  presaleTexts(props.property.presale, (key, values) => t(key, values ?? {}), locale.value)
+)
 /**
  * Lo que obliga a mirar dos veces el precio (ocupada, proyecto, reforma): nunca se esconde. Con la
  * rentabilidad a la vista se suma el precio que queda lejos del de sus parecidas: un precio bajo
@@ -213,10 +234,14 @@ const rentalDeal = computed(() =>
  */
 const marks = computed<PropertyCardMark[]>(() => {
   const position = roi.value && props.property.rentability?.pricePosition
+  const said = props.property.conditions.map(id => ({ id, tone: 'warn' as const, text: t(id) }))
+  // En la lista de pozo todas lo son: el bloque de cifras ya lo dice.
+  const conditions = props.presaleShown ? said.filter(({ id }) => id !== 'project') : said
   return [
     ...propertyDealCardMark(props.property.deal, t, locale.value),
     ...rentalDealMarks(rentalDeal.value, props.dealShown, (key, values) => t(key, values ?? {})),
-    ...props.property.conditions.map(id => ({ id, tone: 'warn' as const, text: t(id) })),
+    ...presaleMarks(presale.value, (key, values) => t(key, values ?? {})),
+    ...conditions,
     ...(position === 'below'
       ? [{ id: 'roi-below', tone: 'warn' as const, text: t('roiBelow'), note: t('roiBelowNote') }]
       : position === 'premium'

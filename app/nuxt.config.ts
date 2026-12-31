@@ -1305,6 +1305,9 @@ export default defineNuxtConfig({
       // 08:47 UTC) — this app no longer spends a Gemini call for /prestamos-uruguay.
       // 09:00 UTC Mondays ≈ 06:00 Uruguay: re-verify tourist-IVA facts watchdog.
       '0 9 * * 1': ['withdraw:iva-check'],
+      // 15:22 and 17:22 UTC Mondays = 12:22 and 14:22 Uruguay: the week of each panel that asked for
+      // it, after pm2 currency-property-panel (14:51 UTC). The second one retries what failed.
+      '22 15,17 * * 1': ['panel:weekly'],
       // 07:30 UTC Mondays ≈ 04:30 Uruguay: refresh exchange-house review snapshots.
       '30 7 * * 1': ['casas:reviews'],
       // 10:10 UTC ≈ 07:10 Uruguay: harvest Reddit threads about banks/fintech and

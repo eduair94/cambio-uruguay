@@ -14,7 +14,7 @@ import {
 } from '../../utils/propertyEstimate'
 
 export type FollowRequest =
-  | { kind: 'property'; advert: PanelAdvertLink | { id: string } }
+  | { kind: 'property'; advert: PanelAdvertLink }
   | { kind: 'agency'; node: string; scope: PanelScope }
   | { kind: 'draft'; key: string; params: Record<string, string> }
 

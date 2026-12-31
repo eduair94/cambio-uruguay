@@ -78,7 +78,9 @@
     </p>
 
     <template v-if="visible.length">
-      <component :is="countTag" :id="headingId" class="spd-count">{{ heading }}</component>
+      <component :is="countTag" :id="headingId" class="spd-count" data-clarity-mask>{{
+        heading
+      }}</component>
 
       <!-- The podium: the three most visited of what the filters leave. -->
       <ul v-if="podium.length" class="spd-podium cu-list-reset" @click="onLinkClick">
@@ -160,6 +162,8 @@
     <EmptyResults
       v-else
       :title="emptyTitle"
+      class="spd-empty"
+      data-clarity-mask
       :suggestions="suggestions"
       clearable
       noun="página"

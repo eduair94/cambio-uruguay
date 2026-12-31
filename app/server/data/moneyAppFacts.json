@@ -113,7 +113,7 @@
   },
   {
     "id": "midinero",
-    "checkedOn": "2026-12-30",
+    "checkedOn": "2026-12-31",
     "company": {
       "text": "La emite Findarin S.A., que en 2022 recibió de Nummi S.A. la actividad de dinero electrónico de Midinero.",
       "url": "https://www.bcu.gub.uy/Comunicados/ssggco22040.pdf",
@@ -165,11 +165,11 @@
         "label": "TuCajero de Redpagos (saldo y movimientos)",
         "value": "Locales Redpagos",
         "url": "https://www.midinero.com.uy/",
-        "quote": "Consultas de saldos y movimientos a través de TuCajero de Redpagos."
+        "quote": "Podés ver tu saldo y tus movimientos en Midinero App o en los TuCajero de Redpagos."
       }
     ],
     "block": {
-      "text": "El bloqueo se hacía desde la app, que hoy no funciona, y el aviso oficial no dice otra vía. Ante robo o extravío llamá a Atención al cliente Midinero: 2705 55 55.",
+      "text": "El bloqueo se hacía desde la app. El aviso oficial no lo nombra entre lo que ya se puede hacer. Ante robo o extravío llamá a Atención al cliente Midinero: 2705 55 55.",
       "url": "https://www.redpagos.com.uy/contacto-9",
       "quote": "Por consultas sobre Midinero contactarse con Atención al cliente Midinero, teléfono 2705 55 55"
     },
@@ -180,40 +180,40 @@
     },
     "trouble": [
       {
-        "q": "¿Por qué no abre la app?",
-        "a": "Desde el 20 de diciembre de 2026 hay un ciberataque. La empresa dice que trabaja para restablecer la app y sus funciones, sin fecha.",
+        "q": "¿Cómo vuelvo a entrar a la app?",
+        "a": "Cambiá la contraseña: elegí «¿Olvidaste tu contraseña?» y seguí los pasos. Por ahora la app muestra el saldo y los movimientos. El resto no tiene fecha.",
         "url": "https://www.midinero.com.uy/",
-        "quote": "Estamos trabajando para restablecer los servicios lo antes posible, entre ellos Midinero APP"
+        "quote": "Para volver a ingresar a tu cuenta de forma segura, necesitamos que cambies tu contraseña"
       },
       {
         "q": "¿Mi saldo está afectado?",
         "a": "La empresa informa que los saldos de las cuentas no sufrieron afectación.",
         "url": "https://www.midinero.com.uy/",
-        "quote": "los saldos de sus cuentas no sufrieron ningún tipo de afectación en el incidente."
+        "quote": "Los saldos de las cuentas no sufrieron ningún tipo de afectación."
       },
       {
         "q": "¿Puedo usar la tarjeta?",
         "a": "Sí: en comercios y por internet, con Apple Pay y Google Pay, y para sacar efectivo en cajeros de Redpagos y Banred.",
         "url": "https://www.midinero.com.uy/",
-        "quote": "Comprar en comercios físicos y por internet con tarjeta Midinero."
+        "quote": "Podés comprar en comercios físicos y por internet, retirar efectivo en cajeros de Redpagos y Banred"
       },
       {
         "q": "¿Cómo desbloqueo la tarjeta?",
-        "a": "Llamá al 2705 55 55. La empresa atiende ahí los pedidos de desbloqueo.",
+        "a": "Si desactivaste la tarjeta desde la app, llamá al 2705 55 55 para pedir el desbloqueo.",
         "url": "https://www.midinero.com.uy/",
-        "quote": "Para solicitar su desbloqueo y volver a utilizarla, comunicate con nosotros al"
+        "quote": "Si desactivaste tu tarjeta desde la app, comunicate con nosotros para solicitar su desbloqueo y volver a utilizarla: 2705 5555"
       },
       {
         "q": "¿Puedo recibir transferencias?",
         "a": "Sí, las transferencias comunes, en 24 horas hábiles.",
         "url": "https://www.midinero.com.uy/",
-        "quote": "Recibir transferencias estándar en 24 hs hábiles."
+        "quote": "Las transferencias estándar se reciben en 24 horas hábiles."
       }
     ],
     "notFound": [
       "Costo de la cuenta y la tarjeta: hoy la web de tarifas muestra sólo el aviso del ciberataque.",
-      "Preguntas frecuentes, términos y contacto de midinero.com.uy: todas las páginas muestran sólo el comunicado.",
-      "Cómo bloquear la tarjeta mientras la app no funciona, y horario de atención.",
+      "Preguntas frecuentes, términos y contacto de midinero.com.uy: todas las páginas muestran sólo el aviso.",
+      "Si la app ya permite bloquear la tarjeta, y horario de atención.",
       "Qué pasa con el PIN o los códigos."
     ]
   },
@@ -484,7 +484,7 @@
     "block": {
       "text": "Débito: llamá a FonoBROU (2) 1996, opción 1. Mastercard de Fiserv (crédito o prepaga): (+598) 2902 6800.",
       "url": "https://www.brou.com.uy/web/guest/institucional/denuncia-de-tarjetas",
-      "quote": "Comuníquese con Fonobrou al Tel (2) 1996 – opción 1."
+      "quote": "Comuníquese al Tel (2) 1996 – opción 1."
     },
     "limits": {
       "text": "Visa Débito: compras por $ 60.000. Retiros por día: $ 40.000 en Uruguay y US$ 500 en el exterior. O el equivalente en otra moneda.",

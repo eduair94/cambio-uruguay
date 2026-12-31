@@ -43,6 +43,14 @@ describe('the advert somebody pasted', () => {
     ).toEqual({ page: 'infocasas-123', operation: 'sale' })
   })
 
+  it('reads the report an agency sends to the owner', () => {
+    const id = 'rent:casasweb:CW223270'
+    const report = 'https://cambio-uruguay.com/panel-inmobiliario/informe/'
+    expect(panelAdvertOf(report + id)).toEqual({ id })
+    expect(panelAdvertOf(report + encodeURIComponent(id))).toEqual({ id })
+    expect(panelAdvertOf(`${report}rent:$ne:1`)).toBeNull()
+  })
+
   it('finds a sale of Casasweb, whose stored reference has no letters', () => {
     expect(panelAdvertIds('casasweb:CW234567')).toEqual([
       'rent:casasweb:CW234567',
@@ -120,6 +128,16 @@ describe('what the figures say', () => {
       'price',
       'below',
       'price',
+    ])
+  })
+
+  it('does not call dear or cheap what cannot be compared', () => {
+    expect([60, 60.1, 200, -40, -40.1].map(priceStateOf)).toEqual([
+      'above',
+      'unlike',
+      'unlike',
+      'below',
+      'unlike',
     ])
   })
 

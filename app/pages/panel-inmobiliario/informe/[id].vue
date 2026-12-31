@@ -174,6 +174,7 @@ const VERDICT = {
   above: 'Pide más que las parecidas',
   price: 'Está en precio',
   below: 'Pide menos que las parecidas',
+  unlike: 'Es muy distinta de las parecidas: revisá sus metros',
 } as const
 const WEEK_HEADERS = [
   { key: 'label', title: 'Si pide' },

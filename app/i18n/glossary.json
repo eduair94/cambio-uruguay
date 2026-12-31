@@ -764,5 +764,11 @@
     "ja": "モンテビデオの住民向け市税",
     "zh": "蒙得维的亚住户市政费",
     "ko": "몬테비데오 가구 시 부과금"
+  },
+  "nav.presaleHomes": {
+    "he": "דירות על הנייר",
+    "ja": "建設中のアパート",
+    "it": "Appartamenti su carta",
+    "nl": "Nieuwbouwappartementen in aanbouw"
   }
 }

@@ -46,6 +46,7 @@ import { RENTAL_LANDINGS } from '../../utils/searchLandings/rentals'
 import {
   APARTMENT_LANDINGS,
   HOUSE_LANDINGS,
+  PRESALE_LANDING,
   RENT_DEALS_LANDING,
 } from '../../utils/searchLandings/sales'
 import { TECNOLOGIA_LANDINGS } from '../../utils/searchLandings/tecnologia'
@@ -65,7 +66,7 @@ const FAMILIES: ReadonlyArray<
 > = [
   [
     'ventas',
-    [...HOUSE_LANDINGS, ...APARTMENT_LANDINGS, RENT_DEALS_LANDING],
+    [...HOUSE_LANDINGS, ...APARTMENT_LANDINGS, RENT_DEALS_LANDING, PRESALE_LANDING],
     filters => propertySalesQueryToParams(normalizePropertySalesQuery(filters)),
   ],
   ['alquileres', RENTAL_LANDINGS, filters => rentalQueryToParams(normalizeRentalQuery(filters))],
@@ -140,17 +141,18 @@ describe('the registry of search pages', () => {
     }
   })
 
-  it('has a page file behind every address, in Spanish only except the two that are in the menu', () => {
+  it('has a page file behind every address, in Spanish only except the ones that are in the menu', () => {
     const file = (path: string) => {
       const [, first, second] = path.split('/')
-      if (path === RENT_DEALS_LANDING.path) return `pages/${first}.vue`
+      if ([RENT_DEALS_LANDING.path, PRESALE_LANDING.path].includes(path))
+        return `pages/${first}.vue`
       if (!second) return `pages/${first}/index.vue`
       const prefix = /^(?:motos|celulares)-/.exec(second)?.[0]
       if (prefix) return `pages/${first}/${prefix}[busqueda].vue`
       if (second.startsWith('en-')) return `pages/${first}/en-[departamento].vue`
       return `pages/${first}/${first!.endsWith('-en-venta') ? '[zona]' : '[busqueda]'}.vue`
     }
-    const inMenu = [LAPTOPS_LANDING.path, RENT_DEALS_LANDING.path]
+    const inMenu = [LAPTOPS_LANDING.path, RENT_DEALS_LANDING.path, PRESALE_LANDING.path]
     for (const { path } of SEARCH_LANDINGS) {
       expect(existsSync(join(APP, file(path))), path).toBe(true)
       const spanishOnly = readFileSync(join(APP, file(path)), 'utf8').includes(

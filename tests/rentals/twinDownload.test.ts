@@ -65,6 +65,13 @@ describe("downloadPrints", () => {
     expect(hosts.get("cdn.example")).toMatchObject({ tried: 60, read: 25, failed: 35, down: false });
   });
 
+  it("cuenta juntos los dos nombres de InfoCasas: los atiende el mismo servidor", async () => {
+    const list = ["cdn1", "cdn2"].flatMap(cdn => Array.from({ length: 6 }, (_, i) => `https://${cdn}.infocasas.com.uy/repo/img/${cdn}_${i}.jpg`));
+    const { hosts } = await run(list, async () => JPEG);
+    expect([...hosts.keys()]).toEqual(["cdn2.infocasas.com.uy"]);
+    expect(hosts.get("cdn2.infocasas.com.uy")).toMatchObject({ tried: 12, read: 12 });
+  });
+
   it("no pide más de tres a la vez por servidor, guarda por tandas y respeta el tope de tiempo", async () => {
     let active = 0;
     let peak = 0;

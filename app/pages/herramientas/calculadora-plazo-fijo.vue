@@ -86,20 +86,29 @@
 
       <!-- El resultado va pegado a los campos. La tabla de bancos viene DESPUÉS: con cinco
            bancos en el teléfono, puesta antes, empujaba el resultado dos pantallas abajo. -->
-      <div ref="resultEl" class="result-grid mt-6" aria-live="polite">
-        <div class="result-box">
-          <div class="text-overline text-grey">Monto final</div>
-          <div class="text-h5 font-weight-bold text-success">{{ money.format(r.finalAmount) }}</div>
-        </div>
-        <div class="result-box">
-          <div class="text-overline text-grey">Intereses ganados</div>
-          <div class="text-h5 font-weight-bold text-primary">{{ money.format(r.interest) }}</div>
-        </div>
-        <div class="result-box">
-          <div class="text-overline text-grey">Intereses netos de IRPF</div>
-          <div class="text-h5 font-weight-bold">{{ money.format(netInterest) }}</div>
-          <div class="text-caption text-medium-emphasis mt-1">
-            IRPF {{ pct(net.taxPct) }} · {{ net.law }}
+      <div ref="resultEl" class="mt-6" aria-live="polite">
+        <VAlert v-if="!r" type="info" variant="tonal">
+          {{
+            inputHint || 'El resultado es demasiado grande. Revisá el capital, la tasa y el plazo.'
+          }}
+        </VAlert>
+        <div v-else class="result-grid">
+          <div class="result-box">
+            <div class="text-overline text-grey">Monto final</div>
+            <div class="text-h5 font-weight-bold text-success">
+              {{ money.format(r.finalAmount) }}
+            </div>
+          </div>
+          <div class="result-box">
+            <div class="text-overline text-grey">Intereses ganados</div>
+            <div class="text-h5 font-weight-bold text-primary">{{ money.format(r.interest) }}</div>
+          </div>
+          <div class="result-box">
+            <div class="text-overline text-grey">Intereses netos de IRPF</div>
+            <div class="text-h5 font-weight-bold">{{ money.format(netInterest) }}</div>
+            <div class="text-caption text-medium-emphasis mt-1">
+              IRPF {{ pct(net.taxPct) }} · {{ net.law }}
+            </div>
           </div>
         </div>
       </div>
@@ -529,7 +538,7 @@
 </template>
 
 <script setup lang="ts">
-import { computed, ref } from 'vue'
+import { computed, ref, watch } from 'vue'
 import { nonNegative, compoundInterest } from '~/utils/calculators'
 import { formatIsoDay, formatNumber, formatUSD, formatUYU } from '~/utils/format'
 import {
@@ -563,9 +572,6 @@ const localePath = useLocalePath()
 const currency = ref<DepositCurrency>('UYU')
 const principal = ref<number | null>(100000)
 const months = ref(12)
-// El default sale de la pizarra, no de un número elegido a ojo: a 12 meses (365 días) el tramo
-// del BROU es 181–366. El anterior era 8%, que en pesos no lo paga nada en plaza.
-const ratePct = ref<number | null>(brouTrancheFor('UYU', 12)?.online ?? 0)
 // Anual por defecto: las tasas publicadas son efectivas anuales y el plazo fijo típico paga los
 // intereses al vencimiento.
 const timesPerYear = ref(1)
@@ -602,6 +608,23 @@ const marketBucket = computed(() => marketBucketFor(currency.value, nonNegative(
 const marketRate = computed(() => marketBucket.value?.personaFisica ?? null)
 const marketTotal = computed(() => marketBucket.value?.totalSistema ?? null)
 const brouTranche = computed(() => brouTrancheFor(currency.value, nonNegative(months.value)))
+const referenceRate = computed(() => brouTranche.value?.online ?? marketRate.value)
+// La referencia sigue al depósito hasta que el lector escribe una tasa. «Usar» elige una
+// oferta para este depósito solamente. Borrar el campo tampoco equivale a elegir una tasa de 0 %.
+const chosenRate = ref<{ rate: number | null; offer: boolean }>()
+const ratePct = computed({
+  get: () => (chosenRate.value ? chosenRate.value.rate : referenceRate.value),
+  set: (rate: number | null) => {
+    chosenRate.value = { rate, offer: false }
+  },
+})
+watch(
+  [currency, months, principal],
+  () => {
+    if (chosenRate.value?.offer) chosenRate.value = undefined
+  },
+  { flush: 'sync' }
+)
 const plazoValido = computed(() => days.value > 0)
 /** El último tramo que el BCU abre en esta moneda, para no hardcodear "181 a 366 días". */
 const ultimoTramoBcu = computed(() => marketSeries.value.buckets.at(-1)?.label ?? '')
@@ -707,32 +730,37 @@ const vigencias = [
 ]
 const vigenciasText = vigencias.map(v => `${v.label} ${v.date}`).join(' · ')
 
-const r = computed(() =>
-  compoundInterest(
+const inputHint = computed(() => {
+  if (!nonNegative(principal.value)) return 'Ingresá un capital mayor que cero.'
+  if (!plazoValido.value) return 'Ingresá un plazo en meses.'
+  if (ratePct.value === null || ratePct.value < 0) return 'Ingresá la tasa anual para este plazo.'
+  return ''
+})
+const r = computed(() => {
+  if (inputHint.value) return null
+  const result = compoundInterest(
     nonNegative(principal.value),
     nonNegative(ratePct.value),
     nonNegative(months.value) / 12,
     timesPerYear.value || 1
   )
-)
+  // round() devuelve cero al desbordar. Con capital positivo y tasa no negativa no es un saldo válido.
+  return result.finalAmount > 0 && Number.isFinite(result.finalAmount) ? result : null
+})
 
 const net = computed(() =>
   netOfIrpf(nonNegative(ratePct.value), currency.value, nonNegative(months.value))
 )
-const netInterest = computed(() => r.value.interest * (1 - net.value.taxPct / 100))
+const netInterest = computed(() => (r.value?.interest ?? 0) * (1 - net.value.taxPct / 100))
 
 const freqLabel = computed(
   () => freqItems.find(f => f.value === timesPerYear.value)?.title.toLowerCase() ?? 'anual'
 )
 const teaMismatch = computed(() => timesPerYear.value > 1)
 
-const rateHint = computed(() => {
-  const t = brouTranche.value
-  if (t) return `Referencia: ${pct(t.online)}`
-  const b = marketBucket.value
-  if (b?.personaFisica != null) return `Referencia: ${pct(b.personaFisica)}`
-  return 'Efectiva anual'
-})
+const rateHint = computed(() =>
+  referenceRate.value == null ? 'Efectiva anual' : `Referencia: ${pct(referenceRate.value)}`
+)
 
 const resultEl = ref<HTMLElement | null>(null)
 
@@ -749,7 +777,7 @@ const rateInUse = (value: number) => ratePct.value === value && timesPerYear.val
  * para que el visitante vea el número cambiar en vez de tener que ir a buscarlo.
  */
 function applyRate(value: number) {
-  ratePct.value = value
+  chosenRate.value = { rate: value, offer: true }
   timesPerYear.value = 1
   const el = resultEl.value
   if (!el || typeof window === 'undefined') return

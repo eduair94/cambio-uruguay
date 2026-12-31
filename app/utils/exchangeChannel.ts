@@ -65,18 +65,14 @@ export const ACCOUNT_ONLY_TYPES: ReadonlySet<string> = new Set(['EBROU', 'TRANSF
  * a board), per their own service listing in `casasDirectory`:
  * - `cambio18`    — "cambio online por transferencia bancaria"
  * - `cambio_minas`— "operaciones por WhatsApp: servicio DolarBank"
- * - `fortex`      — "cotización y solicitud de cambio online" (pickup in branch)
  *
  * These stay in the `presencial` bucket because the filter's contract is
  * "do I need an account at this institution?" and none of them require one.
  * The set only drives an informational "también online" badge. Casas that just
- * quote over WhatsApp are deliberately excluded — quoting is not transacting.
+ * quote over WhatsApp are deliberately excluded — quoting is not transacting
+ * (`fortex` since 2026-12-31: its new site only starts a WhatsApp quote).
  */
-export const ONLINE_CAPABLE_CASAS: ReadonlySet<string> = new Set([
-  'cambio18',
-  'cambio_minas',
-  'fortex',
-])
+export const ONLINE_CAPABLE_CASAS: ReadonlySet<string> = new Set(['cambio18', 'cambio_minas'])
 
 /** Institution kind for a given origin; unknown origins are walk-in casas. */
 export function categoryForOrigin(origin: string): OriginCategory {

@@ -17,19 +17,21 @@
 <template>
   <section :id="id" class="cu-gap-below">
     <h2 class="cu-section-title" :class="intro || $slots.intro ? 'mb-2' : 'mb-4'">
-      <slot name="title">{{ title }}</slot>
+      <slot name="title">{{ glueFigures(title) }}</slot>
     </h2>
     <p v-if="intro || $slots.intro" class="text-medium-emphasis mb-4">
-      <slot name="intro">{{ intro }}</slot>
+      <slot name="intro">{{ glueFigures(intro) }}</slot>
     </p>
     <div :class="free ? 'page-free' : 'page-section__body'"><slot /></div>
     <p v-if="note || $slots.note" class="text-body-2 text-medium-emphasis mt-4">
-      <slot name="note">{{ note }}</slot>
+      <slot name="note">{{ glueFigures(note) }}</slot>
     </p>
   </section>
 </template>
 
 <script setup lang="ts">
+import { glueFigures } from '~/utils/ogCardText'
+
 withDefaults(
   defineProps<{
     id?: string

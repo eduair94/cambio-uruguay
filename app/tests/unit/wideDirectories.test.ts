@@ -24,6 +24,7 @@ const WIDE: Record<string, readonly string[]> = {
   'pages/oportunidades-compra-para-alquilar-uruguay.vue': [
     'components/property-sales/Directory.vue',
   ],
+  'pages/apartamentos-en-pozo-uruguay.vue': ['components/property-sales/Directory.vue'],
   'pages/casas-en-venta/index.vue': ['components/property-sales/Directory.vue'],
   'pages/casas-en-venta/[zona].vue': ['components/property-sales/Directory.vue'],
   'pages/apartamentos-en-venta/index.vue': ['components/property-sales/Directory.vue'],

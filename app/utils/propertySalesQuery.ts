@@ -1,4 +1,5 @@
 import { advertiserExpression } from './propertyAdvertiser'
+import { PRESALE_FAR_BELOW_PCT } from './presale'
 import { propertyDealRank } from './propertyDealRank'
 import { propertyMacroZone } from './propertyMacroZones'
 import {
@@ -67,6 +68,13 @@ const displayPrice = (query: PropertySalesQuery, usdUyu: number) =>
           Number.isFinite(usdUyu) && usdUyu > 0 ? { $multiply: ['$price.amount', usdUyu] } : null,
         ],
       }
+/** Most often a mistake of the advert: after the rest, before those without a figure. */
+const PRESALE_FAR_BELOW = {
+  $and: [
+    { $isNumber: '$presale.finished.gapPct' },
+    { $lte: ['$presale.finished.gapPct', -PRESALE_FAR_BELOW_PCT] },
+  ],
+}
 export function propertySalesStages(
   query: PropertySalesQuery,
   usdUyu: number,
@@ -97,6 +105,7 @@ export function propertySalesStages(
     match[RENT_FIELDS[query.rent].pct] =
       query.minYield !== null ? { $gte: query.minYield } : { $type: 'number' }
   if (query.rentDeal) match['rentability.deal.score'] = { $type: 'number' }
+  if (query.presale) match['presale.totalUsd'] = { $type: 'number' }
   if (query.amenity) match.amenities = { $regex: amenityExpressions[query.amenity], $options: 'i' }
   if (query.recent !== 'all')
     match.lastSeen = {
@@ -137,17 +146,33 @@ export function propertySalesStages(
         _displayPrice: amount,
         _area: `$areas.${query.areaBasis}`,
         _freshAt: { $ifNull: ['$publishedAt', { $ifNull: ['$firstSeen', ''] }] },
+        // Missing sorts first going up: what has no figure goes last.
+        ...(query.presale && {
+          _presaleGap: {
+            $cond: [PRESALE_FAR_BELOW, 500, { $ifNull: ['$presale.finished.gapPct', 1_000] }],
+          },
+          _presaleNet: { $cond: [PRESALE_FAR_BELOW, -1, '$presale.rent.decadePct'] },
+          _presaleOn: { $ifNull: ['$presale.deliveryOn', '9999'] },
+        }),
       },
     },
     ...(Object.keys(range).length ? [{ $match: range }] : []),
   ]
 }
 /**
- * What a page of closed adverts does not offer: the rent lens and its opportunities (the estimate is
- * of today's market) and «read in the last N days».
+ * What a page of closed adverts does not offer: the rent lens, its opportunities and the homes not
+ * built yet (the estimates are of today's market) and «read in the last N days».
  */
 export function propertySalesClosedRaw(raw: Record<string, unknown>): Record<string, unknown> {
-  const { rent: _rent, minYield: _minYield, rentDeal: _deal, recent: _recent, sort, ...rest } = raw
+  const {
+    rent: _rent,
+    minYield: _minYield,
+    rentDeal: _deal,
+    presale: _presale,
+    recent: _recent,
+    sort,
+    ...rest
+  } = raw
   const kept = ['recent', 'price_asc', 'price_desc', 'area_desc'].includes(String(sort))
   return { ...rest, ...(kept && { sort }) }
 }
@@ -192,6 +217,9 @@ export function propertySalesSort(query: PropertySalesQuery): Record<string, 1 |
   if (query.sort === 'price_asc') return { _displayPrice: 1, key: 1 }
   if (query.sort === 'price_desc') return { _displayPrice: -1, key: 1 }
   if (query.sort === 'rent_deal') return { 'rentability.deal.score': -1, key: 1 }
+  if (query.sort === 'presale_gap') return { _presaleGap: 1, key: 1 }
+  if (query.sort === 'presale_net') return { _presaleNet: -1, key: 1 }
+  if (query.sort === 'presale_soon') return { _presaleOn: 1, _presaleGap: 1, key: 1 }
   if (query.sort === 'area_desc') return { _area: -1, key: 1 }
   const ranked = propertySaleRentSort(query.sort)
   if (ranked) {

@@ -21,10 +21,11 @@ describe("applyFigureBands", () => {
     expect(out.figures).toEqual(BASELINE_FIGURES);
   });
 
-  it("rounds inflación to one decimal and the rest to integers", () => {
-    const out = applyFigureBands(BASELINE_FIGURES, { inflacionAnual: 4.37, boletoStm: 52.6 });
+  it("rounds inflación and the bus fare to one decimal and the rest to integers", () => {
+    const out = applyFigureBands(BASELINE_FIGURES, { inflacionAnual: 4.37, boletoStm: 56.48, bpc: 7000.6 });
     expect(out.figures.inflacionAnual).toBe(4.4);
-    expect(out.figures.boletoStm).toBe(53);
+    expect(out.figures.boletoStm).toBe(56.5);
+    expect(out.figures.bpc).toBe(7001);
   });
 });
 
@@ -95,5 +96,22 @@ describe("el salario mínimo cambia el día que dice el decreto", () => {
   it("el valor de 2026 deja de contar como actualización en enero", () => {
     const now = new Date("2027-01-05T12:00:00Z");
     expect(applyFigureBands(baselineFigures(now), { salarioMinimo: 25383 }, now).updated).toEqual([]);
+  });
+});
+
+describe("el boleto cambia el día que dice la Intendencia", () => {
+  const eve = new Date("2027-01-01T02:59:00Z");
+  const day = new Date("2027-01-01T03:00:00Z");
+
+  it("pasa a 54,50 a la medianoche de Uruguay, con sus centésimos", () => {
+    expect(baselineFigures(eve).boletoStm).toBe(52);
+    expect(baselineFigures(day).boletoStm).toBe(54.5);
+    expect(applyFigureBands(baselineFigures(day), { boletoStm: 54.5 }, day).figures.boletoStm).toBe(54.5);
+  });
+
+  it("no publica la tarifa nueva antes de que empiece, ni vuelve a la vieja después", () => {
+    expect(applyFigureBands(baselineFigures(eve), { boletoStm: 54.5 }, eve).updated).toEqual([]);
+    expect(applyFigureBands(baselineFigures(eve), { boletoStm: 55 }, eve).updated).toEqual([]);
+    expect(applyFigureBands(baselineFigures(day), { boletoStm: 52 }, day).updated).toEqual([]);
   });
 });

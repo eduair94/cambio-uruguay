@@ -841,6 +841,11 @@ const hubs: readonly GuideHub[] = [
         to: '/oportunidades-compra-para-alquilar-uruguay',
       },
       {
+        label: 'Apartamentos en pozo',
+        description: 'Cuánto piden contra uno terminado, cuándo se entregan y qué revisar.',
+        to: '/apartamentos-en-pozo-uruguay',
+      },
+      {
         label: 'Terrenos en venta',
         description: 'Terrenos, chacras y campos, con lo que se pide por m² o por hectárea.',
         to: '/terrenos-en-venta-uruguay',
@@ -944,6 +949,11 @@ const hubs: readonly GuideHub[] = [
         label: '¿Cuánto vale mi propiedad?',
         description: 'Cuánto pedir por tu casa o apartamento, en alquiler, temporada o venta.',
         to: '/cuanto-vale-mi-propiedad-uruguay',
+      },
+      {
+        label: 'Panel para dueños e inmobiliarias',
+        description: 'Seguí tus propiedades: si están en precio y qué pasa en su zona.',
+        to: '/panel-inmobiliario',
       },
     ],
     terms: [

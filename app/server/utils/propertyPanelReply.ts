@@ -5,11 +5,13 @@ import {
   type PanelPlan,
   type PanelQuery,
   type PanelReply,
+  type PanelWeek,
 } from '../../utils/propertyPanel'
 import { PanelRowModel, type StoredPanelRow } from '../models/PropertyPanelData'
 import {
   agenciesByNode,
   agencyFilter,
+  FIRST,
   openFollows,
   panelBusinesses,
   panelCount,
@@ -20,6 +22,7 @@ import {
   panelRows,
   panelTotals,
   viewFilter,
+  zoneFilter,
 } from './propertyPanel'
 import { readPanel } from './propertyPanelFollows'
 
@@ -27,7 +30,8 @@ const today = (): string => new Date().toISOString().slice(0, 10)
 
 async function followed(uid: string, plan: PanelPlan) {
   const limits = PANEL_LIMITS[plan]
-  const { properties, agencies, drafts, paused } = openFollows(await readPanel(uid), limits)
+  const panel = await readPanel(uid)
+  const { properties, agencies, drafts, paused } = openFollows(panel, limits)
   const known = await agenciesByNode(agencies.map(({ node }) => node))
   const portfolios = agencies.flatMap(follow => {
     const agency = known.get(follow.node)
@@ -42,7 +46,8 @@ async function followed(uid: string, plan: PanelPlan) {
   const ids = new Set(live.map(({ id }) => id))
   const { all, shown } = await panelFilters(live, portfolios, limits.portfolio)
   const names = new Map([...known.values()].map(agency => [agency.id, agency.name]))
-  return { properties, agencies, drafts, paused, known, ids, all, shown, names }
+  const weekly = Boolean(panel?.weeklyEmail)
+  return { properties, agencies, drafts, paused, known, ids, all, shown, names, weekly }
 }
 
 export async function panelReply(
@@ -98,6 +103,7 @@ export async function panelReply(
     total,
     page: query.page,
     hidden: Math.max(0, totals.summary.homes - shown),
+    weekly: own.weekly,
   }
 }
 
@@ -114,6 +120,49 @@ export async function panelExport(
   const rows = await panelRows(view, query.sort, 1, most)
   const context = { today: today(), own: own.ids, agencies: own.names }
   return { homes: rows.map(row => panelHome(row, context)), usdUyu: meta?.usdUyu ?? 0 }
+}
+
+const EMAIL_HOMES = 8
+const EMAIL_ZONES = 5
+/** The last seven days of what an account follows. Null when none of it is published. */
+export async function panelWeek(uid: string, plan: PanelPlan): Promise<PanelWeek | null> {
+  const own = await followed(uid, plan)
+  // The same day of last week was in the email before.
+  const since = { $gt: new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10) }
+  const changedNow = {
+    homeChangedOn: since,
+    // Less than this reads «0 %».
+    $or: [{ homeLastPct: { $gte: 0.5 } }, { homeLastPct: { $lte: -0.5 } }],
+  }
+  const changed = { $and: [own.shown, changedNow] }
+  const stuck = { $and: [own.shown, FIRST] }
+  const [{ summary, zones }, changedRows, changedTotal, stuckRows, stuckTotal] = await Promise.all([
+    panelTotals(own.all),
+    panelRows(changed, 'gap', 1, EMAIL_HOMES),
+    panelCount(changed),
+    panelRows(stuck, 'gap', 1, EMAIL_HOMES),
+    panelCount(stuck),
+  ])
+  if (!summary.homes) return null
+  const context = { today: today(), agencies: own.names }
+  return {
+    summary,
+    changed: changedRows.map(row => panelHome(row, context)),
+    changedTotal,
+    stuck: stuckRows.map(row => panelHome(row, context)),
+    stuckTotal,
+    zones: await Promise.all(
+      zones.slice(0, EMAIL_ZONES).map(async zone => {
+        // A home of two agencies has a leading advert in each: here it counts once.
+        const there = { ...zoneFilter(zone.id), $expr: { $eq: ['$id', '$home'] } }
+        const [entered, lowered] = await Promise.all([
+          panelCount({ ...there, homeSince: since }),
+          panelCount({ ...there, homeChangedOn: since, homeLastPct: { $lt: 0 } }),
+        ])
+        return { zone, entered, lowered }
+      })
+    ),
+  }
 }
 
 export async function homesOfRows(

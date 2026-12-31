@@ -3,6 +3,7 @@
 // least 15 adverts that day. PURE module.
 import { slugifyText } from '../longform'
 import { propertyMacroZone } from '../propertyMacroZones'
+import { PRESALE_PATH } from '../presale'
 import { RENT_DEALS_PATH } from '../propertySales'
 import type { SearchLanding } from './core'
 import { bedroomPrices, neighborhoodPrices } from './housing'
@@ -93,6 +94,18 @@ export const RENT_DEALS_LANDING: SearchLanding = Object.freeze({
   pitch:
     ', ordenadas por lo que dejan al año después de gastos. Con el alquiler estimado, los avisos parecidos y qué revisar antes de comprar.',
   noun: 'viviendas para comprar y alquilar',
+})
+
+/** Flats sold before they are built (classes/propertyyield/presale.ts). */
+export const PRESALE_LANDING: SearchLanding = Object.freeze({
+  path: PRESALE_PATH,
+  filters: { type: 'apartamento', presale: '1' },
+  name: 'Apartamentos en pozo',
+  title: 'Apartamentos en pozo en Uruguay',
+  lead: 'Cada apartamento en pozo o en construcción, contra uno terminado parecido: cuánto más o menos pide, cuándo se entrega y qué dejaría alquilado.',
+  pitch:
+    ', con la fecha de entrega, los gastos de ocupación y la diferencia con uno terminado parecido. Avisos de InfoCasas y Casasweb.',
+  noun: 'apartamentos en pozo en Uruguay',
 })
 
 /** Cheap homes, by a ceiling the page says out loud. */

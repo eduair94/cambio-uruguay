@@ -6,12 +6,15 @@ import {
   EMPTY_PANEL_SUMMARY,
   PANEL_GAP_PCT,
   PANEL_PAGE_SIZE,
+  PANEL_UNLIKE,
   type PanelAgencyFollow,
   type PanelBusiness,
   type PanelHome,
   type PanelLimits,
+  type PanelListing,
   type PanelQuery,
   type PanelSort,
+  type PanelState,
   type PanelSummary,
   type PanelZone,
   type PanelZoneOption,
@@ -35,6 +38,18 @@ import { propertyCards } from './propertyEstimateComparables'
 
 const MAX_TIME_MS = 8_000
 type RowFilter = QueryFilter<StoredPanelRow>
+/** Too far from similar adverts to be compared with them. */
+const UNLIKE = {
+  $and: [
+    { $isNumber: '$estimate.gapPct' },
+    {
+      $or: [
+        { $gt: ['$estimate.gapPct', PANEL_UNLIKE.above] },
+        { $lt: ['$estimate.gapPct', PANEL_UNLIKE.below] },
+      ],
+    },
+  ],
+}
 /** A home published on several portals by one agency is one home: only its first advert counts. */
 const LEAD: RowFilter = { lead: true }
 
@@ -115,21 +130,29 @@ export async function panelFilters(
   })
   const all = anyOf([...adverts, ...portfolios])
   if (limit === null || !portfolios.length) return { all, shown: all }
-  // The furthest from their estimate: what the free plan shows of an agency.
+  // The furthest from their estimate that can still be compared: what the free plan shows of an agency.
   const furthest = await PanelRowModel.aggregate<{ id: string }>([
     { $match: anyOf([...portfolios]) },
-    { $project: { _id: 0, id: 1, away: { $abs: '$estimate.gapPct' } } },
-    { $sort: { away: -1, id: 1 } },
+    { $project: { _id: 0, id: 1, unlike: UNLIKE, away: { $abs: '$estimate.gapPct' } } },
+    { $sort: { unlike: 1, away: -1, id: 1 } },
     { $limit: limit },
   ]).option({ maxTimeMS: MAX_TIME_MS })
   return { all, shown: anyOf([...adverts, { id: { $in: furthest.map(row => row.id) } }]) }
 }
 
-const STATE_FILTER: Record<string, RowFilter> = {
-  above: { 'estimate.gapPct': { $gte: PANEL_GAP_PCT } },
+const ABOVE: RowFilter = { 'estimate.gapPct': { $gte: PANEL_GAP_PCT, $lte: PANEL_UNLIKE.above } }
+export const FIRST: RowFilter = { ...ABOVE, late: true }
+const STATE_FILTER: Record<PanelState, RowFilter> = {
+  first: FIRST,
+  above: ABOVE,
   price: { 'estimate.gapPct': { $gt: -PANEL_GAP_PCT, $lt: PANEL_GAP_PCT } },
-  below: { 'estimate.gapPct': { $lte: -PANEL_GAP_PCT } },
+  below: { 'estimate.gapPct': { $lte: -PANEL_GAP_PCT, $gte: PANEL_UNLIKE.below } },
   late: { late: true },
+}
+/** The adverts of a zone: its id ends with the type of home. */
+export function zoneFilter(id: string): RowFilter {
+  const cut = id.lastIndexOf('|')
+  return { zone: id.slice(0, cut), propertyType: id.slice(cut + 1) }
 }
 /** The filters of the table. `agencyIds`: the followed agencies picked, by their id of today. */
 export function viewFilter(query: PanelQuery, agencyIds: readonly string[]): RowFilter {
@@ -137,11 +160,9 @@ export function viewFilter(query: PanelQuery, agencyIds: readonly string[]): Row
   const filters: RowFilter[] = []
   if (query.operation) filters.push({ operation: { $in: list(query.operation) as ['rent'] } })
   if (query.agency) filters.push({ agencyId: { $in: [...agencyIds] } })
-  if (query.state) filters.push(anyOf(list(query.state).map(state => STATE_FILTER[state]!)))
-  const zones = zoneList(query.zone).map(id => {
-    const cut = id.lastIndexOf('|')
-    return { zone: id.slice(0, cut), propertyType: id.slice(cut + 1) }
-  })
+  if (query.state)
+    filters.push(anyOf(list(query.state).map(state => STATE_FILTER[state as PanelState])))
+  const zones = zoneList(query.zone).map(zoneFilter)
   if (zones.length) filters.push(anyOf(zones))
   return filters.length ? { $and: filters } : {}
 }
@@ -162,8 +183,18 @@ export async function panelRows(
   const [field, order] = SORTS[sort]
   const pipeline: PipelineStage[] = [
     { $match: filter },
-    // A row without the figure goes last whichever way it is sorted.
-    { $addFields: { unknown: { $cond: [{ $gt: [`$${field}`, null] }, 0, 1] } } },
+    // A row without the figure goes last whichever way it is sorted, after the ones it says nothing of.
+    {
+      $addFields: {
+        unknown: {
+          $cond: [
+            { $gt: [`$${field}`, null] },
+            field === 'estimate.gapPct' ? { $cond: [UNLIKE, 1, 0] } : 0,
+            2,
+          ],
+        },
+      },
+    },
     { $sort: { unknown: 1, [field]: order, id: 1 } },
     { $skip: (page - 1) * size },
     { $limit: size },
@@ -182,6 +213,8 @@ export async function panelTotals(
   const gap = '$estimate.gapPct'
   // `null` compares lower than any number: it would count as «below».
   const known = { $isNumber: gap }
+  const above = { $and: [{ $gte: [gap, PANEL_GAP_PCT] }, { $lte: [gap, PANEL_UNLIKE.above] }] }
+  const late = { $eq: ['$late', true] }
   const [found] = await PanelRowModel.aggregate<{
     summary: PanelSummary[]
     zones: PanelZoneOption[]
@@ -205,12 +238,16 @@ export async function panelTotals(
               _id: null,
               homes: { $sum: 1 },
               estimated: when(known),
-              above: when({ $gte: [gap, PANEL_GAP_PCT] }),
+              first: when({ $and: [above, late] }),
+              above: when(above),
               price: when({
                 $and: [known, { $gt: [gap, -PANEL_GAP_PCT] }, { $lt: [gap, PANEL_GAP_PCT] }],
               }),
-              below: when({ $and: [known, { $lte: [gap, -PANEL_GAP_PCT] }] }),
-              late: when({ $eq: ['$late', true] }),
+              below: when({
+                $and: [known, { $lte: [gap, -PANEL_GAP_PCT] }, { $gte: [gap, PANEL_UNLIKE.below] }],
+              }),
+              unlike: when(UNLIKE),
+              late: when(late),
             },
           },
           { $project: { _id: 0 } },
@@ -289,6 +326,15 @@ export function panelHome(row: StoredPanelRow, context: HomeContext): PanelHome 
     agency: agency ? { name: agency, deduced: row.agencyBasis === 'matched' } : null,
     own: context.own?.has(row.id) ?? false,
   }
+}
+
+/** The home of a page: the row its zone counts speaks for it, and any of them may bring the weeks. */
+export function listingTime(rows: readonly StoredPanelRow[], today: string): PanelListing | null {
+  const lead = rows.find(row => row.lead) ?? rows[0]
+  if (!lead) return null
+  const timed = lead.time ? lead : (rows.find(row => row.time) ?? lead)
+  const { days, zoneDays, late, time } = panelHome({ ...lead, time: timed.time }, { today })
+  return { id: timed.id, days, zoneDays, late, time }
 }
 
 /** The photo of each row, from the page of its home. Without it the row is still a row. */

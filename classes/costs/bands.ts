@@ -34,7 +34,9 @@ export function applyCostBands(data: Record<string, unknown>): { figures: CostFi
   const updated: string[] = [];
   for (const k of Object.keys(COST_BANDS) as Array<keyof typeof COST_BANDS>) {
     if (inBand(data[k], COST_BANDS[k])) {
-      figures[k] = Math.round(data[k] as number);
+      // El boleto lleva centésimos desde 2027 ($ 54,50).
+      const cents = k === "boletoStm" ? 10 : 1;
+      figures[k] = Math.round((data[k] as number) * cents) / cents;
       updated.push(k);
     }
   }

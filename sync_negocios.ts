@@ -23,8 +23,9 @@ import { loadContactOptOuts } from "./classes/autos/store";
 import { loadOfficialPropertyZoneGeometry } from "./classes/propertyzones/sources/geometry";
 
 const GOOGLE_BASE = process.env.ARMADORES_GMAPS_URL || process.env.STORES_GMAPS_URL || "http://127.0.0.1:2221";
-/** El reloj de la corrida: lo que no entre sigue mañana. */
+/** El reloj del barrido, y el de cada etapa que sigue (fichas, sitios, Claude): lo que no entre sigue mañana. */
 const MINUTES = 45;
+const STAGE_MINUTES = 30;
 
 const argOf = (name: string): string | undefined => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 
@@ -59,6 +60,7 @@ async function main(): Promise<void> {
     now,
     day: uyDay(now),
     until: Date.now() + MINUTES * 60_000,
+    stageMs: STAGE_MINUTES * 60_000,
     only,
     whatsapp,
     optedOut,

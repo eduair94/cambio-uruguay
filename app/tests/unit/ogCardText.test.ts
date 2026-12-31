@@ -7,6 +7,7 @@ import * as vue from 'vue'
 import * as serverRenderer from 'vue/server-renderer'
 import { describe, expect, it } from 'vitest'
 import * as ogCardText from '../../utils/ogCardText'
+import { compileComponent, evaluateComponent } from './helpers/sfc'
 
 const {
   OG_DESCRIPTION_MAX,
@@ -89,6 +90,49 @@ describe('glueFigures', () => {
     expect(glueFigures('La libreta sale $ 1.862,80 y el eléctrico paga 3 %, 4 % o 5 %')).toBe(
       `La libreta sale $${NBSP}1.862,80 y el eléctrico paga 3${NBSP}%, 4${NBSP}% o 5${NBSP}%`
     )
+  })
+
+  it('takes an empty field or a number: the shared pieces pass it what the record holds', () => {
+    expect([undefined, null, 12].map(value => glueFigures(value))).toEqual(['', '', '12'])
+  })
+
+  it('keeps whole the figures of a stat note, a table cell and a bar label', async () => {
+    const draw = (path: string, props: object) => {
+      const app = vue.createSSRApp(
+        evaluateComponent(
+          compileComponent(path, path),
+          { useLocalePath: () => (to: string) => to },
+          { '~/utils/ogCardText': ogCardText }
+        ),
+        props
+      )
+      for (const name of ['VTable', 'SurfaceCard'])
+        app.component(name, (_: object, { slots }: vue.SetupContext) => slots.default?.())
+      app.component('PcBar', () => null)
+      return serverRenderer.renderToString(app)
+    }
+    const text = 'Envían desde $ 1.500, con el 60 %'
+    const whole = `Envían desde $${NBSP}1.500, con el 60${NBSP}%`
+    expect(
+      await draw('components/StatTile.vue', { label: 'Mínimo', value: '4', note: text })
+    ).toContain(whole)
+    const table = await draw('components/FactTable.vue', {
+      headers: [
+        { key: 'text', title: 'Envío' },
+        { key: 'count', title: 'Prendas' },
+        { key: 'none', title: 'Nota' },
+      ],
+      items: [{ text, count: 0 }],
+    })
+    expect(table).toContain(whole)
+    expect(table).toContain('>0<')
+    expect(table).toContain('>—<')
+    expect(
+      await draw('components/rentGuarantees/Bars.vue', {
+        rows: [{ label: text, value: 1, text: '1' }],
+        max: 1,
+      })
+    ).toContain(whole)
   })
 })
 

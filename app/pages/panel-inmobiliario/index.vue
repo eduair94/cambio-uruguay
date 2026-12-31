@@ -1,5 +1,5 @@
 <template>
-  <ContentPage :page="PROPERTY_PANEL_PAGE" robots="noindex, follow">
+  <ContentPage :page="PROPERTY_PANEL_PAGE" :robots="robots">
     <ClientOnly>
       <PropertyPanelBoard v-if="signedIn" class="cu-gap-below" />
       <VSkeletonLoader v-else-if="auth.sessionPending" type="heading, table" class="cu-gap-below" />
@@ -31,6 +31,9 @@ import type { PanelHome } from '~/utils/propertyPanel'
 import { PROPERTY_PANEL_PAGE } from '~/utils/propertyPanelPage'
 
 const auth = useAuthStore()
+const route = useRoute()
+/** With filters it is the view of an account; the bare address is the cover anybody can find. */
+const robots = computed(() => (Object.keys(route.query).length ? 'noindex, follow' : undefined))
 /** A guest session has no e-mail: its panel would be lost with the browser. */
 const signedIn = computed(() => auth.isLoggedIn && !auth.user?.isAnonymous)
 const { data: example } = await useFetch<{ homes: PanelHome[]; usdUyu: number | null }>(

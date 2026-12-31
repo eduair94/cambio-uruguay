@@ -35,19 +35,22 @@ export interface HostResult { tried: number; read: number; unreadable: number; f
 const fetchPhotoDefault: NonNullable<DownloadOptions["fetchPhoto"]> = (url, onFailure) =>
   fetchBuffer(smallPhotoUrl(url), { timeoutMs: 15_000, retries: 1, unthrottled: true, onFailure });
 
+/** El servidor al que se le pide de verdad: la versión chica puede estar en otro que la publicada. */
+const servedBy = (url: string): string => hostOf(smallPhotoUrl(url));
+
 export async function downloadPrints(urls: readonly string[], options: DownloadOptions): Promise<Map<string, HostResult>> {
   const { deadline, save, knownGood = [], fetchPhoto = fetchPhotoDefault, pauseMs = PAUSE_MS } = options;
   const byHost = new Map<string, string[]>();
   for (const url of urls) {
-    const list = byHost.get(hostOf(url));
+    const list = byHost.get(servedBy(url));
     if (list) list.push(url);
-    else byHost.set(hostOf(url), [url]);
+    else byHost.set(servedBy(url), [url]);
   }
 
   // Tres al azar entre todas: tres fijas que un día se borran darían por caído a un servidor sano.
   const probes = new Map<string, { seen: number; urls: string[] }>();
   for (const url of knownGood) {
-    const host = hostOf(url);
+    const host = servedBy(url);
     if (!byHost.has(host)) continue;
     const sample = probes.get(host) ?? { seen: 0, urls: [] };
     probes.set(host, sample);

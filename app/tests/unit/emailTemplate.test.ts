@@ -11,6 +11,8 @@ import {
 } from '../../utils/transactionalEmails'
 import { bankosAlertEmail } from '../../utils/bankosAlerts'
 import { feedbackEmail, sanitizeFeedback } from '../../utils/siteFeedback'
+import type { PanelWeek } from '../../utils/propertyPanel'
+import { panelWeeklyEmail } from '../../utils/propertyPanelEmail'
 import { buildConfirmEmail, buildDailyEmail } from '../../server/utils/newsletter'
 import { buildTopicConfirmEmail, buildTopicNoticeEmail } from '../../server/utils/topics'
 
@@ -276,6 +278,17 @@ describe('every app email uses the standard template', () => {
       provider: 'Mercado Pago',
       pageUrl: 'https://cambio-uruguay.com/cuenta/sin-publicidad',
     }),
+    panelWeekly: panelWeeklyEmail(
+      {
+        summary: { homes: 3, above: 1, price: 1, below: 1, late: 1 } as PanelWeek['summary'],
+        changed: [],
+        changedTotal: 0,
+        stuck: [],
+        stuckTotal: 0,
+        zones: [],
+      },
+      { site: 'https://cambio-uruguay.com', unsubscribe: 'https://x.test/u' }
+    ),
   }
 
   it.each(Object.keys(emails))('%s', name => {

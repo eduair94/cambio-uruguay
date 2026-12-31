@@ -28,7 +28,7 @@
     <template v-if="label"
       ><strong>{{ label }}</strong
       >{{ ' ' }}</template
-    ><span v-if="html" v-html="text" /><template v-else>{{ text }}</template
+    ><span v-if="html" v-html="text" /><template v-else>{{ shown }}</template
     ><template v-if="$slots.default">{{ ' ' }}<slot /></template>
   </p>
   <div v-else class="prose-text">
@@ -58,11 +58,14 @@
 </template>
 
 <script setup lang="ts">
+import { glueFigures } from '~/utils/ogCardText'
 import { parseProse } from '~/utils/prose'
 
 const props = defineProps<{ text?: string; label?: string; html?: boolean }>()
 
-const pieces = computed(() => parseProse(props.text ?? ''))
+/** Figures stay whole. Not in `html`, where a gap can sit inside a tag. */
+const shown = computed(() => (props.html ? (props.text ?? '') : glueFigures(props.text)))
+const pieces = computed(() => parseProse(shown.value))
 const single = computed(
   () => props.text !== undefined && pieces.value.length < 2 && pieces.value[0]?.type !== 'list'
 )

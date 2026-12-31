@@ -34,6 +34,10 @@ const UNMASKED_PRE: Record<string, string> = {
  * promises these are hidden, so they must stay masked.
  */
 const MUST_MASK: Record<string, string[]> = {
+  'components/SearchPalette.vue': ['search-palette'],
+  'components/site-pages/Directory.vue': ['spd-count', 'spd-empty'],
+  'pages/advertencias-bcu.vue': ['aka-hit-line', 'warn-empty'],
+  'pages/guias/index.vue': ['gi-query', 'gi-empty'],
   'components/map/LocationsMap.vue': ['locations-map'],
   'components/LocationPopup.vue': ['location_map'],
   'components/account/ApiKeysPanel.vue': ['api-keys-panel__code', 'api-keys-panel__secret'],

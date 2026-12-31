@@ -1,4 +1,9 @@
-<!-- Keeps an estimate in the panel of the account, to come back to it when the prices move. -->
+<!--
+  Adds something to the panel of the account: an estimate, to come back to it when the prices move, or
+  the advert of the page that shows the button.
+
+    <PropertyPanelKeep :follow="{ kind: 'property', id }" label="Seguirla en mi panel" />
+-->
 <template>
   <div class="cu-actions">
     <VBtn
@@ -9,7 +14,7 @@
       :loading="saving"
       data-testid="panel-keep"
       @click="keep"
-      >Guardar en mi panel</VBtn
+      >{{ label }}</VBtn
     >
     <VBtn
       v-else
@@ -17,18 +22,23 @@
       color="success"
       prepend-icon="mdi-check"
       :to="localePath(PROPERTY_PANEL_PATH)"
-      >Guardada: ver mi panel</VBtn
+      >Ver mi panel</VBtn
     >
     <p v-if="error" class="text-error" role="alert">{{ error }}</p>
   </div>
 </template>
 
 <script setup lang="ts">
-import { propertyEstimateParams, type PropertyEstimateQuery } from '~/utils/propertyEstimate'
 import { PROPERTY_PANEL_PATH } from '~/utils/propertyPanel'
 import { serverMessage } from '~/utils/serverMessage'
 
-const props = defineProps<{ query: PropertyEstimateQuery }>()
+const props = withDefaults(
+  defineProps<{
+    follow: { kind: 'draft'; params: Record<string, string> } | { kind: 'property'; id: string }
+    label?: string
+  }>(),
+  { label: 'Guardar en mi panel' }
+)
 const auth = useAuthStore()
 const { authFetch } = useAuthFetch()
 const localePath = useLocalePath()
@@ -36,9 +46,8 @@ const track = useTrack()
 const saving = ref(false)
 const kept = ref(false)
 const error = ref('')
-const params = computed(() => propertyEstimateParams(props.query))
 watch(
-  () => JSON.stringify(params.value),
+  () => JSON.stringify(props.follow),
   () => {
     kept.value = false
     error.value = ''
@@ -53,12 +62,9 @@ async function keep() {
   saving.value = true
   error.value = ''
   try {
-    await authFetch('/api/me/panel/seguir', {
-      method: 'POST',
-      body: { kind: 'draft', params: params.value },
-    })
+    await authFetch('/api/me/panel/seguir', { method: 'POST', body: props.follow })
     kept.value = true
-    track('panel_follow', { follow_kind: 'draft' })
+    track('panel_follow', { follow_kind: props.follow.kind })
   } catch (failure) {
     error.value = serverMessage(failure, 'No pudimos guardarla. Probá de nuevo.')
   } finally {

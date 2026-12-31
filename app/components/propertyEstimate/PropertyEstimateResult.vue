@@ -107,7 +107,10 @@
         </SurfaceCard>
       </div>
 
-      <PropertyPanelKeep :query="query" class="cu-gap-above" />
+      <PropertyPanelKeep
+        :follow="{ kind: 'draft', params: propertyEstimateParams(query) }"
+        class="cu-gap-above"
+      />
 
       <section v-if="tiles.length" class="cu-gap-above">
         <h3 class="cu-block-title">Las más parecidas entre las publicadas</h3>
@@ -128,7 +131,9 @@ import {
   estimatePeriodLabel,
   PROPERTY_ESTIMATE_LIMITS,
   propertyEstimateMoney,
+  propertyEstimateParams,
   signedPct,
+  weeksPortals,
   weeksTable,
   type PropertyEstimateQuery,
   type PropertyEstimateReply,
@@ -175,9 +180,10 @@ const scaleInWords = computed(() => {
   }`
 })
 
-const weeks = computed(() => weeksTable(figure.value?.time ?? []))
+const times = computed(() => weeksPortals(figure.value?.time ?? []))
+const weeks = computed(() => weeksTable(times.value))
 const portals = computed(() =>
-  (figure.value?.time ?? []).map(({ source }) => ({
+  times.value.map(({ source }) => ({
     key: source,
     title: (RENTAL_SOURCE_LABEL as Record<string, string>)[source] ?? source,
   }))

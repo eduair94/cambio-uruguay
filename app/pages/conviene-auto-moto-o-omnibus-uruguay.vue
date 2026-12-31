@@ -1132,7 +1132,7 @@ const liveFigureRows = computed(() => {
     {
       id: 'boleto',
       label: 'Boleto del STM (1 hora, con tarjeta)',
-      value: transportViewMoney(prices.busFareUyu),
+      value: transportViewMoney(prices.busFareUyu, Number.isInteger(prices.busFareUyu) ? 0 : 2),
       source: sourceOf('boleto'),
     },
     {
