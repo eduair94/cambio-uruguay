@@ -8,8 +8,10 @@ import { dHash } from "../vision/photos";
 
 /** La misma foto en el tamaño chico que sirve su propio portal; la URL original si no hay otro. */
 export function smallPhotoUrl(url: string): string {
-  const infocasas = /^(https:\/\/cdn\d?\.infocasas\.com\.uy\/repo\/img\/)(?!th\.)([^/?]+)$/i.exec(url);
-  if (infocasas) return `${infocasas[1]}th.outside360x240.${infocasas[2]}`;
+  // Siempre `cdn2`: `cdn1` sirve las mismas fotos grandes y contesta 403 a casi todas las chicas
+  // (31/12/2026: 364 de 442; las mismas en `cdn2`, 39 de 39).
+  const infocasas = /^https:\/\/cdn\d?\.infocasas\.com\.uy\/repo\/img\/(?!th\.)([^/?]+)$/i.exec(url);
+  if (infocasas) return `https://cdn2.infocasas.com.uy/repo/img/th.outside360x240.${infocasas[1]}`;
   const mercadolibre = /^(https:\/\/http2\.mlstatic\.com\/D_N?Q_NP_)(?:2X_)?(\d{3,9}-ML[A-Z]\d{6,15}_\d{4,8})-[A-Z]{1,2}\b.*$/i.exec(url);
   if (mercadolibre) return `${mercadolibre[1]}${mercadolibre[2]}-V.jpg`;
   return url;
