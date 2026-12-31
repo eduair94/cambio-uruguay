@@ -27,7 +27,7 @@ export const CONTENT_PROMOS: readonly ContentPromo[] = Object.freeze([
   },
   {
     slug: "/derechos-consumidor-compras-online",
-    hook: "Si comprás online en Uruguay tenés 5 días hábiles para arrepentirte sin explicar por qué. Es la Ley 17.250, es de orden público y ningún “términos y condiciones” te lo puede sacar.",
+    hook: "Si comprás online en Uruguay desde el 1/1/2027, tenés 10 días corridos para arrepentirte sin explicar por qué. Es la Ley 17.250, es de orden público y ningún “términos y condiciones” te lo puede sacar.",
   },
   {
     slug: "/alquilar-estando-en-clearing",

@@ -711,7 +711,8 @@
         </li>
         <li>
           <VIcon size="16">mdi-cash-refund</VIcon>
-          Si te arrepentís dentro de los 5 días hábiles, te lo devolvemos completo.
+          Si te arrepentís, te lo devolvemos completo. Tenés 10 días corridos si pagaste desde el
+          1/1/2027, o 5 días hábiles si pagaste antes.
         </li>
       </ul>
     </div>
@@ -956,7 +957,7 @@ const questions = computed<FaqInput[]>(() => [
   {
     question: '¿Me devuelven el aporte si me arrepiento?',
     answer:
-      'Sí. Escribinos dentro de los 5 días hábiles del pago y te lo devolvemos completo, como prevé la ley de relaciones de consumo (Ley 17.250, artículo 16).\n' +
+      'Sí. Escribinos y te lo devolvemos completo, como prevé la ley de relaciones de consumo (Ley 17.250, artículo 16). Tenés 10 días corridos si pagaste desde el 1/1/2027, o 5 días hábiles si pagaste antes.\n' +
       'Al devolverlo, vuelven los anuncios.',
     link: contactLink,
   },

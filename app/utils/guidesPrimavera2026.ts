@@ -1176,7 +1176,7 @@ export const comprarEnSheinGuide: Guide = {
           items: [
             '**Qué ley rige:** la uruguaya, en una compra a distancia que aceptás desde Uruguay (Ley 19.920, art. 50).',
             '**Empresa extranjera:** la Ley 17.250 también la cuenta como proveedor (art. 3).',
-            '**Arrepentimiento:** tenés cinco días hábiles (Ley 17.250, art. 16).',
+            '**Arrepentimiento:** tenés 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes (Ley 17.250, art. 16).',
           ],
         },
         {
@@ -1478,8 +1478,14 @@ export const comprarEnSheinGuide: Guide = {
     },
     {
       label:
-        'Ley 17.250, art. 16 — en la oferta por medio informático, el consumidor puede rescindir o resolver "dentro de los cinco días hábiles" desde el contrato o la entrega, a su opción',
+        'Ley 17.250, art. 16 — en la oferta por medio informático, el consumidor puede rescindir o resolver desde el contrato o la entrega, a su opción',
       url: 'https://www.impo.com.uy/bases/leyes/17250-2000/16',
+      publisher: 'IMPO',
+    },
+    {
+      label:
+        'Ley 20.531, art. 108 — plazo de arrepentimiento de "diez días corridos" desde el 1/1/2027. Antes eran "cinco días hábiles"',
+      url: 'https://www.impo.com.uy/bases/leyes/20531-2026/108',
       publisher: 'IMPO',
     },
     {

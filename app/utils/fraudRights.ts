@@ -223,20 +223,20 @@ export const FRAUD_SCENARIOS: readonly FraudScenario[] = Object.freeze([
     whoPays: 'depende',
     certainty: 'silencio de la ley',
     answer:
-      'No encontramos ninguna norma uruguaya que obligue al emisor de la tarjeta a revertirte el cargo por falta de entrega. Lo que SÍ existe y es potente: en una venta a distancia tenés 5 DÍAS HÁBILES para rescindir el contrato sin ninguna responsabilidad.\n' +
+      'No encontramos ninguna norma uruguaya que obligue al emisor de la tarjeta a revertirte el cargo por falta de entrega. Lo que SÍ existe y es potente: en una venta a distancia podés rescindir el contrato sin ninguna responsabilidad.\n' +
       'No es un problema de medios de pago sino de relación de consumo. Así que no te vamos a prometer un chargeback que no existe.\n' +
       'La rescisión funciona así:\n' +
-      '- Plazo: lo contás desde que compraste O desde que te entregaron, a TU elección.\n' +
+      '- Plazo: 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes. Lo contás desde que compraste O desde que te entregaron, a TU elección.\n' +
       '- Si le comunicás eso al emisor de la tarjeta: el emisor NO LIBERA los fondos.\n' +
       '- Si igual los libera después de tu comunicación: no te puede cobrar la operación.\n' +
       'Es el chargeback con más base legal que hay en Uruguay.\n' +
       'Fuera de ese plazo: reclamo al proveedor y después Defensa del Consumidor.',
     articles: [
-      'Ley 17.250, art. 16 — rescisión "ipso jure" dentro de los 5 días hábiles en la venta a distancia',
+      'Ley 17.250, art. 16 — rescisión "ipso jure" dentro del plazo en la venta a distancia',
       'Ley 19.731, art. 11 — comunicada la rescisión, el emisor no libera los fondos y no te puede cobrar la operación',
     ],
     deadlines: [
-      '5 DÍAS HÁBILES desde la compra o desde la entrega, a tu opción, para rescindir.',
+      'Para rescindir: 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes. Contalos desde la compra o desde la entrega, a tu opción.',
       'Comunicáselo al emisor de la tarjeta ANTES de que libere los fondos.',
       'Fuera de ese plazo: reclamo al proveedor y luego Defensa del Consumidor (el trámite dura unos 45 días corridos).',
     ],

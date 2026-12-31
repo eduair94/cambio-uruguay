@@ -247,7 +247,7 @@
         <div class="d-flex align-start ga-3 mb-4">
           <VIcon color="warning" size="28">mdi-information-outline</VIcon>
           <div>
-            <h2 class="cu-block-title mb-1">Cuándo no aplica el arrepentimiento de 5 días</h2>
+            <h2 class="cu-block-title mb-1">Cuándo no aplica el arrepentimiento</h2>
             <p class="text-body-2 text-medium-emphasis mb-0">
               El art. 16-BIS enumera estas excepciones. Que no haya retracto
               <strong>no elimina</strong> el reclamo por defecto, publicidad engañosa o
@@ -509,7 +509,7 @@ const replyText =
   'Si una compra online no llega, viene fallada o distinta, no cumplen la garantía, cobran de más ' +
   'o no aceptan la baja, te ampara la Ley 17.250. Ante el incumplimiento, el art. 33 permite elegir ' +
   'entre cumplimiento, sustitución o devolución actualizada; los defectos tienen plazos propios y ' +
-  'las ventas a distancia admiten retracto en 5 días hábiles, salvo excepciones. Armá el reclamo por ' +
+  'las ventas a distancia admiten retracto, salvo excepciones: 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes. Armá el reclamo por ' +
   `tipo de incidente y presentalo gratis ante Defensa del Consumidor. Guía: ${canonicalUrl}`
 const shareShort =
   'Compra online con atraso, defecto, cobro o garantía incumplida: elegí el incidente y generá un ' +
@@ -530,10 +530,11 @@ async function copyReply() {
 
 // --- SEO ---
 // La respuesta en el título: las consultas citan el art. 16 de la Ley 17.250 y el «derecho de
-// arrepentimiento», y la respuesta es el plazo (5 días hábiles en la venta a distancia).
-const title = 'Compras online: retracto de 5 días hábiles'
+// arrepentimiento», y la respuesta es el plazo. La Ley 20.531 (art. 108) lo cambió
+// de 5 días hábiles a 10 días corridos desde el 1/1/2027.
+const title = 'Compra online: 10 días de retracto en 2027'
 const description =
-  'El art. 33 de la Ley 17.250 te deja elegir cumplimiento, sustitución o devolución actualizada, y la venta a distancia tiene retracto de 5 días hábiles.'
+  'Compras a distancia: 10 días corridos para arrepentirte desde el 1/1/2027 (antes, 5 hábiles). Si no cumplen, el art. 33 de la Ley 17.250 te deja elegir.'
 
 defineOgImageComponent('Cambio', {
   title: 'Tu compra online salió mal',

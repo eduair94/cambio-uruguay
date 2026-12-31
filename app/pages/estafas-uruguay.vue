@@ -470,7 +470,8 @@ const sources = [
     url: 'https://www.impo.com.uy/bases/leyes/20327-2024',
   },
   {
-    label: 'Ley 17.250, art. 16 — venta a distancia: 5 días hábiles para rescindir',
+    label:
+      'Ley 17.250, art. 16 — venta a distancia: 10 días corridos para rescindir desde el 1/1/2027 (5 días hábiles en las compras anteriores)',
     url: 'https://www.impo.com.uy/bases/leyes/17250-2000',
   },
   {

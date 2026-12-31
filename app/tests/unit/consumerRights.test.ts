@@ -35,8 +35,8 @@
 // living in the template: `complaintDelivery()` owns the heading, the copy, the labels and whether
 // there is anything to SEND — and these tests pin both halves, the routing AND the page that must
 // derive it instead of hardcoding the consumo version.
-import { readFileSync } from 'node:fs'
-import { dirname, resolve } from 'node:path'
+import { readdirSync, readFileSync } from 'node:fs'
+import { dirname, join, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import {
@@ -173,11 +173,34 @@ describe('incident-specific complaint builder', () => {
 })
 
 describe('the verified legal facts must not regress', () => {
-  it('arrepentimiento is 5 días hábiles, from contract OR delivery at your option', () => {
+  // Ley 20.531, art. 108 (IMPO, leído el 2026-12-31): desde el 1/1/2027 son 10 días corridos.
+  it('arrepentimiento names both periods, from contract OR delivery at your option', () => {
     const s = scenarioById('no-cancelan')!
     expect(s.articles.join(' ')).toMatch(/art\. 16/)
-    expect(s.deadlines.join(' ')).toMatch(/5 d[íi]as h[áa]biles/i)
+    expect(s.deadlines.join(' ')).toMatch(/10 días corridos si compraste desde el 1\/1\/2027/i)
+    expect(s.deadlines.join(' ')).toMatch(/5 días hábiles si compraste antes/i)
     expect(s.deadlines.join(' ')).toMatch(/contrato o desde la entrega/i)
+  })
+
+  it('no page or data file states the old withdrawal period without the new one', () => {
+    const app = resolve(__dirname, '../..')
+    const withdrawal = /arrepent|retracto|rescindi|venta a distancia|compra a distancia/i
+    const oldPeriod = /\b(?:5|cinco) días hábiles/i
+    const newPeriod = /\b(?:10|diez) días corridos/i
+    const files = ['utils', 'pages', 'server/utils', 'contenido'].flatMap(dir =>
+      readdirSync(resolve(app, dir), { recursive: true, encoding: 'utf8' })
+        .filter(name => /\.(?:ts|vue)$/.test(name))
+        .map(name => join(dir, name))
+    )
+    const mentions = files.flatMap(file =>
+      readFileSync(resolve(app, file), 'utf8')
+        .split('\n')
+        .filter(line => withdrawal.test(line) && oldPeriod.test(line))
+        .map(line => ({ file, line: line.trim() }))
+    )
+
+    expect(mentions.length).toBeGreaterThan(10)
+    expect(mentions.filter(m => !newPeriod.test(m.line))).toEqual([])
   })
 
   it('the not-delivered case gives the consumer the choice of remedy (art. 33)', () => {
