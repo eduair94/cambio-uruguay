@@ -150,6 +150,15 @@
         </template>
         <template v-for="id in controlIds" :key="id" #[`item.${id}`]="{ item }">
           <VChip
+            v-if="sinConfirmar(item.issuer.id, id)"
+            size="small"
+            color="warning"
+            variant="tonal"
+          >
+            Sin confirmar
+          </VChip>
+          <VChip
+            v-else
             size="small"
             variant="flat"
             :color="STATE_COLOR[item.issuer.controls[id].state]"
@@ -200,6 +209,15 @@
           <div class="d-flex align-center flex-wrap ga-2 mb-1">
             <span class="text-subtitle-2 font-weight-bold">{{ CONTROL_LABELS[id] }}</span>
             <VChip
+              v-if="sinConfirmar(selected.id, id)"
+              size="x-small"
+              color="warning"
+              variant="tonal"
+            >
+              Sin confirmar
+            </VChip>
+            <VChip
+              v-else
               size="x-small"
               variant="flat"
               :color="STATE_COLOR[selected.controls[id].state]"
@@ -208,7 +226,14 @@
               {{ STATE_LABELS[selected.controls[id].state] }}
             </VChip>
           </div>
-          <ProseText class="text-body-2 mb-2 body-text" :text="selected.controls[id].detail" />
+          <p v-if="sinConfirmar(selected.id, id)" class="text-body-2 mb-2">
+            El emisor aún no confirmó que este control vuelva a funcionar en la app.
+          </p>
+          <ProseText
+            v-else
+            class="text-body-2 mb-2 body-text"
+            :text="selected.controls[id].detail"
+          />
           <ProseText
             v-if="selected.controls[id].quote"
             class="quote-box pa-3 text-body-2 mb-2"
@@ -377,6 +402,7 @@ import {
   type MythVerdict,
   type VectorWeight,
 } from '~/utils/cardSecurity'
+import { activeIncident } from '~/utils/issuerIncidents'
 import type { FaqItem } from '~/utils/faqAnswers'
 
 const localePath = useLocalePath()
@@ -401,6 +427,10 @@ const shortAnswer = [
 ]
 const controlIds = Object.keys(CONTROL_WEIGHTS) as ControlId[]
 const issuerCount = ISSUERS.length
+const sinConfirmar = (issuerId: string, control: ControlId) => {
+  const incident = activeIncident(issuerId)
+  return incident?.status === 'open' && incident.unconfirmedControls?.includes(control)
+}
 
 const WEIGHT_LABEL: Record<VectorWeight, string> = {
   dominante: 'lo más reportado',

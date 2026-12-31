@@ -7,13 +7,13 @@
   "sections": [
     {
       "heading": "Lo que sale en 2027",
-      "body": "En la red pública de UTE, la carga para andar 200 km cuesta $ 501 si cortás antes del 80 % de la batería. Si lo pasás, cuesta $ 571. En casa, de madrugada y con la tarifa Triple Horario, son unos $ 90.",
+      "body": "En la red pública de UTE, la carga para andar 200 km cuesta $ 501 si cortás antes del 80 % de la batería. Si llegás al 80 % o lo pasás, cuesta $ 571. En casa, de madrugada y con la tarifa Triple Horario, son unos $ 90.",
       "blocks": [
         {
           "type": "stats",
           "stats": [
-            { "label": "Red pública, hasta el 80 %", "value": "$ 501", "note": "200 km" },
-            { "label": "Red pública, más del 80 %", "value": "$ 571", "note": "200 km" },
+            { "label": "Red pública, antes del 80 %", "value": "$ 501", "note": "200 km" },
+            { "label": "Red pública, desde el 80 %", "value": "$ 571", "note": "200 km" },
             { "label": "En casa, de 00 a 07", "value": "$ 90", "note": "200 km" }
           ]
         },
@@ -31,10 +31,10 @@
           ],
           "rows": [
             ["Energía, por kWh", "$ 11,8", "$ 15,4"],
-            ["Cargo base si pasás el 80 %", "$ 132,9", "$ 139,1"],
+            ["Cargo base desde el 80 %", "$ 132,9", "$ 139,1"],
             ["Cargo base si cortás antes del 80 %", "$ 132,9", "$ 69,5"],
             ["Minutos de gracia al terminar", "20", "10"],
-            ["Promedio de 200 km, pasando el 80 %", "$ 462", "$ 571"],
+            ["Promedio de 200 km, desde el 80 %", "$ 462", "$ 571"],
             ["Promedio de 200 km, sin llegar al 80 %", "$ 462", "$ 501"]
           ]
         },
@@ -57,7 +57,7 @@
           "headers": [
             { "title": "Energía que cargás" },
             { "title": "Red pública, antes del 80 %", "align": "end" },
-            { "title": "Red pública, pasando el 80 %", "align": "end" },
+            { "title": "Red pública, desde el 80 %", "align": "end" },
             { "title": "En casa, de 00 a 07", "align": "end" }
           ],
           "rows": [
@@ -69,7 +69,7 @@
         },
         {
           "type": "text",
-          "text": "**Ejemplo con 30 kWh.** La energía cuesta 30 × $ 15,37 = $ 461. Si cortás antes del 80 %, sumás $ 69,5 y pagás $ 531. Si lo pasás, sumás $ 139 y pagás $ 600."
+          "text": "**Ejemplo con 30 kWh.** La energía cuesta 30 × $ 15,37 = $ 461. Si cortás antes del 80 %, sumás $ 69,5 y pagás $ 531. Si llegás al 80 % o lo pasás, sumás $ 139 y pagás $ 600."
         },
         {
           "type": "note",
@@ -220,11 +220,11 @@
   "faqs": [
     {
       "q": "¿Cuánto sale cargar un auto eléctrico en Uruguay?",
-      "a": "En 2027, cargar 30 kWh en la red pública de UTE cuesta $ 531 si cortás antes del 80 %. Si lo pasás, cuesta $ 600. En casa, de 00 a 07 y con la tarifa Triple Horario, son $ 97. Los tres precios llevan IVA."
+      "a": "En 2027, cargar 30 kWh en la red pública de UTE cuesta $ 531 si cortás antes del 80 %. Si llegás al 80 % o lo pasás, cuesta $ 600. En casa, de 00 a 07 y con la tarifa Triple Horario, son $ 97. Los tres precios llevan IVA."
     },
     {
       "q": "¿Conviene cargar hasta el 100 % en la calle?",
-      "a": "No, si podés terminar en casa. Al pasar el 80 % pagás el doble de cargo base, unos $ 70 más. UTE dice que ese último tramo es también el más lento."
+      "a": "No, si podés terminar en casa. Al llegar al 80 % pagás el doble de cargo base, unos $ 70 más. UTE dice que ese último tramo es también el más lento."
     },
     {
       "q": "¿Puedo cargar el auto en un enchufe común?",
@@ -236,7 +236,7 @@
     },
     {
       "q": "¿Cuánto subió la carga pública en 2027?",
-      "a": "La energía subió 30 %, de $ 9,7 a $ 12,6 el kWh más IVA. Para 200 km, el promedio de UTE sube 24 % si pasás el 80 % y 8 % si cortás antes."
+      "a": "La energía subió 30 %, de $ 9,7 a $ 12,6 el kWh más IVA. Para 200 km, el promedio de UTE sube 24 % desde el 80 % y 8 % si cortás antes."
     }
   ],
   "related": [

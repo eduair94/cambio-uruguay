@@ -343,3 +343,14 @@ describe('el buscador del sitio', () => {
     expect(entry.slice(0, entry.indexOf('],'))).toContain("'boleto suburbano'")
   })
 })
+
+it('la cuenta de 44 boletos conserva los centésimos del precio por viaje', () => {
+  const page = readFileSync(
+    resolve(__dirname, '../../pages/vivir-con-25000-pesos-uruguay.vue'),
+    'utf8'
+  )
+  expect(page).toContain('uyuConCent(BOLETO_STM.conTarjeta)')
+  expect(page).toContain('uyuConCent(SMN_HORA)')
+  expect(page).toMatch(/const uyuConCent[^;]{0,150}maximumFractionDigits: 3/)
+  expect(page).not.toContain('uyu(BOLETO_STM.conTarjeta)')
+})
