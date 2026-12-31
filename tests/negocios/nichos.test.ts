@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { buildNiches, streetOf, verdictOf, type NicheBusiness } from "../../classes/negocios/nichos/build";
+import { hasIncome, incomeOf } from "../../classes/negocios/nichos/income";
 import { expectations } from "../../classes/negocios/nichos/model";
 import { kmBetween, nearby } from "../../classes/negocios/nichos/near";
 import { loadPopulation, type PopulationCell, type PopulationUnit } from "../../classes/negocios/nichos/population";
 import { zoneOf } from "../../classes/negocios/nichos/zones";
+import type { ShopRent } from "../../classes/locales/offers";
 import { INE_DISPLAY_NAMES } from "../../classes/propertyzones/names";
 
 describe("la población", () => {
@@ -34,6 +36,8 @@ describe("la población", () => {
     expect(zoneOf({ code: "03732", population: 20_936 })?.city).toBe("Ciudad de la Costa");
     expect(zoneOf({ code: "99999", population: 4_999 })).toBeNull();
     expect(() => zoneOf({ code: "99999", population: 5_000 })).toThrow("99999");
+    // El ingreso de cada una está escrito a mano: una que falte valdría 100 sin avisar.
+    expect(zones.filter(zone => !hasIncome(zone.id))).toEqual([]);
   });
 });
 
@@ -112,6 +116,10 @@ describe("buildNiches", () => {
   const each = (count: (town: number) => number) => codes.flatMap((_, town) => Array.from({ length: count(town) }, () => business(town)));
   const last = codes.length - 1;
   const hairdressers = { key: "peluquerias", sweptAt: "2026-12-30", entries: each(() => 20).map(entry => ({ ...entry, address: null })) };
+  const shop = (town: number, over: Partial<ShopRent> = {}): ShopRent => ({ ...home(town), key: `local-${town}`, title: "Local comercial", department: "Salto", name: null, zone: null, priceUyu: 20_000, area: 40, image: null, ...over });
+  // Ocho por pueblo: de 30 a 65 m² y a $ 500 el m².
+  const rents = codes.flatMap((_, town) => Array.from({ length: 8 }, (__, i) => shop(town, { key: `local-${town}-${i}`, area: 30 + i * 5, priceUyu: 500 * (30 + i * 5) })));
+  const market = { premises: rents, sales: [], usdUyu: 40 };
   const snapshot = buildNiches({
     directories: [
       { key: "farmacias", sweptAt: "2026-12-30", entries: each(town => (town === last ? 1 : 6)) },
@@ -120,10 +128,11 @@ describe("buildNiches", () => {
       hairdressers,
     ],
     population: { units, cells },
+    ...market,
     premises: [
-      ...[10, 20, 30, 40, 50].map(price => ({ ...home(last), zone: null, name: price < 40 ? "Centro" : "Tacuarembó", priceUyu: price * 1_000, area: 40 })),
-      { ...home(last), zone: null, name: "Ruta 5, km 390", priceUyu: 900_000, area: 2_000 },
-      { lat: null, lng: null, zone: null, name: null, priceUyu: 1, area: 40 },
+      ...rents.map((row, i) => (row.lat === home(last).lat ? { ...row, name: i % 2 ? "Centro" : "Tacuarembó" } : row)),
+      shop(last, { name: "Ruta 5, km 390", priceUyu: 900_000, area: 2_000 }),
+      shop(0, { lat: null, lng: null, priceUyu: 1 }),
     ],
     now: new Date("2026-12-30T12:00:00Z"),
   });
@@ -145,10 +154,18 @@ describe("buildNiches", () => {
     expect(snapshot.spots).toHaveLength(1);
     expect(snapshot.spots[0]).toMatchObject({ rubro: "gomerias", zone: "tacuarembo", people: 10_000, commerce: 21, street: "Artigas 100" });
   });
-  it("no cuenta lo que está en la ruta y resume los locales chicos", () => {
+  it("no cuenta lo que está en la ruta y dice cómo llaman a la zona los avisos", () => {
     expect(snapshot.rubros.find(one => one.rubro === "gomerias")).toMatchObject({ count: 56, perBusiness: 2_679, sundayShare: 0 });
-    expect(snapshot.zones.find(zone => zone.id === "tacuarembo")).toMatchObject({ commerce: 21, premises: { count: 6, medianUyu: 30_000, sample: 5, names: ["Centro", "Tacuarembó"] } });
-    expect(snapshot.zones.find(zone => zone.id === "salto")?.premises).toEqual({ count: 0, medianUyu: null, sample: 0, names: [] });
+    expect(snapshot.zones.find(zone => zone.id === "tacuarembo")).toMatchObject({ commerce: 21, premises: { count: 9, names: ["Centro", "Tacuarembó"] } });
+    expect(snapshot.zones.find(zone => zone.id === "salto")?.premises).toEqual({ count: 8, names: [] });
+  });
+  it("dice cuánto piden por el m² y no inventa una venta que nadie leyó", () => {
+    const { rent, sale, income } = snapshot.zones.find(zone => zone.id === "salto")!;
+    expect(rent).toEqual({ perM2: 500, sample: 8 });
+    expect(sale).toBeNull();
+    expect(snapshot.prices.sale).toBeNull();
+    expect(income).toBe(incomeOf("salto"));
+    expect(snapshot.offers.every(offer => offer.op === "alquiler" && offer.against === 0)).toBe(true);
   });
   it("sólo dice que cubren cerca si hay algo cerca", () => {
     // El último tiene una de las cuatro que tienen los demás. En el segundo caso le abren cinco a 900 m, del otro lado del límite.
@@ -159,7 +176,7 @@ describe("buildNiches", () => {
           units: [...units, { code: "15900", name: "", department: "", population: 100 }],
           cells: [...cells, { unit: units.length, people: 100, lat: home(last).lat + 0.0081, lng: home(last).lng }],
         },
-        premises: [],
+        ...market,
         now: new Date("2026-12-30T12:00:00Z"),
       }).cells.find(one => one.rubro === "gomerias" && one.zone === "tacuarembo")!.verdict;
     expect(beside([])).toBe("hueco");
@@ -172,7 +189,7 @@ describe("buildNiches", () => {
       buildNiches({
         directories: [{ key, sweptAt: "2026-12-30", entries: each(() => 6) }, { ...hairdressers, entries: [...hairdressers.entries, ...Array.from({ length: 4 }, () => business(0, far))] }],
         population: { units: units.map((unit, i) => (i ? unit : { ...unit, population: 16_000 })), cells: [...cells, { unit: 0, people: 6_000, ...far }] },
-        premises: [],
+        ...market,
         now: new Date("2026-12-30T12:00:00Z"),
       }).spots.filter(one => one.rubro === key).length;
     expect(spotsWith("gomerias")).toBe(1);
@@ -185,7 +202,7 @@ describe("buildNiches", () => {
         { key: "gomerias", sweptAt: "2026-12-30", entries: each(town => (town === last ? 0 : 4)) },
       ],
       population: { units, cells },
-      premises: [],
+      ...market,
       now: new Date("2026-12-30T12:00:00Z"),
     });
     expect(alone.spots).toEqual([]);

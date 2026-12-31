@@ -94,9 +94,15 @@
       </VRow>
       <template #note>
         Hay también una carga: el mismo artículo te aplica las reglas del Código Civil sobre las
-        cosas que el huésped lleva al alojamiento (arts. 2277 a 2284).
+        cosas que el huésped lleva al alojamiento (arts. 2277 a 2284). Y si querés mostrar tu casa
+        fuera de las plataformas, nosotros hacemos
+        <NuxtLink :to="localePath('/web-para-tu-casa-uruguay')"
+          >webs para casas de temporada</NuxtLink
+        >.
       </template>
     </PageSection>
+
+    <HolidayHomeSiteOffer audience="mixed" />
 
     <PageSection id="huesped" title="Si sos quien alquila para vacacionar">
       <p>

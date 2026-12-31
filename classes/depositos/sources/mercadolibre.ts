@@ -4,15 +4,10 @@ import { rentalDescription, rentalImages } from "../../rentals/details";
 import { parseLocationLine, parseMoney } from "../../rentals/normalize";
 import { collectPolycards } from "../../rentals/sources/mercadolibre";
 import { ML_PAGE_SIZE, mlCount, mlPageMatches, mlParams, type MLSearchEvidence } from "../../rentals/sources/mercadolibreSearch";
-import type { DepositoOp, DepositoReading } from "../types";
-import type { DepositoHarvest } from "./shared";
+import type { DepositoReading } from "../types";
+import { type DepositoHarvest, type PropertyLists, WAREHOUSE_LISTS } from "./shared";
 
-/** "Depósitos y Galpones", rent and sale. */
-export const ML_WAREHOUSE_CATEGORIES: ReadonlyArray<{ id: string; op: DepositoOp }> = [
-  { id: "MLU455467", op: "alquiler" },
-  { id: "MLU455468", op: "venta" },
-];
-const MAX_PAGES = 45;
+const MAX_PAGES = 80;
 const PAUSE_MS = 1_500;
 
 type Card = ReturnType<typeof collectPolycards>[number];
@@ -30,8 +25,8 @@ function surfaces(texts: readonly string[]): { builtM2: number | null; m2: numbe
 const STREET = /\d|^(?:av|avenida|bv|bulevar|calle|perimetral)\b|\b(?:ruta|camino|construidos)\b/i;
 const neighborhoodOf = (name: string): string => (STREET.test(name) && !/^\d{1,2} de [a-z]+$/i.test(name) ? "" : name);
 
-export function readMlWarehouse(card: Card, observedAt: string): DepositoReading | null {
-  const category = ML_WAREHOUSE_CATEGORIES.find((row) => row.id === card.metadata?.category_id);
+export function readMlWarehouse(card: Card, observedAt: string, categories = WAREHOUSE_LISTS.mercadolibre): DepositoReading | null {
+  const category = categories.find((row) => row.id === card.metadata?.category_id);
   const id = String(card.metadata?.id || "");
   if (!category || !/^MLU\d+$/.test(id)) return null;
   const part = (type: string) => card.components?.find((component) => component.type === type);
@@ -65,10 +60,10 @@ export interface MlHarvestOptions {
   pauseMs?: number;
 }
 
-export async function harvestMlWarehouses(options: MlHarvestOptions): Promise<DepositoHarvest> {
+export async function harvestMlWarehouses(options: MlHarvestOptions, { mercadolibre: categories }: Pick<PropertyLists, "mercadolibre"> = WAREHOUSE_LISTS): Promise<DepositoHarvest> {
   const fetchPage = options.fetchPage ?? (<T,>(url: string) => fetchJson<T>(url, { timeoutMs: 45_000, retries: 1, unthrottled: true }));
   const found = new Map<string, DepositoReading>(), notes: string[] = [];
-  const lists = ML_WAREHOUSE_CATEGORIES.map((row) => ({ ...row, total: null as number | null, done: false, cards: 0 }));
+  const lists = categories.map((row) => ({ ...row, total: null as number | null, done: false, cards: 0 }));
   let pages = 0;
   // The two lists take turns, so a cut costs each its tail and not one of them everything.
   for (let page = 0; page < MAX_PAGES && lists.some((list) => !list.done) && Date.now() < options.deadlineAt; page++) {
@@ -84,7 +79,7 @@ export async function harvestMlWarehouses(options: MlHarvestOptions): Promise<De
       list.cards += cards.length;
       const observedAt = new Date().toISOString();
       for (const card of cards) {
-        const reading = card.metadata?.category_id === list.id ? readMlWarehouse(card, observedAt) : null;
+        const reading = card.metadata?.category_id === list.id ? readMlWarehouse(card, observedAt, categories) : null;
         if (reading) found.set(reading.id, reading);
       }
       if (!cards.length || (list.total !== null && offset + ML_PAGE_SIZE >= list.total)) list.done = true;

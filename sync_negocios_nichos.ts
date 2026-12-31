@@ -1,12 +1,16 @@
 // Dónde falta cada rubro (pm2 `currency-negocios-nichos`, todos los días) para /donde-abrir-un-negocio-uruguay.
-// No le pregunta nada a nadie: lee el directorio de negocios que dejó `currency-negocios`, los locales en alquiler y la
-// población del Censo 2023 (versionada). El cálculo está en classes/negocios/nichos/build.ts.
+// Lee el directorio de negocios que dejó `currency-negocios`, los locales en alquiler y la población del Censo 2023
+// (versionada). De afuera trae una sola cosa, los locales en venta (classes/locales/harvest.ts): si un portal no contesta,
+// siguen los leídos en los últimos días. El cálculo está en classes/negocios/nichos/build.ts.
 //
-// `--dry-run` lee la base y no escribe; `--json=<archivo>` guarda lo que se publicaría.
+// `--dry-run` lee la base y no escribe; `--json=<archivo>` guarda lo que se publicaría; `--no-harvest` no lee portales.
 import "./sentry_job";
 import "dotenv/config";
 
 import { appConnection, appDbConfigured } from "./classes/appdb";
+import { harvestShopSales } from "./classes/locales/harvest";
+import { loadKnownShopSales, loadShopSaleMeta, loadShopSales, saveShopSales, shopSaleChanges } from "./classes/locales/store";
+import type { ShopSale } from "./classes/locales/types";
 import { BusinessDirectoryModel, BusinessMetaModel } from "./classes/models/BusinessDirectory";
 import { BusinessNichesModel } from "./classes/models/BusinessNiches";
 import { RentalListingModel } from "./classes/models/RentalListing";
@@ -15,14 +19,41 @@ import { loadPopulation } from "./classes/negocios/nichos/population";
 import type { NichesSnapshot } from "./classes/negocios/nichos/types";
 import type { BusinessMeta } from "./classes/negocios/types";
 import { RUBROS } from "./classes/negocios/rubros";
+import { fetchUsdUyuRate } from "./classes/rentals/rate";
 
 /** Un aviso que no se volvió a ver en estos días ya no está: la misma cuenta que hace /alquileres-uruguay. */
 const PREMISES_DAYS = 10;
+/** Los locales en venta se leen una vez por día, aunque el job arranque también con cada deploy. Si faltó un portal, no cuenta. */
+const SALES_HOURS = 6;
+
+/** Los locales en venta: los de hoy, o los que quedaron si los portales no contestan. */
+async function shopSales(usdUyu: number, now: Date, dryRun: boolean): Promise<ShopSale[]> {
+  const at = now.toISOString(), last = await loadShopSaleMeta();
+  if (!process.argv.includes("--no-harvest") && !(last?.sources.every(({ ok }) => ok) && now.getTime() - Date.parse(last.generatedAt) < SALES_HOURS * 3_600_000)) {
+    const { rows, sources } = await harvestShopSales(usdUyu, now);
+    for (const { source, ok, listings, note } of sources) console.log(`[nichos] en venta, ${source}: ${ok ? "" : "FALLÓ, "}${listings} avisos, ${note}`);
+    if (dryRun) return rows;
+    try {
+      const changes = shopSaleChanges(rows, await loadKnownShopSales(), at);
+      await saveShopSales(changes, { generatedAt: at, usdUyu, listings: rows.length, sources }, at);
+      console.log(`[nichos] en venta: ${rows.length} locales, ${changes.changed.length} nuevos o cambiados`);
+    } catch (error) {
+      console.warn("[nichos] en venta: se conservan los anteriores:", error instanceof Error ? error.message : error);
+    }
+  }
+  return loadShopSales(at);
+}
+
+/** Las fotos de Facebook vencen a los pocos días. */
+const imageOf = (offers: readonly { source: string; image?: string | null }[]): string | null => offers.find(({ source, image }) => source !== "facebook" && image)?.image ?? null;
 
 async function main(): Promise<void> {
   if (!appDbConfigured()) throw new Error("APP_MONGO_URI no está definida: el directorio vive en la base del app");
   await appConnection().asPromise();
-  const now = new Date();
+  const now = new Date(), dryRun = process.argv.includes("--dry-run");
+  const usdUyu = await fetchUsdUyuRate();
+  if (!(usdUyu > 0)) throw new Error("sin cotización del dólar no se puede comparar un alquiler con una compra");
+  const sales = await shopSales(usdUyu, now, dryRun);
   const since = new Date(now.getTime() - PREMISES_DAYS * 86_400_000).toISOString();
   const [found, meta, premises, before] = await Promise.all([
     BusinessDirectoryModel.find({ key: { $in: RUBROS.map(({ key }) => key) } })
@@ -34,8 +65,8 @@ async function main(): Promise<void> {
       .lean<Pick<BusinessMeta, "rubros">>()
       .exec(),
     RentalListingModel.find({ propertyType: "local", lastSeen: { $gte: since } })
-      .select({ _id: 0, latitude: 1, longitude: 1, "officialZone.zone": 1, neighborhood: 1, priceUyu: 1, area: 1 })
-      .lean<{ latitude?: number | null; longitude?: number | null; officialZone?: { zone?: string }; neighborhood?: string | null; priceUyu: number; area?: number | null }[]>()
+      .select({ _id: 0, key: 1, title: 1, department: 1, latitude: 1, longitude: 1, "officialZone.zone": 1, neighborhood: 1, priceUyu: 1, area: 1, "offers.source": 1, "offers.image": 1 })
+      .lean<{ key: string; title: string; department: string; offers?: { source: string; image?: string | null }[]; latitude?: number | null; longitude?: number | null; officialZone?: { zone?: string }; neighborhood?: string | null; priceUyu: number; area?: number | null }[]>()
       .exec(),
     BusinessNichesModel.findOne().select({ _id: 0, rubros: 1 }).lean<Pick<NichesSnapshot, "rubros">>().exec(),
   ]);
@@ -49,17 +80,19 @@ async function main(): Promise<void> {
   const snapshot = buildNiches({
     directories,
     population: loadPopulation(),
-    premises: premises.map(row => ({ lat: row.latitude ?? null, lng: row.longitude ?? null, zone: row.officialZone?.zone ?? null, name: row.neighborhood || null, priceUyu: row.priceUyu, area: row.area ?? null })),
+    premises: premises.map(row => ({ key: row.key, title: row.title, department: row.department, image: imageOf(row.offers ?? []), lat: row.latitude ?? null, lng: row.longitude ?? null, zone: row.officialZone?.zone ?? null, name: row.neighborhood || null, priceUyu: row.priceUyu, area: row.area ?? null })),
+    sales,
+    usdUyu,
     now,
   });
   const tally = (verdict: string): number => snapshot.cells.filter(cell => cell.verdict === verdict).length;
   console.log(
-    `[nichos] ${directories.reduce((sum, one) => sum + one.entries.length, 0)} negocios, ${premises.length} locales en alquiler, ${snapshot.zones.length} zonas: ` +
+    `[nichos] ${directories.reduce((sum, one) => sum + one.entries.length, 0)} negocios, ${premises.length} locales en alquiler, ${sales.length} en venta, ${snapshot.zones.length} zonas: ` +
       `${tally("hueco")} huecos, ${tally("posible")} posibles, ${snapshot.spots.length} puntos, ${((Date.now() - now.getTime()) / 1000).toFixed(1)} s`
   );
   const json = process.argv.find(arg => arg.startsWith("--json="))?.slice("--json=".length);
   if (json) (await import("fs")).writeFileSync(json, JSON.stringify(snapshot));
-  if (!process.argv.includes("--dry-run")) await BusinessNichesModel.updateOne({ key: snapshot.key }, { $set: snapshot }, { upsert: true });
+  if (!dryRun) await BusinessNichesModel.updateOne({ key: snapshot.key }, { $set: snapshot }, { upsert: true });
   process.exit(0);
 }
 

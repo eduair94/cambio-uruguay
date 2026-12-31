@@ -16,7 +16,7 @@ de negocio. Contestan los portales, sin precio por m² ni filtros de altura, cam
 | job (pm2 `currency-depositos`, 19:13 UTC) | `sync_depositos.ts` |
 | lo que dice el texto (altura, camiones, trifásica, m²…) | `classes/depositos/facts.ts` |
 | fila publicada, repetidos, resumen por tamaño y por zona | `classes/depositos/build.ts` |
-| fuentes | `classes/depositos/sources/` |
+| fuentes | `classes/depositos/sources/`; los usa también `classes/locales/` con otras listas (`PropertyLists`) |
 | APP DB | `depositolistings`, `depositometas` |
 | API (en memoria, se relee por publicación) | `app/server/api/depositos.get.ts`, `app/server/utils/depositoIndex.ts` |
 | filtros, orden, conteos, textos | `app/utils/depositos.ts` |

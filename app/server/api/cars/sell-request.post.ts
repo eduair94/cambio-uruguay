@@ -4,52 +4,30 @@
 // (decision of 11/12/2026), and the form says so. The record keeps the dealer offer the person saw,
 // recomputed here from the same snapshots (a number sent by the browser proves nothing).
 //
-// Anonymous form, so the same guards as the suggestion box and the detailed review: a honeypot, a
-// per-IP limit kept in memory (no IP is stored), the proof of work of the guest alerts and a cap on
-// owner notices. A repeat of the same phone, model and year within a day updates nothing and answers
-// ok, so a double tap does not create two leads.
+// Anonymous form: the guards of utils/anonymousPost.ts and a cap on owner notices. A repeat of the
+// same phone, model and year within a day updates nothing and answers ok, so a double tap does not
+// create two leads.
 import { CarSellRequestModel } from '../../models/CarSellRequest'
-import { spendPow } from '../../models/PowSpend'
+import { anonymousPost } from '../../utils/anonymousPost'
 import { carDealerOfferFor } from '../../utils/carDealerOffer'
 import { carContactRateOk } from '../../utils/carContacts'
 import { loadCarMarket } from '../../utils/cars'
 import { connectDb } from '../../utils/db'
 import { isMailerConfigured, sendMail } from '../../utils/mailer'
-import { powKey, powSecretFrom, verifySolution } from '../../utils/proofOfWork'
 import { escapeTelegramMarkdown, sendTelegram } from '../../utils/telegram'
 import { carAppraisalVersionRow } from '../../../utils/carAppraisal'
 import { carSellRequestOf } from '../../../utils/carSellRequest'
-import { visitorIp } from '../../utils/ipRateLimit'
 
-const perMinute = new Map<string, { count: number; resetAt: number }>()
-const perDay = new Map<string, { count: number; resetAt: number }>()
+const door = anonymousPost()
 const notices = new Map<string, { count: number; resetAt: number }>()
 
 const usd = (value: number | null | undefined): string =>
   typeof value === 'number' ? `US$ ${value.toLocaleString('es-UY')}` : '—'
 
 export default defineEventHandler(async event => {
-  setResponseHeaders(event, {
-    'cache-control': 'no-store',
-    'x-robots-tag': 'noindex',
-    'referrer-policy': 'no-referrer',
-  })
-  const ip = visitorIp(event)
-  if (!carContactRateOk(perMinute, ip, 3, 60_000) || !carContactRateOk(perDay, ip, 10, 86_400_000))
-    throw createError({ statusCode: 429, statusMessage: 'Too many requests' })
-
-  const body = (await readBody(event).catch(() => null)) as Record<string, unknown> | null
-  if (!body || typeof body !== 'object' || Array.isArray(body))
-    throw createError({ statusCode: 400, statusMessage: 'Invalid request' })
-  // Honeypot: a person never sees the field.
-  if (body.website) return { ok: true }
-
-  const key = powKey(powSecretFrom(useRuntimeConfig()))
-  if (!key) throw createError({ statusCode: 503, statusMessage: 'Bot check unavailable' })
-  const pow = body.pow as { signature?: string } | undefined
-  const verdict = verifySolution(key, pow)
-  if (verdict !== 'ok')
-    throw createError({ statusCode: 403, statusMessage: `bot-check:${verdict}` })
+  const sent = await door(event)
+  if (!sent) return { ok: true }
+  const { body, spend } = sent
 
   const result = carSellRequestOf(body)
   if ('error' in result)
@@ -60,8 +38,7 @@ export default defineEventHandler(async event => {
   if (!market) throw createError({ statusCode: 400, statusMessage: 'invalid:model' })
 
   await connectDb()
-  if (!(await spendPow(String(pow?.signature))))
-    throw createError({ statusCode: 403, statusMessage: 'bot-check:reused' })
+  await spend()
 
   const repeated = await CarSellRequestModel.exists({
     phone: request.phone,

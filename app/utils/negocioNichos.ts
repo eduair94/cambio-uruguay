@@ -1,6 +1,7 @@
 // /donde-abrir-un-negocio-uruguay: en qué zonas hay menos negocios de un rubro que los que sostienen las zonas parecidas.
 // Lo calcula una vez por día `currency-negocios-nichos` (los tipos son espejo de classes/negocios/nichos/types.ts); acá se
 // elige qué parte ve el lector. Cómo se calcula: docs/app/NICHOS_DE_NEGOCIOS.md.
+import type { RubroEconomia } from './negocioRentabilidad'
 import { NEGOCIO_RUBROS, type NegocioRubro, negocioRubro } from './negociosRubros'
 
 export const NICHES_PATH = '/donde-abrir-un-negocio-uruguay'
@@ -29,7 +30,31 @@ export interface NicheZone {
   lat: number
   lng: number
   commerce: number
-  premises: { count: number; medianUyu: number | null; sample: number; names: string[] }
+  premises: { count: number; names: string[] }
+  /** Lo que piden por m² de un local de 50 m²: pesos por mes. */
+  rent: { perM2: number; sample: number }
+  /** Lo mismo para comprarlo, en dólares. */
+  sale: { perM2: number; sample: number } | null
+  /** Ingreso de los hogares por persona. El promedio del país es 100. */
+  income: number
+}
+/** Cómo cambia el precio por m² con el tamaño, y cuánto se equivoca con un aviso que no vio. */
+export interface NichePrices {
+  curve: [number, number]
+  error: { sample: number; typical: number; low: number; high: number }
+}
+/** Un local publicado. El alquiler tiene su ficha en /alquileres; la venta abre el aviso del portal. */
+export interface ShopOffer {
+  zone: string
+  op: 'alquiler' | 'venta'
+  title: string
+  m2: number
+  price: number
+  /** Contra lo que sugieren la zona y el tamaño, en %. */
+  against: number
+  image: string | null
+  key?: string
+  url?: string
 }
 export interface NicheSpot {
   rubro: string
@@ -53,6 +78,9 @@ export interface NicheRubro {
 export interface NichesSnapshot {
   key: string
   generatedAt: string
+  usdUyu: number
+  prices: { rent: NichePrices; sale: NichePrices | null }
+  offers: ShopOffer[]
   rubros: NicheRubro[]
   zones: NicheZone[]
   cells: NicheCell[]
@@ -77,6 +105,37 @@ export const nichesQueryParams = ({ rubro, zona }: NichesQuery): Record<string, 
 export interface NicheZoneView extends NicheZone {
   gaps: number
 }
+/** Lo que dejaría abrir ahí, con los números que estima la página. */
+export interface CaseMoney {
+  rentUyu: number
+  salesUyu: number
+  /** Por mes, para el dueño que trabaja ahí. */
+  takesUyu: number
+  /** Lo mismo después de pagarle lo que ganaría como empleado. */
+  profitUyu: number
+  chance: number
+  totalUsd: number
+  roiPct: number
+}
+export interface NicheRow extends NicheCell {
+  /** null mientras el job no haya dejado los precios de la zona. */
+  money: CaseMoney | null
+}
+/** Un rubro en todo el país: lo del medio de las zonas, y dónde cierra mejor. */
+export interface RubroMoney {
+  rubro: string
+  salesUyu: number
+  takesUyu: number
+  totalUsd: number
+  /** En cuántas zonas deja algo después del sueldo del dueño. */
+  zones: number
+  best: { zone: string; chance: number } | null
+}
+/** Con lo que el navegador vuelve a hacer la cuenta de un rubro en una zona. */
+export interface CasePrices {
+  usdUyu: number
+  prices: NichesSnapshot['prices']
+}
 export interface NichesView {
   /** `preparing`: el job todavía no corrió. `unavailable`: la base no contesta. */
   status: 'ready' | 'preparing' | 'unavailable'
@@ -86,8 +145,16 @@ export interface NichesView {
   rubros: NicheRubro[]
   zones: NicheZoneView[]
   /** Sin elegir nada, los huecos de todos los rubros. Con un rubro, todas las zonas. Con sólo una zona, los diez rubros. */
-  rows: NicheCell[]
+  rows: NicheRow[]
   spots: NicheSpot[]
+  /** Sin elegir nada: qué cuesta y qué deja cada rubro. */
+  rubroMoney: RubroMoney[]
+  /** Con un rubro: su ficha. */
+  economia: RubroEconomia | null
+  /** Con un rubro y una zona. */
+  casePrices: CasePrices | null
+  /** Con una zona: locales publicados ahí. Con un rubro, sólo de los tamaños que usa. */
+  offers: ShopOffer[]
 }
 export const emptyNiches = (status: 'preparing' | 'unavailable'): NichesView => ({
   status,
@@ -97,6 +164,10 @@ export const emptyNiches = (status: 'preparing' | 'unavailable'): NichesView => 
   zones: [],
   rows: [],
   spots: [],
+  rubroMoney: [],
+  economia: null,
+  casePrices: null,
+  offers: [],
 })
 
 export const NICHE_VERDICTS: Readonly<
@@ -131,12 +202,34 @@ const byGap = (a: NicheCell, b: NicheCell): number =>
   ORDER.indexOf(a.verdict) - ORDER.indexOf(b.verdict) ||
   a.score - b.score
 
-export function nichesView(snapshot: NichesSnapshot, { rubro, zona }: NichesQuery): NichesView {
+/** Lo que sabe el servidor de la plata: app/server/utils/negocioCasos.ts. */
+export interface NicheMoney {
+  of: (cell: NicheCell) => CaseMoney | null
+  rubros: () => RubroMoney[]
+  economia: (rubro: string) => RubroEconomia | null
+}
+const OFFERS_SHOWN = 12
+
+export function nichesView(
+  snapshot: NichesSnapshot,
+  { rubro, zona }: NichesQuery,
+  money: NicheMoney
+): NichesView {
   // Una zona que no está en la lista (un enlace viejo) es como no haber elegido ninguna.
   if (!snapshot.zones.some(zone => zone.id === zona)) zona = ''
+  // Un rubro nuevo del directorio que todavía no terminó su primer barrido.
+  if (!snapshot.rubros.some(one => one.rubro === rubro)) rubro = ''
   const gaps = new Map<string, number>()
   for (const cell of snapshot.cells)
     if (isGap(cell)) gaps.set(cell.zone, (gaps.get(cell.zone) ?? 0) + 1)
+  const economia = rubro ? money.economia(rubro) : null
+  const fits = ({ m2 }: ShopOffer): boolean =>
+    !economia || (m2 >= economia.m2.low * 0.8 && m2 <= economia.m2.high * 1.2)
+  const offered = (op: ShopOffer['op']) =>
+    (zona ? (snapshot.offers ?? []) : [])
+      .filter(offer => offer.zone === zona && offer.op === op && fits(offer))
+      .sort((a, b) => Number(!a.image) - Number(!b.image) || a.against - b.against)
+      .slice(0, OFFERS_SHOWN)
   const wanted = (item: { rubro: string; zone: string }): boolean =>
     rubro ? item.rubro === rubro : !zona || item.zone === zona
   return {
@@ -145,8 +238,18 @@ export function nichesView(snapshot: NichesSnapshot, { rubro, zona }: NichesQuer
     generatedAt: snapshot.generatedAt,
     rubros: snapshot.rubros,
     zones: snapshot.zones.map(zone => ({ ...zone, gaps: gaps.get(zone.id) ?? 0 })),
-    rows: snapshot.cells.filter(cell => wanted(cell) && (rubro || zona || isGap(cell))).sort(byGap),
+    rows: snapshot.cells
+      .filter(cell => wanted(cell) && (rubro || zona || isGap(cell)))
+      .sort(byGap)
+      .map(cell => ({ ...cell, money: money.of(cell) })),
     spots: rubro || zona ? snapshot.spots.filter(wanted).sort((a, b) => b.people - a.people) : [],
+    rubroMoney: rubro || zona ? [] : money.rubros(),
+    economia,
+    casePrices:
+      rubro && zona && snapshot.prices
+        ? { usdUyu: snapshot.usdUyu, prices: snapshot.prices }
+        : null,
+    offers: [...offered('alquiler'), ...offered('venta')],
   }
 }
 
@@ -231,5 +334,23 @@ export const GAPS_LEGEND: readonly { label: string; color: string }[] = GAP_STEP
     label: n === 0 ? 'Ninguno' : n === GAP_STEPS.length - 1 ? `${n} o más` : String(n),
   })
 )
+
+/** «8 meses», «3,5 años». */
+export function monthsText(months: number): string {
+  if (months < 1.5) return '1 mes'
+  if (months < 24) return `${Math.round(months)} meses`
+  if (months > 240) return 'Más de 20 años'
+  return `${(Math.round(months / 6) / 2).toLocaleString('es-UY')} años`
+}
+/** «$ 45.000», «−$ 3.000»: a miles, que es hasta donde llega la cuenta. */
+export function roughPesos(value: number): string {
+  const rounded = Math.round(value / 1000) * 1000 || 0
+  return `${rounded < 0 ? '−' : ''}$\u00A0${Math.abs(rounded).toLocaleString('es-UY')}`
+}
+export function roughDollars(value: number): string {
+  const step = Math.abs(value) < 10_000 ? 100 : 1000
+  const rounded = Math.round(value / step) * step
+  return `${rounded < 0 ? '−' : ''}US$\u00A0${Math.abs(rounded).toLocaleString('es-UY')}`
+}
 
 export const rubroOfKey = (key: string): NegocioRubro => negocioRubro(key)!

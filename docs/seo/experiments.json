@@ -6794,6 +6794,18 @@
         "cuanto cobrar de alquiler uruguay"
       ],
       "hypothesis": "Pagina nueva para la duda del dueño, que el sitio no contestaba: cuanto pedir por una casa o apartamento, en alquiler anual, temporada o venta, con comparables enlazados y las semanas que tardan en irse los avisos parecidos segun el precio. El estimador anterior estaba dentro de /analisis-alquileres-uruguay, solo para alquiler y con ocho avisos casi iguales. Se espera que junte impresiones por tasar o valuar una casa, donde hoy contestan inmobiliarias que piden el telefono. Se mide en clics a la ruta a los 28 dias."
+    },
+    {
+      "id": "web-para-tu-casa-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-30",
+      "routes": [
+        "/web-para-tu-casa-uruguay"
+      ],
+      "queries": [
+        "pagina web para alquilar casa",
+        "web casa de temporada"
+      ],
+      "hypothesis": "Página de un servicio propio, sin demanda de búsqueda medida: se espera poca impresión y algún pedido desde la banda de las guías para dueños. Se mira a los 28 días si aparece por las consultas declaradas."
     }
   ]
 }

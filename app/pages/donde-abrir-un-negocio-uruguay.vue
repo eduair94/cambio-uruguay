@@ -10,10 +10,12 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
       <template v-if="ready">
         Comparamos <strong>{{ formatCount(total) }}</strong> negocios de
         {{ view.rubros.length }} rubros con la gente que vive en {{ view.zones.length }} barrios y
-        ciudades. Elegí qué querés abrir, dónde, o las dos cosas.
+        ciudades, y estimamos cuánto cuesta abrir y cuánto dejaría cada uno. Elegí qué querés abrir,
+        dónde, o las dos cosas.
       </template>
       <template v-else>
-        Qué rubro falta en cada barrio de Montevideo y en cada ciudad del interior.
+        Qué rubro falta en cada barrio de Montevideo y en cada ciudad del interior, y cuánto
+        dejaría.
       </template>
     </template>
 
@@ -31,6 +33,79 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
         :aria-busy="pending"
         @pick="pick"
       />
+
+      <PageSection v-if="selected && caseCell" id="cuentas" free>
+        <template #title>
+          <span>{{ rubro!.title }}</span> en <span translate="no">{{ selected.name }}</span
+          >: cuánto dejaría
+        </template>
+        <template #intro>{{ view.economia!.format }}. Recién abierto y con todo en regla.</template>
+        <NegocioNichosCase
+          :economia="view.economia!"
+          :zone="selected"
+          :cell="caseCell"
+          :prices="view.casePrices!"
+        />
+      </PageSection>
+
+      <PageSection v-if="toRent.length" id="alquilar" title="Locales en alquiler en la zona" free>
+        <NegocioNichosOffers :offers="toRent" />
+      </PageSection>
+      <PageSection v-if="toBuy.length" id="comprar" title="Locales en venta en la zona" free>
+        <NegocioNichosOffers :offers="toBuy" />
+      </PageSection>
+
+      <PageSection v-if="bestZones.length" id="donde-deja-mas" title="Dónde dejaría más" free>
+        <template #intro>
+          Las zonas donde más locales nuevos cubrirían los costos y el sueldo del dueño.
+        </template>
+        <RowList>
+          <RowItem
+            v-for="row in bestZones"
+            :key="row.zone"
+            :to="to({ rubro: row.rubro, zona: row.zone })"
+          >
+            <span translate="no">{{ nameOf(row) }}</span>
+            <template #subtitle>
+              {{ formatCount(row.money!.chance) }} de cada 100. Quedarían
+              {{ roughPesos(row.money!.takesUyu) }} por mes.
+            </template>
+          </RowItem>
+        </RowList>
+      </PageSection>
+
+      <PageSection v-if="view.economia" id="que-hace-falta" title="Qué hace falta para abrir" free>
+        <NegocioNichosNeeds :economia="view.economia" />
+      </PageSection>
+
+      <PageSection v-if="moneyRows.length" id="cuanto-deja" free>
+        <template #title>Cuánto cuesta abrir y cuánto deja cada rubro</template>
+        <template #intro>
+          Un local nuevo, con empleados en regla y alquiler de mercado, en la zona del medio de las
+          que comparamos. Elegí uno para ver sus cuentas.
+        </template>
+        <FactTable :headers="MONEY" :items="moneyRows" caption="Costo y ganancia por rubro">
+          <template #item.rubro="{ item }">
+            <NuxtLink :to="to({ rubro: item.key })" class="cu-link cu-target">
+              {{ item.rubro }}
+            </NuxtLink>
+          </template>
+          <template #item.best="{ item }">
+            <NuxtLink
+              v-if="item.best"
+              :to="to({ rubro: item.key, zona: item.best.zone })"
+              class="cu-link cu-target"
+              translate="no"
+            >
+              {{ nameOf(item.best) }}
+            </NuxtLink>
+          </template>
+        </FactTable>
+        <template #note>
+          «Le queda al dueño» es por mes, trabajando ahí y con las ventas ya normales. «Cubre su
+          sueldo» cuenta las zonas donde además gana más que empleado en lo mismo.
+        </template>
+      </PageSection>
 
       <PageSection v-if="tiles.length" id="rubros" title="Qué se puede abrir" free>
         <PhotoTiles :items="tiles" :visible="8" more-label="Ver los demás rubros">
@@ -167,8 +242,8 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
         </li>
       </BulletList>
       <template #note>
-        Es una cuenta sobre datos públicos, no un estudio de mercado. No mide cuánto se vende ni
-        cuánto gana cada negocio.
+        Son cuentas sobre datos públicos, no un estudio de mercado. Lo que vende y deja cada negocio
+        es una estimación: ninguno publica sus ventas.
       </template>
     </PageSection>
   </ContentPage>
@@ -182,14 +257,15 @@ import {
   closedOnSunday,
   emptyNiches,
   expectedCount,
-  type NicheCell,
+  type NicheRow,
   nichesQuery,
   nichesQueryParams,
   NICHES_PATH,
   type NichesQuery,
   type NichesView,
+  roughDollars,
+  roughPesos,
   rubroOfKey,
-  sundayOf,
   verdictLabel,
 } from '~/utils/negocioNichos'
 import { NICHES_PAGE, OPTICIAN_PERMIT_URL, PHARMACY_LAW_URL } from '~/utils/negocioNichosContent'
@@ -213,9 +289,9 @@ const robots = computed(() => (Object.keys(params.value).length ? 'noindex, foll
 const zones = computed(() => new Map(view.value.zones.map(zone => [zone.id, zone])))
 /** Lo que contesta la vista cargada: con esto se escribe la página. */
 const query = computed(() => view.value.query)
-/** Lo pedido en la dirección, sin una zona que ya no está en la lista: lo que muestran los dos campos. */
+/** Lo pedido en la dirección, sin un rubro ni una zona que no estén en la lista: lo que muestran los dos campos. */
 const chosen = computed(() => ({
-  ...asked.value,
+  rubro: view.value.rubros.some(one => one.rubro === asked.value.rubro) ? asked.value.rubro : '',
   zona: zones.value.has(asked.value.zona) ? asked.value.zona : '',
 }))
 const rubro = computed(() => negocioRubro(query.value.rubro))
@@ -264,17 +340,11 @@ const tableTitle = computed(() => {
 const folded = computed(() =>
   view.value.rows.length > 10 ? { title: tableTitle.value, eager: !rubro.value } : undefined
 )
-const headers = computed((): DataTableToolsHeader<NicheCell>[] => {
-  const sunday = (cell: NicheCell) => {
-    const open = sundayOf(cell)
-    return open === null ? '—' : `${open} de ${cell.hours.known}`
-  }
+const headers = computed((): DataTableToolsHeader<NicheRow>[] => {
   return [
     ...(rubro.value
       ? []
-      : [
-          { key: 'rubro', title: 'Rubro', text: (cell: NicheCell) => rubroOfKey(cell.rubro).title },
-        ]),
+      : [{ key: 'rubro', title: 'Rubro', text: (cell: NicheRow) => rubroOfKey(cell.rubro).title }]),
     ...(zone.value
       ? []
       : [
@@ -282,7 +352,7 @@ const headers = computed((): DataTableToolsHeader<NicheCell>[] => {
           {
             key: 'department',
             title: 'Departamento',
-            text: (cell: NicheCell) => zones.value.get(cell.zone)?.department,
+            text: (cell: NicheRow) => zones.value.get(cell.zone)?.department,
           },
         ]),
     ...(rubro.value || zone.value
@@ -296,17 +366,78 @@ const headers = computed((): DataTableToolsHeader<NicheCell>[] => {
       align: 'end',
       text: cell => `${cell.far} %`,
     },
-    {
-      key: 'around',
-      title: 'Vecinos por negocio, con los de alrededor',
-      align: 'end',
-      text: cell => cell.around?.toLocaleString('es-UY') ?? 'Ninguno',
-    },
-    ...(rubro.value || zone.value
-      ? [{ key: 'sunday', title: 'Abren el domingo', align: 'end' as const, text: sunday }]
+    ...(view.value.rows.some(({ money }) => money)
+      ? [
+          money('rentUyu', 'Alquiler por mes', roughPesos),
+          money('totalUsd', 'Para abrir', roughDollars),
+          money('takesUyu', 'Le queda al dueño', roughPesos),
+          money('chance', 'Cubren los costos, de 100', String),
+        ]
       : []),
   ]
 })
+
+/** Donde la ley no deja abrir no hay cuenta que hacer. */
+function money(
+  key: 'rentUyu' | 'totalUsd' | 'takesUyu' | 'chance',
+  title: string,
+  write: (value: number) => string
+) {
+  const valueOf = (row: NicheRow) => (row.blocked ? null : (row.money?.[key] ?? null))
+  return {
+    key,
+    title,
+    align: 'end' as const,
+    sortValue: valueOf,
+    text: (row: NicheRow) => {
+      const value = valueOf(row)
+      return value === null ? '—' : write(value)
+    },
+  }
+}
+
+// ── La plata ───────────────────────────────────────────────────────────────
+const selected = computed(() => zones.value.get(query.value.zona) ?? null)
+/** El rubro y la zona elegidos, si se puede hacer la cuenta. */
+const caseCell = computed(() =>
+  selected.value && view.value.economia && view.value.casePrices
+    ? view.value.rows.find(
+        row => row.zone === query.value.zona && row.rubro === query.value.rubro && !row.blocked
+      )
+    : undefined
+)
+const toRent = computed(() => view.value.offers.filter(({ op }) => op === 'alquiler'))
+const toBuy = computed(() => view.value.offers.filter(({ op }) => op === 'venta'))
+const bestZones = computed(() =>
+  rubro.value && !selected.value
+    ? view.value.rows
+        .filter(row => row.money && !row.blocked)
+        .sort((a, b) => b.money!.chance - a.money!.chance || b.money!.roiPct - a.money!.roiPct)
+        .slice(0, 8)
+    : []
+)
+const MONEY = [
+  { key: 'rubro', title: 'Rubro' },
+  { key: 'total', title: 'Para abrir', align: 'end' as const },
+  { key: 'sales', title: 'Vende por mes', align: 'end' as const },
+  { key: 'takes', title: 'Le queda al dueño', align: 'end' as const },
+  { key: 'covered', title: 'Cubre su sueldo', align: 'end' as const },
+  { key: 'best', title: 'Donde mejor cierra' },
+]
+const moneyRows = computed(() =>
+  view.value.rubroMoney
+    .slice()
+    .sort((a, b) => b.zones - a.zones || b.takesUyu - a.takesUyu)
+    .map(one => ({
+      key: one.rubro,
+      rubro: rubroOfKey(one.rubro).title,
+      total: roughDollars(one.totalUsd),
+      sales: roughPesos(one.salesUyu),
+      takes: roughPesos(one.takesUyu),
+      covered: `${one.zones} de ${view.value.zones.length} zonas`,
+      best: one.best,
+    }))
+)
 
 const spotHeaders = computed(() => [
   { key: 'n', title: 'N.º' },

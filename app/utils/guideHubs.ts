@@ -790,6 +790,11 @@ const hubs: readonly GuideHub[] = [
           'Qué paga el que vive en la casa, qué paga el dueño y cómo ver si quedó deuda del inquilino anterior.',
         to: '/tributos-domiciliarios-montevideo',
       },
+      {
+        label: 'Web para tu casa de temporada',
+        description: 'Una página propia para la casa que alquilás en verano, con recorrido 3D.',
+        to: '/web-para-tu-casa-uruguay',
+      },
     ],
     terms: ['ipc', 'unidad-reajustable', 'ui', 'inflacion'],
     relatedHubs: ['comprar-vivienda-uruguay', 'deudas-y-credito-uruguay'],

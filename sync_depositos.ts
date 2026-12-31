@@ -12,16 +12,13 @@ import { buildDepositos, summaryOf, zonesOf } from "./classes/depositos/build";
 import { harvestCasaswebWarehouses } from "./classes/depositos/sources/casasweb";
 import { harvestInfoCasasWarehouses } from "./classes/depositos/sources/infocasas";
 import { harvestMlWarehouses } from "./classes/depositos/sources/mercadolibre";
-import type { DepositoHarvest } from "./classes/depositos/sources/shared";
+import { safely } from "./classes/depositos/sources/shared";
 import { DEPOSITO_FRESH_DAYS, depositoChanges, depositoRefusal, depositoSeen, loadDepositoSeen, loadShownDepositos, loadStoredDepositos, saveDepositos } from "./classes/depositos/store";
 import type { DepositoMeta, DepositoRun, DepositoSource } from "./classes/depositos/types";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
 
 /** The job starts at :13 and the hourly chair job takes the Mercado Libre bridge at :23. */
 const ML_CLOCK_MS = 8 * 60_000;
-
-const safely = async (task: Promise<DepositoHarvest>): Promise<DepositoHarvest> =>
-  task.catch((error: unknown) => ({ readings: [], ok: false, complete: false, note: `error: ${error instanceof Error ? error.message : "desconocido"}`.slice(0, 200) }));
 
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run"), started = Date.now(), today = new Date().toISOString().slice(0, 10);

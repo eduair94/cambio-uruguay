@@ -61,6 +61,8 @@ export interface DepositoReading {
   /** The most precise place the portal names, and the one that contains it. "" when there is none. */
   place: string;
   within: string;
+  /** The point its portal draws on the map, exact or of the surroundings. Only InfoCasas gives it. */
+  geo?: { lat: number; lng: number };
   images: string[];
   sellerName: string;
   sellerKey: string;
