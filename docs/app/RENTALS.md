@@ -497,6 +497,21 @@ el box vuelven al muro (medido; el TLS no es el de Chrome). Por eso la lectura n
   por `ssh -R 127.0.0.1:9333`. La IP doméstica es la que ML deja pasar.
 - El puerto del túnel es el de `mlBrowser.ts` por defecto; `RENTALS_ML_CDP=off` vuelve al fetch. Sin el
   túnel, la corrida falla con "muro de captcha sin pasar" y no escribe: no hay guardado a medias.
+- El muro se detecta **por la página** (`abuse-captcha-container`, `captchaSiteKey`), no por la barra
+  de direcciones: el 31/12 el 302 a veces no llegaba a la URL y la corrida tomaba el muro por ficha.
+- Con la IP castigada el paso blando (`/gz/account-verification`) pide **ingresar a la cuenta** y no
+  hay nada que cliquear: el perfil del Chrome tiene que quedar con una sesión de Mercado Libre
+  iniciada (una vez, a mano). Con imágenes de reCAPTCHA, `RENTALS_ML_CAPTCHA_KEY` (2captcha).
+- **La galería entera (31/12/2026).** El HTML de la ficha lista cinco fotos de N, también en un Chrome.
+  Las demás llegan con el botón "21 Fotos", que pide `/vis-modals/gallery/<id>`. `readMlGallery` hace
+  ese mismo pedido desde la pestaña, sólo si faltan fotos.
+- **Cuándo se acepta:** `parseMlRentalGallery` exige tantas fotos como dice la pestaña y, entre ellas, las
+  cinco de la ficha. Si no, quedan las cinco. Medido en tres avisos: 21, 13 y 21 fotos, de 0,4 a 3,8 s
+  cada pedido. El log lo cuenta en `wholeGalleries`.
+- **Una relectura que no abre la galería** no pisa las fotos guardadas con las cinco de la ficha
+  (`mlPhotosToKeep`; el log lo cuenta en `galleriesKept`).
+- **Ritmo:** la primera corrida que pasó el muro (04:35 UTC del 31/12) leyó 45 fichas en sus diez
+  minutos, sin fallas. Unas 1.000 por día: la vuelta a todos los avisos lleva semanas.
 
 **Gastos comunes que dice la descripción** (`classes/rentals/textFacts.ts`, `RENTALS_GC_FROM_TEXT=1`).
 Entre el 21 % y el 40 % de los avisos de InfoCasas y El País sin gastos comunes del portal los dicen
@@ -752,7 +767,8 @@ Instagram y Reels, también sólo la portada.
   la galería más grande medida (29). La misma función la usan ventas y oportunidades
   (`classes/propertysales/`, `classes/propertyopportunities/`), que también guardan hasta 40; su API
   pública sigue recortando a 32.
-- **Mercado Libre: cinco fotos, porque es lo que la ficha lista.** A nuestra UA declarada ML le sirve
+- **Mercado Libre: cinco fotos, porque es lo que la ficha lista** (hasta el 31/12/2026, ver «La galería
+  entera» en el puente de la casa). A nuestra UA declarada ML le sirve
   la versión estática para bots (`"isBot":true,"staticMarkup":true`) con un mosaico de cinco fotos
   rotuladas "Imagen 1 de N"; en tres fichas: 5 de 11, 5 de 13 y 5 de 29. La lista entera sólo está
   en el estado que se hidrata en un navegador, en la versión móvil (la cookie `device_force_view=mobile`
@@ -2046,6 +2062,69 @@ asignaciones positivas, no sobre ausencias. Al cambiar los avisos de una fila se
 presentación para no conservar el título o la dirección de una oferta retirada. La caducidad
 por ausencia requiere una fuente exitosa con `complete: true` **y modo full**; la poda histórica
 de propiedades a 21 días sigue siendo una operación separada, sólo del barrido completo.
+
+### La misma vivienda por sus fotos, en sombra — 31 de diciembre de 2026
+
+El caso: una casa de Patria e Ibiray salía en seis tarjetas, dos de InfoCasas y cuatro de Mercado
+Libre (dos ya reemplazadas). La misma inmobiliaria la publicó con dos barrios, dos referencias
+internas y dos pines a 500 m.
+
+La regla de arriba no la une porque ningún aviso dice puerta ni unidad.
+Medido el 30/12: 71.047 avisos vigentes, 71.045 viviendas, 2 con más de un aviso.
+
+`classes/rentals/twins.ts` compara las fotos. **No cambia nada de lo que se ve:** el job
+`currency-rental-twins` escribe sólo `rentalphotoprints`, `rentaltwingroups` y `rentaltwinmetas`.
+
+| paso | regla |
+|---|---|
+| mismos datos | departamento, tipo, dormitorios, moneda y precio exactos; baños sin contradicción; superficie ≥ 0,95 |
+| pista | título, anunciante, calle, pin a ≤ 0,7 km o títulos muy parecidos |
+| veto de unidad | números de unidad, piso, torre o puerta que se contradicen, o cualquier número del título o la dirección que no sea cantidad, medida ni precio ("casa 3" y "casa 4") |
+| veto de edificio | en la misma puerta, esquina o pin hay otra unidad publicada, o el aviso ofrece varias |
+| veto de fechas | no son casas, no nombran unidad y nunca se publicaron a la vez: puede ser la unidad siguiente |
+| foto del edificio | la foto que aparece en dos unidades distintas, o en más de 25 avisos, no prueba nada |
+| galería | ≥ 5 fotos propias iguales y ≥ 80 % de la galería más chica |
+| galería, mismo portal y anunciante | ≥ 8 y ≥ 90 %. Si no es una casa, además el mismo número de unidad en los dos |
+| portada, sólo casas | otro portal, título propio idéntico, y la portada está en la otra galería |
+| republicado, sólo casas | mismo portal, mismo título y foto, y el viejo dejó de verse cuando apareció el nuevo |
+| testigos | hasta 10 avisos parecidos por par probado que no sea una casa suelta: se bajan sus fotos, por si muestran que eran del edificio |
+| grupo | dos avisos con galería entran juntos sólo si están probados entre sí. El que coincide con dos no probados queda solo. Dos galerías iguales pero cortas no se separan |
+
+Ante la duda el par queda en «posible» y no se une. Una sola foto no prueba un apartamento: la portada
+suele ser la fachada, y la inmobiliaria la usa otra vez para la unidad siguiente. Barrio, referencia
+interna y pin no separan: en el caso eran distintos y la casa era una.
+
+**Por qué la foto sola no alcanza** (muestra del 30/12, chica y con mucho peso de un solo edificio):
+
+- 12 pares de unidades distintas con los mismos datos compartían hasta el 67 % de la galería.
+- 33 pares a otro precio: 4 compartían el 80 % o más. Por eso el precio es exacto.
+- 90 pares con los mismos datos: comparten el 80 % o más 33 de 45 entre portales distintos y 13 de 45
+  dentro del mismo portal. El origen distinto pesa a favor.
+
+**Volumen** (catálogo del 30/12, medido en un PC con carga): 52.282 avisos con datos suficientes y
+51.797 pares con los mismos datos. Una foto puede probar 9.162: sólo se bajan las 104.418 fotos de ésos.
+Los testigos de una cuarta parte de esos pares suman 62.174 fotos más.
+
+Armar los pares llevó 45 s, los vetos 12 s, los testigos 4 s y buscar 140.000 huellas repetidas 10 s. A
+4.000 fotos cada dos horas la primera vuelta lleva de tres a cinco días. Después baja sólo lo nuevo.
+
+**Descarga** (`twinDownload.ts`): hasta tres fotos a la vez por servidor. Una foto borrada queda como
+ilegible. Una que falla se reintenta a los dos días, hasta tres veces, después de las nuevas.
+
+A las veinte fallas seguidas se pide una foto ya leída del mismo servidor. Si contesta, las fallas son
+de las fotos (InfoCasas da 403 por una borrada) y se sigue. Si no contesta, se deja ese servidor y la
+corrida termina en error.
+
+**Límite conocido:** la mayoría de los apartamentos repetidos queda en «posible». Es el costo de no
+unir dos unidades de un edificio. Casi la mitad de los avisos de Mercado Libre tiene sólo la portada.
+
+**Para publicarlo:** esperar a que `rentaltwinmetas` diga `settled: true`. Antes, una foto del edificio
+puede no haberse visto todavía. Eso baja el riesgo y no lo elimina: un edificio sin otra unidad publicada
+no tiene quien lo delate.
+
+Después, revisar a mano unos 300 pares de `rentaltwingroups` de los tres
+motivos, con cero uniones falsas. Recién ahí se decide cómo se muestra y qué pasa con las URLs de las
+fichas repetidas.
 
 ### Reparación aplicada el 2026-09-05 y cierre pendiente
 

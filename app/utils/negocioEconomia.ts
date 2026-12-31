@@ -4,9 +4,11 @@
 // y dice qué es lo más flojo. Pesos de diciembre de 2026. Los sueldos son los mínimos del laudo; las ventas, de un local ya
 // instalado en un barrio típico, se contrastaron con el gasto de los hogares dividido por los negocios que hay. Cómo se armó y
 // cómo actualizarlo: docs/app/NICHOS_DE_NEGOCIOS.md. Lo lee sólo el servidor: la página recibe la ficha del rubro elegido.
+import { NEGOCIO_ECONOMIA_COMIDA } from './negocioEconomiaComida'
 import type { RubroEconomia } from './negocioRentabilidad'
 
 export const NEGOCIO_ECONOMIA: readonly RubroEconomia[] = [
+  ...NEGOCIO_ECONOMIA_COMIDA,
   {
     rubro: 'dentistas',
     format: 'Consultorio de un sillón, con una asistente a medio horario',

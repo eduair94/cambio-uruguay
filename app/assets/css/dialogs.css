@@ -78,8 +78,11 @@
     overflow-wrap: anywhere;
   }
 
-  /* The body and the actions start on the header's vertical. */
+  /* The body and the actions start on the header's vertical. The body is also the containing block of
+   * what it scrolls: an absolute element inside it (the `d-sr-only` caption of a table) otherwise
+   * belonged to the card, made the card scroll too, and the header left the screen over a blank. */
   .v-dialog .v-card:has(> .cu-dialog-header) > .v-card-text {
+    position: relative;
     padding: 20px;
   }
   .v-dialog .v-card:has(> .cu-dialog-header) > .v-card-actions {

@@ -124,7 +124,7 @@
     <!-- Un directorio con vista rápida dibuja su lista entera; el resto pone sólo la tarjeta. -->
     <slot v-else name="list" :change-page="changePage" :anchor="RESULTS_ID">
       <DirectoryResultsLoading :busy="pending" :label="`Buscando ${nounPlural}…`">
-        <ul class="dir-browser__grid cu-list-reset">
+        <ul class="dir-browser__grid cu-listing-grid cu-list-reset">
           <li v-for="item in payload.items" :key="item.id">
             <slot name="item" :item="item" />
           </li>
@@ -244,7 +244,7 @@ watch(mdAndUp, wide => {
 /* La fila del escritorio; en el teléfono y la tablet están la barra y el cajón. */
 .dir-browser__filters {
   display: none;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 160px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, var(--filter-min, 160px)), 1fr));
   /* Un campo con ayuda abajo no estira a los de al lado. */
   align-items: start;
   gap: var(--cu-space-3);
