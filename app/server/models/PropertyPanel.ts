@@ -11,6 +11,12 @@ export interface PropertyPanelDoc {
   agencies: (PanelScope & { node: string; name: string; addedAt: Date })[]
   /** Homes not published yet: the question of the estimator, as its address has it. */
   drafts: { key: string; params: Record<string, string>; addedAt: Date }[]
+  /** The verified address of the weekly email. Null: nobody asked for it, or left it. */
+  weeklyEmail?: string | null
+  /** The way out of the email. It never changes, so the link of an old one keeps working. */
+  weeklyToken?: string | null
+  /** The day of the last one, `2027-01-04`: what stops the other worker from sending it again. */
+  weeklySentOn?: string | null
 }
 
 const PropertyPanelSchema = new Schema<PropertyPanelDoc>(
@@ -38,9 +44,14 @@ const PropertyPanelSchema = new Schema<PropertyPanelDoc>(
       type: [{ _id: false, key: String, params: Schema.Types.Mixed, addedAt: Date }],
       default: [],
     },
+    weeklyEmail: { type: String, default: null },
+    weeklyToken: { type: String, default: null },
+    weeklySentOn: { type: String, default: null },
   },
   { timestamps: true, versionKey: false }
 )
+PropertyPanelSchema.index({ weeklyToken: 1 })
+PropertyPanelSchema.index({ weeklyEmail: 1 })
 
 export const PropertyPanelModel: Model<PropertyPanelDoc> =
   (mongoose.models.PropertyPanel as Model<PropertyPanelDoc>) ||

@@ -993,7 +993,7 @@ const PLANS_SHOWN: { id: AdFreePlan; name: string; for: string; lines: string[] 
       'Teléfonos completos de inmobiliarias y de quienes venden autos',
       `Descargas en CSV (abre en Excel) y vCard de hasta ${STANDARD_ROWS} contactos`,
       `${LEAD_ALERT_LIMITS.completo} búsquedas con aviso diario de contactos nuevos`,
-      `Panel inmobiliario con hasta ${PANEL_LIMITS.completo.properties} propiedades y ${PANEL_LIMITS.completo.agencies} inmobiliarias`,
+      `Panel inmobiliario con hasta ${PANEL_LIMITS.completo.properties} propiedades, ${PANEL_LIMITS.completo.agencies} inmobiliarias y resumen semanal`,
     ],
   },
   {

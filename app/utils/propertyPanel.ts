@@ -302,6 +302,20 @@ export interface PanelReply {
   page: number
   /** Homes of followed agencies the plan leaves out of the table. */
   hidden: number
+  /** The email of every Monday. */
+  weekly: boolean
+}
+
+/** What the email of a week says. */
+export interface PanelWeek {
+  summary: PanelSummary
+  /** Homes whose price changed in seven days, and how many there are in all. */
+  changed: PanelHome[]
+  changedTotal: number
+  /** Asking more than similar ones and longer on offer than half of their zone. */
+  stuck: PanelHome[]
+  stuckTotal: number
+  zones: { zone: PanelZoneOption; entered: number; lowered: number }[]
 }
 
 export interface PanelAgencyFound {

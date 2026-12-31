@@ -1,5 +1,6 @@
 // What an account follows in the panel, and the change of it. One conditional update per change: two
 // clicks at the same time can never pass the limit of the plan.
+import { randomBytes } from 'node:crypto'
 import type { H3Event } from 'h3'
 import { PANEL_LIMITS, type PanelPlan, panelPlanOf } from '../../utils/propertyPanel'
 import { PropertyPanelModel, type PropertyPanelDoc } from '../models/PropertyPanel'
@@ -10,12 +11,14 @@ import { retryUpsertRace } from './upsertRace'
 
 export interface PanelSession {
   uid: string
+  /** Only once verified. */
+  email: string | null
   plan: PanelPlan
 }
 
 /** The account and its plan. A guest session names nobody: its panel would be lost with the browser. */
 export async function panelSession(event: H3Event): Promise<PanelSession> {
-  const { uid, anonymous } = await requireUser(event)
+  const { uid, anonymous, email, emailVerified } = await requireUser(event)
   setResponseHeader(event, 'cache-control', 'private, no-store')
   if (anonymous) {
     throw createError({
@@ -24,7 +27,7 @@ export async function panelSession(event: H3Event): Promise<PanelSession> {
     })
   }
   const { tier } = await leadAccess(event)
-  return { uid, plan: panelPlanOf(tier) }
+  return { uid, email: emailVerified ? email : null, plan: panelPlanOf(tier) }
 }
 
 /** The plan of whoever asks, signed in or not. */
@@ -77,4 +80,37 @@ export async function removeFollow(
 ): Promise<void> {
   await connectDb()
   await PropertyPanelModel.updateOne({ uid }, { $pull: { [list]: same } }).exec()
+}
+
+/** Turns the weekly email on, to the address the session proved, or off. */
+export async function setWeekly(uid: string, email: string | null): Promise<void> {
+  await connectDb()
+  if (!email) {
+    await PropertyPanelModel.updateOne({ uid }, { $set: { weeklyEmail: null } })
+    return
+  }
+  await retryUpsertRace(() =>
+    PropertyPanelModel.updateOne({ uid }, { $setOnInsert: { uid } }, { upsert: true })
+  )
+  await PropertyPanelModel.updateOne(
+    { uid, weeklyToken: null },
+    { $set: { weeklyToken: randomBytes(32).toString('hex') } }
+  )
+  await PropertyPanelModel.updateOne({ uid }, { $set: { weeklyEmail: email } })
+}
+
+export const validWeeklyToken = (token: unknown): token is string =>
+  typeof token === 'string' && /^[a-f\d]{64}$/.test(token)
+/** Whether the link is of a panel, and whether that panel still gets the email. */
+export async function weeklyOf(token: string): Promise<{ on: boolean } | null> {
+  await connectDb()
+  const found = await PropertyPanelModel.findOne({ weeklyToken: token })
+    .select({ weeklyEmail: 1 })
+    .lean<{ weeklyEmail?: string | null }>()
+    .exec()
+  return found && { on: Boolean(found.weeklyEmail) }
+}
+export async function leaveWeekly(token: string): Promise<void> {
+  await connectDb()
+  await PropertyPanelModel.updateOne({ weeklyToken: token }, { $set: { weeklyEmail: null } })
 }

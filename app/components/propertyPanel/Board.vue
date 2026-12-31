@@ -167,6 +167,18 @@
           </VAlert>
         </template>
       </template>
+      <VSwitch
+        v-if="!empty && (data.weekly || data.plan !== 'gratis')"
+        :model-value="data.weekly"
+        :loading="savingWeekly"
+        color="primary"
+        label="Recibir un resumen por correo los lunes"
+        :error-messages="weeklyError"
+        hide-details="auto"
+        data-testid="panel-weekly"
+        class="mt-4"
+        @update:model-value="setWeekly(Boolean($event))"
+      />
       <p v-if="data.generatedAt" class="text-body-2 text-medium-emphasis mt-4">
         <span>Calculado con los avisos del</span>{{ ' ' }}
         <strong>{{ closedDay(data.generatedAt, locale) }}</strong>
@@ -340,6 +352,23 @@ function removeAgency(agency: PanelAgencyFollow) {
     commit: leave({ kind: 'agency', node, operation, department, neighborhood }),
     failed: FAILED,
   })
+}
+
+const savingWeekly = ref(false)
+const weeklyError = ref('')
+async function setWeekly(on: boolean) {
+  savingWeekly.value = true
+  weeklyError.value = ''
+  data.value = { ...data.value!, weekly: on }
+  try {
+    await authFetch('/api/me/panel/semanal', { method: 'POST', body: { on } })
+    track('panel_weekly', { state: on ? 'on' : 'off' })
+  } catch (error) {
+    weeklyError.value = serverMessage(error, 'No pudimos guardarlo. Probá de nuevo.')
+    data.value = { ...data.value!, weekly: !on }
+  } finally {
+    savingWeekly.value = false
+  }
 }
 
 const downloading = ref(false)

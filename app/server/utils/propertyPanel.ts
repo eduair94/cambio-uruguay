@@ -129,6 +129,11 @@ const STATE_FILTER: Record<string, RowFilter> = {
   below: { 'estimate.gapPct': { $lte: -PANEL_GAP_PCT } },
   late: { late: true },
 }
+/** The adverts of a zone: its id ends with the type of home. */
+export function zoneFilter(id: string): RowFilter {
+  const cut = id.lastIndexOf('|')
+  return { zone: id.slice(0, cut), propertyType: id.slice(cut + 1) }
+}
 /** The filters of the table. `agencyIds`: the followed agencies picked, by their id of today. */
 export function viewFilter(query: PanelQuery, agencyIds: readonly string[]): RowFilter {
   const list = (value: string) => value.split(',').filter(Boolean)
@@ -136,10 +141,7 @@ export function viewFilter(query: PanelQuery, agencyIds: readonly string[]): Row
   if (query.operation) filters.push({ operation: { $in: list(query.operation) as ['rent'] } })
   if (query.agency) filters.push({ agencyId: { $in: [...agencyIds] } })
   if (query.state) filters.push(anyOf(list(query.state).map(state => STATE_FILTER[state]!)))
-  const zones = zoneList(query.zone).map(id => {
-    const cut = id.lastIndexOf('|')
-    return { zone: id.slice(0, cut), propertyType: id.slice(cut + 1) }
-  })
+  const zones = zoneList(query.zone).map(zoneFilter)
   if (zones.length) filters.push(anyOf(zones))
   return filters.length ? { $and: filters } : {}
 }
