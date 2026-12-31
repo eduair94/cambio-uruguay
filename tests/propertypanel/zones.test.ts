@@ -12,7 +12,7 @@ const row = (i: number, over: Partial<PanelRow> = {}): PanelRow => ({
   since: "2026-10-01", changes: 0, changedPct: null, lastPct: null, changedOn: null, zoneAgeDays: null, late: false, agencyId: null, agencyBasis: null, copies: [], home: `rent:infocasas:${i}`, portals: ["infocasas"], lead: true, ...over,
 });
 const spell = (over: Partial<Spell> = {}): Spell => ({ start: TODAY - 90, end: TODAY - 20, gone: 1, source: "infocasas", department: "Montevideo", neighborhood: "Pocitos", propertyType: "apartamento", bedrooms: 2, gapPct: 0, ...over });
-const agencies = [{ id: "a", name: "Agencia A", names: [], adverts: 5, matched: 0 }];
+const agencies = [{ id: "a", name: "Agencia A", names: [], adverts: 5, matched: 0, place: null }];
 
 describe("the summary of a zone", () => {
   it("counts a home on two portals once, from the day it came out", () => {

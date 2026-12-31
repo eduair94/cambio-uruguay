@@ -38,9 +38,9 @@
     </template>
     <template #[`item.price`]="{ item }">
       <strong>{{ panelPrice(item.price) }}</strong>
-      <span v-if="item.currencyInferred" class="panel-homes__meta text-warning"
-        >El portal dice pesos. Hay que corregir la moneda.</span
-      >
+      <div v-if="item.currencyInferred" class="panel-homes__meta text-warning">
+        El portal dice pesos. Hay que corregir la moneda.
+      </div>
       <span v-if="item.lastPct && Math.abs(item.lastPct) >= 0.5" class="panel-homes__meta">
         <span>{{ item.lastPct < 0 ? 'Bajó' : 'Subió' }}</span>
         {{ formatNumber(Math.abs(item.lastPct), 0) }} %
