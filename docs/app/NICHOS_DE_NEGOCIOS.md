@@ -7,6 +7,7 @@ qué quiere abrir (`?rubro=`), dónde (`?zona=`) o las dos cosas. Desde el 30/12
 - **Job**: `currency-negocios-nichos`, 11:13 UTC, lejos de los barridos largos de alquileres y autos. Lee la base y, una vez cada 6 horas, los locales en venta de tres portales.
 - **Cálculo**: `classes/negocios/nichos/`, sin red ni base. `build.ts` arma el documento, `model.ts` es la regresión.
 - **Publica** un documento en `businessniches` → `/api/negocio-nichos` → `app/utils/negocioNichos.ts` elige qué parte se ve.
+- **El mismo job** deja los locales para poner comida: `DONDE_ABRIR_UN_RESTAURANTE.md`.
 - **En dev**: `NICHOS_PREVIEW_FILE` apunta al JSON de `sync_negocios_nichos.ts --dry-run --json=<archivo>`.
 
 ## Las zonas
@@ -92,7 +93,7 @@ cuando el lector cambia un número. Tres fuentes:
 
 | Qué | Dónde |
 | --- | --- |
-| El rubro: ventas, mercadería, sueldos, equipos, permisos | `app/utils/negocioEconomia.ts` |
+| El rubro: ventas, mercadería, sueldos, equipos, permisos | `app/utils/negocioEconomia.ts`; los de comida, `negocioEconomiaComida.ts` |
 | Lo común a todos: impuestos, aportes, luz, tarjetas, firma | `app/utils/negocioCostos.ts` |
 | La zona: alquiler, compra, competencia, ingreso | `businessniches`, el job |
 
@@ -100,6 +101,9 @@ cuando el lector cambia un número. Tres fuentes:
   - Competencia: `(debería / (hay + 1)) ^ 0,3`, entre 0,7 y 1,5. El 0,3 sale de las opiniones de Google de 9.000 negocios: con
     el doble de negocios que los esperados, cada uno junta entre 10 % y 26 % menos.
   - Ingreso: `(ingreso / 100) ^ elasticidad` del rubro, entre 0,7 y 1,6.
+  - Los efectos se juntan en `salesShare`, con tope: por buena que sea la zona, un local nuevo no espera vender más que 84 de cada
+    100 del mismo rubro.
+- **Pedidos por aplicación**: en los rubros de comida, la comisión sale de la parte que se vende así.
 - **Tamaño y gente** acompañan a las ventas: quien espera vender la mitad alquila uno más chico y emplea menos.
 - **Impuestos**: el más conveniente de los dos regímenes. Literal E mientras las ventas no pasen el tope y el rubro pueda; si
   no, IVA e IRAE sobre lo real o lo que presume la DGI, lo que dé menos, con su mínimo.

@@ -224,6 +224,7 @@ export const CLARITY_RESTART_CAPPED_ROUTES: readonly string[] = Object.freeze([
   '/residenciales-para-adultos-mayores-uruguay',
   '/negocios-uruguay',
   '/donde-abrir-un-negocio-uruguay',
+  '/donde-abrir-un-restaurante-uruguay',
   '/paneles-solares-uruguay',
   '/paneles-solares-uruguay/equipos',
   '/equipar-casa-uruguay/productos',

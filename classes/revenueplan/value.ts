@@ -313,6 +313,8 @@ export const DIRECTORIO_PATHS = new Set([
   "/oportunidades",
   // 2026-12-23: página nueva, clasificada en el mismo commit que la publica.
   "/ideas-de-negocio-para-retomar-uruguay",
+  // 2026-12-31: página nueva, clasificada en el mismo commit que la publica.
+  "/donde-abrir-un-restaurante-uruguay",
 ]);
 
 /**

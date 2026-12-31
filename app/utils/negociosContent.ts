@@ -93,6 +93,7 @@ export const NEGOCIOS_SOURCES: readonly PageSource[] = [
 
 export const NEGOCIOS_NEXT: readonly PageLink[] = [
   { to: '/donde-abrir-un-negocio-uruguay', label: 'Dónde falta cada rubro' },
+  { to: '/donde-abrir-un-restaurante-uruguay', label: 'Locales para poner comida' },
   { to: DENTAL_PRICES_PATH, label: 'Cuánto cobra un dentista' },
   {
     to: '/residenciales-para-adultos-mayores-uruguay',

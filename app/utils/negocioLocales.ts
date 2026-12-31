@@ -103,7 +103,15 @@ export interface PremiseCase {
 /** Las cuentas de un tipo de comida en ese local, con su precio, su tamaño y su cocina. */
 export function premiseCase(
   premise: FoodPremise,
-  { economia, zone, cell, demand, spread, usdUyu, prices }: CasePrices & {
+  {
+    economia,
+    zone,
+    cell,
+    demand,
+    spread,
+    usdUyu,
+    prices,
+  }: CasePrices & {
     economia: RubroEconomia
     zone: NicheZone
     cell: Pick<NicheCell, 'count' | 'expected'>
@@ -158,9 +166,7 @@ export function optionOf(
   { context, result, buy }: PremiseCase
 ): PremiseOption {
   const { month, chance, entry, roiPct, paybackMonths } = result
-  const saved = buy
-    ? month.costs.rent - (buy.yearlyUsd * context.usdUyu) / 12
-    : 0
+  const saved = buy ? month.costs.rent - (buy.yearlyUsd * context.usdUyu) / 12 : 0
   const totalUsd = buy ? buy.totalUsd : entry.totalUsd
   const profitUyu = month.profitUyu + saved
   return {
@@ -240,13 +246,7 @@ export function premiseDesk(
 // ── La lista ───────────────────────────────────────────────────────────────
 
 export type PremisesFilterKey =
-  | 'tipo'
-  | 'para'
-  | 'departamento'
-  | 'zona'
-  | 'poner'
-  | 'tamano'
-  | 'cocina'
+  'tipo' | 'para' | 'departamento' | 'zona' | 'poner' | 'tamano' | 'cocina'
 export interface PremisesQuery extends Record<PremisesFilterKey, string> {
   q: string
   orden: string
@@ -391,7 +391,8 @@ const SORTERS: Record<string, (a: PremiseOption, b: PremiseOption) => number> = 
   mejor: byChance,
   deja: (a, b) => b.takesUyu - a.takesUyu,
   poner: (a, b) => a.totalUsd - b.totalUsd,
-  recupera: (a, b) => (a.paybackMonths ?? Infinity) - (b.paybackMonths ?? Infinity) || byChance(a, b),
+  recupera: (a, b) =>
+    (a.paybackMonths ?? Infinity) - (b.paybackMonths ?? Infinity) || byChance(a, b),
 }
 
 /** La tarjeta de un local: lo mejor que se puede abrir ahí y dos más. */
@@ -412,9 +413,7 @@ function search(rows: readonly PremiseRow[], query: PremisesQuery) {
   // Con un tipo elegido, cada local se mira por lo que daría ese tipo.
   const chosen = rows.map(row => ({
     ...row,
-    options: row.options
-      .filter(({ rubro }) => !kinds.length || kinds.includes(rubro))
-      .sort(sort),
+    options: row.options.filter(({ rubro }) => !kinds.length || kinds.includes(rubro)).sort(sort),
   }))
   const { found, facets } = searchList(
     chosen.filter(({ options }) => options.length),
@@ -534,10 +533,7 @@ export interface PremisesMapResponse {
   items: PremiseCard[]
   total: number
 }
-export function premisesMap(
-  document: PremisesDocument,
-  query: PremisesQuery
-): PremisesMapResponse {
+export function premisesMap(document: PremisesDocument, query: PremisesQuery): PremisesMapResponse {
   const { found } = search(document.rows, query)
   return { items: found.map(asCard), total: found.length }
 }
@@ -564,7 +560,10 @@ const rough = (value: number): string => {
 }
 /** Por qué ese lugar: lo que hay alrededor y lo que dice el aviso. `all`: también lo que pesa menos. */
 export function premiseFacts(
-  premise: Pick<FoodPremise, 'around' | 'food' | 'kitchen' | 'keyMoney' | 'zone' | 'against' | 'op'>,
+  premise: Pick<
+    FoodPremise,
+    'around' | 'food' | 'kitchen' | 'keyMoney' | 'zone' | 'against' | 'op'
+  >,
   all = false
 ): { icon: string; text: string }[] {
   const { around, food, kitchen, keyMoney, against, op } = premise
@@ -577,16 +576,20 @@ export function premiseFacts(
       icon: 'mdi-bus',
       text: `${rough(around.boardings)} personas toman un ómnibus a 400 m por día`,
     },
-    all && { icon: 'mdi-office-building-outline', text: `${around.offices} oficinas, bancos y centros de salud a 500 m` },
+    all && {
+      icon: 'mdi-office-building-outline',
+      text: `${around.offices} oficinas, bancos y centros de salud a 500 m`,
+    },
     all && { icon: 'mdi-store-outline', text: `${around.shops} comercios y servicios a 400 m` },
     {
       icon: 'mdi-silverware-fork-knife',
       text: food === 1 ? '1 local de comida a 300 m' : `${food} locales de comida a 300 m`,
     },
-    all && Math.abs(against) >= 10 && {
-      icon: 'mdi-tag-outline',
-      text: `Pide ${Math.abs(against)} % ${against < 0 ? 'menos' : 'más'} que lo habitual en la zona ${op === 'venta' ? 'para comprar' : 'para alquilar'} uno así`,
-    },
+    all &&
+      Math.abs(against) >= 10 && {
+        icon: 'mdi-tag-outline',
+        text: `Pide ${Math.abs(against)} % ${against < 0 ? 'menos' : 'más'} que lo habitual en la zona ${op === 'venta' ? 'para comprar' : 'para alquilar'} uno así`,
+      },
     isSeasonal(premise) && {
       icon: 'mdi-beach',
       text: 'Vive del verano: preguntá cuánto vende en invierno',

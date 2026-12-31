@@ -17,7 +17,8 @@
         <span v-if="premise.op === 'alquiler'"> por mes</span>
       </p>
       <p class="text-medium-emphasis">
-        <span>{{ formatCount(premise.m2) }} m²</span> · <span translate="no">{{ premise.zoneName }}</span>
+        <span>{{ formatCount(premise.m2) }} m²</span> ·
+        <span translate="no">{{ premise.zoneName }}</span>
         <strong v-if="km !== null"> · {{ distanceLabel(km * 1000) }}</strong>
       </p>
       <h3 v-if="!bare" class="cu-listing-card__title lc-card__title">{{ premise.title }}</h3>

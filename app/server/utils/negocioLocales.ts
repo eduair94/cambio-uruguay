@@ -35,7 +35,9 @@ async function readFood(): Promise<FoodPremisesSnapshot | null> {
   if (import.meta.dev && process.env.LOCALES_COMIDA_PREVIEW_FILE)
     return JSON.parse(await readFile(process.env.LOCALES_COMIDA_PREVIEW_FILE, 'utf8'))
   await connectDb()
-  return FoodPremisesModel.findOne({ key: 'uy' }).select({ _id: 0, key: 0 }).lean<FoodPremisesSnapshot>()
+  return FoodPremisesModel.findOne({ key: 'uy' })
+    .select({ _id: 0, key: 0 })
+    .lean<FoodPremisesSnapshot>()
 }
 
 async function build(): Promise<Memo | null> {
@@ -57,8 +59,7 @@ async function build(): Promise<Memo | null> {
 
 /** Lo que hay en memoria contesta aunque esté viejo; la foto nueva se arma mientras tanto. null si todavía no hay ninguna. */
 async function read(): Promise<Memo | null> {
-  if (!memo || Date.now() - memo.at >= MEMO_MS)
-    reading ??= build().finally(() => (reading = null))
+  if (!memo || Date.now() - memo.at >= MEMO_MS) reading ??= build().finally(() => (reading = null))
   if (!memo) return reading
   reading?.catch(error => console.warn('[locales] sigue la foto anterior', error))
   return memo
@@ -73,7 +74,8 @@ export async function readPremise(id: string, wanted: unknown): Promise<PremiseD
   const found = await read()
   const premise = found?.document.rows.find(row => row.id === id)
   if (!found || !premise) return null
-  const rubro = premise.options.find(option => option.rubro === wanted)?.rubro ?? premise.options[0]!.rubro
+  const rubro =
+    premise.options.find(option => option.rubro === wanted)?.rubro ?? premise.options[0]!.rubro
   const { food, niches } = found
   const { context, setup } = premiseDesk(food, niches, economiaOf).caseOf(premise, rubro)!
   const { m2, salesUyu, rentUyu, equipped } = setup

@@ -161,11 +161,7 @@ export function setupOf(
   { economia, zone, cell, prices }: CaseContext,
   changed: Partial<CaseSetup> = {}
 ): CaseSetup {
-  const usual = salesShare(
-    economia,
-    volumeOf(cell),
-    incomeEffect(zone.income, economia.elasticity)
-  )
+  const usual = salesShare(economia, volumeOf(cell), incomeEffect(zone.income, economia.elasticity))
   const { low, mid, high } = economia.m2
   const m2 = changed.m2 ?? Math.round(clamp(mid * Math.sqrt(usual), low, high))
   const salesUyu = changed.salesUyu ?? near(economia.sales.mid * usual, 1000)

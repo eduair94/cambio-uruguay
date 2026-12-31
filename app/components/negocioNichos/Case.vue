@@ -248,9 +248,7 @@ const setup = computed(() =>
 const rentIsKnown = computed(
   () => typeof typed.value.rentUyu === 'number' || props.start?.rentUyu !== undefined
 )
-const result = computed(() =>
-  evaluateCase(context.value, setup.value, rentIsKnown.value)
-)
+const result = computed(() => evaluateCase(context.value, setup.value, rentIsKnown.value))
 const month = computed(() => result.value.month)
 const limits = computed(() => limitsOf(props.economia, setup.value))
 const buy = computed(() => buyCase(context.value, setup.value, result.value, props.askedUsd))
@@ -372,7 +370,10 @@ const buyRows = computed((): AmountRow[] => {
   if (!buy.value) return []
   const { priceUsd, closingUsd, yearlyUsd, yieldPct, roiPct } = buy.value
   return [
-    { what: props.askedUsd ? 'Este local' : 'Un local así en la zona', amount: roughDollars(priceUsd) },
+    {
+      what: props.askedUsd ? 'Este local' : 'Un local así en la zona',
+      amount: roughDollars(priceUsd),
+    },
     { what: 'Escribano, impuestos y comisión', amount: roughDollars(closingUsd) },
     { what: 'Impuestos, seguro y arreglos por año', amount: roughDollars(yearlyUsd) },
     { what: 'Rinde el ahorro de alquiler, por año', amount: percent(yieldPct) },

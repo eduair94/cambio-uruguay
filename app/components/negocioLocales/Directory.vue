@@ -35,7 +35,9 @@
           async-key="negocio-locales-mapa"
           :params="mapParams"
           :fit-key="`${query.departamento}|${query.zona}|${query.q}`"
-          :department="payload.facets.departamento.find(one => one.value === query.departamento)?.label ?? null"
+          :department="
+            payload.facets.departamento.find(one => one.value === query.departamento)?.label ?? null
+          "
           :legend="PREMISES_LEGEND"
           :pin="premisePin"
           :chips="chips"
