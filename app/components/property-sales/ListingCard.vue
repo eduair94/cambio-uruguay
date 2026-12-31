@@ -35,6 +35,9 @@
         <span class="property-card__price">{{ money(property.price) }}</span>
         <span class="property-card__soft">{{ t('price') }}</span>
       </p>
+      <p v-if="property.currencyInferred" class="property-card__soft">
+        {{ t('currencyInferred') }}
+      </p>
       <p v-if="area" class="property-card__soft">
         {{
           t('perArea', {

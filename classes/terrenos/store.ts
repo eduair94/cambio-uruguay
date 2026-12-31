@@ -198,7 +198,7 @@ export async function loadHomeMarket(now: string, usdUyu: number): Promise<Yield
   const [rentals, seasonal, sales] = await Promise.all([
     loadRentalMarket(), loadSeasonalListings(now),
     collection(SALE_CATALOG_COLLECTION).find({ propertyType: "casa" }, {
-      projection: { _id: 0, department: 1, locality: 1, neighborhood: 1, propertyType: 1, bedrooms: 1, price: 1, areas: 1, conditions: 1 }, maxTimeMS: 30_000,
+      projection: { _id: 0, department: 1, locality: 1, neighborhood: 1, propertyType: 1, bedrooms: 1, price: 1, currencyInferred: 1, areas: 1, conditions: 1 }, maxTimeMS: 30_000,
     }).toArray() as unknown as Promise<PublicSaleListing[]>,
   ]);
   if (!rentals.rows.length || !sales.length) throw new Error("No homes to compare with");

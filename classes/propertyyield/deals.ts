@@ -8,6 +8,7 @@ import type { PublicSaleListing } from "../propertysales/types";
 import type { AskingEstimate } from "./askingModel";
 import type { RentalDeal, RentalDealWarning, SaleRentability } from "./types";
 import { flatten } from "../rentals/normalize";
+import { isPriceEvidence } from "../propertysales/currency";
 import { namesAnotherPlace, needsWork, wantsUpdating } from "./advertText";
 
 export const DEAL_POLICY = Object.freeze({
@@ -85,6 +86,7 @@ export function rentalDeals(
   const deals = new Map<string, RentalDeal>(), taken = new Set<string>();
   const newest = [...rows].sort((a, b) => b.lastSeen.localeCompare(a.lastSeen) || a.key.localeCompare(b.key));
   for (const row of newest) {
+    if (!isPriceEvidence(row)) continue;
     const estimate = estimates.get(row.key), annual = estimate?.annual, own = evidence.get(row.key);
     if (!estimate || !annual || !own || own.effectiveN < DEAL_POLICY.minimumEffective || annual.scope === "departamento" || annual.n < DEAL_POLICY.minimumComparables) continue;
     if (annual.highUsd > annual.lowUsd * DEAL_POLICY.widestRange) continue;

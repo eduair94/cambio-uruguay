@@ -45,6 +45,8 @@ describe("rentalDeals", () => {
     expect(only({})).toEqual({ score: 6, rentUsd: 600, basis: "lowest", zonePct: 5, zoneN: 10, zoneScope: "barrio", priceGapPct: 8, warnings: [] });
     expect(only({ annual: { lowUsd: 490 } })).toBeUndefined();
     expect(run({}).size).toBe(1);
+    // A price whose currency we deduced is no opportunity, however good it looks.
+    expect(only({ row: { currencyInferred: true } })).toBeUndefined();
   });
 
   it("uses what the tenant pays when the advert says it, unless it is more than the range", () => {

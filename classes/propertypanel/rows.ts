@@ -6,9 +6,10 @@ import type { OpportunityListing } from "../propertyopportunities/types";
 import type { PublicSaleListing } from "../propertysales/types";
 import { ASKING_POLICY, buildAskingModel, copyKey, type AskingModel, type AskingObservation } from "../propertyyield/askingModel";
 import { rentObservations, saleObservations, summerZones } from "../propertyyield/observations";
+import { isPriceEvidence } from "../propertysales/currency";
 import type { SeasonalRentalListing } from "../propertyyield/types";
 import { flatten } from "../rentals/normalize";
-import { buildAgencies, type PanelAdvert } from "./agencies";
+import { buildAgencies, type JudgedNames, type PanelAdvert } from "./agencies";
 import { estimatorOf } from "./estimator";
 import { homesOf } from "./homes";
 import { dayOf } from "./spells";
@@ -29,6 +30,7 @@ export interface PanelListing extends Omit<PanelAdvert, "price" | "currency"> {
   url: string;
   areaM2: number | null;
   price: PanelRow["price"];
+  currencyInferred?: true;
   since: string | null;
   changes: number;
   changedPct: number | null;
@@ -48,6 +50,8 @@ export interface PanelInput {
   seasonal: readonly SeasonalRentalListing[];
   /** The business of Google Maps of each name of an agency, from the last run of `currency-agency-business`. */
   places?: ReadonlyMap<string, string>;
+  /** Names of agencies that a public page joins, or that somebody told apart (links.ts). */
+  links?: readonly JudgedNames[];
   time: { model: TimeModel; check: TimeCheck; learned: LearnedTime; live: ReadonlyMap<string, Spell>; spells: readonly Spell[]; range: { from: number; to: number }; today: number; departures: number };
 }
 
@@ -78,10 +82,10 @@ function gatherHomes(rows: PanelRow[]): void {
 export function buildPanel(input: PanelInput): PanelResult {
   const { usdUyu, adverts, time } = input, now = Date.parse(input.now);
   const read = adverts.map(({ price, ...advert }) => ({ ...advert, price: price.amount, currency: price.currency }));
-  const index = buildAgencies(read.filter(advert => advert.live), input.places);
+  const index = buildAgencies(read.filter(advert => advert.live), input.places, input.links);
   // Whose is each home the estimate learns from, also the ones that left: an agency's flats of last
   // week would come back to it as «the market».
-  const learned = buildAgencies(read, input.places);
+  const learned = buildAgencies(read, input.places, input.links);
   const summer = summerZones(input.seasonal, now);
 
   // The home of an advert as the model knows it: absent when the model would not learn from it either.
@@ -94,7 +98,7 @@ export function buildPanel(input: PanelInput): PanelResult {
     const [home] = saleObservations([row], usdUyu);
     if (home) homes.set(row.id, home);
   }
-  const models = { rent: buildAskingModel(rentObservations(input.rentals, summer, now, usdUyu)), sale: buildAskingModel(saleObservations(input.sales, usdUyu)) };
+  const models = { rent: buildAskingModel(rentObservations(input.rentals, summer, now, usdUyu)), sale: buildAskingModel(saleObservations(input.sales.filter(isPriceEvidence), usdUyu)) };
   const accuracy = { rent: accuracyOf(models.rent), sale: accuracyOf(models.sale) };
 
   const agenciesUnder = (id: string): string[] => [index.of(id), learned.of(id)].flatMap(agency => agency?.agencyId ?? []);
@@ -128,7 +132,7 @@ export function buildPanel(input: PanelInput): PanelResult {
     return {
       id: advert.id, operation: advert.operation, source: advert.source, listingId: advert.listingId, page: advert.page, url: advert.url, title: advert.title,
       department: advert.department, neighborhood: advert.neighborhood, zone: [advert.operation, flatten(advert.department), flatten(advert.neighborhood)].join("|"),
-      propertyType: advert.propertyType, bedrooms: advert.bedrooms, areaM2: advert.areaM2, price: advert.price,
+      propertyType: advert.propertyType, bedrooms: advert.bedrooms, areaM2: advert.areaM2, price: advert.price, ...(advert.currencyInferred && { currencyInferred: true as const }),
       priceUsd: Math.round(advert.price.currency === "USD" ? advert.price.amount : advert.price.amount / usdUyu),
       estimate: estimateOf(advert),
       time: timed ? time.model.of({ ...spell, ageDays: Math.max(0, time.today - spell.start) }) : null,

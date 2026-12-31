@@ -14,6 +14,7 @@
     "panel_estimator_check": "ts-node scripts/oneoff/panel_estimator_check.ts",
     "panel_google_check": "ts-node scripts/oneoff/panel_google_check.ts",
     "panel_time_check": "ts-node scripts/oneoff/panel_time_check.ts",
+    "panel_agency_links": "ts-node scripts/oneoff/panel_agency_links.ts",
     "panel_agencies_check": "ts-node scripts/oneoff/panel_agencies_check.ts",
     "rentals_gc_text_sample": "ts-node scripts/oneoff/rentals_gc_text_sample.ts",
     "guarantee_ads": "ts-node scripts/oneoff/guarantee_ads.ts",

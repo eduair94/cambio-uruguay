@@ -304,6 +304,7 @@ export function panelHome(row: StoredPanelRow, context: HomeContext): PanelHome 
     areaM2: row.areaM2,
     photo: context.photos?.get(row.id) ?? null,
     price: { amount: row.price.amount, currency: row.price.currency },
+    ...(row.currencyInferred === true && { currencyInferred: true as const }),
     priceUsd: row.priceUsd,
     estimate: estimate && {
       usd: estimate.usd,

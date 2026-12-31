@@ -85,6 +85,7 @@ export function saleObservation(row: Record<string, any>, now: Date, freshDays: 
     (currency !== "USD" && currency !== "UYU")
   )
     return "invalid";
+  if (row.currencyInferred === true) return "currency";
   if (isPlaceholderPrice(amount)) return "placeholder";
   const seenDay = freshSeen(row.lastSeen, now, freshDays);
   if (!seenDay) return "stale";
@@ -176,7 +177,7 @@ export async function readSales(now: Date): Promise<MarketRead> {
   const cursor = db.collection("propertysalecatalog").find(
     {},
     {
-      projection: { _id: 0, key: 1, propertyType: 1, department: 1, neighborhood: 1, bedrooms: 1, price: 1, "areas.built": 1, lastSeen: 1 },
+      projection: { _id: 0, key: 1, propertyType: 1, department: 1, neighborhood: 1, bedrooms: 1, price: 1, currencyInferred: 1, "areas.built": 1, lastSeen: 1 },
       batchSize: 500,
       maxTimeMS: 120_000,
     },

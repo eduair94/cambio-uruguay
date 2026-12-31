@@ -44,6 +44,9 @@ const found = (agency: StoredPanelAgency): PanelAgencyFound => ({
   name: agency.name,
   portals: [...new Set(agency.names.map(({ source }) => source))],
   adverts: agency.adverts,
+  place: agency.place
+    ? [...new Set([agency.place.neighborhood, agency.place.department])].filter(Boolean).join(', ')
+    : '',
 })
 
 export default defineEventHandler(async (event): Promise<PanelAgencyFound[]> => {

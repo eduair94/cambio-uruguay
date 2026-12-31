@@ -35,6 +35,7 @@ export const propertySaleSummaryProjection = {
   parkingSpaces: 1,
   'price.amount': 1,
   'price.currency': 1,
+  currencyInferred: 1,
   'expenses.amount': 1,
   'expenses.currency': 1,
   'areas.built': 1,
@@ -157,6 +158,7 @@ export function publicPropertySaleSummary(row: PropertySaleSummary): PropertySal
     bathrooms: nullableNumber(row.bathrooms),
     parkingSpaces: nullableNumber(row.parkingSpaces),
     price,
+    ...(row.currencyInferred === true && { currencyInferred: true as const }),
     expenses: publicMoney(row.expenses),
     areas: {
       built: nullableNumber(row.areas?.built),

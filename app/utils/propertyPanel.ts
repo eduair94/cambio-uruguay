@@ -228,6 +228,8 @@ export interface PanelHome {
   areaM2: number | null
   photo: string | null
   price: { amount: number; currency: 'USD' | 'UYU' }
+  /** Published in pesos, read as dollars: a mistake its publisher can correct. */
+  currencyInferred?: true
   priceUsd: number
   estimate: PanelEstimate | null
   time: PanelTime | null
@@ -345,6 +347,8 @@ export interface PanelAgencyFound {
   name: string
   portals: string[]
   adverts: number
+  /** Where most of its adverts are: «Meikle» is one agency in Carrasco and another in El Pinar. */
+  place: string
   places?: { operation: PanelOperation; department: string; neighborhood: string; homes: number }[]
 }
 

@@ -18,6 +18,7 @@ export interface StoredPanelRow {
   bedrooms: number | null
   areaM2: number | null
   price: { amount: number; currency: 'USD' | 'UYU' }
+  currencyInferred?: boolean
   priceUsd: number
   estimate: PanelEstimate | null
   time: PanelTime | null
@@ -41,6 +42,8 @@ export interface StoredPanelAgency {
   names: { node: string; source: string; name: string }[]
   adverts: number
   matched: number
+  /** Where most of its adverts are. Absent before the first run that wrote it. */
+  place?: { department: string; neighborhood: string } | null
 }
 export type StoredPanelZone = Omit<PanelZone, 'agencies'> & {
   agencies: { id: string; name: string; homes: number; gapPct: number | null }[]

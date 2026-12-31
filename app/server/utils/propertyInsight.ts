@@ -371,6 +371,8 @@ export async function loadPropertySaleInsight(key: string): Promise<PropertyInsi
     department: summary.department,
     propertyType: summary.propertyType,
     key: { $ne: key },
+    // Un precio con la moneda deducida no dice cuánto piden las demás.
+    currencyInferred: { $ne: true },
     ...(origin
       ? {
           'geo.precision': { $in: ['approximate', 'exact'] },

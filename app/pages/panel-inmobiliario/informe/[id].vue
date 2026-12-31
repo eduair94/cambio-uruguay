@@ -40,6 +40,9 @@
       <SurfaceCard>
         <h2 class="cu-block-title">El precio</h2>
         <p class="cu-page-title mb-1" data-testid="report-price">{{ panelPrice(home.price) }}</p>
+        <p v-if="home.currencyInferred" class="text-body-2 text-warning mb-1">
+          El portal dice pesos. Hay que corregir la moneda.
+        </p>
         <template v-if="home.estimate">
           <p class="font-weight-bold">
             <span>{{ signedPct(home.estimate.gapPct) }}</span> ·

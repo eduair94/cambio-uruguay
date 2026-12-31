@@ -22,6 +22,8 @@ export interface PublicSaleListing extends RentalAdvertiserFields {
   bathrooms: number | null;
   parkingSpaces: number | null;
   price: { amount: number; currency: "USD" | "UYU" };
+  /** Published in pesos, read as dollars (currency.ts). Its price is no evidence about other homes. */
+  currencyInferred?: true;
   expenses: { amount: number; currency: "USD" | "UYU" } | null;
   areas: { built: number | null; total: number | null; land: number | null; terrace: number | null; reported: number | null };
   amenities: string[];

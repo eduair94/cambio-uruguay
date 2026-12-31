@@ -67,6 +67,7 @@
               <template #item="{ item, props: row }">
                 <VListItem v-bind="row" translate="no">
                   <template #subtitle>
+                    <template v-if="item.place">{{ item.place }} · </template>
                     {{ item.portals.map(portalName).join(' · ') }} ·
                     <span translate="yes">{{ formatNumber(item.adverts, 0) }} avisos</span>
                   </template>

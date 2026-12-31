@@ -26,6 +26,31 @@ lee; el cálculo tarda 0,7 s):
 Las tres parejas: Housi con Yaencontre.uy (79), Kopel Sánchez con Ventura (11) y Caldeyro Victorica con
 Casa Victorica (7). «RE/MAX» de InfoCasas junta varias oficinas y no se une a ninguna.
 
+## Una inmobiliaria con varios nombres
+
+Lo anterior no alcanza cuando los avisos están escritos distinto o hay dos cuentas en un portal. Para esos casos
+`links.ts` arma los pares en duda y Claude busca en internet si son la misma.
+
+**Qué pares se preguntan** (`linkCandidates`): los que se llaman igual, los que tienen un nombre dentro del otro con
+una palabra que usan 3 inmobiliarias o menos, los que comparten un teléfono o un sitio, y los que tienen casi todas
+las viviendas en común. Nunca las oficinas de una marca (RE/MAX).
+
+**Cuándo se unen** (`provenBy`): Claude cita una página y una frase. El código abre la página, busca la frase y exige
+que hable de las dos, y de una por algo que sólo ella tiene: su teléfono o su sitio. Si Google las tiene como dos
+negocios, o si cada una tiene su teléfono o su sitio y no se llaman igual, tiene que mostrar los de las dos. Sin esa
+página queda «en duda» y siguen separadas: unir dos inmobiliarias distintas es peor que repetir una.
+
+«Meikle» de Mercado Libre es Meikle Bienes Raíces, de Carrasco. «Alejandra Meikle» de InfoCasas trabaja en El Pinar,
+con otro sitio, otro teléfono y otra ficha de Google. Son dos.
+
+- La primera tanda está leída y versionada en `reviewedLinks.json` (`npm run panel_agency_links`, con el Claude CLI y
+  sin clave de API). Cada respuesta se guarda antes de comprobarla.
+- Después pregunta el job `currency-agency-business`, sólo por los pares nuevos: 10 por corrida, con el plan
+  (`askWork`), y guarda cada respuesta en `propertypanelagencylinks` apenas llega. La unión se ve en la corrida
+  siguiente del panel.
+- Un «sí» o un «no» vale un año; una duda se vuelve a preguntar a los 120 días.
+- Una cadena de pares no une a dos que alguien separó.
+
 ## Qué negocio de Google Maps es cada una
 
 `sync_agency_business.ts` (pm2 `currency-agency-business`, 15:21 UTC, después del panel) pregunta todos los

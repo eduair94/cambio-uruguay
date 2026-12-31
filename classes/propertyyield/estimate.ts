@@ -19,6 +19,7 @@
 import { flatten } from "../rentals/normalize";
 import type { OpportunityListing } from "../propertyopportunities/types";
 import type { PublicSaleListing } from "../propertysales/types";
+import { isPriceEvidence } from "../propertysales/currency";
 import { buildAskingModel, type AskingModel, type HomeFeatures, type KnownAsk } from "./askingModel";
 import {
   bedroomsKey, fresh, isFinishedHome, OBSERVATION_POLICY, rentObservations, saleArea, saleFeatures, saleObservations, saleUsd,
@@ -162,7 +163,7 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
 
   for (const row of input.sales) {
     const bedrooms = bedroomsKey(row.bedrooms), priceUsd = saleUsd(row.price, input.usdUyu);
-    if (bedrooms === null || priceUsd === null) continue;
+    if (bedrooms === null || priceUsd === null || !isPriceEvidence(row)) continue;
     const zones = zoneKeys(row.department, row.locality, row.neighborhood);
     const clean = isFinishedHome(row);
     const builtM2 = saleArea(row);
@@ -277,7 +278,7 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
     return { version: 2, priceUsd: round(priceUsd), usdUyu: input.usdUyu, annual, season: seasonEstimate, pricePosition, deal: null };
   };
 
-  const prices = (): AskingModel => priceModel ??= buildAskingModel(saleObservations(input.sales, input.usdUyu));
+  const prices = (): AskingModel => priceModel ??= buildAskingModel(saleObservations(input.sales.filter(isPriceEvidence), input.usdUyu));
   /** What the finished homes most like it ask. */
   const askingPrice = (row: PublicSaleListing, home?: HomeFeatures) => {
     const bedrooms = bedroomsKey(row.bedrooms), priceUsd = saleUsd(row.price, input.usdUyu);

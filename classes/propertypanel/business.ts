@@ -57,7 +57,7 @@ export interface AgencyBusiness {
 const DEPARTMENT_SHARE = 0.1;
 
 /** Brands of many agencies, each with its own business: the name says nothing about which one. */
-const FRANCHISE = /^(?:remax|century21|coldwellbanker|kellerwilliams|kw|engelvolkers)$/;
+export const FRANCHISE = /^(?:remax|century21|coldwellbanker|kellerwilliams|kw|engelvolkers)$/;
 
 /** Pages many businesses hang from: sharing one proves nothing. */
 const SHARED_HOSTS = /(?:^|\.)(?:facebook|instagram|linktr|wa|whatsapp|google|goo|wixsite|blogspot|wordpress|infocasas|casasweb|mercadolibre|gallito|elpais|linkedin|twitter|x|youtube|tiktok|gmail|hotmail|outlook|yahoo|live|icloud|adinet|vera|montevideo|remax|century21|tokkobroker|2clics)\.(?:com|net|org|ee|me|gl|page|uy|com\.uy|com\.ar|es)(?:\.|$)/;
@@ -144,12 +144,12 @@ export function linkBusiness(agency: AgencyProfile, places: readonly GooglePlace
   return { main: main.place, offices: offices.map(item => item.place).sort((a, b) => b.reviews - a.reviews), proof: main.proof ?? "name" };
 }
 
-/** Profiles from the rows of the panel. A phone or a website used by two agencies is nobody's proof. */
-export function agencyProfiles(
-  agencies: readonly { id: string; name: string; names: readonly { name: string }[] }[],
-  adverts: readonly { agencyId: string | null; agencyBasis: string | null; department: string; listingId: string }[],
-  contacts: readonly { listingId: string; phone?: string | null; site?: string | null }[],
-): AgencyProfile[] {
+export type ContactUsers = Record<"phone" | "site", Map<string, Set<string>>>;
+type ProfileAdvert = { agencyId: string | null; agencyBasis: string | null; department: string; listingId: string };
+type ProfileContact = { listingId: string; phone?: string | null; site?: string | null };
+
+/** Which agencies use each phone and each website, and where each one publishes. */
+export function contactUsers(adverts: readonly ProfileAdvert[], contacts: readonly ProfileContact[]): { users: ContactUsers; departments: Map<string, Map<string, number>> } {
   const owner = new Map<string, string>(), departments = new Map<string, Map<string, number>>();
   for (const { agencyId, agencyBasis, department, listingId } of adverts) {
     // What was deduced from a copy proves nothing about the agency it was given to.
@@ -159,7 +159,7 @@ export function agencyProfiles(
     if (department) counts.set(department, (counts.get(department) ?? 0) + 1);
     departments.set(agencyId, counts);
   }
-  const users = { phone: new Map<string, Set<string>>(), site: new Map<string, Set<string>>() };
+  const users: ContactUsers = { phone: new Map(), site: new Map() };
   const use = (kind: "phone" | "site", value: string | null, agencyId: string): void => {
     if (value) users[kind].set(value, (users[kind].get(value) ?? new Set()).add(agencyId));
   };
@@ -169,6 +169,14 @@ export function agencyProfiles(
     if (phone && digitsOf(phone).length >= 8) use("phone", digitsOf(phone), agencyId);
     use("site", ownDomain(site), agencyId);
   }
+  return { users, departments };
+}
+
+/** Profiles from the rows of the panel. A phone or a website used by two agencies is nobody's proof. */
+export function agencyProfiles(
+  agencies: readonly { id: string; name: string; names: readonly { name: string }[] }[], adverts: readonly ProfileAdvert[], contacts: readonly ProfileContact[],
+): AgencyProfile[] {
+  const { users, departments } = contactUsers(adverts, contacts);
   const only = (kind: "phone" | "site", id: string): Set<string> => new Set([...users[kind]].flatMap(([value, ids]) => (ids.size === 1 && ids.has(id) ? [value] : [])));
   return agencies.map(({ id, name, names }) => ({
     id, name, names: [...new Set([name, ...names.map(row => row.name)])],
