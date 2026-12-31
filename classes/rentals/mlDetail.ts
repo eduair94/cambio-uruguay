@@ -200,6 +200,27 @@ export function parseMlRentalImages(html: string): string[] | null {
   return images.length ? images : null;
 }
 
+/** How many photos the page says the advert has ("Imagen 1 de 21"); 0 = it does not say. */
+export function mlPhotoCount(html: string): number {
+  return Number(/aria-label="Imagen \d{1,3} de (\d{1,3})\b/.exec(html)?.[1] ?? 0);
+}
+
+/**
+ * Every photo of the advert, from the gallery the page opens on "21 Fotos" (`readMlGallery`), the
+ * page's own five first so the order a visitor sees is kept. Taken only when it lists as many photos
+ * as its own tab says and holds the ones of the page: anything else is another layout, and the page's
+ * five stay.
+ */
+export function parseMlRentalGallery(html: string, listed: readonly string[]): string[] | null {
+  const tab = /"text":"Fotos \((\d{1,3})\)","id":"pictures"([\s\S]*?)(?:"id":"media_player"|<\/script>)/.exec(html);
+  if (!tab) return null;
+  const ids = [...new Set([...tab[2]!.matchAll(/"id":"(\d{3,9}-ML[A-Z]\d{6,15}_\d{4,8})"/g)].map(match => match[1]!))];
+  const first = listed.map(mlPhotoKey);
+  if (ids.length !== Number(tab[1]) || first.some(id => !ids.includes(id))) return null;
+  const images = rentalImages([...new Set([...first, ...ids])].map(mlPictureUrl));
+  return images.length ? images : null;
+}
+
 const squash = (text: string): string => text.replace(/\s+/g, " ").trim();
 
 /**

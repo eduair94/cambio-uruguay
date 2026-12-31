@@ -61,6 +61,8 @@ import {
   parseMlRentalBedrooms,
   parseMlRentalDescription,
   parseMlRentalExpenses,
+  mlPhotoCount,
+  parseMlRentalGallery,
   parseMlRentalImages,
   parseMlRentalPin,
   parseMlRentalPublishedAgo,
@@ -573,6 +575,29 @@ describe("the photos of a Mercado Libre rental item page", () => {
       full("794337-MLU117100029890_102026"),
       full("932866-MLU117443256574_102026"),
     ]);
+  });
+
+  describe("the whole gallery the page opens on its photos button", () => {
+    // The payload of /vis-modals/gallery/<id> as served on 2026-12-31, cut to the fields read.
+    const ids = Array.from({ length: 7 }, (_, i) => `83054${i}-MLU11925223355${i}_112026`);
+    const photo = (id: string) => `{"id":"${id}","space":"LIVING_DINING_ROOM","src":"https:\\u002F\\u002Fhttp2.mlstatic.com\\u002FD_${id}-F.webp"}`;
+    const gallery = (count: number, shown = ids) =>
+      `<script>_n.ctx.r={"components":[{"id":"gallery_multimedia","data":{"tabs":[{"text":"Fotos (${count})","id":"pictures","multimedia":[{"elements":[${shown.map(photo).join(",")}]}]},` +
+      `{"text":"Video (1)","id":"media_player","multimedia":[${photo("999999-MLU119252233999_112026")}]}]}}]}</script>`;
+    const listed = [full(ids[3]!), full(ids[0]!)];
+
+    it("keeps the page's order first, then the rest, and leaves the video out", () => {
+      expect(parseMlRentalGallery(gallery(7), listed)).toEqual([ids[3], ids[0], ids[1], ids[2], ids[4], ids[5], ids[6]].map(id => full(id!)));
+    });
+    it("refuses a gallery that does not add up or is not this advert's", () => {
+      expect(parseMlRentalGallery(gallery(9), listed)).toBeNull();
+      expect(parseMlRentalGallery(gallery(7), [full("111111-MLU100000000001_112026")])).toBeNull();
+      expect(parseMlRentalGallery("<html>otra cosa</html>", listed)).toBeNull();
+    });
+    it("knows from the page how many photos there are", () => {
+      expect(mlPhotoCount('<figure class="x" aria-label="Imagen 1 de 21 de Alquiler Casa">')).toBe(21);
+      expect(mlPhotoCount("<html></html>")).toBe(0);
+    });
   });
 
   it("takes only photos labelled as this gallery's", () => {
