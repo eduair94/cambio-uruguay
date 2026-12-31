@@ -73,23 +73,24 @@
       <SurfaceCard>
         <h2 class="cu-block-title">El tiempo</h2>
         <FactsGrid v-if="facts.length" :facts="facts" class="mb-4" />
-        <template v-if="weeks.length">
-          <p class="text-body-2">
-            <strong>Semanas</strong> hasta que se fue la mitad de los avisos parecidos, desde el día
-            en que se publicaron.
-          </p>
-          <FactTable :headers="WEEK_HEADERS" :items="weeks">
-            <template #[`item.usd`]="{ item }">{{ money(item.usd) }}</template>
-          </FactTable>
-          <p class="text-body-2 text-medium-emphasis mt-3">
-            Que un aviso se vaya no prueba que se alquiló: puede vencer o bajarlo el dueño.
-          </p>
-        </template>
+        <p v-if="weeks.length" class="text-body-2 text-medium-emphasis">
+          Que un aviso se vaya no prueba que se alquiló: puede vencer o bajarlo el dueño.
+        </p>
         <p v-else class="text-body-2 text-medium-emphasis">
           Todavía no tenemos historia suficiente para decir cuánto tardan en irse las parecidas.
         </p>
       </SurfaceCard>
     </div>
+
+    <PageSection v-if="weeks.length" id="semanas" title="Cuánto tardan en irse a cada precio">
+      <p>
+        <strong>Semanas</strong> hasta que se fue la mitad de los avisos parecidos, desde el día en
+        que se publicaron.
+      </p>
+      <FactTable :headers="WEEK_HEADERS" :items="weeks">
+        <template #[`item.usd`]="{ item }">{{ money(item.usd) }}</template>
+      </FactTable>
+    </PageSection>
 
     <PageSection v-if="report.zone" id="zona">
       <template #title

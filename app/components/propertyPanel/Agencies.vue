@@ -21,27 +21,9 @@
         <span v-else>Todo el país</span>
       </p>
       <p v-if="agency.gone" class="text-body-2">Hoy no tiene avisos en los portales que leemos.</p>
-      <template v-else>
-        <p>
-          <span>Propiedades publicadas:</span>{{ ' ' }}
-          <strong>{{ formatNumber(agency.homes, 0) }}</strong>
-        </p>
-        <p class="text-body-2 text-medium-emphasis" translate="no">
-          {{ agency.portals.map(portalName).join(' · ') }}
-        </p>
-        <p v-if="agency.deduced" class="text-body-2 text-medium-emphasis">
-          <span>Reconocidas por el mismo aviso en otro portal:</span>{{ ' ' }}
-          {{ formatNumber(agency.deduced, 0) }}
-        </p>
-      </template>
+      <FactsGrid v-else :facts="factsOf(agency)" />
       <template v-if="agency.business">
-        <p v-if="agency.business.rating !== null">
-          <DirectoryGoogleRating
-            :google="{ rating: agency.business.rating, count: agency.business.reviews }"
-          />
-        </p>
-        <p class="text-body-2" translate="no">{{ agency.business.address }}</p>
-        <div class="cu-actions">
+        <div class="cu-actions mt-3">
           <VBtn
             v-if="agency.business.website"
             :href="agency.business.website"
@@ -79,6 +61,23 @@ const emit = defineEmits<{ remove: [agency: PanelAgencyFollow] }>()
 const OPERATION = { all: 'Alquiler y venta', rent: 'Alquiler', sale: 'Venta' } as const
 const keyOf = (agency: PanelAgencyFollow): string =>
   [agency.node, agency.operation, agency.department, agency.neighborhood].join('|')
+/** The last one takes a whole row when they are odd. */
+const factsOf = (agency: PanelAgencyFollow): { label: string; value: string }[] => {
+  const { business } = agency
+  return [
+    { label: 'Propiedades publicadas', value: formatNumber(agency.homes, 0) },
+    { label: 'Publica en', value: agency.portals.map(portalName).join(' · ') },
+    agency.deduced > 0 && {
+      label: 'Reconocidas por el mismo aviso en otro portal',
+      value: formatNumber(agency.deduced, 0),
+    },
+    typeof business?.rating === 'number' && {
+      label: 'Opiniones en Google Maps',
+      value: `${formatNumber(business.rating, 1)} ★ (${formatNumber(business.reviews, 0)})`,
+    },
+    Boolean(business?.address) && { label: 'Dirección', value: business!.address },
+  ].filter(fact => typeof fact === 'object')
+}
 const portalName = (source: string): string =>
   (RENTAL_SOURCE_LABEL as Record<string, string>)[source] ?? source
 </script>
@@ -86,7 +85,7 @@ const portalName = (source: string): string =>
 <style scoped>
 .panel-agencies {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
   gap: 12px;
 }
 .panel-agencies__head {

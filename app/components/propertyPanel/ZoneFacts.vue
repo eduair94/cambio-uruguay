@@ -6,7 +6,9 @@
         <StatTile :label="stat.label" :value="stat.value">
           <template v-if="stat.note" #note>
             <span>{{ stat.note }}</span>
-            <template v-if="stat.count !== undefined"> {{ formatNumber(stat.count, 0) }}</template>
+            <template v-if="stat.count !== undefined"
+              >{{ ' ' }}{{ formatNumber(stat.count, 0) }}</template
+            >
           </template>
         </StatTile>
       </template>
