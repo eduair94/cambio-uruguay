@@ -49,9 +49,15 @@ export interface AgencyBusiness {
   proof: BusinessProof;
 }
 
-/** A department counts as the agency's with this share of its adverts, or this many. */
+/**
+ * A department counts as the agency's with this share of its adverts. Only a share: with a number of
+ * adverts too, two names joined because Google takes them for one business could reach a department that
+ * neither reached alone, lose the link that joined them, and be split and joined again every other day.
+ */
 const DEPARTMENT_SHARE = 0.1;
-const DEPARTMENT_ADVERTS = 5;
+
+/** Brands of many agencies, each with its own business: the name says nothing about which one. */
+const FRANCHISE = /^(?:remax|century21|coldwellbanker|kellerwilliams|kw|engelvolkers)$/;
 
 /** Pages many businesses hang from: sharing one proves nothing. */
 const SHARED_HOSTS = /(?:^|\.)(?:facebook|instagram|linktr|wa|whatsapp|google|goo|wixsite|blogspot|wordpress|infocasas|casasweb|mercadolibre|gallito|elpais|linkedin|twitter|x|youtube|tiktok|gmail|hotmail|outlook|yahoo|live|icloud|adinet|vera|montevideo|remax|century21|tokkobroker|2clics)\.(?:com|net|org|ee|me|gl|page|uy|com\.uy|com\.ar|es)(?:\.|$)/;
@@ -85,6 +91,9 @@ export function businessQueries(agency: Pick<AgencyProfile, "names" | "departmen
 const TRADE_TYPE = "real_estate_agency";
 const TRADE_NAME = /inmob|propiedad|real estate|bienes ra|negocios inmob/i;
 
+const inTrade = (place: Pick<GooglePlace, "types" | "name">): boolean => place.types.includes(TRADE_TYPE) || TRADE_NAME.test(place.name);
+const isOpenHere = (place: Pick<GooglePlace, "country" | "status">): boolean => place.country === "UY" && place.status !== "CLOSED_PERMANENTLY";
+
 function sameName(agency: Pick<AgencyProfile, "names">, place: Pick<GooglePlace, "name">): "same" | "part" | null {
   // «ScrolliniPropiedades» is two words.
   const written = place.name.replace(/(\p{Ll})(\p{Lu})/gu, "$1 $2"), other = agencyCore(written), words = new Set(other.split(" ").filter(Boolean));
@@ -100,23 +109,32 @@ function sameName(agency: Pick<AgencyProfile, "names">, place: Pick<GooglePlace,
   return part ? "part" : null;
 }
 
+/** The open businesses of its trade with its same name. Read again every day: one that a search leaves out is still a rival. */
+export const namesakes = (agency: Pick<AgencyProfile, "names">, places: readonly GooglePlace[]): string[] =>
+  places.filter(place => isOpenHere(place) && inTrade(place) && sameName(agency, place) === "same").map(place => place.placeId);
+
 /** The business of an agency among what Google found; `ambiguous` when it could be more than one. */
 export function linkBusiness(agency: AgencyProfile, places: readonly GooglePlace[]): AgencyBusiness | "ambiguous" | null {
+  // The brand alone, as a portal joins all its offices: no office is that agency, not even one with a phone of it.
+  if (agency.names.some(name => FRANCHISE.test(agencyCore(name).replace(/ /g, "")))) return null;
+  const franchise = agency.names.some(name => FRANCHISE.test(businessCore(name)));
   const adverts = agency.departments.reduce((sum, row) => sum + row.adverts, 0);
-  const around = new Set(agency.departments.filter(row => row.adverts >= DEPARTMENT_ADVERTS || row.adverts >= DEPARTMENT_SHARE * adverts).map(row => flatten(row.name)));
+  const around = new Set(agency.departments.filter(row => row.adverts >= DEPARTMENT_SHARE * adverts).map(row => flatten(row.name)));
   const candidates = [...new Map(places.map(place => [place.placeId, place])).values()].flatMap(place => {
-    const name = sameName(agency, place), trade = place.types.includes(TRADE_TYPE) || TRADE_NAME.test(place.name);
-    if (place.country !== "UY" || place.status === "CLOSED_PERMANENTLY" || !name) return [];
+    const name = sameName(agency, place), trade = inTrade(place);
+    if (!isOpenHere(place) || !name) return [];
     const phone = digitsOf(place.phone), domain = ownDomain(place.website);
     const proof: BusinessProof | null = phone && agency.phones.has(phone) ? "phone" : domain && agency.domains.has(domain) ? "website" : null;
-    return [{ place, name, trade, phone, domain, proof, near: around.has(flatten(place.department)) }];
+    // A site of its own that is not the one on its adverts is somebody else's.
+    const otherSite = !!domain && agency.domains.size > 0 && !agency.domains.has(domain);
+    return [{ place, name, trade, phone, domain, proof, otherSite, near: around.has(flatten(place.department)) }];
   });
   type Candidate = (typeof candidates)[number];
   const together = (a: Candidate, b: Candidate): boolean => (!!a.domain && a.domain === b.domain) || (!!a.phone && a.phone === b.phone);
   const most = (list: Candidate[]): Candidate => [...list].sort((a, b) => b.place.reviews - a.place.reviews || a.place.placeId.localeCompare(b.place.placeId))[0]!;
 
   const proven = candidates.filter(item => item.proof);
-  const named = candidates.filter(item => item.name === "same" && item.trade && item.near);
+  const named = franchise ? [] : candidates.filter(item => item.name === "same" && item.trade && item.near && !item.otherSite);
   const core = proven.length ? proven : named;
   if (!core.length) return null;
   const main = most(core);

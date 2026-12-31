@@ -2,6 +2,8 @@
 import type { GooglePlace } from "./business";
 
 const TIMEOUT_MS = 20_000;
+/** Questions in a row without an answer after which the proxy is down: 2.300 of them waiting would take hours. */
+const DOWN_AFTER = 40;
 const FIELDS = "place_id,name,formatted_address,address_components,geometry,types,business_status,international_phone_number,website,url,rating,user_ratings_total,opening_hours";
 
 export interface PlacesReader {
@@ -30,13 +32,16 @@ export function placeOf(result: any): GooglePlace {
 }
 
 export function placesReader(base: string): PlacesReader {
+  let unanswered = 0;
   const ask = async (path: string, params: Record<string, string>): Promise<any> => {
+    if (unanswered >= DOWN_AFTER) return null;
     const url = `${base.replace(/\/+$/, "")}/${path}?${new URLSearchParams({ language: "es", ...params })}`;
     for (let attempt = 0; attempt < 2; attempt++) {
       const answer: any = await fetch(url, { signal: AbortSignal.timeout(TIMEOUT_MS) }).then(response => response.json()).catch(() => null);
       const body = answer?.data ?? answer;
-      if (/^(?:OK|ZERO_RESULTS|NOT_FOUND)$/.test(body?.status)) return body;
+      if (/^(?:OK|ZERO_RESULTS|NOT_FOUND)$/.test(body?.status)) { unanswered = 0; return body; }
     }
+    unanswered++;
     return null;
   };
   return {

@@ -12,7 +12,7 @@ import { appConnection, appDbConfigured } from "./classes/appdb";
 import { loadContactOptOuts } from "./classes/autos/store";
 import type { Agency } from "./classes/propertypanel/agencies";
 import { agencyProfiles } from "./classes/propertypanel/business";
-import { businessRefusal, judgeBusinesses, loadAgencyContacts, loadBusinesses, readBusinesses, saveBusinesses } from "./classes/propertypanel/businessStore";
+import { businessRefusal, dropOptedOut, judgeBusinesses, knownPlaces, loadAgencyContacts, loadBusinesses, readBusinesses, saveBusinesses } from "./classes/propertypanel/businessStore";
 import { placesReader } from "./classes/propertypanel/google";
 import { PANEL_AGENCIES, PANEL_METAS, PANEL_ROWS } from "./classes/propertypanel/store";
 
@@ -32,9 +32,11 @@ async function main(): Promise<void> {
   ]);
   if (!agencies.length) throw new Error("no agencies: the owners' panel has not run");
   const profiles = agencyProfiles(agencies, adverts as unknown as Parameters<typeof agencyProfiles>[1], contacts);
-  const known = new Map(stored.flatMap(({ agencyId, business }) => (business ? [[agencyId, [business.main, ...business.offices].map(place => place.placeId)] as const] : [])));
+  if (!dryRun) await dropOptedOut(stored, optedOut);
+  const nodesOf = new Map(agencies.map(agency => [agency.id, agency.names.map(name => name.node)])), byNode = knownPlaces(stored);
+  const known = new Map([...nodesOf].map(([id, nodes]) => [id, nodes.flatMap(node => byNode.get(node) ?? [])]));
   const found = await readBusinesses(profiles, placesReader(GOOGLE), known);
-  const answered = judgeBusinesses(profiles, new Map(agencies.map(agency => [agency.id, agency.names.map(name => name.node)])), found, optedOut, now.toISOString());
+  const answered = judgeBusinesses(profiles, nodesOf, found, optedOut, now.toISOString());
 
   const linked = answered.filter(row => row.business);
   const summary = {

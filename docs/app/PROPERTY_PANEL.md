@@ -39,17 +39,22 @@ sin base de datos:
    ninguna otra inmobiliaria.
 2. Si no, tiene que llamarse igual (sin el rubro, la forma legal ni la ciudad), ser del rubro y estar en un
    departamento donde publica. «Foti Carrasco» no es «Foti», ni «RE/MAX» una de sus oficinas.
-3. Con dos negocios posibles y sin prueba, no se vincula ninguno (`status: "ambiguous"`).
+3. Con dos negocios posibles y sin prueba, no se vincula ninguno (`status: "ambiguous"`). Los homónimos se
+   guardan en `placeIds` y se releen siempre: que una búsqueda omita a uno no hace dueño al otro.
+4. Una marca de muchas oficinas (RE/MAX, Century 21) nunca se vincula sólo por el nombre, y un homónimo con
+   un sitio propio distinto del de los avisos no es ella.
+5. Un departamento cuenta con el 10 % de los avisos, sin un mínimo en cantidad: así unir dos nombres no
+   cambia dónde publican y la unión no se deshace al día siguiente.
 
 Medido el 30/12/2026 (`npm run panel_google_check`, sólo lee, 45 s):
 
 | Qué | Cuánto |
 |---|---|
-| Inmobiliarias consultadas, y vinculadas | 1.094 y 523 |
+| Inmobiliarias consultadas, y vinculadas | 1.094 y 522 |
 | Avisos con nombre que son de una vinculada | 28.310 de 42.745 (66 %) |
 | Vinculadas por teléfono | 160 |
 | Esas 160, vinculadas de nuevo sólo por el nombre | 141 al mismo negocio, 19 a ninguno, 0 a otro |
-| Con web, y con puntaje | 451 y 445 |
+| Con web, y con puntaje | 450 y 444 |
 
 Las que faltan casi todas no están en Google Maps de Uruguay con su nombre.
 

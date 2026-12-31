@@ -57,6 +57,23 @@ describe("what the panel says of one advert", () => {
     expect(rowOf(result, "100").estimate!.usd).toBeGreaterThan(1_040);
   });
 
+  it("hides its adverts without a name too, when a copy that left makes doubtful whose they are", () => {
+    const own = Array.from({ length: 30 }, (_, i) => advert(String(500 + i), { agencyKey: "infocasas:9", sellerName: "Dueña del barrio", price: { amount: 2_000 + i, currency: "USD" }, title: `Unidad ${i}` }));
+    const on = (source: string, sellerName: string, over: Partial<PanelListing> = {}) => own.slice(1).map(row => ({ ...row, id: `rent:${source}:${row.listingId}`, listingId: `${source}:${row.listingId}`, source, agencyKey: null, sellerName, ...over }));
+    const unnamed = on("mercadolibre", "Mercado Libre"), gone = on("elpais", "Otra firma", { live: false });
+    const learnt = [...market(), own[0]!, ...unnamed];
+    const result = panel([...market(), ...own, ...unnamed, ...gone], { rentals: learnt.map(row => rental(row)) });
+    expect(result.rows.find(row => row.id === unnamed[0]!.id)).toMatchObject({ agencyId: "infocasas:9", agencyBasis: "matched" });
+    expect(rowOf(result, "500").estimate!.usd).toBeLessThan(1_040);
+  });
+
+  it("joins the names Google takes for one business", () => {
+    const adverts = [...market(), advert("1", { sellerName: "Onex", agencyKey: "infocasas:7" }), advert("2", { source: "elpais", sellerName: "Onex Propiedades", agencyKey: null })];
+    expect(panel(adverts).agencies.filter(row => /onex/i.test(row.name))).toHaveLength(2);
+    const joined = panel(adverts, { places: new Map([["infocasas:7", "p"], ["elpais:onex-propiedades", "p"]]) });
+    expect(joined.agencies.filter(row => /onex/i.test(row.name))).toHaveLength(1);
+  });
+
   it("hides the same advert on another portal", () => {
     const one = advert("1", { price: { amount: 1_300, currency: "USD" }, title: "Luminoso frente al parque" });
     const other = { ...one, id: "rent:elpais:77", listingId: "elpais:77", source: "elpais", page: "home-77", agencyKey: null, sellerName: "Otra firma", areaM2: 63 };

@@ -1,8 +1,11 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { buildAgencies, businessCore, type PanelAdvert } from "../../classes/propertypanel/agencies";
 import { agencyProfiles, businessQueries, digitsOf, linkBusiness, ownDomain, type AgencyProfile, type GooglePlace } from "../../classes/propertypanel/business";
-import { businessRefusal, judgeBusinesses, placesByNode, readBusinesses, type StoredBusiness } from "../../classes/propertypanel/businessStore";
-import { placeOf } from "../../classes/propertypanel/google";
+import { businessRefusal, judgeBusinesses, knownPlaces, placesByNode, readBusinesses, saveBusinesses, withoutOptedOut, type StoredBusiness } from "../../classes/propertypanel/businessStore";
+import { placeOf, placesReader } from "../../classes/propertypanel/google";
+
+const db = vi.hoisted(() => ({ createIndex: vi.fn(), bulkWrite: vi.fn(), deleteMany: vi.fn(async () => ({ deletedCount: 0 })) }));
+vi.mock("../../classes/appdb", async original => ({ ...(await original<object>()), appConnection: () => ({ db: { collection: () => db } }) }));
 
 let next = 0;
 const place = (name: string, over: Partial<GooglePlace> = {}): GooglePlace => ({
@@ -36,6 +39,20 @@ describe("which business of Google Maps is an agency", () => {
   it("gives none when two businesses of the same name could be it", () => {
     const two = [place("Meikle Bienes Raíces", { website: "https://meikle.uy" }), place("Meikle Inmobiliaria", { website: "https://otromeikle.com" })];
     expect(linkBusiness(agency("Meikle"), two)).toBe("ambiguous");
+  });
+
+  it("never takes an office for the whole brand, nor one brand office for another by its name", () => {
+    const office = place("remax", { phone: "+598 99 123 456" }), phones = new Set(["59899123456"]);
+    expect(mainOf(agency("RE/MAX", { phones }), [office])).toBeNull();
+    expect(mainOf(agency("RE/MAX Montevideo"), [office])).toBeNull();
+    expect(mainOf(agency("RE/MAX Montevideo", { phones }), [office])).toBe("remax");
+    expect(mainOf(agency("RE/MAX Focus"), [place("REMAX Focus"), office])).toBe("REMAX Focus");
+  });
+
+  it("does not take a namesake whose site is not the one on the adverts", () => {
+    const namesake = place("Meikle Inmobiliaria", { website: "https://otromeikle.com" });
+    expect(mainOf(agency("Meikle", { domains: new Set(["meikle.uy"]) }), [namesake])).toBeNull();
+    expect(mainOf(agency("Meikle"), [namesake])).toBe("Meikle Inmobiliaria");
   });
 
   it("takes the one with the agency's phone or website, whatever the other has", () => {
@@ -97,6 +114,19 @@ describe("one agency split between portals", () => {
     expect(joined.of(rows[1]!.id)!.agencyId).toBe(joined.of(rows[0]!.id)!.agencyId);
   });
 
+  it("stays joined day after day, also with a namesake in another department", () => {
+    const rows = ["elpais", "casasweb"].flatMap(source => Array.from({ length: 103 }, (_, i) => ({ ...advert(source, "Onex"), department: i < 100 ? "Montevideo" : "Maldonado" })));
+    const google = [place("Onex", { placeId: "mvd" }), place("Onex", { placeId: "mal", department: "Maldonado" })];
+    let stored: StoredBusiness[] = [];
+    const days = Array.from({ length: 5 }, () => {
+      const index = buildAgencies(rows, placesByNode(stored));
+      const profiles = agencyProfiles(index.agencies, rows.map(row => ({ listingId: row.id, department: row.department, agencyId: index.of(row.id)!.agencyId, agencyBasis: "named" })), []);
+      stored = judgeBusinesses(profiles, new Map(index.agencies.map(row => [row.id, row.names.map(name => name.node)])), new Map(profiles.map(profile => [profile.id, google])), new Set(), "2026-12-30T00:00:00.000Z");
+      return stored.map(row => row.business?.main.placeId ?? row.status);
+    });
+    expect(days).toEqual([["mvd", "mvd"], ["mvd"], ["mvd"], ["mvd"], ["mvd"]]);
+  });
+
   it("keeps a neighbourhood in the name", () => {
     expect(businessCore("Foti Carrasco")).not.toBe(businessCore("Foti Propiedades"));
     expect(businessCore("La Casa")).toBe("lacasa");
@@ -114,6 +144,38 @@ describe("a run", () => {
     const agencies = [agency("Acsa"), agency("Braglia"), agency("Kaplan")];
     const found = await readBusinesses(agencies, google({ Acsa: [], Kaplan: ["lost"] }, { acsa: here }), new Map([["infocasas:Acsa", ["acsa"]]]));
     expect([...found]).toEqual([["infocasas:Acsa", [here]]]);
+  });
+
+  it("remembers a rival the search leaves out", async () => {
+    const one = place("Ferrari Propiedades", { website: "https://ferraripropiedades.com.uy" }), other = place("Ferrari Propiedades", { website: "https://ferrariyasociados.com.uy" });
+    const ferrari = agency("Ferrari Propiedades"), nodes = new Map([[ferrari.id, ["elpais:ferrari"]]]), details = { [one.placeId]: one, [other.placeId]: other };
+    const first = judgeBusinesses([ferrari], nodes, await readBusinesses([ferrari], google({ Ferrari: [one.placeId, other.placeId] }, details), new Map()), new Set(), "2026-12-30T00:00:00.000Z");
+    expect(first[0]!.status).toBe("ambiguous");
+    const known = new Map([[ferrari.id, knownPlaces(first).get("elpais:ferrari")!]]);
+    const second = await readBusinesses([ferrari], google({ Ferrari: [one.placeId] }, details), known);
+    expect(judgeBusinesses([ferrari], nodes, second, new Set(), "2026-12-31T00:00:00.000Z")[0]!.status).toBe("ambiguous");
+  });
+
+  it("stops asking a proxy that does not answer", async () => {
+    const fetched = vi.spyOn(globalThis, "fetch").mockRejectedValue(new Error("timeout"));
+    const reader = placesReader("http://proxy");
+    for (let i = 0; i < 100; i++) expect(await reader.search("Acsa")).toBeNull();
+    expect(fetched.mock.calls.length).toBe(80);
+    fetched.mockRestore();
+  });
+
+  it("drops only the rows a joined agency left behind and the ones nobody read for a month", async () => {
+    const row = { agencyId: "elpais:onex", nodes: ["elpais:onex", "casasweb:onex"] } as StoredBusiness;
+    await saveBusinesses([row], new Date("2026-12-31T00:00:00.000Z"));
+    expect(db.bulkWrite.mock.calls[0]![0]).toEqual([{ replaceOne: { filter: { agencyId: "elpais:onex" }, replacement: row, upsert: true } }]);
+    expect(db.deleteMany).toHaveBeenCalledWith({ agencyId: { $nin: ["elpais:onex"] }, $or: [{ nodes: { $in: row.nodes } }, { checkedAt: { $lt: "2026-12-01T00:00:00.000Z" } }] });
+  });
+
+  it("hides a phone that asked out in every office", async () => {
+    const { phoneHash } = await import("../../classes/negocios/whatsapp");
+    const office = place("Acsa", { phone: "+598 2902 0000" }), other = place("Acsa", { phone: "+598 2902 1111" });
+    const shown = withoutOptedOut({ main: other, offices: [office], proof: "name" }, new Set([phoneHash(office.phone!)]));
+    expect([shown.main.phone, shown.offices[0]!.phone]).toEqual(["+598 2902 1111", null]);
   });
 
   it("keeps each answer with the names it is about, without a phone that asked not to be shown", async () => {

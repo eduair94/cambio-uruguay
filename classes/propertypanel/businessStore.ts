@@ -3,7 +3,7 @@ import { appConnection } from "../appdb";
 import { phoneHash } from "../negocios/whatsapp";
 import { PROPERTY_CONTACT_COLLECTION } from "../propertycontacts/store";
 import { SALE_CATALOG_COLLECTION } from "../propertysales/store";
-import { businessQueries, linkBusiness, type AgencyBusiness, type AgencyProfile, type GooglePlace } from "./business";
+import { businessQueries, linkBusiness, namesakes, type AgencyBusiness, type AgencyProfile, type GooglePlace } from "./business";
 import type { PlacesReader } from "./google";
 
 export const PANEL_BUSINESSES = "propertypanelbusinesses";
@@ -17,6 +17,8 @@ export interface StoredBusiness {
   agencyId: string;
   status: "linked" | "ambiguous" | "none";
   business: AgencyBusiness | null;
+  /** Places to read again on the next run, whatever its search brings: its offices and its namesakes. */
+  placeIds: string[];
   /** Last time Google answered about it. */
   checkedAt: string;
 }
@@ -53,6 +55,28 @@ export async function loadBusinesses(): Promise<StoredBusiness[]> {
 export const placesByNode = (stored: readonly StoredBusiness[]): Map<string, string> =>
   new Map([...stored].sort((a, b) => a.checkedAt.localeCompare(b.checkedAt)).flatMap(({ nodes, business }) => (business ? nodes.map(node => [node, business.main.placeId] as const) : [])));
 
+/** PURE. The places to read again, by name of the agency on a portal. */
+export function knownPlaces(stored: readonly StoredBusiness[]): Map<string, string[]> {
+  const known = new Map<string, string[]>();
+  for (const { nodes, placeIds } of stored) for (const node of nodes) known.set(node, [...(known.get(node) ?? []), ...placeIds]);
+  return known;
+}
+
+/** PURE. A business without the phones that asked not to be shown. `optedOut`: their hashes. */
+export function withoutOptedOut(business: AgencyBusiness, optedOut: ReadonlySet<string>): AgencyBusiness {
+  const shown = (place: GooglePlace): GooglePlace => (place.phone && optedOut.has(phoneHash(place.phone)) ? { ...place, phone: null } : place);
+  return { ...business, main: shown(business.main), offices: business.offices.map(shown) };
+}
+
+/** A phone that asked out leaves what is stored on every run, also when Google does not answer about its agency. */
+export async function dropOptedOut(stored: readonly StoredBusiness[], optedOut: ReadonlySet<string>): Promise<void> {
+  if (!optedOut.size) return;
+  for (const { agencyId, business } of stored) {
+    if (![business?.main, ...(business?.offices ?? [])].some(place => place?.phone && optedOut.has(phoneHash(place.phone)))) continue;
+    await businesses().updateOne({ agencyId }, { $set: { business: withoutOptedOut(business!, optedOut) } });
+  }
+}
+
 /** PURE. Why the answers of a run must not replace the last ones. */
 export function businessRefusal(asked: number, answered: readonly StoredBusiness[], stored: readonly StoredBusiness[]): string | null {
   const linked = (rows: readonly StoredBusiness[]): number => rows.filter(row => row.status === "linked").length;
@@ -82,7 +106,7 @@ async function eachOf<T>(items: readonly T[], work: (item: T) => Promise<void>):
 
 /**
  * The places Google has for each agency. Absent = Google did not answer about it, so nothing is known.
- * `known`: places it was linked to before, read again even if the search no longer brings them.
+ * `known`: places of each agency from the runs before, read again even if the search no longer brings them.
  */
 export async function readBusinesses(agencies: readonly AgencyProfile[], google: PlacesReader, known: ReadonlyMap<string, readonly string[]>): Promise<Map<string, GooglePlace[]>> {
   const details = new Map<string, Promise<GooglePlace | "gone" | null>>(), found = new Map<string, GooglePlace[]>();
@@ -100,13 +124,13 @@ export async function readBusinesses(agencies: readonly AgencyProfile[], google:
   return found;
 }
 
-/** PURE. What to keep of each agency Google answered about. `optedOut`: hashes of the phones nobody may show. */
+/** PURE. What to keep of each agency Google answered about. */
 export function judgeBusinesses(agencies: readonly AgencyProfile[], nodesOf: ReadonlyMap<string, readonly string[]>, found: ReadonlyMap<string, GooglePlace[]>, optedOut: ReadonlySet<string>, now: string): StoredBusiness[] {
-  const shown = (place: GooglePlace): GooglePlace => (place.phone && optedOut.has(phoneHash(place.phone)) ? { ...place, phone: null } : place);
   return agencies.flatMap(agency => {
     const places = found.get(agency.id);
     if (!places) return [];
-    const link = linkBusiness(agency, places), linked = link && link !== "ambiguous" ? { ...link, main: shown(link.main), offices: link.offices.map(shown) } : null;
-    return [{ nodes: [...(nodesOf.get(agency.id) ?? [])], agencyId: agency.id, status: linked ? "linked" as const : link === "ambiguous" ? "ambiguous" as const : "none" as const, business: linked, checkedAt: now }];
+    const link = linkBusiness(agency, places), linked = link && link !== "ambiguous" ? withoutOptedOut(link, optedOut) : null;
+    const placeIds = [...new Set([...(linked ? [linked.main, ...linked.offices] : []).map(place => place.placeId), ...namesakes(agency, places)])];
+    return [{ nodes: [...(nodesOf.get(agency.id) ?? [])], agencyId: agency.id, status: linked ? "linked" as const : link === "ambiguous" ? "ambiguous" as const : "none" as const, business: linked, placeIds, checkedAt: now }];
   });
 }

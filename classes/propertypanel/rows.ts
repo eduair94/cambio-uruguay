@@ -67,18 +67,17 @@ export function buildPanel(input: PanelInput): PanelResult {
   const models = { rent: buildAskingModel(rentObservations(input.rentals, summer, now, usdUyu)), sale: buildAskingModel(saleObservations(input.sales, usdUyu)) };
   const accuracy = { rent: accuracyOf(models.rent), sale: accuracyOf(models.sale) };
 
+  const agenciesUnder = (id: string): string[] => [index.of(id), learned.of(id)].flatMap(agency => agency?.agencyId ?? []);
   /** Agencies behind each home of the model: one home may have several adverts. */
   const agenciesOf = new Map<string, Set<string>>();
   for (const advert of adverts) {
-    const home = homes.get(advert.id), agency = learned.of(advert.id);
-    if (!home || !agency) continue;
-    const key = `${advert.operation}|${home.id}`, known = agenciesOf.get(key);
-    if (known) known.add(agency.agencyId);
-    else agenciesOf.set(key, new Set([agency.agencyId]));
+    const home = homes.get(advert.id), key = `${advert.operation}|${home?.id}`;
+    // Both readings: a copy that left can make doubtful in one what the other still knows.
+    for (const id of home ? agenciesUnder(advert.id) : []) agenciesOf.set(key, (agenciesOf.get(key) ?? new Set()).add(id));
   }
 
   const estimateOf = (advert: PanelListing): PanelRow["estimate"] => {
-    const home = homes.get(advert.id), own = [index.of(advert.id), learned.of(advert.id)].flatMap(agency => agency?.agencyId ?? []);
+    const home = homes.get(advert.id), own = agenciesUnder(advert.id);
     if (!home) return null;
     const same = new Set([home.id, ...learned.copies(advert.id).flatMap(id => homes.get(id)?.id ?? [])]), copy = copyKey(home);
     const found = models[advert.operation].estimate(home, home.scopes, {
