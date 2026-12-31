@@ -9,7 +9,7 @@ const NOW = "2026-12-30T12:00:00.000Z", TODAY = dayOf(NOW);
 const advert = (id: string, over: Partial<PanelListing> = {}): PanelListing => ({
   id: `rent:infocasas:${id}`, listingId: `infocasas:${id}`, operation: "rent", source: "infocasas", page: `home-${id}`, url: `https://portal/${id}`, title: `Apartamento ${id}`,
   sellerName: `Agencia ${id}`, agencyKey: `infocasas:${id}`, owner: false, department: "Montevideo", neighborhood: "Pocitos", propertyType: "apartamento", bedrooms: 2,
-  areaM2: 60, price: { amount: 1_000, currency: "USD" }, since: "2026-12-01", changes: 0, live: true, ...over,
+  areaM2: 60, price: { amount: 1_000, currency: "USD" }, since: "2026-12-01", changes: 0, changedPct: null, changedOn: null, live: true, ...over,
 });
 const rental = (row: PanelListing, over: Partial<OpportunityListing> = {}): OpportunityListing => ({
   id: row.id, operation: "rent", propertyKey: row.page, source: "infocasas", listingId: row.listingId, url: row.url, title: row.title, image: null, sellerName: row.sellerName,
@@ -30,7 +30,7 @@ const model: TimeModel = { of: home => ({ fromWeeks: 3, halfWeeks: 9, toWeeks: n
 const panel = (adverts: PanelListing[], over: Partial<Parameters<typeof buildPanel>[0]> = {}) => buildPanel({
   now: NOW, usdUyu: 40, adverts, rentals: adverts.filter(row => row.operation === "rent").map(row => rental(row)), sales: [], seasonal: [],
   time: {
-    model, check: { n: 0, heldOutDays: 9, portals: [] }, today: TODAY, departures: 0, learned: { portals: [], factors: [] },
+    model, check: { n: 0, heldOutDays: 9, portals: [] }, today: TODAY, departures: 0, spells: [], range: { to: TODAY - 11 }, learned: { portals: [], factors: [] },
     live: new Map(adverts.map(row => [row.listingId, { start: dayOf(row.since!), end: TODAY, gone: 0, source: row.source, department: "", neighborhood: "", propertyType: "", bedrooms: 2, gapPct: 0 }])),
   }, ...over,
 });

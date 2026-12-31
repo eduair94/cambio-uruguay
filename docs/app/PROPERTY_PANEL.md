@@ -129,12 +129,19 @@ apartamento con `rows.ts` (sin base de datos) y la guarda con `store.ts`. Colecc
 |---|---|
 | `propertypanelrows` | una fila por aviso: estimación, semanas, inmobiliaria, copias, cambios de precio |
 | `propertypanelagencies` | cada inmobiliaria con sus nombres; se busca por `names.node`, porque `id` puede cambiar |
+| `propertypanelzones` | un resumen por operación, barrio y tipo (`zones.ts`): viviendas, qué entró, bajó de precio y se fue en 30 días, lo que se pide por dormitorios y quién publica más |
 | `propertypanelhomes` | los avisos con que compara el estimador |
 | `propertypanelmetas` | `key: "uy"`: conteos, error de las estimaciones y prueba del tiempo. `key: "estimator"`: lo aprendido y las zonas |
 | `propertysaledepartures` | viviendas en venta que su portal dio de baja, sin vencimiento |
 
 - **La estimación no se mira a sí misma**: esconde la propia vivienda, sus copias y todo lo de su
   inmobiliaria, también lo que retiró en el último mes. Usa las mismas observaciones que la rentabilidad (`classes/propertyyield/observations.ts`).
+- **La zona cuenta viviendas, no avisos**: una publicada en tres portales es una. Lo que se fue sí son avisos, y
+  sólo de alquiler: ventas todavía no tiene registro suficiente (`left: null`).
+- `changedPct` compara el precio de hoy con el primero que leímos en la misma moneda. Un precio partido en tres o
+  triplicado era un error de tipeo: cuenta como cambio y no da porcentaje.
+- `zoneAgeDays` es cuánto lleva publicada la mitad de lo que hoy se ofrece en la zona. No es lo que tarda en
+  alquilarse: eso es `time`.
 - **Sin estimación**: un aviso sin zona o sin dormitorios, por temporada, en pozo, con la moneda deducida, con
   pocos parecidos, o que pide tres veces más o menos que ellos (un error de tipeo u otra clase de vivienda).
 - **Venta no tiene semanas todavía.** El registro de bajas empieza ahora, y no ver un aviso no alcanza: de

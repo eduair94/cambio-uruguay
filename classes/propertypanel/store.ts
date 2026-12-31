@@ -13,6 +13,7 @@ import type { PanelMeta, PanelResult } from "./types";
 
 export const PANEL_ROWS = "propertypanelrows";
 export const PANEL_AGENCIES = "propertypanelagencies";
+export const PANEL_ZONES = "propertypanelzones";
 export const PANEL_METAS = "propertypanelmetas";
 /** The adverts the estimator compares a home with, and what it learned from all of them (`key: "estimator"`). */
 export const PANEL_HOMES = "propertypanelhomes";
@@ -24,13 +25,23 @@ const isoDay = (day: number): string | null => (Number.isFinite(day) ? new Date(
 const money = (amount: unknown, currency: unknown): PanelListing["price"] | null =>
   (typeof amount === "number" && amount > 0 && (currency === "USD" || currency === "UYU") ? { amount, currency } : null);
 
-/** PURE. How many times the price of an advert moved, in its own currency. */
-export function priceChanges(points: readonly { p: number; c: string }[] | undefined): number {
-  return (points ?? []).reduce((count, point, i) => count + (i > 0 && points![i - 1]!.c === point.c && points![i - 1]!.p !== point.p ? 1 : 0), 0);
+type PriceMove = Pick<PanelListing, "changes" | "changedPct" | "changedOn">;
+const STILL: PriceMove = { changes: 0, changedPct: null, changedOn: null };
+
+/** PURE. How the price of an advert moved, in the currency it has now: an advert that goes from dollars to
+ *  pesos did not change its price a thousand times over. A price cut to a third or tripled was a typo
+ *  somebody put right: it counts as a change and says no percentage. */
+export function priceMove(points: readonly { d: string; p: number; c: string }[] | undefined): PriceMove {
+  const last = points?.at(-1);
+  if (!last) return STILL;
+  const own = points!.slice(points!.findLastIndex(point => point.c !== last.c) + 1), moves = own.filter((point, i) => i > 0 && own[i - 1]!.p !== point.p);
+  if (!moves.length) return STILL;
+  const ratio = last.p / own[0]!.p;
+  return { changes: moves.length, changedPct: ratio > 1 / 3 && ratio < 3 ? Number((100 * (ratio - 1)).toFixed(1)) : null, changedOn: moves.at(-1)!.d };
 }
 
 /** PURE. The offers of a rental, one advert each; `live` while we have seen them in the last ten days. */
-export function rentAdverts(home: any, changes: ReadonlyMap<string, number>, today: number): PanelListing[] {
+export function rentAdverts(home: any, moves: ReadonlyMap<string, PriceMove>, today: number): PanelListing[] {
   return (home.offers ?? []).flatMap((offer: any): PanelListing[] => {
     const own = offer.identity ?? home, price = money(offer.price, offer.currency);
     if (!price || !HOMES.includes(own.propertyType)) return [];
@@ -41,19 +52,19 @@ export function rentAdverts(home: any, changes: ReadonlyMap<string, number>, tod
       owner: offer.sellerType === "particular" || offer.ownerDirect?.declared === true,
       department: own.department ?? "", neighborhood: own.neighborhood ?? "", propertyType: own.propertyType, bedrooms: own.bedrooms ?? null,
       areaM2: offer.details?.builtArea || offer.details?.totalArea || own.area || null, price,
-      since: isoDay(publishedDay(offer.firstSeen, offer.publishedAt)), changes: changes.get(`alquiler:${listingId}`) ?? 0,
+      since: isoDay(publishedDay(offer.firstSeen, offer.publishedAt)), ...(moves.get(`alquiler:${listingId}`) ?? STILL),
       live: today - dayOf(offer.lastSeen) <= RENTAL_DEPARTURE_DAYS,
     }];
   });
 }
 
-export function saleAdvert(row: PublicSaleListing, changes: ReadonlyMap<string, number>): PanelListing {
+export function saleAdvert(row: PublicSaleListing, moves: ReadonlyMap<string, PriceMove>): PanelListing {
   return {
     id: row.id, operation: "sale", source: row.source, listingId: row.listingId, page: row.key, url: row.url, title: row.title, sellerName: row.sellerName,
     agencyKey: row.agency?.key ?? null, owner: row.sellerType === "particular" || row.ownerDirect?.declared === true,
     department: row.department, neighborhood: row.neighborhood, propertyType: row.propertyType, bedrooms: row.bedrooms,
     areaM2: row.areas.built ?? row.areas.total ?? row.areas.reported ?? null, price: row.price,
-    since: isoDay(publishedDay(row.firstSeen, row.publishedAt)), changes: changes.get(`venta:${row.key}`) ?? 0,
+    since: isoDay(publishedDay(row.firstSeen, row.publishedAt)), ...(moves.get(`venta:${row.key}`) ?? STILL),
     live: true,
   };
 }
@@ -70,13 +81,13 @@ export async function loadPanelMarket(now: Date): Promise<{ adverts: PanelListin
     }).toArray(),
     db.collection(SALE_CATALOG_COLLECTION).find({}, { ...options, projection: { _id: 0, images: 0, image: 0, amenities: 0, rentability: 0, publicContact: 0 } }).toArray(),
     db.collection(MARKET_LOG_COLLECTION).find({ vertical: { $in: ["alquiler", "venta"] }, "points.1": { $exists: true } }, {
-      ...options, projection: { _id: 0, key: 1, "points.p": 1, "points.c": 1 },
+      ...options, projection: { _id: 0, key: 1, "points.d": 1, "points.p": 1, "points.c": 1 },
     }).toArray(),
   ]);
-  const changes = new Map(logs.map(log => [String(log.key), priceChanges(log.points)]));
+  const moves = new Map(logs.map(log => [String(log.key), priceMove(log.points)]));
   const listings = sales as unknown as PublicSaleListing[];
   return {
-    adverts: [...homes.flatMap(home => rentAdverts(home, changes, today)), ...listings.map(row => saleAdvert(row, changes))],
+    adverts: [...homes.flatMap(home => rentAdverts(home, moves, today)), ...listings.map(row => saleAdvert(row, moves))],
     rentals: rentalOpportunityListings(homes as unknown as Parameters<typeof rentalOpportunityListings>[0]), sales: listings,
   };
 }
@@ -99,15 +110,15 @@ export function panelRefusal(next: PanelMeta, previous: PanelMeta | null): strin
 }
 
 /** Writes the rows, then removes what is gone, and the meta last: a page never sees an empty panel. */
-export async function savePanel({ rows, agencies, meta, estimator }: PanelResult): Promise<{ removed: number }> {
-  const db = appConnection().db!, stored = db.collection(PANEL_ROWS), names = db.collection(PANEL_AGENCIES), metas = db.collection(PANEL_METAS), homes = db.collection(PANEL_HOMES);
+export async function savePanel({ rows, agencies, zones, meta, estimator }: PanelResult): Promise<{ removed: number }> {
+  const db = appConnection().db!, stored = db.collection(PANEL_ROWS), names = db.collection(PANEL_AGENCIES), metas = db.collection(PANEL_METAS), homes = db.collection(PANEL_HOMES), places = db.collection(PANEL_ZONES);
   await Promise.all([
-    stored.createIndex({ id: 1 }, { unique: true }), stored.createIndex({ agencyId: 1, operation: 1 }), stored.createIndex({ zone: 1, propertyType: 1, bedrooms: 1 }),
+    stored.createIndex({ id: 1 }, { unique: true }), stored.createIndex({ agencyId: 1, operation: 1 }), stored.createIndex({ zone: 1, propertyType: 1, bedrooms: 1 }), stored.createIndex({ page: 1 }), places.createIndex({ id: 1 }, { unique: true }),
     names.createIndex({ id: 1 }, { unique: true }), names.createIndex({ "names.node": 1 }), metas.createIndex({ key: 1 }, { unique: true }), homes.createIndex({ id: 1 }, { unique: true }),
     ...["barrio", "localidad", "departamento"].map(scope => homes.createIndex({ [`home.scopes.${scope}`]: 1, operation: 1, "home.propertyType": 1, "home.bedrooms": 1 })),
   ]);
   let removed = 0;
-  for (const [collection, documents] of [[stored, rows], [names, agencies], [homes, estimator.homes]] as const) {
+  for (const [collection, documents] of [[stored, rows], [names, agencies], [places, zones], [homes, estimator.homes]] as const) {
     const ids = new Set(documents.map(document => document.id));
     for (let offset = 0; offset < documents.length; offset += BATCH) {
       await collection.bulkWrite(documents.slice(offset, offset + BATCH).map(document => ({

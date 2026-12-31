@@ -1,6 +1,7 @@
 import type { Agency } from "./agencies";
 import type { EstimatorHome, EstimatorModel } from "./estimator";
 import type { TimeCheck, TimeEstimate } from "./time";
+import type { PanelZone } from "./zones";
 
 /** One advert of a flat or a house, with what the owners' panel says about it. */
 export interface PanelRow {
@@ -28,8 +29,12 @@ export interface PanelRow {
   time: TimeEstimate | null;
   /** Day it was published, or the first we saw it. The page counts the weeks. */
   since: string | null;
-  /** Times its price changed since we follow it. */
+  /** Times its price changed since we follow it, how far it is from the first one, and the last day it moved. */
   changes: number;
+  changedPct: number | null;
+  changedOn: string | null;
+  /** Half of the homes on offer in its zone, of its type, have been published for longer. */
+  zoneAgeDays: number | null;
   agencyId: string | null;
   /** `matched`: deduced from the same advert on another portal, and labelled so. */
   agencyBasis: "named" | "matched" | null;
@@ -61,6 +66,7 @@ export interface PanelMeta {
 export interface PanelResult {
   rows: PanelRow[];
   agencies: Agency[];
+  zones: PanelZone[];
   meta: PanelMeta;
   estimator: { homes: EstimatorHome[]; model: EstimatorModel };
 }

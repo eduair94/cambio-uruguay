@@ -12,6 +12,7 @@ import { buildAgencies, type PanelAdvert } from "./agencies";
 import { estimatorOf } from "./estimator";
 import type { LearnedTime, Spell, TimeCheck, TimeModel } from "./time";
 import type { PanelAccuracy, PanelResult, PanelRow } from "./types";
+import { buildZones, zoneIdOf } from "./zones";
 
 /** An advert on offer, as its portal gives it. */
 export interface PanelListing extends Omit<PanelAdvert, "price" | "currency"> {
@@ -22,6 +23,8 @@ export interface PanelListing extends Omit<PanelAdvert, "price" | "currency"> {
   price: PanelRow["price"];
   since: string | null;
   changes: number;
+  changedPct: number | null;
+  changedOn: string | null;
   /** Still on its portal. The ones that left get no row, but the estimate learned from them. */
   live: boolean;
 }
@@ -36,7 +39,7 @@ export interface PanelInput {
   seasonal: readonly SeasonalRentalListing[];
   /** The business of Google Maps of each name of an agency, from the last run of `currency-agency-business`. */
   places?: ReadonlyMap<string, string>;
-  time: { model: TimeModel; check: TimeCheck; learned: LearnedTime; live: ReadonlyMap<string, Spell>; today: number; departures: number };
+  time: { model: TimeModel; check: TimeCheck; learned: LearnedTime; live: ReadonlyMap<string, Spell>; spells: readonly Spell[]; range: { to: number }; today: number; departures: number };
 }
 
 const ACCURACY_SAMPLE = 3_000;
@@ -103,15 +106,17 @@ export function buildPanel(input: PanelInput): PanelResult {
       priceUsd: Math.round(advert.price.currency === "USD" ? advert.price.amount : advert.price.amount / usdUyu),
       estimate: estimateOf(advert),
       time: timed ? time.model.of({ ...spell, ageDays: Math.max(0, time.today - spell.start) }) : null,
-      since: advert.since, changes: advert.changes, agencyId: agency?.agencyId ?? null, agencyBasis: agency?.basis ?? null, copies,
+      since: advert.since, changes: advert.changes, changedPct: advert.changedPct, changedOn: advert.changedOn, zoneAgeDays: null, agencyId: agency?.agencyId ?? null, agencyBasis: agency?.basis ?? null, copies,
     };
   });
+  const zones = buildZones(rows, index.agencies, time.spells, { today: time.today, to: time.range.to }), ages = new Map(zones.map(zone => [zone.id, zone.ageDays]));
+  for (const row of rows) row.zoneAgeDays = ages.get(zoneIdOf(row)) ?? null;
   const count = (operation: "rent" | "sale") => {
     const own = rows.filter(row => row.operation === operation);
     return { total: own.length, estimated: own.filter(row => row.estimate).length, timed: own.filter(row => row.time).length, withAgency: own.filter(row => row.agencyId).length };
   };
   return {
-    rows, agencies: index.agencies, estimator: estimatorOf(models, { generatedAt: input.now, usdUyu, accuracy, time: { learned: time.learned, check: time.check } }),
+    rows, agencies: index.agencies, zones, estimator: estimatorOf(models, { generatedAt: input.now, usdUyu, accuracy, time: { learned: time.learned, check: time.check } }),
     meta: {
       key: "uy", version: 1, generatedAt: input.now, usdUyu, rows: { rent: count("rent"), sale: count("sale") }, accuracy, departures: time.departures, timeCheck: time.check, agencies: index.agencies.length,
     },

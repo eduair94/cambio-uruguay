@@ -2,7 +2,7 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { WATCHED } from "../../classes/freshness/registry";
 import { dayOf } from "../../classes/propertypanel/spells";
-import { PANEL_METAS, panelRefusal, priceChanges, rentAdverts } from "../../classes/propertypanel/store";
+import { PANEL_METAS, panelRefusal, priceMove, rentAdverts } from "../../classes/propertypanel/store";
 import type { PanelMeta } from "../../classes/propertypanel/types";
 
 const meta = (rent: number, sale: number, estimated = 0.7): PanelMeta => ({
@@ -28,11 +28,11 @@ describe("the adverts of a rental home", () => {
     identity: { version: 1, propertyType: "apartamento", department: "Montevideo", neighborhood: "Pocitos", bedrooms: 1, area: 45 },
   };
   const home = { key: "home", propertyType: "apartamento", department: "Montevideo", neighborhood: "Cordón", bedrooms: 2, offers: [offer] };
-  const read = (...offers: object[]) => rentAdverts({ ...home, offers }, new Map([["alquiler:infocasas:123", 2]]), dayOf("2026-12-30"));
+  const read = (...offers: object[]) => rentAdverts({ ...home, offers }, new Map([["alquiler:infocasas:123", { changes: 2, changedPct: -4, changedOn: "2026-12-10" }]]), dayOf("2026-12-30"));
 
   it("reads each from its own facts, and the home's only when it has none", () => {
     expect(read(offer)).toEqual([expect.objectContaining({
-      id: "rent:infocasas:123", page: "home", neighborhood: "Pocitos", bedrooms: 1, areaM2: 45, agencyKey: "infocasas:9", owner: false, since: "2026-11-20", changes: 2,
+      id: "rent:infocasas:123", page: "home", neighborhood: "Pocitos", bedrooms: 1, areaM2: 45, agencyKey: "infocasas:9", owner: false, since: "2026-11-20", changes: 2, changedPct: -4, changedOn: "2026-12-10",
     })]);
     expect(read({ ...offer, identity: undefined })[0]).toMatchObject({ neighborhood: "Cordón", bedrooms: 2 });
   });
@@ -49,8 +49,13 @@ describe("the adverts of a rental home", () => {
 });
 
 it("counts the times a price moved, never a change of currency", () => {
-  expect(priceChanges([{ p: 100, c: "USD" }, { p: 90, c: "USD" }, { p: 90, c: "USD" }, { p: 3_600, c: "UYU" }, { p: 3_500, c: "UYU" }])).toBe(2);
-  expect(priceChanges(undefined)).toBe(0);
+  const points = [{ d: "2026-10-01", p: 100, c: "USD" }, { d: "2026-11-01", p: 90, c: "USD" }, { d: "2026-11-09", p: 90, c: "USD" }];
+  expect(priceMove(points)).toEqual({ changes: 1, changedPct: -10, changedOn: "2026-11-01" });
+  // Another currency is another price list: it counts from there.
+  expect(priceMove([...points, { d: "2026-12-01", p: 3_600, c: "UYU" }])).toEqual({ changes: 0, changedPct: null, changedOn: null });
+  expect(priceMove([...points, { d: "2026-12-01", p: 3_600, c: "UYU" }, { d: "2026-12-05", p: 3_500, c: "UYU" }, { d: "2026-12-20", p: 3_780, c: "UYU" }])).toEqual({ changes: 2, changedPct: 5, changedOn: "2026-12-20" });
+  expect(priceMove([{ d: "2026-10-01", p: 2_990, c: "USD" }, { d: "2026-10-04", p: 299, c: "USD" }])).toEqual({ changes: 1, changedPct: null, changedOn: "2026-10-04" });
+  expect(priceMove(undefined)).toEqual({ changes: 0, changedPct: null, changedOn: null });
 });
 
 it("the job is registered, deployed and watched", () => {
