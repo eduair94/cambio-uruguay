@@ -181,6 +181,12 @@ function mentions(side: LinkSide, page: { url: string; words: string; phones: Re
 
 const hasOwn = (side: LinkSide): boolean => side.phones.length + side.domains.length > 0 || side.google !== null;
 
+/** Whether a name of one is only a part of a name of the other, and none is the same. */
+function isPartOf(one: LinkSide, other: LinkSide): boolean {
+  const cores = one.names.map(businessCore), others = other.names.map(businessCore);
+  return !cores.some(core => others.includes(core)) && cores.some(core => others.some(name => name.includes(core)));
+}
+
 export type ReadLinkPage = (url: string) => Promise<string | null>;
 const MIN_QUOTE = 15;
 const plainUrl = (url: string): string => url.replace(/[#?].*$/, "").replace(/\/$/, "");
@@ -194,12 +200,14 @@ export interface LinkProof {
 /**
  * The page that proves the answer «same». The sentence has to be on the page and the page has to speak of
  * both: of each side that has a phone or a site of its own, by that, and of one of them at least. A name
- * proves nothing: «Meikle» is written on the website of Alejandra Meikle, and there are two «Nieto».
+ * proves nothing: «Meikle» is written on the website of Alejandra Meikle, and there are two «Nieto». So a
+ * side without contacts whose name is a part of the other's («Haus», «Maro Haus») needs a home in common too.
  */
-export async function provenBy(answer: LinkAnswer, a: LinkSide, b: LinkSide, seen: readonly string[], read: ReadLinkPage): Promise<LinkProof> {
+export async function provenBy(answer: LinkAnswer, a: LinkSide, b: LinkSide, seen: readonly string[], read: ReadLinkPage, sharedHomes = 0): Promise<LinkProof> {
   let unread = false;
   if (answer.verdict !== "same") return { url: null, unread };
   const opened = new Set(seen.map(plainUrl)), needsBoth = hasOwn(a) && hasOwn(b);
+  if (!needsBoth && !sharedHomes && (hasOwn(a) ? isPartOf(b, a) : isPartOf(a, b))) return { url: null, unread };
   for (const { url, quote } of answer.evidence) {
     const sentence = plainWords(quote);
     if (sentence.length < MIN_QUOTE || !opened.has(plainUrl(url))) continue;

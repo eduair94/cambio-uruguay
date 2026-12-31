@@ -76,6 +76,14 @@ describe("what makes «the same agency» stand", () => {
     expect(await provenBy(same(), own, side({ phones: ["59899111222"] }), [URL_], page(text))).toEqual(none);
   });
 
+  it("a side without contacts whose name is part of the other's needs a home in common", async () => {
+    const haus = side({ names: ["Haus Inmuebles"] }), maro = side({ names: ["Maro Haus & Asociados"], domains: ["loop.com.uy"] });
+    const answer = same({ evidence: [{ url: URL_, quote: "somos maro haus asociados" }] }), read = page("Somos Maro Haus & Asociados");
+    expect(await provenBy(answer, haus, maro, [URL_], read)).toEqual(none);
+    expect(await provenBy(answer, maro, haus, [URL_], read)).toEqual(none);
+    expect(await provenBy(answer, haus, maro, [URL_], read, 1)).toEqual({ url: URL_, unread: false });
+  });
+
   it("a name is whole words, not letters in a row", async () => {
     const answer = same({ evidence: [{ url: URL_, quote: "mas info titulos en regla" }] }), foti = side({ names: ["Foti"] });
     expect(await provenBy(answer, own, foti, [URL_], page("mas info titulos en regla"))).toEqual(none);

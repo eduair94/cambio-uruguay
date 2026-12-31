@@ -29,8 +29,9 @@ describe("a sale published in pesos that is in dollars", () => {
   });
 
   it("believes the advert that asks pesos with its own words", () => {
-    expect(published(advert(13, 1_150_000, "UYU", { description: "Se vende en pesos uruguayos: 1.150.000." }))!.price.currency).toBe("UYU");
-    expect(published(advert(14, 1_150_000, "UYU", { description: "Gastos comunes de 6.000 pesos." }))!.price.currency).toBe("USD");
+    const read = (description: string) => published(advert(13, 1_150_000, "UYU", { description }))!.price.currency;
+    for (const words of ["Se vende en pesos uruguayos: 1.150.000.", "Precio: $ 1.150.000 pesos", "Valor 1.150.000 en moneda nacional", "Precio 1.150.000 UYU", "En venta $U 1.150.000"]) expect(read(words), words).toBe("UYU");
+    for (const words of ["Gastos comunes de 6.000 pesos.", "Precio de venta: U$S 1.150.000.", "Hermosa venta. Gastos de 6.000 pesos."]) expect(read(words), words).toBe("USD");
   });
 
   it("reads one advert against the published catalogue, whose own deduced prices teach nothing", () => {

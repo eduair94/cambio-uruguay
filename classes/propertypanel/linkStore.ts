@@ -108,7 +108,7 @@ export async function judgeLink(pair: LinkPair, a: LinkSide, b: LinkSide, shared
   if (!reply) return null;
   const link = { a: first, b: second, url: null, on: today }, said = reply.value.verdict;
   if (said !== "same") return { ...link, verdict: said };
-  const { url, unread } = await provenBy(reply.value, a, b, reply.pages, read);
+  const { url, unread } = await provenBy(reply.value, a, b, reply.pages, read, sharedHomes);
   if (url) return { ...link, verdict: said, url };
   // Without a page, our own data can still prove it: a name alike and several homes that both publish.
   if (pair.reasons.includes("name") && sharedHomes >= LINK_POLICY.provenHomes) return { ...link, verdict: said, homes: sharedHomes };

@@ -44,7 +44,7 @@ const surface = ({ areas, propertyType }: SalePriced): number | null => {
 const rooms = (bedrooms: number | null): string => bedrooms === null ? "?" : String(Math.min(Math.max(bedrooms, 1), 3));
 const marketKey = (row: SalePriced): string => `${flatten(row.department)}|${row.propertyType}`;
 
-const ASKS_PESOS = /\b(?:vend\w*|ventas?|precio|valor)\b[^.\n]{0,40}\b(?:pesos|moneda nacional)\b/i;
+const ASKS_PESOS = /\b(?:vend\w*|ventas?|precio|valor)\b(?:[^.\n]|\.(?=\d)){0,40}(?:\b(?:pesos|moneda nacional|uyu)\b|\$\s?u\b(?!\$))/i;
 
 /** What homes ask in dollars, by department and type. */
 export function saleMarket(rows: readonly SalePriced[]): SaleMarket {

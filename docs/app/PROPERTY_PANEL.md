@@ -36,7 +36,8 @@ una palabra que usan 3 inmobiliarias o menos, los que comparten un teléfono o u
 las viviendas en común. Nunca las oficinas de una marca (RE/MAX).
 
 **Cuándo se unen** (`provenBy`): Claude cita una página y una frase. El código abre la página, busca la frase y exige
-que muestre el teléfono o el sitio propio de cada una que tenga alguno. El nombre solo nunca prueba nada. Sin esa
+que muestre el teléfono o el sitio propio de cada una que tenga alguno. El nombre solo nunca prueba nada. Si una no
+tiene contactos y su nombre es parte del otro («Haus», «Maro Haus»), hace falta también una vivienda en común. Sin esa
 página vale un «sí» de Claude con nombres parecidos y 3 viviendas o más que publican las dos. Lo demás queda «en
 duda» y sigue separado: unir dos inmobiliarias distintas es peor que repetir una.
 
