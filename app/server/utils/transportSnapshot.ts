@@ -14,6 +14,7 @@
 // corrió, la página tiene que seguir sirviendo: el visitante escribe los kilómetros a mano y la
 // comparación se hace igual con los precios horneados. Lo que NO se hace nunca es inventar el precio
 // de un vehículo: `vehiclePriceUyu` queda vacío y el modelo publica esos modos como "sin datos".
+import { BOLETO_HOY, precioBoleto } from '../../utils/boletoMontevideo'
 import { uteExtraKwhPrice } from '../../utils/householdBills'
 import type { TransportMode, TransportPrices, TransportTiming } from '../../utils/transportModel'
 
@@ -101,7 +102,7 @@ export const TRANSPORT_BASELINE_PRICE_SOURCES: readonly TransportPriceSource[] =
     id: 'boleto',
     label:
       'Intendencia de Montevideo — tarifas del transporte colectivo urbano (boleto de 1 hora, con tarjeta STM)',
-    asOf: '2026-01-05',
+    asOf: BOLETO_HOY.desde,
   },
   {
     id: 'combustible',
@@ -120,7 +121,7 @@ export function transportBaselinePrices(): TransportPrices {
     // El modelo no usa el dólar en ninguna cuenta: los precios de vehículo llegan del snapshot ya
     // convertidos a pesos. Publicar acá una cotización horneada sería una cifra vieja que nadie mira.
     usdUyu: 0,
-    busFareUyu: 52,
+    busFareUyu: precioBoleto(BOLETO_HOY.conTarjeta, 'una-hora'),
     // Regla del STM, no un supuesto: dentro de la hora el segundo ómnibus no se paga.
     busTransferWindowMin: 60,
     busMonthlyPassUyu: null,

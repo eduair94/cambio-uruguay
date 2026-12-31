@@ -28,16 +28,32 @@ export const MINIMUM_WAGE_STEPS = [
   { from: "2027-07-01", amount: 27150 },
 ] as const;
 
+/**
+ * Boleto de 1 hora con tarjeta STM, por el día en que empieza cada tarifa que publicó la Intendencia.
+ * Espejo de `BOLETO_TABLAS` (app/utils/boletoMontevideo.ts).
+ */
+export const BOLETO_STEPS = [
+  { from: "2026-01-05", amount: 52 },
+  { from: "2027-01-01", amount: 54.5 },
+] as const;
+
+type DatedStep = { readonly from: string; readonly amount: number };
+
 /** El día en Uruguay (UTC-3), como `YYYY-MM-DD`. */
 const uruguayDay = (now: Date): string => new Date(now.getTime() - 3 * 3_600_000).toISOString().slice(0, 10);
 
-const minimumWageOn = (day: string): number =>
-  MINIMUM_WAGE_STEPS.filter((step) => step.from <= day).at(-1)?.amount ?? MINIMUM_WAGE_STEPS[0].amount;
+const amountOn = (steps: readonly DatedStep[], day: string): number =>
+  steps.filter((step) => step.from <= day).at(-1)?.amount ?? steps[0].amount;
+
+/** Las cifras que ya tienen publicado el monto y el día en que empieza cada uno. */
+const DATED_FIGURES: Partial<Record<string, readonly DatedStep[]>> = {
+  salarioMinimo: MINIMUM_WAGE_STEPS,
+  boletoStm: BOLETO_STEPS,
+};
 
 // Verified baseline (2026). Kept when Gemini is unavailable or returns nothing usable.
 const BASELINE = {
   bpc: 6864, // valor 2026 (BPC 2025 era $6.576)
-  boletoStm: 52, // boleto STM con tarjeta desde 5-ene-2026
   inflacionAnual: 4.3, // IPC interanual ~jun-2026
 } as const;
 
@@ -71,7 +87,15 @@ const inBand = (n: unknown, band: readonly [number, number]): n is number =>
   typeof n === "number" && Number.isFinite(n) && n >= band[0] && n <= band[1];
 
 export function baselineFigures(now = new Date()): UyFigures {
-  return { salarioMinimo: minimumWageOn(uruguayDay(now)), ...BASELINE, asOf: null, updated: [], sources: [] };
+  const today = uruguayDay(now);
+  return {
+    salarioMinimo: amountOn(MINIMUM_WAGE_STEPS, today),
+    boletoStm: amountOn(BOLETO_STEPS, today),
+    ...BASELINE,
+    asOf: null,
+    updated: [],
+    sources: [],
+  };
 }
 
 /** A fresh copy of the verified baseline figures, safe to use as the starting point of a merge. */
@@ -94,11 +118,14 @@ export function applyFigureBands(
   for (const k of ["salarioMinimo", "bpc", "boletoStm", "inflacionAnual"] as const) {
     if (!inBand(data[k], FIGURE_BANDS[k])) continue;
     const proposed =
-      k === "inflacionAnual" ? Math.round((data[k] as number) * 10) / 10 : Math.round(data[k] as number);
+      // El boleto lleva centésimos desde 2027 ($ 54,50): redondeado a pesos publicaría $ 55.
+      k === "inflacionAnual" || k === "boletoStm"
+        ? Math.round((data[k] as number) * 10) / 10
+        : Math.round(data[k] as number);
     // Más bajo que lo que ya teníamos verificado = dato viejo, no dato nuevo.
     if (monotonic.has(k) && proposed < current[k]) continue;
-    // Un mínimo ya decretado que rige más adelante todavía no es el vigente.
-    if (k === "salarioMinimo" && MINIMUM_WAGE_STEPS.some((step) => step.from > today && step.amount === proposed)) continue;
+    // Un monto ya publicado que rige más adelante todavía no es el vigente.
+    if (DATED_FIGURES[k]?.some((step) => step.from > today && step.amount === proposed)) continue;
     figures[k] = proposed;
     updated.push(k);
   }

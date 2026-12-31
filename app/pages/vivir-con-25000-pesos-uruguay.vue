@@ -1421,7 +1421,7 @@ const supuestos = [
   },
   {
     label: 'Transporte',
-    detalle: `${uyu(TRANSPORTE_MES)}: ${BOLETO_STM.viajesPorDia} boletos por día, ${BOLETO_STM.diasPorMes} días, a ${uyu(BOLETO_STM.conTarjeta)} el boleto de una hora con tarjeta STM (Intendencia de Montevideo, vigente desde el 5 de enero de 2026). Sin tarjeta son ${uyu(BOLETO_STM.enEfectivo)} y el mes sale ${uyu(BOLETO_STM.enEfectivo * BOLETO_STM.viajesPorDia * BOLETO_STM.diasPorMes)}.`,
+    detalle: `${uyu(TRANSPORTE_MES)}: ${BOLETO_STM.viajesPorDia} boletos por día, ${BOLETO_STM.diasPorMes} días, a ${uyu(BOLETO_STM.conTarjeta)} el boleto de una hora con tarjeta STM (Intendencia de Montevideo, vigente desde el ${BOLETO_STM.vigenteDesdeTexto}). Sin tarjeta son ${uyu(BOLETO_STM.enEfectivo)} y el mes sale ${uyu(BOLETO_STM.enEfectivo * BOLETO_STM.viajesPorDia * BOLETO_STM.diasPorMes)}.`,
   },
   {
     label: 'Salud y limpieza',
