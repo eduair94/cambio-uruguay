@@ -249,6 +249,29 @@ describe("the shared pause of a session", () => {
     expect(await acquireFacebookSeat("fb-groups", 0, { ...options, only: "backup-1" })).toBeNull();
   });
 
+  it("ends the pause of a session that signed in again, and only that one", async () => {
+    const at = new Date();
+    const checked = (minutes: number) => ({ ...VALID, lastValidAt: new Date(at.getTime() + minutes * 60_000).toISOString() });
+    const usable = async (report: unknown) =>
+      (await usableFacebookInstances({ env, health: health({ "backup-2": report, "backup-6": VALID }) })).map(item => item.id);
+    for (const reason of ["login", "checkpoint"]) {
+      fs.rmSync(facebookPauseFile(instance("backup-2")), { force: true });
+      pauseFacebookInstance(instance("backup-2"), 6, reason, at);
+      // The last good check is older than the login page: nothing says that it came back.
+      expect(await usable(checked(-2)), reason).toEqual(["backup-6"]);
+      expect(await usable(checked(10)), reason).toEqual(["backup-2", "backup-6"]);
+    }
+    // These two happen with a valid session, so a valid check does not lift them.
+    for (const reason of ["ineligible", "block-text:temporarily"]) {
+      fs.rmSync(facebookPauseFile(instance("backup-2")), { force: true });
+      pauseFacebookInstance(instance("backup-2"), 6, reason, at);
+      expect(await usable(checked(10)), reason).toEqual(["backup-6"]);
+    }
+    // The groups readers write as backup-1 and keep the whole pause.
+    pauseFacebookInstance(instance("backup-1"), 24, "checkpoint", at);
+    expect(await acquireFacebookSeat("fb-groups", 0, { env, health: health({ "backup-1": checked(10) }), only: "backup-1", ...quiet })).toBeNull();
+  });
+
   it("a pause never shortens a longer one and expires", () => {
     const now = new Date("2026-12-12T10:00:00Z");
     pauseFacebookInstance(instance("backup-1"), 24, "block-text", now);
