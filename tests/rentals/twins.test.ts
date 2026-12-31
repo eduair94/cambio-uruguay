@@ -247,6 +247,8 @@ describe("uniones falsas que ya pasaron", () => {
 describe("fotos", () => {
   it("pide la versión chica que sirve cada portal", () => {
     expect(smallPhotoUrl("https://cdn2.infocasas.com.uy/repo/img/6b00_infocdn__1.jpg")).toBe("https://cdn2.infocasas.com.uy/repo/img/th.outside360x240.6b00_infocdn__1.jpg");
+    // `cdn1` contesta 403 a la versión chica de casi todas.
+    expect(smallPhotoUrl("https://cdn1.infocasas.com.uy/repo/img/398_26039_41.jpg")).toBe("https://cdn2.infocasas.com.uy/repo/img/th.outside360x240.398_26039_41.jpg");
     expect(smallPhotoUrl("https://http2.mlstatic.com/D_NQ_NP_2X_830542-MLU119252233558_112026-C.webp")).toBe("https://http2.mlstatic.com/D_NQ_NP_830542-MLU119252233558_112026-V.jpg");
     expect(smallPhotoUrl("https://casasweb.com/fotos/3284630.jpg")).toBe("https://casasweb.com/fotos/3284630.jpg");
   });
