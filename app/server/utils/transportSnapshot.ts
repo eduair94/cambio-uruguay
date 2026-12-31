@@ -14,6 +14,7 @@
 // corrió, la página tiene que seguir sirviendo: el visitante escribe los kilómetros a mano y la
 // comparación se hace igual con los precios horneados. Lo que NO se hace nunca es inventar el precio
 // de un vehículo: `vehiclePriceUyu` queda vacío y el modelo publica esos modos como "sin datos".
+import { datedFigures } from './uyFiguresFallback'
 import { boletoEn, precioBoleto } from '../../utils/boletoMontevideo'
 import { uteExtraKwhPrice } from '../../utils/householdBills'
 import type { TransportMode, TransportPrices, TransportTiming } from '../../utils/transportModel'
@@ -138,15 +139,16 @@ const BASELINE_NOTICE =
   'Todavía no pudimos leer el relevamiento de rutas y precios: la comparación corre igual con los kilómetros que escribas y con las tarifas públicas de la tabla de abajo, pero los precios de los vehículos salen de nuestros catálogos y hoy no están.'
 
 export function transportEmptyComparador(
-  notice: string = BASELINE_NOTICE
+  notice: string = BASELINE_NOTICE,
+  now = new Date()
 ): TransportComparadorResponse {
   return {
     surveyed: false,
     notice,
     builtAt: null,
-    prices: transportBaselinePrices(),
+    prices: transportBaselinePrices(now),
     pricesAreBaseline: true,
-    priceSources: transportBaselinePriceSources(),
+    priceSources: transportBaselinePriceSources(now),
     zones: [],
     pair: null,
     coverage: null,
@@ -248,8 +250,7 @@ export function transportProjectPrices(
   return {
     prices: {
       usdUyu: num(raw.usdUyu) ?? 0,
-      // El relevamiento es de una vez por día: el día que sube el boleto trae todavía el de ayer.
-      busFareUyu: Math.max(fare ?? 0, baseline.busFareUyu),
+      busFareUyu: datedFigures(now, { boletoStm: fare }).boletoStm,
       busTransferWindowMin: num(raw.busTransferWindowMin) ?? baseline.busTransferWindowMin,
       busMonthlyPassUyu: num(raw.busMonthlyPassUyu),
       naftaSuper95PerLitreUyu: nafta && nafta > 0 ? nafta : baseline.naftaSuper95PerLitreUyu,
@@ -264,10 +265,11 @@ export function transportProjectPrices(
 }
 
 function projectPriceSources(
-  raw: Record<string, unknown> | null | undefined
+  raw: Record<string, unknown> | null | undefined,
+  now: Date
 ): TransportPriceSource[] {
   const sources = (raw?.sources ?? null) as Record<string, unknown> | null
-  if (!sources || typeof sources !== 'object') return transportBaselinePriceSources()
+  if (!sources || typeof sources !== 'object') return transportBaselinePriceSources(now)
   const out: TransportPriceSource[] = []
   for (const [id, value] of Object.entries(sources)) {
     const row = value as Record<string, unknown> | null
@@ -275,7 +277,24 @@ function projectPriceSources(
     if (!label) continue
     out.push({ id, label, asOf: typeof row?.asOf === 'string' ? row.asOf : null })
   }
-  return out.length ? out : transportBaselinePriceSources()
+  return out.length ? out : transportBaselinePriceSources(now)
+}
+
+/** Si la tabla sustituyó el relevamiento, también cambia la fecha que muestra la página. */
+function withFareSource(sources: TransportPriceSource[], now: Date) {
+  const fare = transportBaselinePriceSources(now).find(source => source.id === 'boleto')!
+  return [fare, ...sources.filter(source => source.id !== 'boleto')]
+}
+
+/** Revalidar una proyección en caché no requiere leer otra vez toda la matriz de viajes. */
+export function withDatedTransport(data: TransportComparadorResponse, now: Date) {
+  const { boletoStm } = datedFigures(now, { boletoStm: data.prices.busFareUyu })
+  if (boletoStm === data.prices.busFareUyu) return data
+  return {
+    ...data,
+    prices: { ...data.prices, busFareUyu: boletoStm },
+    priceSources: withFareSource(data.priceSources, now),
+  }
 }
 
 /**
@@ -397,12 +416,14 @@ const STM_ATTRIBUTION = {
 
 export function transportProjectComparador(
   raw: TransportSnapshotRaw | null | undefined,
-  pair?: { from: string; to: string } | null
+  pair?: { from: string; to: string } | null,
+  now = new Date()
 ): TransportComparadorResponse {
-  if (!raw) return transportEmptyComparador()
+  if (!raw) return transportEmptyComparador(undefined, now)
 
   const zones = transportProjectZones(raw.zones)
-  const { prices, usable } = transportProjectPrices(raw.prices)
+  const { prices, usable } = transportProjectPrices(raw.prices, now)
+  const sources = usable ? projectPriceSources(raw.prices, now) : transportBaselinePriceSources(now)
   const coverage = projectCoverage(raw.coverage)
   const routed = Array.isArray(raw.routes) ? raw.routes.length : 0
 
@@ -426,7 +447,8 @@ export function transportProjectComparador(
     builtAt: isoOf(raw.builtAt),
     prices,
     pricesAreBaseline: !usable,
-    priceSources: usable ? projectPriceSources(raw.prices) : transportBaselinePriceSources(),
+    priceSources:
+      num(raw.prices?.busFareUyu) === prices.busFareUyu ? sources : withFareSource(sources, now),
     zones,
     pair: pair?.from && pair?.to ? transportProjectPair(raw, zones, pair.from, pair.to) : null,
     coverage,

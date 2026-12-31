@@ -5,7 +5,13 @@
 // nearest 500). It stays here because COST_MODEL stays here — the page imports it, and copying that
 // table into the root repo would create a second source of truth for numbers we have already shipped
 // wrong once elsewhere.
-import { COST_MODEL, restateFood, SALARY_REFERENCE } from '../../utils/costOfLiving'
+import { datedFigures, datedUpdates } from './uyFiguresFallback'
+import {
+  COST_MODEL,
+  monthlyTransitCost,
+  restateFood,
+  SALARY_REFERENCE,
+} from '../../utils/costOfLiving'
 import type { DwellingType, RestatedFigure } from '../../utils/costOfLiving'
 
 export interface LiveCostFigures {
@@ -41,30 +47,30 @@ export interface LiveCosts {
   food?: RestatedFigure
 }
 
-const cloneBaseline = (): typeof COST_MODEL => ({
-  ...COST_MODEL,
-  rentMontevideo: { ...COST_MODEL.rentMontevideo },
-})
-
-export function baselineCosts(): LiveCosts {
+export function baselineCosts(now = new Date()): LiveCosts {
+  const dated = datedFigures(now)
   return {
-    model: cloneBaseline(),
-    salary: { ...SALARY_REFERENCE },
+    model: {
+      ...COST_MODEL,
+      rentMontevideo: { ...COST_MODEL.rentMontevideo },
+      transportPerAdult: monthlyTransitCost(dated.boletoStm),
+    },
+    salary: { ...SALARY_REFERENCE, minimoNacional: dated.salarioMinimo },
     asOf: null,
     updated: [],
     sources: [],
   }
 }
 
-export function applyCostOverrides(live: LiveCostsResponse | null): LiveCosts {
-  const out = baselineCosts()
+export function applyCostOverrides(live: LiveCostsResponse | null, now = new Date()): LiveCosts {
+  const out = baselineCosts(now)
   if (!live?.updated?.length) return out
 
   const f = live.figures ?? {}
-  if (typeof f.salarioMinimo === 'number') out.salary.minimoNacional = f.salarioMinimo
-  if (typeof f.boletoStm === 'number') {
-    out.model.transportPerAdult = Math.round((f.boletoStm * 2 * 22) / 100) * 100
-  }
+  // El job puede seguir trayendo la cifra de ayer después de cambiar la vigencia.
+  const vigente = datedFigures(now, f)
+  out.salary.minimoNacional = vigente.salarioMinimo
+  out.model.transportPerAdult = monthlyTransitCost(vigente.boletoStm)
   const rents: Array<[keyof LiveCostFigures, DwellingType]> = [
     ['rentMono', 'monoambiente'],
     ['rent1', '1_dormitorio'],
@@ -75,14 +81,14 @@ export function applyCostOverrides(live: LiveCostsResponse | null): LiveCosts {
     if (typeof v === 'number') out.model.rentMontevideo[dwelling] = Math.round(v / 500) * 500
   }
 
-  out.updated = [...live.updated]
+  out.updated = datedUpdates(live.updated, f, vigente)
 
   // La comida. No se reemplaza por una cifra medida a propósito: el catálogo del
   // SIPC no tiene leche fluida, ni pan fresco, ni legumbres, así que de ahí no
   // sale un presupuesto alimentario (lo medido da $3.865 por adulto, por debajo
   // de la propia línea de indigencia del INE). Lo que sí se corrige es que la
   // cifra derivada de la CBA de diciembre se servía como presupuesto de hoy.
-  const today = (live.asOf ?? new Date().toISOString()).slice(0, 10)
+  const today = (live.asOf ?? now.toISOString()).slice(0, 10)
   const food = restateFood(COST_MODEL.foodPerAdult, f.inflacionAnual, today)
   out.food = food
   if (food.adjusted) {

@@ -22,7 +22,8 @@
 // other prices by department — MGAP-DIEA prices farmland per department — so
 // "the only price the State publishes by department" would simply be false).
 
-import { SMN_HOY } from './salarioMinimoVigente'
+import { boletoEn, costoMensual, precioBoleto } from './boletoMontevideo'
+import { smnEn } from './salarioMinimoVigente'
 
 export type City = 'montevideo' | 'interior'
 export type Situation = 'solo' | 'compartido' | 'pareja' | 'familia'
@@ -92,6 +93,11 @@ interface CostModel {
   savingsRate: number
 }
 
+/** Dos viajes por día, 22 días, redondeado a centenas como el resto del presupuesto. */
+export function monthlyTransitCost(fare: number): number {
+  return Math.round(costoMensual(fare) / 100) * 100
+}
+
 // Typical 2026 references, verified against INE / MTSS / UTE / OSE / Antel / STM /
 // InfoCasas (see SALARY_REFERENCE + COST_SOURCES). Ballparks with real spread.
 export const COST_MODEL: CostModel = {
@@ -123,7 +129,9 @@ export const COST_MODEL: CostModel = {
   foodPerAdult: 13000,
   childFoodFactor: 0.6,
   utilitiesBase: 8500, // UTE ~$2.000 + OSE ~$1.100 + internet ~$1.650 + celular ~$600 + parte de gastos comunes
-  transportPerAdult: 2600, // ~2 tramos/día, ~22 días, boleto STM $52
+  get transportPerAdult() {
+    return monthlyTransitCost(precioBoleto(boletoEn(new Date()).vigente.conTarjeta, 'una-hora'))
+  },
   interiorTransportFactor: 0.7,
   publicoOcasionalMonthly: 1300, // pocos viajes al mes
   aPieBiciMonthly: 500, // a pie / bici (mantenimiento ocasional)
@@ -139,7 +147,9 @@ export const COST_MODEL: CostModel = {
 
 /** National minimum + approximate median net salary (UYU, 2026), for on-page context. */
 export const SALARY_REFERENCE = Object.freeze({
-  minimoNacional: SMN_HOY.vigente.mensual, // nominal, el que rige hoy
+  get minimoNacional() {
+    return smnEn(new Date()).vigente.mensual
+  },
   medianaLiquidoAprox: 45000, // aproximado, con incertidumbre (INE publica ingreso, no un "líquido" único)
 })
 

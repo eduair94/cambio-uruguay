@@ -2,8 +2,8 @@
 // that used to live in server/utils/uyFiguresLive.ts (now migrated to the backend's
 // classes/figures/bands.ts — BASELINE_FIGURES there is the source of truth; this is a faithful
 // copy so the page never blanks).
-import { boletoEn, precioBoleto } from '../../utils/boletoMontevideo'
-import { smnEn } from '../../utils/salarioMinimoVigente'
+import { BOLETO_TABLAS, boletoEn, precioBoleto } from '../../utils/boletoMontevideo'
+import { SMN_ESCALONES, diaUruguay, smnEn } from '../../utils/salarioMinimoVigente'
 
 export interface UyFigures {
   /** Salario mínimo nacional (UYU/mes, nominal). */
@@ -21,13 +21,56 @@ export interface UyFigures {
 }
 
 /** Las dos cifras que ya tienen publicado el monto y el día en que empieza cada uno. */
-const datedFigures = (now: Date) => ({
+const publishedFigures = (now: Date) => ({
   salarioMinimo: smnEn(now).vigente.mensual,
   boletoStm: precioBoleto(boletoEn(now).vigente.conTarjeta, 'una-hora'),
 })
 
+type DatedInput = { salarioMinimo?: unknown; boletoStm?: unknown }
+
+// Los documentos viejos pueden traer el importe como texto.
+function amount(value: unknown): number {
+  const n = typeof value === 'string' ? Number(value) : value
+  return typeof n === 'number' && Number.isFinite(n) ? n : 0
+}
+
+export function datedFigures(now: Date, live: DatedInput = {}) {
+  const day = diaUruguay(now)
+  const { salarioMinimo: salary, boletoStm: fare } = publishedFigures(now)
+  const smn = amount(live.salarioMinimo)
+  const stm = amount(live.boletoStm)
+  // Igual que classes/figures/bands.ts: una tarifa futura también puede llegar redondeada.
+  return {
+    salarioMinimo:
+      smn > salary && !SMN_ESCALONES.some(s => s.desde > day && Math.abs(s.mensual - smn) < 1)
+        ? smn
+        : salary,
+    boletoStm:
+      stm > fare &&
+      !BOLETO_TABLAS.some(
+        t => t.desde > day && Math.abs(precioBoleto(t.conTarjeta, 'una-hora') - stm) < 1
+      )
+        ? stm
+        : fare,
+  }
+}
+
+/** El monitor de desvíos sólo debe comparar cifras que de verdad vinieron del relevamiento. */
+export function datedUpdates(
+  updated: unknown,
+  live: DatedInput,
+  result: ReturnType<typeof datedFigures>
+): string[] {
+  if (!Array.isArray(updated)) return []
+  return updated.filter(
+    key =>
+      typeof key === 'string' &&
+      ((key !== 'salarioMinimo' && key !== 'boletoStm') || amount(live[key]) === result[key])
+  )
+}
+
 export const uyFiguresFallback = (now = new Date()): UyFigures => ({
-  ...datedFigures(now),
+  ...publishedFigures(now),
   bpc: 6864, // valor 2026 (BPC 2025 era $6.576)
   inflacionAnual: 4.3, // IPC interanual ~jun-2026
   asOf: null,
@@ -40,10 +83,6 @@ export const uyFiguresFallback = (now = new Date()): UyFigures => ({
  * día: sin esto, el día que cambia una de las dos la API sirve la de ayer hasta la corrida siguiente.
  */
 export function withDatedFigures(figures: UyFigures, now = new Date()): UyFigures {
-  const dated = datedFigures(now)
-  return {
-    ...figures,
-    salarioMinimo: Math.max(figures.salarioMinimo, dated.salarioMinimo),
-    boletoStm: Math.max(figures.boletoStm || 0, dated.boletoStm),
-  }
+  const dated = datedFigures(now, figures)
+  return { ...figures, ...dated, updated: datedUpdates(figures.updated, figures, dated) }
 }
