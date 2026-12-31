@@ -19,12 +19,15 @@
         </li>
         <li v-else>
           Para cubrir los costos y el sueldo del dueño tiene que vender
-          <strong>{{ roughPesos(limits.breakEvenUyu) }}</strong> por mes. Estimamos
-          {{ roughPesos(setup.salesUyu) }}.
+          <strong>{{ roughPesos(limits.breakEvenUyu) }}</strong> por mes.
+          <template v-if="typeof typed.salesUyu === 'number'">Pusiste</template>
+          <template v-else>Estimamos</template> {{ roughPesos(setup.salesUyu) }}.
         </li>
         <li v-if="limits.maxRentUyu">
           Aguanta un alquiler de hasta <strong>{{ roughPesos(limits.maxRentUyu) }}</strong
-          >. Un local así pide {{ roughPesos(setup.rentUyu) }}.
+          >.
+          <template v-if="typeof typed.rentUyu === 'number'">Pusiste</template>
+          <template v-else>Un local así pide</template> {{ roughPesos(setup.rentUyu) }}.
         </li>
         <li v-else>Ni sin pagar alquiler llegaría a cubrirlos.</li>
       </BulletList>

@@ -405,7 +405,7 @@ export const limitsOf = (economia: RubroEconomia, setup: CaseSetup): CaseLimits 
 
 /** Comprar el local en vez de alquilarlo. null mientras no se sepa cuánto piden en la zona. */
 export function buyCase(
-  { zone, prices, usdUyu }: CaseContext,
+  { zone, prices, economia, usdUyu }: CaseContext,
   setup: CaseSetup,
   { month, entry }: CaseResult
 ): BuyResult | null {
@@ -416,11 +416,13 @@ export function buyCase(
   const savedUsd = (month.costs.rent * 12) / usdUyu - yearlyUsd
   const profitUsd = (month.profitUyu * 12) / usdUyu
   const ownUsd = priceUsd + closingUsd
+  // El dueño del local tampoco paga alquiler en los primeros meses.
+  const rampUsd = rampLoss(economia, { ...setup, rentUyu: 0 }) / usdUyu
   return {
     priceUsd,
     closingUsd,
     yearlyUsd,
     yieldPct: (100 * savedUsd) / ownUsd,
-    roiPct: (100 * (profitUsd + savedUsd)) / (entry.setupUsd + entry.rampUsd + ownUsd),
+    roiPct: (100 * (profitUsd + savedUsd)) / (entry.setupUsd + rampUsd + ownUsd),
   }
 }
