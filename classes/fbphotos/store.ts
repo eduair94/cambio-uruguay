@@ -32,8 +32,39 @@ export async function loadListedItems(now: Date): Promise<{ listed: Map<string, 
 export async function loadQueueDocs(): Promise<Map<string, QueueDoc & { photos: StoredPhoto[]; failures: number }>> {
   const docs = (await FbItemPhotoModel.find({}, { _id: 0, id: 1, readAt: 1, found: 1, gone: 1, state: 1, stateSince: 1, nextTryAt: 1, requestedAt: 1, photos: 1, failures: 1, soldReadAt: 1 })
     .maxTimeMS(60_000)
-    .lean()) as unknown as Array<QueueDoc & { photos: StoredPhoto[]; failures: number }>;
-  return new Map(docs.map(doc => [doc.id, doc]));
+    .lean()) as unknown as Array<QueueDoc & { photos?: StoredPhoto[] | null; failures?: number | null }>;
+  return new Map(docs.map(doc => [doc.id, withQueueDefaults(doc)]));
+}
+
+/**
+ * A document the app created (a visitor opened an advert nobody had read) has no `photos`, and a lean
+ * read does not fill it. From 2026-12-30 to 31 the first such advert found sold or reserved ended every
+ * run with a TypeError, and it was at the head of the queue again 15 minutes later.
+ */
+export function withQueueDefaults<T extends { photos?: StoredPhoto[] | null; failures?: number | null }>(doc: T): T & { photos: StoredPhoto[]; failures: number } {
+  return { ...doc, photos: doc.photos ?? [], failures: doc.failures ?? 0 };
+}
+
+/** The seller's sanitized text of an advert, as the photo job last read it. */
+export interface ItemText {
+  title: string | null;
+  description: string;
+  readAt: string;
+}
+
+/** The texts of these items that are on offer: for the directories that did not open the page themselves. */
+export async function loadItemTexts(ids: readonly string[]): Promise<Map<string, ItemText>> {
+  const out = new Map<string, ItemText>();
+  for (let index = 0; index < ids.length; index += 5_000) {
+    const docs = (await FbItemPhotoModel.find(
+      { id: { $in: ids.slice(index, index + 5_000) }, found: true, state: "live", description: { $ne: null } },
+      { _id: 0, id: 1, title: 1, description: 1, readAt: 1 },
+    )
+      .maxTimeMS(60_000)
+      .lean()) as unknown as Array<Pick<FbItemPhotoDocument, "id" | "title" | "description" | "readAt">>;
+    for (const { id, title, description, readAt } of docs) if (description && readAt) out.set(id, { title: title ?? null, description, readAt });
+  }
+  return out;
 }
 
 /**

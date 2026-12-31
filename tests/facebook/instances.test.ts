@@ -4,7 +4,7 @@ import path from "path";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   acquireFacebookSeat, facebookAnySessionOk, facebookInstanceOrder, facebookInstancePausedUntil, facebookInstanceUsable, facebookInstances,
-  facebookPauseFile, firstUsableFacebookInstance, pauseFacebookInstance, usableFacebookInstances, type FacebookInstance,
+  facebookPauseFile, facebookFreeSessionLeft, firstUsableFacebookInstance, pauseFacebookInstance, usableFacebookInstances, type FacebookInstance,
 } from "../../classes/facebook/instances";
 
 const VALID = { sessionStatus: "valid", sessionPresent: true, browserConnected: true };
@@ -247,6 +247,14 @@ describe("the shared pause of a session", () => {
     expect(await usableFacebookInstances({ env, health: health({ primary: { ...VALID, sessionStatus: "error" } }) })).toEqual([]);
     // The groups readers write as backup-1: its pause stops them even when nothing else is free.
     expect(await acquireFacebookSeat("fb-groups", 0, { ...options, only: "backup-1" })).toBeNull();
+  });
+
+  it("says whether losing one session leaves another free (2026-12-31: one account stopped the photo job)", async () => {
+    const options = { env, health: health({ primary: MISSING, "backup-1": VALID, "backup-6": VALID }) };
+    pauseFacebookInstance(instance("backup-1"), 6, "ineligible");
+    expect(await facebookFreeSessionLeft(options)).toBe(true);
+    pauseFacebookInstance(instance("backup-6"), 6, "ineligible");
+    expect(await facebookFreeSessionLeft(options)).toBe(false);
   });
 
   it("ends the pause of a session that signed in again, and only that one", async () => {

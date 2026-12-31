@@ -8,6 +8,7 @@ import { loadFbCards, loadFbWanted, saveFbItemMisses, saveFbItems, upsertFbCards
 import type { CarSourceResult } from "./types";
 import { facebookItemState } from "../facebook/item";
 import { recordFacebookDates } from "../fbphotos/dates";
+import { loadItemTexts, type ItemText } from "../fbphotos/store";
 import { availabilityFromCard, recordFacebookAvailability } from "../fbphotos/unavailable";
 
 const DAY = 86_400_000;
@@ -51,6 +52,33 @@ export function mergeFbCards(stored: readonly FbStoredCard[], cards: readonly Fb
     if (card) merged.set(item.id, { ...card, item, itemMissedAt: null });
   }
   return [...merged.values()];
+}
+
+/**
+ * The seller's text from the photo job (`fbitemphotos`), for the cards whose page this directory has
+ * not opened. Without it the listed number is published as it is, and that is often the down payment.
+ * Measured 2026-12-31: of 4.451 published Facebook cars, 1.431 had no text here and the photo job had
+ * already read 782 of them; 38 stated another cash price or a down payment.
+ * It only fills a gap. That text is sanitized, and the phone filter also takes a price or a year
+ * written next to another number, so an own page always wins, however old, and the card stays in the
+ * queue of pages to open. Never saved into `carfbcards`.
+ */
+export function withPhotoTexts(cards: readonly FbStoredCard[], texts: ReadonlyMap<string, ItemText>): FbStoredCard[] {
+  return cards.map(card => {
+    const text = card.item ? undefined : texts.get(card.id);
+    if (!text) return card;
+    return { ...card, item: { id: card.id, title: text.title, description: text.description, amount: null, isLive: true, isSold: false, readAt: text.readAt, sanitized: true } };
+  });
+}
+
+/** A failed read of those texts only leaves the cards as they were. */
+async function addPhotoTexts(cards: readonly FbStoredCard[]): Promise<FbStoredCard[]> {
+  try {
+    return withPhotoTexts(cards, await loadItemTexts(cards.filter(card => !card.item).map(card => card.id)));
+  } catch (error) {
+    console.log(`[autos] facebook: sin los textos del job de fotos: ${String((error as Error)?.name || "Error")}`);
+    return [...cards];
+  }
 }
 
 const later = (a: string, b: string | null): string => (b && b > a ? b : a);
@@ -117,7 +145,7 @@ export async function runFacebook(options: {
       if (state) await recordFacebookAvailability(item.id, state, "page", item.readAt);
     }
   }
-  const cards = options.dryRun ? mergeFbCards([], read.cards, read.items, startedAt) : await loadFbCards(since);
+  const cards = options.dryRun ? mergeFbCards([], read.cards, read.items, startedAt) : await addPhotoTexts(await loadFbCards(since));
   // Every vehicle card of the last four days, not only today's: only the missing dates are written.
   if (!options.dryRun) await recordFacebookDates(cards);
   for (const card of cards) {

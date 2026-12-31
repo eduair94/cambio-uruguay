@@ -347,6 +347,16 @@ la entrega sin decir el contado).
 
 Los casos reales están en `tests/autos/cashPrice.test.ts`.
 
+**En Facebook, el texto puede venir del job de fotos** (31/12/2026). Autos abre pocas fichas de Facebook por
+día, y sin la ficha publicaba la entrega como precio. El Geely `fb-2404729450312039` salió a US$ 7.400
+durante una semana, aunque `currency-fb-photos` ya había leído «PRECIO CONTADO 14800». Ahora
+`withPhotoTexts` (`classes/autos/facebookRun.ts`) usa ese texto cuando autos no abrió la ficha. Ese texto
+está saneado, y el filtro de teléfonos también saca un precio o un año pegado a otro número. Por eso nunca
+reemplaza una ficha propia, el aviso sigue en la cola de fichas por abrir y no habilita una oportunidad
+(`detail_sanitized`). Medido ese día sobre 4.451 autos de Facebook publicados: 1.431 sin texto propio, 782 de ellos ya
+leídos por el job de fotos, y 38 con otro precio de contado o con la entrega como precio. La consulta
+tarda 0,2 s para 19.200 tarjetas.
+
 ## Autos 0 km (2026-12-23)
 
 `/autos-0km-uruguay` es el mismo buscador de los usados sobre los autos nuevos, y al abrir un auto se ve

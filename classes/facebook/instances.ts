@@ -184,18 +184,28 @@ export function pauseFacebookInstance(instance: Pick<FacebookInstance, "lockDir"
  * keep reading and take the risk of a block). A session that signed in again is not paused any more.
  */
 export async function usableFacebookInstances(options: FacebookInstanceOptions = {}): Promise<FacebookInstance[]> {
-  const instances = facebookInstances(options.env);
-  const health = options.health ?? (instance => readHealth(instance.healthUrl));
-  const reports = await Promise.all(instances.map(instance => health(instance).catch(() => null)));
-  const usable = instances
-    .map((instance, index) => ({ instance, report: reports[index], pausedUntil: facebookPauseOutlived(instance, reports[index]) ? null : facebookInstancePausedUntil(instance) }))
-    .filter(({ instance, report }) => facebookInstanceUsable(instance, report));
+  const usable = await reportedInstances(options);
   const free = usable.filter(item => !item.pausedUntil);
   if (free.length) return free.map(item => item.instance);
   return usable
     .filter(({ report }) => (report as { sessionStatus?: unknown }).sessionStatus === "valid")
     .sort((a, b) => a.pausedUntil!.localeCompare(b.pausedUntil!))
     .map(item => item.instance);
+}
+
+/** Whether some account can read and is not paused: losing one session is then no reason to stop a job. */
+export async function facebookFreeSessionLeft(options: FacebookInstanceOptions = {}): Promise<boolean> {
+  return (await reportedInstances(options)).some(item => !item.pausedUntil);
+}
+
+/** The instances whose health lets a reader in, each with the end of its pause (null when not paused). */
+async function reportedInstances(options: FacebookInstanceOptions): Promise<Array<{ instance: FacebookInstance; report: unknown; pausedUntil: string | null }>> {
+  const instances = facebookInstances(options.env);
+  const health = options.health ?? (instance => readHealth(instance.healthUrl));
+  const reports = await Promise.all(instances.map(instance => health(instance).catch(() => null)));
+  return instances
+    .map((instance, index) => ({ instance, report: reports[index], pausedUntil: facebookPauseOutlived(instance, reports[index]) ? null : facebookInstancePausedUntil(instance) }))
+    .filter(({ instance, report }) => facebookInstanceUsable(instance, report));
 }
 
 /** The gate the jobs check before queueing any Facebook work: some session exists. */

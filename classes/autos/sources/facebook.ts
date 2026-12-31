@@ -38,6 +38,8 @@ export interface FbItem {
   isPending?: boolean;
   isHidden?: boolean;
   readAt: string;
+  /** The photo job's copy of the text, which may have lost a number (`withPhotoTexts`). */
+  sanitized?: true;
 }
 
 // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -226,6 +228,7 @@ export function fbCardToCar(card: FbCard, item: FbItem | null, context: FbContex
       doors: null,
       flags: descriptionFlags(text),
       description: item.description,
+      ...(item.sanitized ? { sanitized: true as const } : {}),
     }
     : null;
   return { listing, detail };

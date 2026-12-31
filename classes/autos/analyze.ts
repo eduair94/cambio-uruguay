@@ -71,7 +71,7 @@ export const EXCLUDING_RISKS: ReadonlySet<CarRiskCategory> = new Set<CarRiskCate
 ]);
 const excludingRisk = (title: string, description: string): CarRiskCategory | null =>
   declaredRisks(title, description).find(risk => EXCLUDING_RISKS.has(risk.category))?.category ?? null;
-const REFETCH = new Set(["detail_missing", "detail_stale", "detail_price_changed"]);
+const REFETCH = new Set(["detail_missing", "detail_stale", "detail_price_changed", "detail_sanitized"]);
 const round6 = (value: number): number => Math.round(value * 1e6) / 1e6;
 
 export function exclusionReason(listing: CarListing, now: Date): string | null {
@@ -193,6 +193,8 @@ export function tierFor(subject: CarListing, sample: CarSample): CarTier | "revi
 export function detailVerdict(subject: CarListing, detail: CarDetail | undefined, now: Date, trims: TrimIndex): string | null {
   const policy = CAR_OPPORTUNITY_POLICY;
   if (!detail) return "detail_missing";
+  // Its cash price may be one of the numbers the filter took: the own page has to be read.
+  if (detail.sanitized) return "detail_sanitized";
   const cutoff = now.getTime() - policy.detailMaxAgeHours * 3_600_000;
   if (!(Date.parse(detail.readAt) >= cutoff)) return "detail_stale";
   // An ended advert must not keep being re-fetched even if its last-seen price also drifted.
