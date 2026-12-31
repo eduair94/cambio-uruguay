@@ -61,9 +61,14 @@ export function deliveryMonth(text: string, readAt: string, strict = false): str
 }
 
 const READY = /\b(?:entrega|ocupacion|posesion) (?:es )?(?:ya|inmediata)\b/;
-/** Its own words say it exists: it is handed over now, or the only delivery it gives has passed. */
-export const saysFinished = (text: string, readAt: string): boolean =>
-  READY.test(flatten(text)) || (deliveries(text).length > 0 && deliveryMonth(text, readAt) === null);
+/**
+ * Its own words say it exists: it is handed over now, or the only delivery it gives has passed. A tower still to come
+ * wins over the finished one beside it, and "24 meses desde abril 2026" is when the works start.
+ */
+export function saysFinished(text: string, readAt: string): boolean {
+  if (deliveryMonth(text, readAt, true) !== null) return false;
+  return READY.test(flatten(text)) || (deliveries(text, true).length > 0 && deliveryMonth(text, readAt) === null);
+}
 
 const COST_OF = "(?:gastos?|gtos?\\.?)\\s+(?:de|por)\\s+(?:la\\s+)?", OCCUPANCY = `${COST_OF}ocupacion`, COST = `${COST_OF}(?:ocupacion|conexion(?:es)?)`;
 /** The commission of the agency is another percentage. */
@@ -93,9 +98,8 @@ const WELL = /\bpozo (?:de|semi ?surgente|surgente|artesiano|perforado|propio|pa
 /** The advert sells a home that does not exist yet, in its own words. */
 export function soldBeforeBuilt(text: string, readAt: string): boolean {
   const own = flatten(text), delivery = deliveryMonth(text, readAt, true);
-  if (READY.test(own)) return false;
   if (delivery !== null) return delivery > readAt.slice(0, 7);
-  return PRESALE.test(own) && !WELL.test(own) && !deliveries(text).length;
+  return PRESALE.test(own) && !WELL.test(own) && !saysFinished(text, readAt);
 }
 
 /** It says it is under the promoted-housing law (18.795). */

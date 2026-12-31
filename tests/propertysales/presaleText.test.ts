@@ -69,6 +69,8 @@ describe("soldBeforeBuilt", () => {
     expect(soldBeforeBuilt("Apartamento 1 dormitorio. Estrena agosto 2027", READ)).toBe(true);
     expect(soldBeforeBuilt("Venta pozo apartamento 1 dormitorio Blanqueada", READ)).toBe(true);
     expect(soldBeforeBuilt("Precios de pozo, metrajes de referencia", READ)).toBe(true);
+    expect(soldBeforeBuilt("Precio de pozo. Entrega desde diciembre 2027", READ)).toBe(true);
+    expect(soldBeforeBuilt("Torre I entrega inmediata. Torre II entrega diciembre 2028", READ)).toBe(true);
   });
   it("leaves a well, a light shaft and a finished home alone", () => {
     for (const text of ["Ventana a pozo de aire y luz", "Cuenta con pozo de agua propio", "No tiene saneamiento, dispone de pozo.",
@@ -83,6 +85,8 @@ it("tells a home that exists from one that does not", () => {
   expect(saysFinished("Entrega estimada: noviembre 2026", READ)).toBe(true);
   expect(saysFinished("Primera torre: entrega 2025. Segunda torre: entrega junio 2028", READ)).toBe(false);
   expect(saysFinished("En pozo, consultá la entrega", READ)).toBe(false);
+  expect(saysFinished("Torre I entrega inmediata. Torre II entrega diciembre 2028", READ)).toBe(false);
+  expect(saysFinished("Entrega: 24 meses desde abril 2026", READ)).toBe(false);
 });
 
 it("knows the promoted-housing law by its names", () => {

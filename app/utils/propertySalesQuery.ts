@@ -68,6 +68,13 @@ const displayPrice = (query: PropertySalesQuery, usdUyu: number) =>
           Number.isFinite(usdUyu) && usdUyu > 0 ? { $multiply: ['$price.amount', usdUyu] } : null,
         ],
       }
+/** Most often a mistake of the advert: after the rest, before those without a figure. */
+const PRESALE_FAR_BELOW = {
+  $and: [
+    { $isNumber: '$presale.finished.gapPct' },
+    { $lte: ['$presale.finished.gapPct', -PRESALE_FAR_BELOW_PCT] },
+  ],
+}
 export function propertySalesStages(
   query: PropertySalesQuery,
   usdUyu: number,
@@ -141,19 +148,10 @@ export function propertySalesStages(
         _freshAt: { $ifNull: ['$publishedAt', { $ifNull: ['$firstSeen', ''] }] },
         // Missing sorts first going up: what has no figure goes last.
         ...(query.presale && {
-          // Far below is most often a mistake of the advert: after the rest, before those without one.
           _presaleGap: {
-            $cond: [
-              {
-                $and: [
-                  { $isNumber: '$presale.finished.gapPct' },
-                  { $lte: ['$presale.finished.gapPct', -PRESALE_FAR_BELOW_PCT] },
-                ],
-              },
-              500,
-              { $ifNull: ['$presale.finished.gapPct', 1_000] },
-            ],
+            $cond: [PRESALE_FAR_BELOW, 500, { $ifNull: ['$presale.finished.gapPct', 1_000] }],
           },
+          _presaleNet: { $cond: [PRESALE_FAR_BELOW, -1, '$presale.rent.decadePct'] },
           _presaleOn: { $ifNull: ['$presale.deliveryOn', '9999'] },
         }),
       },
@@ -220,7 +218,7 @@ export function propertySalesSort(query: PropertySalesQuery): Record<string, 1 |
   if (query.sort === 'price_desc') return { _displayPrice: -1, key: 1 }
   if (query.sort === 'rent_deal') return { 'rentability.deal.score': -1, key: 1 }
   if (query.sort === 'presale_gap') return { _presaleGap: 1, key: 1 }
-  if (query.sort === 'presale_net') return { 'presale.rent.decadePct': -1, key: 1 }
+  if (query.sort === 'presale_net') return { _presaleNet: -1, key: 1 }
   if (query.sort === 'presale_soon') return { _presaleOn: 1, _presaleGap: 1, key: 1 }
   if (query.sort === 'area_desc') return { _area: -1, key: 1 }
   const ranked = propertySaleRentSort(query.sort)

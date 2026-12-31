@@ -193,7 +193,8 @@ precio y la frase «pide N % menos que las parecidas».
 
 `/apartamentos-en-pozo-uruguay` es el directorio con `presale=1` y `type=apartamento` puestos. El mismo filtro
 está en el directorio («En pozo o en construcción») y tiene tres órdenes: `presale_gap` (contra una
-terminada; los que piden 25 % menos o todavía menos van al final), `presale_net` (neto con la espera) y `presale_soon` (se entrega antes). Se excluye con
+terminada), `presale_net` (neto con la espera) y `presale_soon` (se entrega antes). En
+los dos primeros, los que piden 25 % menos o todavía menos van al final. Se excluye con
 `rentDeal`, `rent` y `minYield`, que miden viviendas terminadas.
 
 **Qué cuenta como pozo**: el riesgo `project` del análisis de oportunidades. Desde el 31/12/2026 suma los
