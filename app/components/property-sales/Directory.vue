@@ -290,7 +290,7 @@
           <VSnackbar v-model="favorites.limited.value" timeout="4000">{{
             t('savedLimit')
           }}</VSnackbar>
-          <VSnackbar v-model="favorites.storageFailed.value" timeout="6000">{{
+          <VSnackbar v-model="favorites.notStored.value" timeout="6000">{{
             t('savedTemporary')
           }}</VSnackbar>
         </div>

@@ -28,6 +28,8 @@ interface Memory {
   lists: Record<string, { ack: AccountListAck; rev: number }>
   /** Adverts this person saved here that the account has not confirmed yet. */
   unsent: Record<string, string[]>
+  /** What was sent and has no answer yet: the account can have it, although this browser never knew. */
+  sending?: Record<string, AccountListAck>
 }
 
 function readMemory(): Memory | null {
@@ -38,6 +40,14 @@ function readMemory(): Memory | null {
     /* Unreadable: as if this browser had never shared its lists. */
     return null
   }
+}
+
+/** What the account can have of each advert: the newest of what it confirmed and what was sent. */
+function possible(ack: AccountListAck, sending: AccountListAck = {}): AccountListAck {
+  const newest = { ...ack }
+  for (const [key, at] of Object.entries(sending))
+    if (Math.abs(at) > Math.abs(newest[key] ?? 0)) newest[key] = at
+  return newest
 }
 
 let running: { flush: () => Promise<void> } | null = null
@@ -100,7 +110,12 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
     const answered = accountListAck(answer.entries)
     const ack = { ...before?.ack }
     for (const [key, at] of Object.entries(accountListAck(sent))) ack[key] = answered[key] ?? at
-    const mine = local(kind, ack, Boolean(before))
+    // This answer has what was sent in its request, with the date that the account gave it.
+    const said = accountListAck(sent)
+    const waiting = Object.entries(memoryOf().sending?.[list] ?? {}).filter(
+      ([key, at]) => said[key] !== at
+    )
+    const mine = local(kind, possible(ack, Object.fromEntries(waiting)), Boolean(before))
     if (!mine) return
     const { live, push } = reconcile(mine.entries, answer.entries, ack, kind.limit)
     const same =
@@ -122,6 +137,12 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
       ),
     }
     memory.unsent[list] = (memory.unsent[list] ?? []).filter(key => answered[key] === undefined)
+    memory.sending = {
+      ...memory.sending,
+      [list]: Object.fromEntries(
+        waiting.filter(([key, at]) => Math.abs(answered[key] ?? 0) < Math.abs(at))
+      ),
+    }
     keep(memory)
     if (push.length) schedule(list)
   }
@@ -130,11 +151,19 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
     const kind = accountListKind(list)
     if (!kind || stopped) return
     try {
-      const ack = memoryOf().lists[list]?.ack
-      const changed = local(kind, ack ?? {}, Boolean(ack))?.entries.filter(
+      const memory = memoryOf()
+      const ack = memory.lists[list]?.ack
+      const sending = memory.sending?.[list]
+      const changed = local(kind, possible(ack ?? {}, sending), Boolean(ack))?.entries.filter(
         ({ key, at, item }) => ack?.[key] !== (item === undefined ? -at : at)
       )
       if (!changed?.length) return
+      memory.sending = { ...memory.sending, [list]: { ...sending, ...accountListAck(changed) } }
+      try {
+        keep(memory)
+      } catch {
+        /* Without room to remember it, it is sent all the same. */
+      }
       const answer = await authFetch<{ entries: AccountListEntry[]; rev: number }>(
         `/api/me/lists/${list}`,
         { method: 'PUT', body: { entries: changed } }

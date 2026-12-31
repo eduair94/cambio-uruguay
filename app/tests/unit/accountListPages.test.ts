@@ -86,9 +86,12 @@ describe('a page that comes back to a list the account changed', () => {
     const cards = [open(usePropertySaleFavorites), open(usePropertySaleFavorites)]
     cards[0]!.list.toggle(A)
     cards[1]!.list.toggle(B)
+    // The notice belongs to the card that was touched, and closing it changes nothing else.
+    expect(cards.map(({ list }) => list.notStored.value)).toEqual([true, true])
+    for (const { list } of cards) list.notStored.value = false
     const third = open(usePropertySaleFavorites)
     expect(third.list.keys.value).toEqual([A, B])
-    expect(third.list.storageFailed.value).toBe(true)
+    expect(third.list.notStored.value).toBe(false)
     const home = [open(useEquiparLista), open(useEquiparLista)]
     home[0]!.list.add(line('a'))
     home[1]!.list.add(line('b'))

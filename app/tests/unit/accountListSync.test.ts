@@ -20,6 +20,8 @@ const [A, B, C] = ['infocasas-1', 'infocasas-2', 'infocasas-3']
 const accounts = new Map<string, Record<string, AccountListEntry[]>>()
 const revs = new Map<string, Record<string, number>>()
 let online = true
+/** The account writes the change and the browser never gets the answer. */
+let cut = false
 /** Holds the next read of the account, already answered. */
 let held: Promise<void> | null = null
 const live = (uid: string, list = 'ventas') =>
@@ -45,6 +47,7 @@ const server = (uid: string) =>
     accounts.set(uid, lists)
     known[list] = (known[list] ?? 0) + 1
     revs.set(uid, known)
+    if (cut) throw new Error('cut')
     const answer = structuredClone({ entries: lists[list], rev: known[list] })
     await held
     return answer
@@ -105,6 +108,7 @@ beforeEach(() => {
   accounts.clear()
   revs.clear()
   online = true
+  cut = false
   held = null
   running = []
   device()
@@ -346,5 +350,61 @@ describe('the saved adverts of an account', () => {
     await flushed
     sync.stop()
     expect(live('ana')).toEqual([C])
+  })
+
+  it('follow the last thing the reader did when an answer is cut', async () => {
+    const minutes = () => vi.advanceTimersByTimeAsync(10 * 60_000)
+    const again = async () => {
+      for (const sync of running) sync.stop()
+      await signIn()
+    }
+    await signIn()
+    cut = true
+    save([A])
+    await settle()
+    expect(live('ana')).toEqual([A])
+    cut = false
+    await minutes()
+    save([])
+    await settle()
+    await again()
+    expect(sales()).toEqual([])
+    expect(live('ana')).toEqual([])
+
+    save([A])
+    await settle()
+    cut = true
+    save([])
+    await settle()
+    expect(live('ana')).toEqual([])
+    cut = false
+    await minutes()
+    save([A])
+    await settle()
+    await again()
+    expect(sales()).toEqual([A])
+    expect(live('ana')).toEqual([A])
+  })
+
+  it('are sent once by a device with its clock ahead', async () => {
+    const { fetch } = await signIn()
+    const now = Date.now
+    const account = vi.mocked(fetch).getMockImplementation()!
+    vi.mocked(fetch).mockImplementation(async (url: string, opts: any) => {
+      // The account does not take a date after its own.
+      const real = vi.spyOn(Date, 'now').mockImplementation(() => now() - 3_600_000)
+      try {
+        return await account(url, opts)
+      } finally {
+        real.mockRestore()
+      }
+    })
+    save([A])
+    await settle()
+    await settle()
+    expect(vi.mocked(fetch).mock.calls.filter(([, opts]) => opts)).toHaveLength(1)
+    save([])
+    await settle()
+    expect(live('ana')).toEqual([])
   })
 })

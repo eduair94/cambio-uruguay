@@ -9,6 +9,8 @@ export function usePropertySaleFavorites() {
   const limited = ref(false)
   // Shared like the list: without storage, what is on the screen is the only copy.
   const storageFailed = useState('property-sale-favorites-failed', () => false)
+  /** The notice of this card or page, which closes by itself. */
+  const notStored = ref(false)
   function read() {
     try {
       const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
@@ -50,13 +52,14 @@ export function usePropertySaleFavorites() {
       announceSavedList(STORAGE_KEY)
     } catch {
       storageFailed.value = true
+      notStored.value = true
     }
   }
   return {
     keys,
     ready,
     limited,
-    storageFailed,
+    notStored,
     toggle,
     has: (key: string) => keys.value.includes(key),
   }

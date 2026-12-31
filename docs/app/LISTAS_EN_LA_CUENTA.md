@@ -23,6 +23,8 @@ guardadas de alquileres no salen del navegador.
   dispositivos. Escribe `localStorage` y avisa a la página con un evento `storage`.
 - `cu_account_lists_v1` recuerda de quién son las listas, lo último que confirmó la cuenta (`lists`) y lo que
   todavía no confirmó (`unsent`). Con eso se sabe qué sacó la persona: estaba confirmado y ya no está en la lista.
+- `sending` recuerda lo que se mandó y todavía no tiene respuesta. Si la conexión se corta después de guardar, la
+  cuenta ya tiene el cambio y el navegador no lo sabe: el cambio siguiente tiene que ganarle.
 - Cada respuesta trae el número de cambio de la lista (`rev`). Una respuesta más vieja que la última no se usa.
 - Al cerrar la sesión, los últimos cambios se mandan antes. La salida espera 3 segundos como mucho.
 - Sin conexión, los cambios quedan en el navegador. Se mandan cuando vuelve la conexión o con el cambio siguiente.
