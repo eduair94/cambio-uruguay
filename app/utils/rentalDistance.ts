@@ -1,5 +1,6 @@
 import { haversineKm, type LatLng } from './nearbyRates'
 import { rentalNearbyOrigin } from './propertyNearby'
+import { stripTags } from './stripTags'
 
 /** The same public Uruguay bounds used by the rental map and nearby-services index. */
 export const RENTAL_REFERENCE_BOUNDS = { south: -35.5, north: -30, west: -58.6, east: -53 } as const
@@ -12,8 +13,7 @@ export interface RentalReferenceQuery {
 /** Display-only label from a confirmed suggestion, never provider HTML or an implicit address. */
 export function normalizeRentalReferenceLabel(value: unknown): string {
   return typeof value === 'string'
-    ? value
-        .replace(/<[^>]*>/g, '')
+    ? stripTags(value)
         .replace(/[\p{Cc}\p{Cf}]/gu, ' ')
         .replace(/\s+/g, ' ')
         .trim()

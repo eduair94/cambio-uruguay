@@ -26,6 +26,33 @@ describe('isAllowedProductUrl', () => {
     expect(isAllowedProductUrl('https://example.com/x')).toBe(false)
   })
 
+  it.each([
+    'amazon.com.br',
+    'smile.amazon.de',
+    'amazon.com.mx',
+    'www.ebay.com.au',
+    'www.benl.ebay.be',
+    'articulo.mercadolibre.com.ar',
+    'listado.mercadolibre.com.mx',
+    'www.mercadolibre.cl',
+    'ebay.us',
+    'mercadolivre.com',
+  ])('accepts the marketplace of another country: %s', host => {
+    expect(isAllowedProductUrl(`https://${host}/x`)).toBe(true)
+  })
+
+  it.each([
+    'amazon.example.uy',
+    'amazon.abc.uy',
+    'ebay.abc.io',
+    'www.mercadolibre.ab.uy',
+    'amazon.dev',
+    'notamazon.com',
+    'amazon.com.',
+  ])('rejects a name that is not one of the marketplaces: %s', host => {
+    expect(isAllowedProductUrl(`https://${host}/x`)).toBe(false)
+  })
+
   it('rejects embedded credentials and IP-literal / loopback hosts (SSRF)', () => {
     expect(isAllowedProductUrl('https://user:pass@amazon.com/x')).toBe(false)
     expect(isAllowedProductUrl('https://127.0.0.1/x')).toBe(false)
@@ -120,6 +147,36 @@ describe('parseProductHtml', () => {
   it('falls back to the <title> tag when no og:title is present', () => {
     const html = `<title>Fallback Product Name</title>`
     expect(parseProductHtml(html).title).toBe('Fallback Product Name')
+  })
+
+  it('reads a content that holds the other quote or a ">"', () => {
+    const r = parseProductHtml(
+      `<meta property="og:title" content="Men's cable > 2 m"><meta name='og:image' content='https://img/x.jpg'>`
+    )
+    expect(r).toEqual({ title: "Men's cable > 2 m", image: 'https://img/x.jpg' })
+  })
+
+  it('takes nothing for a meta from the tags that follow it', () => {
+    expect(
+      parseProductHtml('<meta property="og:title"><a content="Ajeno">x</a><title>Propio</title>')
+    ).toEqual({ title: 'Propio' })
+  })
+
+  it('takes the first non-empty value, and the first JSON-LD block that has each field', () => {
+    const r = parseProductHtml(`
+      <meta property="og:title" content=""><meta property="OG:Title" content="Uno">
+      <meta property="og:title" content="Dos">
+      <script>var a = "<b>"</script>
+      <script type="application/ld+json">{"offers":{"price":10}}</script >
+      <script async type='application/ld+json'>{"offers":{"price":20,"priceCurrency":"USD"}}</script>`)
+    expect(r).toEqual({ title: 'Uno', price: 10, currency: 'USD' })
+  })
+
+  it('is not misled by a data attribute or by a stray opening tag in a comment', () => {
+    const r = parseProductHtml(`
+      <meta property="og:title" data-content="Otro" content="Propio"><!-- <script> -->
+      <script type="application/ld+json">{"offers":{"price":10}}</script>`)
+    expect(r).toEqual({ title: 'Propio', price: 10 })
   })
 
   it('returns an empty object when nothing is parseable', () => {

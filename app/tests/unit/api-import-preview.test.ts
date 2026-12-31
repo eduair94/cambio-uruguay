@@ -105,12 +105,43 @@ describe('import-preview endpoint', () => {
   })
 
   it('refuses to fetch when an allowlisted host resolves to a private IP (SSRF)', async () => {
-    getQuery.mockReturnValue({ url: 'https://www.amazon.dev/dp/B0123' })
+    getQuery.mockReturnValue({ url: 'https://www.amazon.com/dp/B0123' })
     lookup.mockResolvedValueOnce([{ address: '169.254.169.254', family: 4 }])
     const fetchSpy = vi.fn()
     vi.stubGlobal('fetch', fetchSpy)
     const res = await handler({} as any)
     expect(res).toEqual({}) // blocked before fetch -> best-effort empty
     expect(fetchSpy).not.toHaveBeenCalled()
+  })
+
+  const redirectTo = (location: string) =>
+    ({
+      status: 302,
+      ok: false,
+      headers: { get: (h: string) => (h.toLowerCase() === 'location' ? location : null) },
+    }) as unknown as Response
+
+  it.each(['https://amazon.abc.uy/x', 'https://example.com/x', 'http://www.amazon.com/x'])(
+    'does not follow a redirect out of the marketplaces: %s',
+    async target => {
+      getQuery.mockReturnValue({ url: 'https://www.amazon.com/dp/B0123' })
+      const fetchSpy = vi
+        .fn()
+        .mockResolvedValueOnce(redirectTo(target))
+        .mockResolvedValue(htmlResponse('<title>Ajeno</title>'))
+      vi.stubGlobal('fetch', fetchSpy)
+      expect(await handler({} as any)).toEqual({})
+      expect(fetchSpy).toHaveBeenCalledTimes(1)
+    }
+  )
+
+  it('follows a redirect to another marketplace domain', async () => {
+    getQuery.mockReturnValue({ url: 'https://amazon.com/dp/B0123' })
+    const fetchSpy = vi
+      .fn()
+      .mockResolvedValueOnce(redirectTo('https://www.amazon.com.br/dp/B0123'))
+      .mockResolvedValue(htmlResponse('<title>Echo Dot</title>'))
+    vi.stubGlobal('fetch', fetchSpy)
+    expect(await handler({} as any)).toEqual({ title: 'Echo Dot' })
   })
 })

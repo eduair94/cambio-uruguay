@@ -5,6 +5,7 @@ import {
   rentalAnalysisSummary,
   type RentalAnalysisDetails,
 } from './rentalAnalysisDetails'
+import { stripTags } from './stripTags'
 export { rentalAnalysisMeasure, rentalAnalysisSummary } from './rentalAnalysisDetails'
 
 export type RentalAnalysisType = 'apartamento' | 'casa'
@@ -141,8 +142,7 @@ export interface RentalEstimateResponse {
 const scalar = (value: unknown) => (Array.isArray(value) ? value[0] : value)
 export function rentalAnalysisText(value: unknown): string {
   return typeof value === 'string'
-    ? value
-        .replace(/<[^>]*>/g, '')
+    ? stripTags(value)
         .replace(/\p{Cc}/gu, ' ')
         .trim()
         .slice(0, 100)

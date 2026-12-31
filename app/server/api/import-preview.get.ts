@@ -8,12 +8,11 @@ import {
 } from '../../utils/productScrape'
 
 // Best-effort product metadata proxy for the import-cart "add from URL" flow.
-// SSRF defense is layered: `isAllowedProductUrl` restricts to https marketplace
-// hosts (re-checked on every redirect hop), and `assertPublicHost` resolves the
-// hostname and rejects any private/loopback/link-local address so a crafted
-// allowlisted domain (e.g. amazon.<gTLD> pointed at 169.254.169.254) cannot reach
-// internal services. Failures are swallowed (return `{}`) — the client falls back
-// to manual entry.
+// SSRF defense is layered: `isAllowedProductUrl` restricts to https on the
+// marketplaces' own domains (re-checked on every redirect hop), and `assertPublicHost`
+// resolves the hostname and rejects any private/loopback/link-local address so a
+// wrong or hijacked DNS answer cannot reach internal services. Failures are swallowed
+// (return `{}`): the client falls back to manual entry.
 
 const TIMEOUT_MS = 6000
 // The eBay proxy is FlareSolverr-backed: a cached item returns in <1s, but an
