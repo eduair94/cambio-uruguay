@@ -375,8 +375,8 @@ export const panelPlace = (at: { department: string; neighborhood: string }): st
 /** «2 dorm. · 65 m²». */
 export const panelSize = ({ bedrooms, areaM2 }: Pick<PanelHome, 'bedrooms' | 'areaM2'>): string =>
   [
-    bedrooms === null ? '' : bedrooms === 0 ? 'monoambiente' : `${bedrooms} dorm.`,
-    areaM2 ? `${formatNumber(areaM2, 0)} m²` : '',
+    bedrooms === null ? '' : bedrooms === 0 ? 'monoambiente' : `${bedrooms}\u00A0dorm.`,
+    areaM2 ? `${formatNumber(areaM2, 0)}\u00A0m²` : '',
   ]
     .filter(Boolean)
     .join(' · ')

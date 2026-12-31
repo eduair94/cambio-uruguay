@@ -140,7 +140,7 @@ const headers = computed<DataTableToolsHeader<PanelHome>[]>(() => {
       sortable: false,
       stack: 'fact',
     },
-    { key: 'actions', title: '', sortable: false, stack: 'fact' },
+    { key: 'actions', title: '', sortable: false, stack: 'prose' },
   ]
   return all.filter(header => header !== false)
 })
