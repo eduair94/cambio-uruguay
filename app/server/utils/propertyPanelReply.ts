@@ -1,0 +1,125 @@
+// The panel of one account: what it follows, read once for the page and again, whole, for the file.
+import {
+  type PanelHome,
+  PANEL_LIMITS,
+  type PanelPlan,
+  type PanelQuery,
+  type PanelReply,
+} from '../../utils/propertyPanel'
+import { PanelRowModel } from '../models/PropertyPanelData'
+import {
+  agenciesByNode,
+  agencyFilter,
+  openFollows,
+  panelBusinesses,
+  panelCount,
+  panelFilters,
+  panelHome,
+  panelMeta,
+  panelPhotos,
+  panelRows,
+  panelTotals,
+  viewFilter,
+} from './propertyPanel'
+import { readPanel } from './propertyPanelFollows'
+
+const today = (): string => new Date().toISOString().slice(0, 10)
+
+async function followed(uid: string, plan: PanelPlan) {
+  const limits = PANEL_LIMITS[plan]
+  const { properties, agencies, drafts, paused } = openFollows(await readPanel(uid), limits)
+  const known = await agenciesByNode(agencies.map(({ node }) => node))
+  const portfolios = agencies.flatMap(follow => {
+    const agency = known.get(follow.node)
+    return agency ? [agencyFilter(agency.id, follow)] : []
+  })
+  const ids = properties.map(({ id }) => id)
+  const { all, shown } = await panelFilters(ids, portfolios, limits.portfolio)
+  const names = new Map([...known.values()].map(agency => [agency.id, agency.name]))
+  return { properties, agencies, drafts, paused, known, ids, all, shown, names }
+}
+
+export async function panelReply(
+  uid: string,
+  plan: PanelPlan,
+  query: PanelQuery
+): Promise<PanelReply> {
+  const [meta, own] = await Promise.all([panelMeta(), followed(uid, plan)])
+  const picked = query.agency.split(',').flatMap(node => own.known.get(node)?.id ?? [])
+  const view = { $and: [own.shown, viewFilter(query, picked)] }
+  const [totals, shown, total, rows, live, businesses, agencies] = await Promise.all([
+    panelTotals(own.all),
+    panelCount(own.shown),
+    panelCount(view),
+    panelRows(view, query.sort, query.page),
+    PanelRowModel.find({ id: { $in: own.ids } })
+      .select({ _id: 0, id: 1 })
+      .lean<{ id: string }[]>()
+      .exec(),
+    panelBusinesses(own.agencies.map(({ node }) => node)),
+    Promise.all(
+      own.agencies.map(async follow => {
+        const agency = own.known.get(follow.node)
+        if (!agency) return { homes: 0, deduced: 0 }
+        const filter = agencyFilter(agency.id, follow)
+        const [homes, deduced] = await Promise.all([
+          panelCount(filter),
+          panelCount({ ...filter, agencyBasis: 'matched' }),
+        ])
+        return { homes, deduced }
+      })
+    ),
+  ])
+  const alive = new Set(live.map(({ id }) => id))
+  return {
+    plan,
+    generatedAt: meta?.generatedAt ?? null,
+    usdUyu: meta?.usdUyu ?? null,
+    agencies: own.agencies.map((follow, index) => {
+      const agency = own.known.get(follow.node)
+      return {
+        node: follow.node,
+        name: agency?.name ?? follow.name,
+        operation: follow.operation,
+        department: follow.department,
+        neighborhood: follow.neighborhood,
+        portals: [...new Set((agency?.names ?? []).map(({ source }) => source))],
+        ...agencies[index]!,
+        business: businesses.get(follow.node) ?? null,
+        gone: !agency,
+      }
+    }),
+    properties: own.properties.map(({ id, title }) => ({ id, title, gone: !alive.has(id) })),
+    drafts: own.drafts.map(({ key, params }) => ({ key, params })),
+    paused: own.paused,
+    ...totals,
+    homes: await homesOfRows(rows, own.names, new Set(own.ids)),
+    total,
+    page: query.page,
+    hidden: Math.max(0, totals.summary.homes - shown),
+  }
+}
+
+/** Every home of the same filters, without photos: the file somebody downloads. */
+export async function panelExport(
+  uid: string,
+  plan: PanelPlan,
+  query: PanelQuery,
+  most: number
+): Promise<{ homes: PanelHome[]; usdUyu: number }> {
+  const [meta, own] = await Promise.all([panelMeta(), followed(uid, plan)])
+  const picked = query.agency.split(',').flatMap(node => own.known.get(node)?.id ?? [])
+  const view = { $and: [own.shown, viewFilter(query, picked)] }
+  const rows = await panelRows(view, query.sort, 1, most)
+  const context = { today: today(), own: new Set(own.ids), agencies: own.names }
+  return { homes: rows.map(row => panelHome(row, context)), usdUyu: meta?.usdUyu ?? 0 }
+}
+
+export async function homesOfRows(
+  rows: Parameters<typeof panelPhotos>[0],
+  agencies: ReadonlyMap<string, string> = new Map(),
+  own: ReadonlySet<string> = new Set()
+): Promise<PanelHome[]> {
+  const photos = await panelPhotos(rows)
+  return rows.map(row => panelHome(row, { today: today(), own, agencies, photos }))
+}

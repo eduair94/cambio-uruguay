@@ -21,18 +21,17 @@ export interface StoredPanelRow {
   priceUsd: number
   estimate: PanelEstimate | null
   time: PanelTime | null
-  since: string | null
-  zoneAgeDays?: number | null
-  late?: boolean
-  changes: number
-  changedPct?: number | null
-  lastPct?: number | null
-  changedOn?: string | null
+  /** Of the home, on whichever of its adverts. */
+  homeSince: string | null
+  homeLastPct: number | null
+  homeChangedOn: string | null
+  zoneAgeDays: number | null
+  late: boolean
   agencyId: string | null
   agencyBasis: 'named' | 'matched' | null
-  portals?: string[]
+  portals: string[]
   /** False on the adverts of a home that another advert of the same agency already stands for. */
-  lead?: boolean
+  lead: boolean
 }
 export interface StoredPanelAgency {
   id: string

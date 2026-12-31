@@ -36,7 +36,7 @@ import { propertyCards } from './propertyEstimateComparables'
 const MAX_TIME_MS = 8_000
 type RowFilter = QueryFilter<StoredPanelRow>
 /** A home published on several portals by one agency is one home: only its first advert counts. */
-const LEAD: RowFilter = { lead: { $ne: false } }
+const LEAD: RowFilter = { lead: true }
 
 export const panelMeta = (): Promise<StoredPanelMeta | null> =>
   PanelMetaModel.findOne({ key: 'uy' })
@@ -139,7 +139,7 @@ export function viewFilter(query: PanelQuery, agencyIds: readonly string[]): Row
 const SORTS: Record<PanelSort, [field: string, order: 1 | -1]> = {
   gap: ['estimate.gapPct', -1],
   gap_asc: ['estimate.gapPct', 1],
-  late: ['since', 1],
+  late: ['homeSince', 1],
   price: ['priceUsd', 1],
   price_desc: ['priceUsd', -1],
 }
@@ -223,8 +223,8 @@ export interface HomeContext {
 /** A stored row as the page gets it: field by field, so nothing internal leaves with it. */
 export function panelHome(row: StoredPanelRow, context: HomeContext): PanelHome {
   const { estimate, time } = row
-  const days = row.since
-    ? Math.round((Date.parse(context.today) - Date.parse(row.since.slice(0, 10))) / 86_400_000)
+  const days = row.homeSince
+    ? Math.round((Date.parse(context.today) - Date.parse(row.homeSince)) / 86_400_000)
     : null
   const agency = row.agencyId ? context.agencies?.get(row.agencyId) : undefined
   return {
@@ -254,13 +254,11 @@ export function panelHome(row: StoredPanelRow, context: HomeContext): PanelHome 
       toWeeks: time.toWeeks,
     },
     days: days !== null && days >= 0 ? days : null,
-    zoneDays: row.zoneAgeDays ?? null,
-    late: row.late === true,
-    changes: row.changes,
-    changedPct: row.changedPct ?? null,
-    lastPct: row.lastPct ?? null,
-    changedOn: row.changedOn ?? null,
-    portals: row.portals ?? [row.source],
+    zoneDays: row.zoneAgeDays,
+    late: row.late,
+    lastPct: row.homeLastPct,
+    changedOn: row.homeChangedOn,
+    portals: row.portals,
     agency: agency ? { name: agency, deduced: row.agencyBasis === 'matched' } : null,
     own: context.own?.has(row.id) ?? false,
   }

@@ -198,9 +198,7 @@ export interface PanelHome {
   days: number | null
   zoneDays: number | null
   late: boolean
-  changes: number
-  /** Since we follow it, and the last time it moved. */
-  changedPct: number | null
+  /** Its last change of price. A typo put right gives no percentage. */
   lastPct: number | null
   changedOn: string | null
   portals: string[]
@@ -315,6 +313,11 @@ export interface PanelZoneReply {
   entered: PanelHome[]
 }
 
+/** What the report takes from the estimator's API. */
+export interface StoredEstimate {
+  time: { source: string; at: PropertyEstimateWeeks[] }[]
+  comparables: { key: string; usd: number }[]
+}
 export interface PanelReport {
   generatedAt: string
   usdUyu: number
