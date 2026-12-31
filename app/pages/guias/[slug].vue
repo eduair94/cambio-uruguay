@@ -196,11 +196,7 @@
             />
           </section>
 
-          <HolidayHomeSiteOffer
-            v-if="holidayOfferAudience"
-            :audience="holidayOfferAudience"
-            placement="guia"
-          />
+          <HolidayHomeSiteOffer v-if="holidayOfferAudience" :audience="holidayOfferAudience" />
 
           <!-- FAQ (also emitted as FAQPage schema) -->
           <section v-if="guide.faqs?.length" class="guide-faqs mb-2">

@@ -102,7 +102,7 @@
       </template>
     </PageSection>
 
-    <HolidayHomeSiteOffer audience="owners" placement="registro-turistico" />
+    <HolidayHomeSiteOffer audience="mixed" />
 
     <PageSection id="huesped" title="Si sos quien alquila para vacacionar">
       <p>

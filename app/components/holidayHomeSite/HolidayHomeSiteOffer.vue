@@ -4,7 +4,8 @@
 
   Drawn in the browser only: who sees it depends on what this browser keeps
   (utils/holidayHomeSiteOffer.ts), and the server copy of a page is the same for everybody. Place it
-  after the reader's task, below the first screen.
+  after the reader's task, below the first screen. A click on it is counted like any other; that it
+  was shown, or why, is not.
 -->
 <template>
   <SurfaceCard v-if="visible" class="site-offer cu-gap-below" data-testid="holiday-site-offer">
@@ -25,7 +26,7 @@
           el dominio .uy del primer año.
         </p>
         <div class="cu-actions">
-          <VBtn color="primary" :to="localePath(PATH)" :data-cta="`holiday-site-${placement}`">
+          <VBtn color="primary" :to="localePath(PATH)" data-cta="holiday-site">
             Ver cómo queda
           </VBtn>
           <VBtn variant="text" data-testid="holiday-site-offer-off" @click="dismiss">
@@ -42,7 +43,6 @@ import { HOLIDAY_HOME_SITE_PAGE } from '~/utils/holidayHomeSite'
 import {
   HOLIDAY_OFFER_DISMISSED_KEY,
   HOLIDAY_OFFER_SHOWN_KEY,
-  HOME_OWNER_KEY,
   showsHolidayOffer,
   type HolidayOfferAudience,
 } from '~/utils/holidayHomeSiteOffer'
@@ -50,8 +50,6 @@ import {
 const props = defineProps<{
   /** Who reads this page: only owners, or owners and guests. */
   audience: HolidayOfferAudience
-  /** Where it is, for the click event. */
-  placement: string
 }>()
 const PATH = HOLIDAY_HOME_SITE_PAGE.path
 
@@ -59,41 +57,48 @@ const localePath = useLocalePath()
 const route = useRoute()
 const track = useTrack()
 const viewer = useAdFreeViewer()
-const wanted = ref(false)
+const { isOwner, mark } = useHomeOwner()
+/** What this browser keeps about the band; null until it is read, and where it cannot be. */
+const kept = ref<{ dismissed: boolean; shownOn: string | null } | null>(null)
 /** Not to who gives money to read without ads, nor before knowing it. */
-const visible = computed(() => wanted.value && viewer.value === 'ads')
+const visible = computed(
+  () =>
+    kept.value !== null &&
+    viewer.value === 'ads' &&
+    showsHolidayOffer({
+      ...kept.value,
+      audience: props.audience,
+      path: route.path,
+      ownerSeen: isOwner.value,
+    })
+)
 
 /** A browser that refuses its storage could not remember a «no»: it is not shown there. */
-function stored<T>(work: () => T, fallback: T): T {
+function stored(work: () => void) {
   try {
-    return work()
+    work()
   } catch {
-    return fallback
+    kept.value = null
   }
 }
 
 onMounted(() => {
-  wanted.value = stored(() => {
-    const context = {
-      audience: props.audience,
-      path: route.path,
-      ownerSeen: localStorage.getItem(HOME_OWNER_KEY) !== null,
+  stored(() => {
+    kept.value = {
       dismissed: localStorage.getItem(HOLIDAY_OFFER_DISMISSED_KEY) !== null,
       shownOn: sessionStorage.getItem(HOLIDAY_OFFER_SHOWN_KEY),
     }
-    if (props.audience === 'owners') localStorage.setItem(HOME_OWNER_KEY, '1')
-    return showsHolidayOffer(context)
-  }, false)
+  })
+  if (props.audience === 'owners') mark()
 })
 watch(visible, shown => {
-  if (!shown) return
-  stored(() => sessionStorage.setItem(HOLIDAY_OFFER_SHOWN_KEY, route.path), undefined)
+  if (shown) stored(() => sessionStorage.setItem(HOLIDAY_OFFER_SHOWN_KEY, route.path))
 })
 
 function dismiss() {
-  stored(() => localStorage.setItem(HOLIDAY_OFFER_DISMISSED_KEY, '1'), undefined)
-  wanted.value = false
-  track('holiday_site_offer_off', { content_path: route.path })
+  stored(() => localStorage.setItem(HOLIDAY_OFFER_DISMISSED_KEY, '1'))
+  if (kept.value) kept.value.dismissed = true
+  track('holiday_site_offer_off')
 }
 </script>
 

@@ -48,6 +48,7 @@ describe('the request for a website', () => {
     for (const link of [
       'no es un enlace',
       'javascript:alert(1)',
+      '1234',
       'https://user@airbnb.com/rooms/1',
     ])
       expect(wrong({ link })).toEqual({ error: 'link' })
@@ -56,6 +57,9 @@ describe('the request for a website', () => {
   it('completes a link written without its protocol', () => {
     expect(holidayHomeSiteRequestOf({ ...body, link: 'airbnb.com/rooms/12' })).toMatchObject({
       request: { link: 'https://airbnb.com/rooms/12' },
+    })
+    expect(holidayHomeSiteRequestOf({ ...body, link: '@casa.allegra' })).toMatchObject({
+      request: { link: 'https://www.instagram.com/casa.allegra/' },
     })
   })
 })

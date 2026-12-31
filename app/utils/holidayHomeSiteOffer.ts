@@ -1,11 +1,11 @@
 // When the band that offers a website for a holiday home shows (components/holidayHomeSite/
 // HolidayHomeSiteOffer.vue). PURE: the component reads the browser and asks here.
 //
-// It is for whoever rents out a home of their own, never for who looks for one to live in. A page
-// written for owners is enough to know; on a page both read, it shows only in a browser that has been
-// on one of those before. That mark stays in the browser and is never sent.
+// It is for whoever rents out a home of their own, never for who looks for one. A page only an owner
+// reads is enough to know; on a page guests read too, it shows only where the reader did something an
+// owner does (composables/useHomeOwner.ts). That mark stays in the browser.
 
-/** Written once when someone reads a page for owners. */
+/** Written once by a page for owners or a question only an owner answers. */
 export const HOME_OWNER_KEY = 'cu_home_owner_v1'
 /** «No me interesa»: for good, in this browser. */
 export const HOLIDAY_OFFER_DISMISSED_KEY = 'cu_holiday_site_offer_off_v1'

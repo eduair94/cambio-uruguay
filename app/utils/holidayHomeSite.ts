@@ -83,7 +83,7 @@ export const HOLIDAY_HOME_SITE_EXAMPLE: readonly PhotoTile[] = [
     note: 'Por dentro y por fuera, desde el teléfono',
     href: `${EXAMPLE_URL}recorrido-3d`,
     photo: '/img/web-para-tu-casa/recorrido-3d.webp',
-    alt: 'El frente de Casa Allegra en su recorrido 3D, con el plano en una esquina',
+    alt: 'El frente de Casa Allegra en su recorrido 3D',
   },
   {
     key: 'portada',
@@ -91,7 +91,7 @@ export const HOLIDAY_HOME_SITE_EXAMPLE: readonly PhotoTile[] = [
     note: 'Nombre, dibujo y colores de esa casa',
     href: EXAMPLE_URL,
     photo: '/img/web-para-tu-casa/portada.webp',
-    alt: 'La portada de Casa Allegra: la casa dibujada, con su jardín y su piscina',
+    alt: 'La portada de Casa Allegra: la casa dibujada bajo su nombre',
   },
   {
     key: 'fechas',
@@ -141,9 +141,12 @@ const line = (value: unknown, max: number): string =>
 
 function linkOf(value: string): string | null {
   if (!value) return ''
+  // «@micasa»: how a person writes their Instagram.
+  const handle = /^@([\w.]{1,30})$/.exec(value)?.[1]
+  if (handle) return `https://www.instagram.com/${handle}/`
   try {
     const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`)
-    return url.hostname.includes('.') && !url.username ? url.toString() : null
+    return /\.[a-z][a-z0-9-]*$/i.test(url.hostname) && !url.username ? url.toString() : null
   } catch {
     return null
   }
