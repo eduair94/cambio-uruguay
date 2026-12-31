@@ -454,6 +454,9 @@ export const RETIRO_PLACAS_EJERCICIOS = 5
 export const PRESCRIPCION_PATENTE_ANIOS = 10
 export const PRESCRIPCION_MULTAS_ANIOS = 5
 
+/** El recargo se capitaliza por día: con más atraso que el doble de la prescripción, la cuenta deja de ser un número. */
+export const DIAS_ATRASO_MAX = PRESCRIPCION_PATENTE_ANIOS * 2 * 365
+
 /**
  * Escalones de la multa por mora del art. 30, ya reducidos al 50% como manda el propio artículo
  * para toda deuda que se extinga desde 2019. El porcentaje nominal queda al lado porque es el que
@@ -565,7 +568,7 @@ function safe(n: number): number {
  */
 export function computeCarDebt(input: CarDebtInput): CarDebtBreakdown {
   const tributo = safe(input.tributoAdeudado)
-  const dias = Math.floor(safe(input.diasAtraso))
+  const dias = Math.min(Math.floor(safe(input.diasAtraso)), DIAS_ATRASO_MAX)
   const tier = moraTierFor(dias)
 
   const multaMora = tributo * (tier.effectivePct / 100)

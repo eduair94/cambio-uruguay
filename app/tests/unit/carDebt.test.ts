@@ -276,3 +276,22 @@ describe('contenido publicado', () => {
     }
   })
 })
+
+describe('con números imposibles', () => {
+  it('la cuenta sigue siendo un número (la página decía «NaN %» con doce cifras en cada campo)', () => {
+    const huge = 999_999_999_999
+    const result = computeCarDebt({
+      askingPrice: huge,
+      patenteAnual: huge,
+      tributoAdeudado: huge,
+      diasAtraso: huge,
+      multasPendientes: huge,
+      multasPorCircular: huge,
+    })
+    const { tier, ...amounts } = result
+    expect(tier).toBeTruthy()
+    for (const [name, amount] of Object.entries(amounts))
+      expect(Number.isFinite(amount), name).toBe(true)
+    expect(result.deudaShare).toBeLessThanOrEqual(100)
+  })
+})
