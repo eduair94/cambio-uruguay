@@ -2,7 +2,9 @@ import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
 import { buildCarDictionary } from "../../classes/autos/catalog/dictionary";
-import { mergeFbCards } from "../../classes/autos/facebookRun";
+import { enrichCarListing } from "../../classes/autos/enrich";
+import { mergeFbCards, withPhotoTexts } from "../../classes/autos/facebookRun";
+import { rentalDescription } from "../../classes/rentals/details";
 import {
   fbCardToCar, fbCardsFromText, fbDepartment, fbDetailQueue, fbItemFromTexts, resolveFbCurrency,
 } from "../../classes/autos/sources/facebook";
@@ -168,5 +170,45 @@ describe("mergeFbCards", () => {
     expect(mergeFbCards(stored, [base], [], NOW.toISOString())[0]).toMatchObject({ lastSeen: NOW.toISOString(), itemMissedAt: "2026-09-16T00:00:00Z" });
     const item = { id: base.id, title: null, description: "x", amount: 1, isLive: true, isSold: false, readAt: NOW.toISOString() };
     expect(mergeFbCards(stored, [base], [item], NOW.toISOString())[0]).toMatchObject({ item, itemMissedAt: null });
+  });
+});
+
+// fb-2404729450312039 (2026-12-31): published at US$ 7.400, its down payment, for a week. The photo job
+// had read "PRECIO CONTADO 14800" on the 27th, and this directory never looked at that text.
+describe("the text the photo job read", () => {
+  const GEELY = buildCarDictionary([ml("389171", "Geely", "38668047", "Geometry E")], []);
+  const DESCRIPTION = "VENDO, FINANCIO, PERMUTO\nGEELY GEOMETRY E\nAÑO 2025\nUNICO DUEÑO\nU$S7400 MÁS CUOTAS\nPRECIO CONTADO 14800\nFINANCIO 100%";
+  const base = fbCardsFromText(fixture("fb-feed.jsonl"))[0]!;
+  const card = { ...base, id: "2404729450312039", title: "2025 Geely Geometry E", amount: 7_400, lastSeen: "2026-12-28T08:27:07.977Z", item: null, itemMissedAt: null };
+  const texts = new Map([[card.id, { title: card.title, description: DESCRIPTION, readAt: "2026-12-27T12:56:33.873Z" }]]);
+  const context = { ...CONTEXT, dictionary: GEELY, referenceUsd: () => 15_990 };
+
+  it("gives the car its cash price, and keeps the down payment as the portal's number", () => {
+    const [read] = withPhotoTexts([card], texts);
+    const car = fbCardToCar(read!, read!.item, context)!;
+    expect(car.listing).toMatchObject({ price: 7_400, currency: "USD", currencyInferred: false });
+    const published = enrichCarListing(car.listing, {
+      usdUyu: 40, trims: [], firstSeen: card.lastSeen, lastSeen: card.lastSeen, priceHistory: [], detail: car.detail,
+    });
+    expect(published).toMatchObject({ price: 14_800, priceUsd: 14_800, listedPrice: 7_400 });
+    expect(published.flags).not.toContain("financing");
+  });
+
+  it("never replaces a page this directory read, even an older one", () => {
+    const item = { id: card.id, title: null, description: "propio", amount: 7_000, isLive: true, isSold: false, readAt: "2026-12-20T00:00:00.000Z" };
+    expect(withPhotoTexts([{ ...card, item }], texts)[0]!.item).toBe(item);
+    const other = { ...card, id: "1" };
+    expect(withPhotoTexts([other], texts)[0]).toBe(other);
+  });
+
+  it("marks the text as sanitized: the phone filter also takes a price written next to a phone", () => {
+    const raw = "GEELY GEOMETRY E\nPRECIO CONTADO U$S 14.800\n099 123 456";
+    const lost = new Map([[card.id, { title: card.title, description: rentalDescription(raw), readAt: "2026-12-27T12:56:33.873Z" }]]);
+    const [read] = withPhotoTexts([card], lost);
+    expect(read!.item!.description).not.toContain("14.800");
+    // Still published with the listed number, as without the text, and not verified by it.
+    const car = fbCardToCar(read!, read!.item, context)!;
+    expect(car.listing.price).toBe(7_400);
+    expect(car.detail).toMatchObject({ sanitized: true });
   });
 });

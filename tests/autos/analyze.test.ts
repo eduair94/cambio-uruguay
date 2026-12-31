@@ -239,6 +239,10 @@ describe("detailVerdict", () => {
     const subject = car();
     expect(detailVerdict(subject, detailFor(subject), NOW, trims)).toBeNull();
   });
+  it("asks for the own page when all it has is the photo job's sanitized text", () => {
+    const subject = car();
+    expect(detailVerdict(subject, detailFor(subject, { sanitized: true }), NOW, trims)).toBe("detail_sanitized");
+  });
   it("rejects stale, changed, inactive, mismatched and flagged pages", () => {
     const subject = car();
     expect(detailVerdict(subject, detailFor(subject, { readAt: "2026-09-12T00:00:00.000Z" }), NOW, trims)).toBe("detail_stale");

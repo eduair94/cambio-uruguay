@@ -132,6 +132,8 @@ export interface CarDetail {
   flags: CarTextFlag[];
   /** Private: never projected to a public collection. */
   description: string;
+  /** Not the advert's own page but a sanitized copy of its text: it never verifies an opportunity. */
+  sanitized?: true;
 }
 
 export interface StoredCar {

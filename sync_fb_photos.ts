@@ -31,7 +31,7 @@ import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { FB_ITEM_URL, FacebookSessionError, connectFacebookBrowser, facebookItemRemovedUrl, readFacebookPage, sleep } from "./classes/facebook/browser";
 import { type FacebookItem, facebookItemFromTexts, facebookItemGone } from "./classes/facebook/item";
-import { FACEBOOK_SESSION_PAUSE_HOURS, pauseFacebookInstance, usableFacebookInstances } from "./classes/facebook/instances";
+import { FACEBOOK_SESSION_PAUSE_HOURS, facebookFreeSessionLeft, pauseFacebookInstance, usableFacebookInstances } from "./classes/facebook/instances";
 import { contactOf, facebookAdvertUrl } from "./classes/advertcontacts/extract";
 import { dropPendingFacebookItem, loadPendingFacebookItems, saveAdvertContacts } from "./classes/advertcontacts/store";
 import { B2Bucket, fbPhotosB2Config } from "./classes/media/b2";
@@ -48,7 +48,8 @@ const number = (name: string, fallback: number): number => {
   return Number.isFinite(raw) && raw > 0 ? raw : fallback;
 };
 
-async function main(): Promise<void> {
+/** The exit code: 1 when what was read could not be saved, which nobody saw for a day and a half. */
+async function main(): Promise<number> {
   // pm2 restarts (kills) a run still going at the next cron tick, 15 minutes later: everything,
   // the last copy and the prune included, ends by this deadline.
   const deadline = Date.now() + number("FB_PHOTOS_MINUTES", 11) * 60_000;
@@ -58,7 +59,7 @@ async function main(): Promise<void> {
   const config = fbPhotosB2Config();
   if (!config && !dryRun) {
     console.log("[fb-photos] sin FB_PHOTOS_B2_*: no hay dónde guardar las fotos; nada que hacer");
-    return;
+    return 0;
   }
   await appConnection().asPromise();
   const now = new Date();
@@ -171,6 +172,7 @@ async function main(): Promise<void> {
   };
 
   let pauseHours = 0;
+  let storeFailed = false;
   if (targets.length && paused) summary.note = "en pausa: Facebook dejó de contestar en una corrida anterior";
   else if (targets.length && !instance) summary.note = "sesión de Facebook no disponible";
   if (targets.length && instance) {
@@ -178,7 +180,6 @@ async function main(): Promise<void> {
     const breaker = new ReadBreaker();
     const browser = await connectFacebookBrowser(instance.cdpUrl);
     let copying: Promise<void> = Promise.resolve();
-    let storeFailed = false;
     const read = async (id: string): Promise<FacebookItem> => {
       const page = await readFacebookPage(browser, FB_ITEM_URL(id));
       return facebookItemFromTexts(id, page.texts, new Date().toISOString(), facebookItemRemovedUrl(page.url));
@@ -254,7 +255,9 @@ async function main(): Promise<void> {
         pauseFacebookInstance(instance, FACEBOOK_SESSION_PAUSE_HOURS, error.reason);
         summary.sessionLost = true;
         summary.note = error.message;
-        pauseHours = FB_PHOTOS_PAUSE_HOURS.sessionLost;
+        // The next run reads with another account. The job itself waits only when none is left: on
+        // 2026-12-30 and 31 one account without Marketplace stopped it for 6 hours at a time.
+        if (!(await facebookFreeSessionLeft())) pauseHours = FB_PHOTOS_PAUSE_HOURS.sessionLost;
       } else {
         // Only the error class: messages can name URLs.
         summary.note = `falla del navegador: ${String((error as Error)?.name || "Error")}`;
@@ -269,7 +272,7 @@ async function main(): Promise<void> {
 
   if (dryRun) {
     console.log(JSON.stringify({ ...summary, dryRun: true, sample }, null, 2));
-    return;
+    return 0;
   }
 
   if (pauseHours) {
@@ -302,10 +305,12 @@ async function main(): Promise<void> {
     await saveRunState({ listed: listed.size, at: now.toISOString() });
   }
   console.log(`[fb-photos] ${JSON.stringify(summary)}`);
+  // A phone that was not saved is lost: the text is stored without it.
+  return storeFailed || summary.contactFailures ? 1 : 0;
 }
 
 main()
-  .then(() => process.exit(0))
+  .then(code => process.exit(code))
   .catch(error => {
     console.error("[fb-photos] fallo", error instanceof Error ? error.message : error);
     process.exit(1);

@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 import type { FacebookItem } from "../../classes/facebook/item";
 import { effectiveState } from "../../classes/fbphotos/state";
 // vi.mock is hoisted above the imports, so store.ts loads with the mocks in place.
-import { readUpdate } from "../../classes/fbphotos/store";
+import { readUpdate, withQueueDefaults } from "../../classes/fbphotos/store";
 
 vi.mock("../../classes/appdb", () => ({ appConnection: () => ({}), appModel: () => ({}) }));
 vi.mock("../../classes/models/FbItemPhoto", () => ({ FbItemPhotoModel: {} }));
@@ -110,5 +110,13 @@ describe("effectiveState", () => {
     expect(effectiveState({ state: "sold", gone: true })).toBe("sold");
     expect(effectiveState({ state: "live", gone: false })).toBe("live");
     expect(effectiveState({ state: null, gone: true })).toBe("paused");
+  });
+});
+
+describe("withQueueDefaults", () => {
+  it("a document the app created has no photos: it reads as none, and keeps the rest", () => {
+    const requested: { id: string; photos?: []; failures?: number } = { id: "1" };
+    expect(withQueueDefaults(requested)).toEqual({ id: "1", photos: [], failures: 0 });
+    expect(withQueueDefaults({ id: "1", photos: [photo], failures: 2 })).toEqual({ id: "1", photos: [photo], failures: 2 });
   });
 });
