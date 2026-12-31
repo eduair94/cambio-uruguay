@@ -27,9 +27,14 @@ const health = (reports: Record<string, unknown>) => async (instance: FacebookIn
 const quiet = { log: () => undefined };
 
 describe("facebookInstances", () => {
-  it("knows the primary and the backup that already runs on the box, each with its own lock", () => {
+  it("knows the primary and every cleared backup of the pool, each with its own lock", () => {
     const [primary, backup, ...rest] = facebookInstances(env);
-    expect(rest).toEqual([]);
+    expect(rest.map(item => [item.id, item.cdpUrl, item.healthUrl])).toEqual([
+      ["backup-2", "http://127.0.0.1:9227", "http://127.0.0.1:9248/health"],
+      ["backup-4", "http://127.0.0.1:9229", "http://127.0.0.1:9251/health"],
+      ["backup-6", "http://127.0.0.1:9231", "http://127.0.0.1:9253/health"],
+    ]);
+    expect(new Set(facebookInstances(env).map(item => item.lockDir)).size).toBe(5);
     expect(primary).toMatchObject({ id: "primary", primary: true, cdpUrl: "http://127.0.0.1:9224", healthUrl: "http://127.0.0.1:9246/health" });
     expect(backup).toMatchObject({ id: "backup-1", primary: false, cdpUrl: "http://127.0.0.1:9226", healthUrl: "http://127.0.0.1:9247/health" });
     // Two readers can only read at once if they do not fight over one lock.
@@ -109,7 +114,7 @@ describe("which instance a reader may take", () => {
     expect(first("alquileres", { FB_PROFILE_PREFER_BACKUP: "alquileres" })).toBe("backup-1");
     expect(first("autos", { FB_PROFILE_PREFER_BACKUP: "" })).toBe("primary");
     // Whatever the order, no instance is dropped: the other one is the fallback.
-    expect(facebookInstanceOrder("autos", instances, env).map(item => item.id)).toEqual(["backup-1", "primary"]);
+    expect(facebookInstanceOrder("autos", instances, env).map(item => item.id)).toEqual(["backup-1", "backup-2", "backup-4", "backup-6", "primary"]);
   });
 });
 
@@ -218,7 +223,30 @@ describe("the shared pause of a session", () => {
     pauseFacebookInstance(instance("primary"), 24, "login");
     // Nobody reports a session: the fallback to the primary must not take a paused one either.
     expect(await acquireFacebookSeat("retail", 0, { env, health: health({}), ...quiet })).toBeNull();
-    expect(await facebookAnySessionOk({ env, health: health({ primary: VALID, "backup-1": VALID }) })).toBe(false);
+  });
+
+  it("sends the readers to a session that is not paused (2026-12-31: only backup-6 could read)", async () => {
+    pauseFacebookInstance(instance("primary"), 6, "checkpoint");
+    pauseFacebookInstance(instance("backup-1"), 6, "ineligible");
+    const options = { env, health: health({ primary: MISSING, "backup-1": VALID, "backup-6": VALID }), ...quiet };
+    expect((await usableFacebookInstances(options)).map(item => item.id)).toEqual(["backup-6"]);
+    const seat = await acquireFacebookSeat("alquileres", 0, options);
+    expect(seat?.instance?.id).toBe("backup-6");
+    seat!.release();
+  });
+
+  it("with every valid session paused, reads on the one whose pause ends first", async () => {
+    pauseFacebookInstance(instance("backup-1"), 6, "ineligible");
+    pauseFacebookInstance(instance("backup-6"), 2, "block-text");
+    const options = { env, health: health({ primary: MISSING, "backup-1": VALID, "backup-6": VALID }), ...quiet };
+    expect((await usableFacebookInstances(options)).map(item => item.id)).toEqual(["backup-6", "backup-1"]);
+    expect(await facebookAnySessionOk(options)).toBe(true);
+    // A paused session that is not known to be valid is not worth a run.
+    expect(await usableFacebookInstances({ env, health: health({}) })).toEqual([]);
+    pauseFacebookInstance(instance("primary"), 6, "login");
+    expect(await usableFacebookInstances({ env, health: health({ primary: { ...VALID, sessionStatus: "error" } }) })).toEqual([]);
+    // The groups readers write as backup-1: its pause stops them even when nothing else is free.
+    expect(await acquireFacebookSeat("fb-groups", 0, { ...options, only: "backup-1" })).toBeNull();
   });
 
   it("a pause never shortens a longer one and expires", () => {

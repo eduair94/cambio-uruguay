@@ -44,8 +44,18 @@ export interface FacebookSeat {
 
 const PRIMARY_CDP = "http://127.0.0.1:9224";
 const PRIMARY_HEALTH = "http://127.0.0.1:9246/health";
-/** `cdp|health` of each backup, comma separated. The default is the one the 104 box already runs. */
-const DEFAULT_BACKUPS = "http://127.0.0.1:9226|http://127.0.0.1:9247/health";
+/**
+ * `cdp|health|id` of each backup, comma separated (without an id: `backup-<position>`). The default
+ * is the accounts of the trustpilot pool that Facebook has cleared (`utils/fbAccountPool.ts` there,
+ * same ids). Until 2026-12-31 only backup-1 was here: that day the primary fell on a checkpoint and
+ * backup-1 lost Marketplace, and every directory stopped although backup-6 could read.
+ */
+const DEFAULT_BACKUPS = [
+  "http://127.0.0.1:9226|http://127.0.0.1:9247/health|backup-1",
+  "http://127.0.0.1:9227|http://127.0.0.1:9248/health|backup-2",
+  "http://127.0.0.1:9229|http://127.0.0.1:9251/health|backup-4",
+  "http://127.0.0.1:9231|http://127.0.0.1:9253/health|backup-6",
+].join(",");
 /**
  * Lock owners (by prefix) that read on a backup first. The two heaviest scrollers that are not
  * rentals: with them on the second session, neither session carries more than half of the load.
@@ -68,11 +78,11 @@ export function facebookInstances(env: Env = process.env): FacebookInstance[] {
   const seen = new Set([primary.cdpUrl]);
   const backups: FacebookInstance[] = [];
   for (const entry of configured.split(",")) {
-    const [cdpUrl, healthUrl] = entry.split("|").map(part => part.trim());
+    const [cdpUrl, healthUrl, name] = entry.split("|").map(part => part.trim());
     // The same Chrome under two names would be two readers scrolling one session again.
     if (!cdpUrl || !healthUrl || seen.has(cdpUrl)) continue;
     seen.add(cdpUrl);
-    const id = `backup-${backups.length + 1}`;
+    const id = name || `backup-${backups.length + 1}`;
     backups.push({ id, cdpUrl, healthUrl, lockDir: `${lockDir}-${id}`, primary: false });
   }
   return [primary, ...backups];
@@ -151,12 +161,25 @@ export function pauseFacebookInstance(instance: Pick<FacebookInstance, "lockDir"
   }
 }
 
-/** The instances a reader may take right now, primary first. A paused instance is never one of them. */
+/**
+ * The instances a reader may take right now, primary first. A pause sends the readers to the other
+ * sessions; it does not stop them all: when every usable session is paused, the ones whose health
+ * says `valid` are offered anyway, the one whose pause ends first at the front (owner, 2026-12-31:
+ * keep reading and take the risk of a block).
+ */
 export async function usableFacebookInstances(options: FacebookInstanceOptions = {}): Promise<FacebookInstance[]> {
-  const instances = facebookInstances(options.env).filter(instance => !facebookInstancePausedUntil(instance));
+  const instances = facebookInstances(options.env);
   const health = options.health ?? (instance => readHealth(instance.healthUrl));
   const reports = await Promise.all(instances.map(instance => health(instance).catch(() => null)));
-  return instances.filter((instance, index) => facebookInstanceUsable(instance, reports[index]));
+  const usable = instances
+    .map((instance, index) => ({ instance, report: reports[index], pausedUntil: facebookInstancePausedUntil(instance) }))
+    .filter(({ instance, report }) => facebookInstanceUsable(instance, report));
+  const free = usable.filter(item => !item.pausedUntil);
+  if (free.length) return free.map(item => item.instance);
+  return usable
+    .filter(({ report }) => (report as { sessionStatus?: unknown }).sessionStatus === "valid")
+    .sort((a, b) => a.pausedUntil!.localeCompare(b.pausedUntil!))
+    .map(item => item.instance);
 }
 
 /** The gate the jobs check before queueing any Facebook work: some session exists. */
@@ -197,7 +220,8 @@ export async function acquireFacebookSeat(
 ): Promise<FacebookSeat | null> {
   const usable = await usableFacebookInstances(options);
   const candidates = options.only
-    ? usable.filter(instance => instance.id === options.only)
+    // The groups readers write as this account: a pause always stops them.
+    ? usable.filter(instance => instance.id === options.only && !facebookInstancePausedUntil(instance))
     : usable.length
       ? usable
       : facebookInstances(options.env).filter(instance => instance.primary && !facebookInstancePausedUntil(instance));
