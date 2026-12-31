@@ -77,9 +77,17 @@ describe("the estimator over the database", () => {
     expect(await store.estimatorZones()).toBeNull();
   });
 
-  it("asks again after a failed connection or a missing model", async () => {
+  it("asks again after a failed connection", async () => {
     apiAppConnection.mockRejectedValueOnce(new Error("no server"));
     await expect(store.estimateProperty(ask())).rejects.toThrow("no server");
+    expect(await store.estimateProperty(ask())).toMatchObject({ status: "ok" });
+  });
+
+  it("asks again while the job has not saved a model", async () => {
+    const saved = collections.get("propertypanelmetas")!;
+    collections.set("propertypanelmetas", [{ key: "uy" }]);
+    expect(await store.estimateProperty(ask())).toBeNull();
+    collections.set("propertypanelmetas", saved);
     expect(await store.estimateProperty(ask())).toMatchObject({ status: "ok" });
   });
 

@@ -84,6 +84,7 @@ describe("the question", () => {
     const asked = { ...query, operation: "season" };
     expect(questionOf({ ...asked, area: "61", bathrooms: "2" })).toEqual(questionOf({ ...asked, garage: "", asking: "" }));
     expect(questionOf({ ...query, area: "60.02" })).toEqual(questionOf(query));
+    expect(questionOf({ ...query, bedrooms: "9" })).toEqual(questionOf({ ...query, bedrooms: "5" }));
   });
   it("offers the town where a department has no barrio", () => expect(model.zones.map(zone => zone.name)).toEqual(["Península", "Pocitos", "Unión", "Salto", "Salto Nuevo"]));
   it("writes a place as a person does", () => {
@@ -119,6 +120,11 @@ describe("the summer", () => {
     expect(at([...last, ...january(2028, 9_000, 2, 10)], "2027-11-15")).toEqual([{ key: "enero", year: 2027, usd: 5_000, n: 6 }]);
     expect(at([...last, ...january(2028, 9_000, 5, 10)], "2027-11-15")).toEqual([{ key: "enero", year: 2028, usd: 9_000, n: 5 }]);
     expect(at([...last, ...january(2028, 9_000, 7, 10)], "2027-01-20")).toEqual([{ key: "enero", year: 2027, usd: 5_000, n: 6 }]);
+  });
+  it("does not hide the next summer of the town behind the last one of the barrio", () => {
+    const town = january(2028, 9_000, 30, 10).map(row => ({ ...row, neighborhood: "Aidy Grill" })), last = january(2027, 5_000, 6, 0);
+    expect(seasonOf(question(), zone, [...last, ...town], "2027-11-15")).toMatchObject({ scope: "localidad", periods: [{ year: 2028, usd: 9_000, n: 30 }] });
+    expect(seasonOf(question(), zone, last, "2027-11-15")).toMatchObject({ scope: "barrio", periods: [{ year: 2027 }] });
   });
   it("adds the two fortnights of one summer, never of two", () => {
     const halves = (first: number, second: number) => Array.from({ length: 6 }, (_, i) => listing(i, { seasons: [{ key: "pqenero", days: 15, usd: 3_000, begins: `${first}-01-01` }, { key: "sqenero", days: 16, usd: 2_000, begins: `${second}-01-16` }] }));
