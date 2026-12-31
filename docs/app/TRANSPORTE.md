@@ -53,7 +53,7 @@ app/server/models/TransportSnapshot.ts  espejo del modelo de Mongo
 
 | archivo | URL | qué aporta |
 |---|---|---|
-| `v_uptu_paradas` (shapefile, 0,7 MB) | `http://intgis.montevideo.gub.uy/sit/tmp/v_uptu_paradas.zip` | una fila por (parada, variante): código, línea, ordinal y posición en **UTM 21S**. 42.839 filas, 245 bytes por registro, diez campos (medido 22/9/2026) |
+| `v_uptu_paradas` (shapefile, 0,7 MB) | `https://intgis.montevideo.gub.uy/sit/tmp/v_uptu_paradas.zip` | una fila por (parada, variante): código, línea, ordinal y posición en **UTM 21S**. 42.839 filas, 245 bytes por registro, diez campos (medido 22/9/2026) |
 | `uptu_pasada_variante` (10,6 MB comprimido, 61 MB de CSV) | `https://datos-abiertos.montevideo.gub.uy/uptu_pasada_variante.zip` | una fila por (tipo de día, variante, frecuencia, parada): a qué hora pasa esa salida por esa parada. ~1,7 millones de filas |
 | `HORARIOS_OMNIBUS datos` | `https://datos-abiertos.montevideo.gub.uy/HORARIOS_OMNIBUS%20datos.zip` | el NOMBRE público de cada variante ("174", "D11", "CA1") |
 
