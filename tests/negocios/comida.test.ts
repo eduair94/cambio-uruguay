@@ -22,6 +22,13 @@ describe("foodNotes", () => {
     ["Local comercial 60 m2 en Centro", null],
     // Una casa con campana de cocina no fue un local de comida.
     ["Casa comercial con campana de cocina", null],
+    // Lo que falta o se podría hacer no está hecho.
+    ["Local en Centro. No tiene cocina industrial", null],
+    ["Local en Centro. No cuenta con cámara de grasa", null],
+    ["Local con posibilidad de instalar cocina industrial", null],
+    ["Sin ducto de extracción. Ideal cafetería", "apta"],
+    ["Ideal para restaurante, con cocina industrial", "hecha"],
+    ["Rubro gastronómico no excluyente", "apta"],
   ])("%s → %s", (text, kitchen) => {
     expect(foodNotes(text).kitchen).toBe(kitchen);
   });
@@ -39,6 +46,7 @@ describe("foodNotes", () => {
     // El piso de la descripción puede ser el del depósito.
     expect(foodNotes("Local a la calle", "Con depósito en primer piso").indoors).toBe(false);
     expect(foodNotes("Oficina o local en primer piso").indoors).toBe(true);
+    expect(foodNotes("Local en planta baja y primer piso").indoors).toBe(false);
   });
 });
 

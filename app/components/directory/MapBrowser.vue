@@ -5,7 +5,8 @@
 
   Lo que se busca suele ser cerca de la casa de otro: el punto de partida es una dirección escrita, la
   ubicación propia («Cerca de mí», que nunca sale del navegador) o donde se arrastre. Desde ahí, la lista del
-  costado y la de abajo del mapa salen por distancia. La tarjeta llega por el slot `card`.
+  costado y la de abajo del mapa salen por distancia. La tarjeta llega por el slot `card`, con `list()`: las que la
+  acompañan, para que la vista rápida pase de una a otra.
 -->
 <template>
   <section class="dir-map" :aria-label="`Mapa de ${nounPlural}`" :aria-busy="pending">
@@ -113,7 +114,7 @@
               :reset-on="chosen.id"
               @close="close()"
             >
-              <slot name="card" :item="chosen" :km="kmOf(chosen)" :bare="true" />
+              <slot name="card" :item="chosen" :km="kmOf(chosen)" :bare="true" :list="byChosen" />
             </MapDetailPanel>
           </template>
           <template v-if="rail" #aside>
@@ -127,7 +128,7 @@
               :reset-on="chosen.id"
               @close="close()"
             >
-              <slot name="card" :item="chosen" :km="kmOf(chosen)" :bare="true" />
+              <slot name="card" :item="chosen" :km="kmOf(chosen)" :bare="true" :list="byChosen" />
             </MapDetailPanel>
             <MapResultsRail
               v-else
@@ -144,7 +145,13 @@
                 No hay {{ nounPlural }} en esta parte. Alejá el mapa.
               </template>
               <template #item="{ item }">
-                <slot name="card" :item="item" :km="kmOf(item)" :bare="false" />
+                <slot
+                  name="card"
+                  :item="item"
+                  :km="kmOf(item)"
+                  :bare="false"
+                  :list="() => visible"
+                />
               </template>
               <template #after>
                 <VBtn
@@ -192,7 +199,7 @@
       </p>
       <ul class="cu-listing-grid cu-listing-grid--homes cu-list-reset">
         <li v-for="{ entry, km } in nearest" :key="entry.id">
-          <slot name="card" :item="entry" :km="km" :bare="false" />
+          <slot name="card" :item="entry" :km="km" :bare="false" :list="byNearest" />
         </li>
       </ul>
     </section>
@@ -251,6 +258,7 @@ const RAIL_WIDTH = 'clamp(400px, 42vw, 660px)'
 const RAIL_MIN_WIDTH = 1100
 const RAIL_STEP = 24
 const NEAREST = 6
+const NEIGHBORS = 30
 const words = computed(() =>
   props.feminine
     ? {
@@ -382,6 +390,10 @@ const nearest = computed(() =>
       )
     : []
 )
+const byNearest = () => nearest.value.map(({ entry }) => entry)
+/** Desde un punto elegido se sigue por los que tiene más cerca. */
+const byChosen = () =>
+  chosen.value ? nearestTo(located.value, chosen.value, NEIGHBORS).map(({ entry }) => entry) : []
 const visible = computed<Item[]>(() => {
   const box = view.value?.bounds
   if (!box) return []

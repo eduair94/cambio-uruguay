@@ -204,6 +204,19 @@ describe('evaluateCase', () => {
     const buy = buyCase(context, setup, result)!
     expect(buy.priceUsd).toBe(75_000)
     expect(buy.yieldPct).toBeCloseTo((100 * (9_810 - 900)) / 81_750)
+    // El mes de quien compró es el mismo con los gastos del local en lugar del alquiler, y paga su impuesto.
+    expect(buy.month).toEqual(monthOf(economia, buy.setup))
+    expect((buy.month.costs.rent * 12) / context.usdUyu).toBeCloseTo(buy.yearlyUsd)
+    // Lo que se ahorra de alquiler no queda entero: con menos gastos se paga más impuesto.
+    const kept = [40, 55, 70, 80].map(goodsPct => {
+      const big = { ...setup, salesUyu: 1_500_000, goodsPct }
+      const rented = evaluateCase(context, big)
+      const bought = buyCase(context, big, rented)!
+      const saved = rented.month.costs.rent - bought.month.costs.rent
+      return (bought.month.takesUyu - rented.month.takesUyu) / saved
+    })
+    expect(Math.max(...kept)).toBeLessThanOrEqual(1.000001)
+    expect(Math.min(...kept)).toBeLessThan(0.95)
     expect(buyCase({ ...context, zone: { ...context.zone, sale: null } }, setup, result)).toBeNull()
   })
 })

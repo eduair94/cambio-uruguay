@@ -164,24 +164,17 @@ export interface PremiseOption {
 export function optionOf(
   rubro: string,
   rivals: number,
-  { context, result, buy }: PremiseCase
+  { result, buy }: PremiseCase
 ): PremiseOption {
-  const { month, chance, entry, roiPct, paybackMonths } = result
-  const saved = buy ? month.costs.rent - (buy.yearlyUsd * context.usdUyu) / 12 : 0
-  const totalUsd = buy ? buy.totalUsd : entry.totalUsd
-  const profitUyu = month.profitUyu + saved
+  const { month, roiPct, paybackMonths } = buy ?? result
   return {
     rubro,
-    chance,
-    takesUyu: Math.round(month.takesUyu + saved),
-    profitUyu: Math.round(profitUyu),
-    totalUsd: Math.round(totalUsd),
-    roiPct: Math.round((buy ? buy.roiPct : roiPct) * 10) / 10,
-    paybackMonths: buy
-      ? profitUyu > 0
-        ? Math.round(totalUsd / (profitUyu / context.usdUyu))
-        : null
-      : paybackMonths && Math.round(paybackMonths),
+    chance: result.chance,
+    takesUyu: Math.round(month.takesUyu),
+    profitUyu: Math.round(month.profitUyu),
+    totalUsd: Math.round(buy ? buy.totalUsd : result.entry.totalUsd),
+    roiPct: Math.round(roiPct * 10) / 10,
+    paybackMonths: paybackMonths && Math.round(paybackMonths),
     rivals,
   }
 }
@@ -329,7 +322,15 @@ const FILTERS: readonly ListFilter<PremiseRow, PremisesFilterKey>[] = [
   {
     key: 'poner',
     ...labels(BUDGETS),
-    valuesOf: ({ options }) => stepOf(BUDGETS, options[0]!.totalUsd),
+    // Cada local vale por todo lo que se puede abrir ahí, no sólo por lo que mejor cierra.
+    valuesOf: ({ options }) => [
+      ...new Map(
+        options.map(({ totalUsd }) => {
+          const [step] = stepOf(BUDGETS, totalUsd)
+          return [step!.value, step!]
+        })
+      ).values(),
+    ],
   },
   { key: 'tamano', ...labels(SIZES), valuesOf: ({ m2 }) => stepOf(SIZES, m2) },
   {
@@ -420,25 +421,36 @@ const asCard = ({
 const textOf = (row: PremiseRow): string => `${row.title} ${row.zoneName} ${row.department}`
 function search(rows: readonly PremiseRow[], query: PremisesQuery) {
   const kinds = multiFilterList(query.tipo)
+  const budgets = multiFilterList(query.poner)
   const sort = SORTERS[query.orden]!
-  // Con un tipo elegido, cada local se mira por lo que daría ese tipo.
-  const chosen = rows.map(row => ({
-    ...row,
-    options: row.options.filter(({ rubro }) => !kinds.length || kinds.includes(rubro)).sort(sort),
-  }))
+  const ofKind = ({ rubro }: PremiseOption) => !kinds.length || kinds.includes(rubro)
+  const ofBudget = ({ totalUsd }: PremiseOption) =>
+    !budgets.length || budgets.includes(stepOf(BUDGETS, totalUsd)[0]!.value)
+  // Con un tipo o una plata elegidos, cada local se mira por lo que se puede abrir así.
+  const withOptions = (wanted: (option: PremiseOption) => boolean) =>
+    rows.flatMap(row => {
+      const options = row.options.filter(wanted)
+      return options.length ? [{ ...row, options }] : []
+    })
   const { found, facets } = searchList(
-    chosen.filter(({ options }) => options.length),
+    withOptions(option => ofKind(option) && ofBudget(option)),
     FILTERS,
     query,
     textOf
   )
+  for (const { options } of found) options.sort(sort)
   return {
     found: found.sort((a, b) => sort(a.options[0]!, b.options[0]!) || a.against - b.against),
-    // Los tipos se cuentan sobre todos los locales: si no, elegido uno los demás darían cero.
+    // Cada uno de los dos se cuenta sin su propia elección: si no, elegido uno los demás darían cero.
     facets: () => ({
       ...facets(),
       ...(kinds.length && {
-        tipo: searchList(rows, FILTERS, { ...query, tipo: '' }, textOf).facets().tipo,
+        tipo: searchList(withOptions(ofBudget), FILTERS, { ...query, tipo: '' }, textOf).facets()
+          .tipo,
+      }),
+      ...(budgets.length && {
+        poner: searchList(withOptions(ofKind), FILTERS, { ...query, poner: '' }, textOf).facets()
+          .poner,
       }),
     }),
   }
@@ -565,42 +577,28 @@ export const premisePrice = ({ op, price }: Pick<ShopOffer, 'op' | 'price'>): st
   `${op === 'venta' ? 'US$' : '$'}\u00A0${price.toLocaleString('es-UY')}`
 
 /** Se redondea a lo que sirve para comparar: «34.000 vecinos». */
-const rough = (value: number): string => {
+export const roughCount = (value: number): string => {
   const step = value >= 10_000 ? 1000 : value >= 1000 ? 100 : 10
   return (Math.round(value / step) * step).toLocaleString('es-UY')
 }
-/** Por qué ese lugar: lo que hay alrededor y lo que dice el aviso. `all`: también lo que pesa menos. */
+/** Por qué ese lugar: lo que más pesa de lo que hay alrededor y de lo que dice el aviso. */
 export function premiseFacts(
-  premise: Pick<
-    FoodPremise,
-    'around' | 'food' | 'kitchen' | 'keyMoney' | 'zone' | 'against' | 'op'
-  >,
-  all = false
+  premise: Pick<FoodPremise, 'around' | 'food' | 'kitchen' | 'keyMoney' | 'zone'>
 ): { icon: string; text: string }[] {
-  const { around, food, kitchen, keyMoney, against, op } = premise
+  const { around, food, kitchen, keyMoney } = premise
   const facts = [
     kitchen === 'hecha' && { icon: 'mdi-stove', text: 'Ya fue de comida o tiene la cocina' },
     kitchen === 'apta' && { icon: 'mdi-stove', text: 'El aviso dice que sirve para comida' },
     keyMoney && { icon: 'mdi-key-outline', text: 'Piden una llave además del alquiler' },
-    { icon: 'mdi-account-group-outline', text: `${rough(around.people)} vecinos a 1 km` },
+    { icon: 'mdi-account-group-outline', text: `${roughCount(around.people)} vecinos a 1 km` },
     around.boardings !== null && {
       icon: 'mdi-bus',
-      text: `${rough(around.boardings)} personas toman un ómnibus a 400 m por día`,
+      text: `${roughCount(around.boardings)} personas toman un ómnibus a 400 m por día`,
     },
-    all && {
-      icon: 'mdi-office-building-outline',
-      text: `${around.offices} oficinas, bancos y centros de salud a 500 m`,
-    },
-    all && { icon: 'mdi-store-outline', text: `${around.shops} comercios y servicios a 400 m` },
     {
       icon: 'mdi-silverware-fork-knife',
       text: food === 1 ? '1 local de comida a 300 m' : `${food} locales de comida a 300 m`,
     },
-    all &&
-      Math.abs(against) >= 10 && {
-        icon: 'mdi-tag-outline',
-        text: `Pide ${Math.abs(against)} % ${against < 0 ? 'menos' : 'más'} que lo habitual en la zona ${op === 'venta' ? 'para comprar' : 'para alquilar'} uno así`,
-      },
     isSeasonal(premise) && {
       icon: 'mdi-beach',
       text: 'Vive del verano: preguntá cuánto vende en invierno',

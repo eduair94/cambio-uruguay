@@ -1,6 +1,6 @@
 <!--
-  La lista de /donde-abrir-un-restaurante-uruguay: la dibujan `DirectoryBrowser` y `DirectoryMapBrowser`, comunes a los
-  directorios; acá están la tarjeta, el popup con las cuentas y qué hace cada cambio con la URL.
+  La búsqueda de /donde-abrir-un-restaurante-uruguay, sobre el `DirectoryBrowser` común a los directorios: qué hace cada
+  cambio con la URL. La lista es `NegocioLocalesResults` y el mapa, `NegocioLocalesMap`.
 -->
 <template>
   <div class="lc-directory">
@@ -21,48 +21,21 @@
       @remove="without"
       @clear="clear"
     >
-      <template #item="{ item }">
-        <NegocioLocalesCard :premise="item" @open="rubro => open(item, rubro)" />
+      <template #list="{ changePage, anchor }">
+        <NegocioLocalesResults :directory="directory" :anchor="anchor" :go-to-page="changePage" />
       </template>
       <template #map="{ filtersOpen, openFilters, remove, showList }">
-        <DirectoryMapBrowser
-          testid="locales"
-          noun="local"
-          noun-plural="locales"
-          missing-in="en el aviso"
-          nearest-note="En línea recta. Para mirar cerca de otro lugar, escribí la dirección arriba del mapa."
-          endpoint="/api/negocio-locales/mapa"
-          async-key="negocio-locales-mapa"
-          :params="mapParams"
-          :fit-key="`${query.departamento}|${query.zona}|${query.q}`"
-          :department="
-            payload.facets.departamento.find(one => one.value === query.departamento)?.label ?? null
-          "
-          :legend="PREMISES_LEGEND"
-          :pin="premisePin"
+        <NegocioLocalesMap
+          :directory="directory"
           :chips="chips"
           :filters-open="filtersOpen"
           @list="showList"
           @filters="openFilters"
           @remove="remove"
-        >
-          <template #card="{ item, km, bare }">
-            <NegocioLocalesCard
-              :premise="item"
-              :km="km"
-              :bare="bare"
-              @open="rubro => open(item, rubro)"
-            />
-          </template>
-        </DirectoryMapBrowser>
-        <p class="cu-note mt-2">
-          El color dice cuántos de cada 100 locales así cubrirían los costos y el sueldo del dueño.
-          Muchos portales marcan el punto de la cuadra y no el de la puerta.
-        </p>
+        />
       </template>
       <template #empty>Sacá un filtro, o probá con más plata o con otra zona.</template>
     </DirectoryBrowser>
-    <NegocioLocalesDialog v-if="shown" v-model:open="dialog" :premise="shown" :rubro="rubro" />
   </div>
 </template>
 
@@ -70,10 +43,7 @@
 import type { PremisesDirectoryState } from '~/composables/usePremisesDirectory'
 import { trackFilterChanges, trackSortChange } from '~/utils/directoryFilterTracking'
 import {
-  type PremiseCard,
-  premisePin,
   PREMISES_FILTERS,
-  PREMISES_LEGEND,
   PREMISES_SORTS,
   premisesChips,
   type PremisesChipKey,
@@ -113,20 +83,6 @@ const without = (keys: readonly string[]) =>
 const clear = () => {
   const { orden, vista } = query.value
   update({ ...premisesQuery({}), orden, vista })
-}
-const mapParams = computed(() => {
-  // La página y la vista son de la lista: no cambian qué puntos hay.
-  const { pagina: _page, vista: _view, ...search } = premisesQueryParams(query.value)
-  return search
-})
-
-const shown = shallowRef<PremiseCard | null>(null)
-const rubro = ref('')
-const dialog = ref(false)
-function open(premise: PremiseCard, kind: string) {
-  shown.value = premise
-  rubro.value = kind
-  dialog.value = true
 }
 
 usePageWithinResults({

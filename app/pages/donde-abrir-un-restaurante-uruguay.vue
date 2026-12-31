@@ -103,7 +103,7 @@ docs/app/DONDE_ABRIR_UN_RESTAURANTE.md.
         <li v-if="payload.excluded">
           <strong>Los que sacamos.</strong> Los avisos que dicen que no aceptan comida ({{
             formatCount(payload.excluded.forbidden)
-          }}) y los que están dentro de una galería o un shopping ({{
+          }}) y los que están dentro de una galería, en un shopping o en un piso alto ({{
             formatCount(payload.excluded.indoors)
           }}).
         </li>
@@ -131,8 +131,8 @@ await directory.ready
 
 const ready = computed(() => !payload.value.unavailable)
 usePageUnavailable(!ready.value, { keepStatus: true })
-/** Una búsqueda o un filtro son vistas de la misma lista: se siguen, no se indexan. */
-const robots = computed(() => (isView.value ? 'noindex, follow' : undefined))
+/** Una búsqueda o un filtro son vistas de la misma lista, y sin locales no hay página: se siguen, no se indexan. */
+const robots = computed(() => (!ready.value || isView.value ? 'noindex, follow' : undefined))
 
 const explained = ({ r2 }: { r2: number }) => Math.round(r2 * 100)
 

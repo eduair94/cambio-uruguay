@@ -20,10 +20,16 @@ import {
   premisesQueryParams,
   premisesQueryWithout,
 } from '../../utils/negocioLocales'
+import {
+  premiseListingMark,
+  premisePath,
+  premiseQuickView,
+} from '../../utils/negocioLocalesQuickView'
 import type { NicheCell, NichesSnapshot, NicheZone } from '../../utils/negocioNichos'
 import { salesShare } from '../../utils/negocioRentabilidad'
 import { FOOD_RUBROS } from '../../utils/negociosRubros'
 
+const SALE_URL = 'https://www.infocasas.com.uy/local/1'
 const RUBROS = NEGOCIO_ECONOMIA_COMIDA.map(({ rubro }) => rubro)
 const zoneOf = (id: string, name: string, department: string) =>
   ({
@@ -130,6 +136,13 @@ describe('las cuentas de un local', () => {
     )!
     expect(bought.totalUsd).toBeGreaterThan(rented.totalUsd + 100_000)
     expect(bought.takesUyu).toBeGreaterThan(rented.takesUyu)
+    // Lo mismo que muestran las cuentas al abrirlo.
+    const { buy } = desk.caseOf(premise({ op: 'venta', price: 150_000 }), 'restaurantes')!
+    expect(bought).toMatchObject({
+      takesUyu: Math.round(buy!.month.takesUyu),
+      totalUsd: Math.round(buy!.totalUsd),
+      paybackMonths: Math.round(buy!.paybackMonths!),
+    })
   })
 })
 
@@ -195,6 +208,23 @@ describe('la búsqueda', () => {
     )
     expect(found.facets.tipo.length).toBeGreaterThan(1)
   })
+  it('la plata que uno tiene mira todo lo que se puede abrir, sin importar el orden', () => {
+    const steps = list({}).facets.poner.map(({ value }) => value)
+    expect(steps.length).toBeGreaterThan(1)
+    for (const poner of steps) {
+      const counts = ['mejor', 'deja', 'poner', 'recupera'].map(
+        orden => list({ poner, orden }).matched
+      )
+      expect(new Set(counts).size).toBe(1)
+      expect(counts[0]).toBe(list({}).facets.poner.find(({ value }) => value === poner)!.count)
+    }
+    const { items } = list({ poner: '50' })
+    for (const { options } of items)
+      for (const { totalUsd } of options) {
+        expect(totalUsd).toBeGreaterThan(25_000)
+        expect(totalUsd).toBeLessThanOrEqual(50_000)
+      }
+  })
   it('ordena por lo que se pide', () => {
     const best = (orden: string) => list({ orden }).items.map(({ options }) => options[0]!)
     const takes = best('deja').map(({ takesUyu }) => takesUyu)
@@ -234,8 +264,8 @@ describe('los tipos comparados', () => {
 })
 
 describe('en pantalla', () => {
-  const textOf = (over: Partial<FoodPremise>, all = false) =>
-    premiseFacts(premise(over), all)
+  const textOf = (over: Partial<FoodPremise>) =>
+    premiseFacts(premise(over))
       .map(({ text }) => text)
       .join(' | ')
   it('dice lo que hay alrededor y lo que dice el aviso', () => {
@@ -247,7 +277,35 @@ describe('en pantalla', () => {
       textOf({ around: { people: 900, boardings: null, offices: 0, shops: 0 } })
     ).not.toContain('ómnibus')
     expect(textOf({ zone: 'la-paloma' })).toContain('verano')
-    expect(textOf({ against: -25 }, true)).toContain('25 % menos')
+  })
+  it('la vista rápida lleva a la ficha del alquiler o al aviso de la venta', () => {
+    const [cheap, sale] = premisesMap(
+      {
+        ...document,
+        rows: [
+          row({ against: -25, keyMoney: true }),
+          row({
+            id: 'v2',
+            op: 'venta',
+            price: 120_000,
+            key: undefined,
+            url: SALE_URL,
+            against: 30,
+          }),
+        ],
+      },
+      premisesQuery({})
+    ).items.sort((a, b) => a.id.localeCompare(b.id))
+    const rented = premiseQuickView(cheap!, { photos: [], detailTo: premisePath(cheap!) })
+    expect(rented).toMatchObject({ detailTo: '/alquileres/x', externalHref: null })
+    expect(rented.compare).toContain('25 % menos')
+    expect(rented.notices!.map(({ text }) => text).join()).toContain('llave')
+    const bought = premiseQuickView(sale!, { photos: [], detailTo: premisePath(sale!) })
+    expect(bought).toMatchObject({ detailTo: null, externalHref: SALE_URL, compare: null })
+    expect(bought.externalLabel).toBe('Ver en InfoCasas')
+    expect(bought.notices!.map(({ text }) => text).join()).toContain('30 % más')
+    expect(premiseListingMark(cheap!).href).toMatch(/^https:.*\/alquileres\/x$/)
+    expect(premiseListingMark(sale!).href).toBe(SALE_URL)
   })
   it('todo local tiene un color de la leyenda', () => {
     for (const item of premisesMap(document, premisesQuery({})).items)

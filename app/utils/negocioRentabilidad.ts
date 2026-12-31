@@ -308,6 +308,8 @@ export interface CaseLimits {
 export interface BuyResult {
   priceUsd: number
   closingUsd: number
+  /** Los primeros meses, sin alquiler. */
+  rampUsd: number
   /** El local, la escritura, dejarlo listo y los primeros meses. */
   totalUsd: number
   /** Impuestos, seguro y arreglos del edificio, por año. */
@@ -316,6 +318,11 @@ export interface BuyResult {
   yieldPct: number
   /** El negocio y el local juntos: lo que dejan en un año sobre todo lo puesto, en %. */
   roiPct: number
+  /** Meses hasta recuperar todo lo puesto. null si no deja nada después del sueldo del dueño. */
+  paybackMonths: number | null
+  /** El mes de quien es dueño del local: en lugar del alquiler van los gastos del edificio. */
+  setup: CaseSetup
+  month: MonthResult
 }
 
 /** Los primeros meses se vende menos: arranca en un tercio y sube parejo. */
@@ -452,18 +459,25 @@ export function buyCase(
   if (priceUsd === null) return null
   const closingUsd = (priceUsd * C.purchasePct) / 100
   const yearlyUsd = (priceUsd * C.ownershipPct) / 100
-  const savedUsd = (month.costs.rent * 12) / usdUyu - yearlyUsd
-  const profitUsd = (month.profitUyu * 12) / usdUyu
+  // Sin alquiler se gana más y se paga más impuesto: se hace el mes de nuevo en vez de sumarle el alquiler.
+  const rentUyu = (yearlyUsd * usdUyu) / 12 / (1 + C.rentExtraPct / 100)
+  const owned = { ...setup, rentUyu }
+  const own = monthOf(economia, owned)
+  const savedUsd = ((own.takesUyu - month.takesUyu) * 12) / usdUyu
+  const profitUsd = (own.profitUyu * 12) / usdUyu
   const ownUsd = priceUsd + closingUsd
-  // El dueño del local tampoco paga alquiler en los primeros meses.
-  const rampUsd = rampLoss(economia, { ...setup, rentUyu: 0 }) / usdUyu
+  const rampUsd = rampLoss(economia, owned) / usdUyu
   const totalUsd = entry.setupUsd + rampUsd + ownUsd
   return {
     priceUsd,
     closingUsd,
+    rampUsd,
     totalUsd,
     yearlyUsd,
     yieldPct: (100 * savedUsd) / ownUsd,
-    roiPct: (100 * (profitUsd + savedUsd)) / totalUsd,
+    roiPct: (100 * profitUsd) / totalUsd,
+    paybackMonths: profitUsd > 0 ? totalUsd / (profitUsd / 12) : null,
+    setup: owned,
+    month: own,
   }
 }
