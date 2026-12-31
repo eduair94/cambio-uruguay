@@ -25,7 +25,7 @@ describe("which names are worth a question", () => {
 
   it("asks about different names with a phone in common, unless half the market has it", () => {
     const list = ["GRUPO CASEGO SAS", "Antonini Sánchez", "Uno", "Dos"].map((name, i) => agency(`in:${i}`, name));
-    const phone = (...ids: string[]) => ({ ...nobody, phone: new Map([["59894841324", new Set(ids)]]) });
+    const phone = (...ids: string[]) => ({ ...nobody, phone: new Map([["59899111222", new Set(ids)]]) });
     expect(pairsOf(list, phone("in:0", "in:1"))).toEqual(["in:0 in:1 contact"]);
     expect(pairsOf(list, phone("in:0", "in:1", "in:2", "in:3"))).toEqual([]);
   });
@@ -51,12 +51,12 @@ describe("which names are worth a question", () => {
 const place = (placeId: string, phone: string | null, website: string | null) => ({ placeId, name: placeId, address: "", phone, website }) as GooglePlace;
 const side = (over: Partial<LinkSide> = {}): LinkSide => ({ names: ["Loop Inmobiliaria"], portals: ["infocasas"], adverts: 9, places: [], phones: [], domains: [], google: null, ...over });
 const URL_ = "https://loop.com.uy/contacto";
-const same = (over: Partial<LinkAnswer> = {}): LinkAnswer => ({ verdict: "same", reason: "", evidence: [{ url: URL_, quote: "Loop Inmobiliaria, Tel. 2600 1747" }], ...over });
+const same = (over: Partial<LinkAnswer> = {}): LinkAnswer => ({ verdict: "same", reason: "", evidence: [{ url: URL_, quote: "Loop Inmobiliaria, Tel. 2600 0001" }], ...over });
 const page = (text: string) => async () => text;
 
 describe("what makes «the same agency» stand", () => {
-  const own = side({ domains: ["loop.com.uy"] }), other = side({ names: ["LOOP INMOBILIARIA S.A.S"], phones: ["59826001747"] });
-  const text = "Contacto. Loop Inmobiliaria, Tel. 2600 1747. Montevideo";
+  const own = side({ domains: ["loop.com.uy"] }), other = side({ names: ["LOOP INMOBILIARIA S.A.S"], phones: ["59826000001"] });
+  const text = "Contacto. Loop Inmobiliaria, Tel. 2600 0001. Montevideo";
 
   it("the page is open, has the sentence and speaks of both", async () => {
     expect(await provenBy(same(), own, other, [URL_], page(text))).toBe(URL_);
@@ -64,7 +64,7 @@ describe("what makes «the same agency» stand", () => {
 
   it("falls with a page nobody opened, a sentence that is not there or a page that does not answer", async () => {
     expect(await provenBy(same(), own, other, [], page(text))).toBeNull();
-    expect(await provenBy(same(), own, other, [URL_], page("Otra cosa de Loop, 2600 1747"))).toBeNull();
+    expect(await provenBy(same(), own, other, [URL_], page("Otra cosa de Loop, 2600 0001"))).toBeNull();
     expect(await provenBy(same(), own, other, [URL_], async () => null)).toBeNull();
     expect(await provenBy(same({ verdict: "different" }), own, other, [URL_], page(text))).toBeNull();
   });
@@ -74,11 +74,11 @@ describe("what makes «the same agency» stand", () => {
   });
 
   it("does not join Meikle with Alejandra Meikle, whose website has both words", async () => {
-    const meikle = side({ names: ["Meikle"], google: place("carrasco", "+598 2600 1747", "https://meiklebienesraices.com") });
-    const alejandra = side({ names: ["Alejandra Meikle Negocios Inmobiliarios"], google: place("pinar", "+598 2698 4466", "https://meikle.com.uy") });
+    const meikle = side({ names: ["Meikle"], google: place("carrasco", "+598 2600 0001", "https://meiklebienesraices.com") });
+    const alejandra = side({ names: ["Alejandra Meikle Negocios Inmobiliarios"], google: place("pinar", "+598 2600 0002", "https://meikle.com.uy") });
     const answer = same({ evidence: [{ url: "https://meikle.com.uy/", quote: "Alejandra Meikle Negocios Inmobiliarios" }] });
-    expect(await provenBy(answer, meikle, alejandra, ["https://meikle.com.uy"], page("Alejandra Meikle Negocios Inmobiliarios, 2698 4466"))).toBeNull();
-    expect(await provenBy(answer, meikle, alejandra, ["https://meikle.com.uy"], page("Alejandra Meikle Negocios Inmobiliarios, 2698 4466 y 2600 1747"))).not.toBeNull();
+    expect(await provenBy(answer, meikle, alejandra, ["https://meikle.com.uy"], page("Alejandra Meikle Negocios Inmobiliarios, 2600 0002"))).toBeNull();
+    expect(await provenBy(answer, meikle, alejandra, ["https://meikle.com.uy"], page("Alejandra Meikle Negocios Inmobiliarios, 2600 0002 y 2600 0001"))).not.toBeNull();
   });
 
   it("keeps as a doubt a «same» without proof, and nothing when nobody answered", async () => {

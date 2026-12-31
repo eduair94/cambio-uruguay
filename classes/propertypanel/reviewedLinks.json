@@ -1,5 +1,7 @@
 [
+  {"a":"alquileresuy:antibes","b":"elpais:inm-antibes","verdict":"unknown","url":null,"on":"2026-12-31"},
   {"a":"alquileresuy:nieto","b":"infocasas:243","verdict":"different","url":null,"on":"2026-12-31"},
+  {"a":"alquileresuy:noel","b":"elpais:maria-noel-rami","verdict":"different","url":null,"on":"2026-12-31"},
   {"a":"casasweb:agustin-garcia-helguera","b":"casasweb:agustin-garcia-helguera-pocitos","verdict":"same","url":"http://agh.com.uy/contacto.aspx","on":"2026-12-31"},
   {"a":"casasweb:agustin-garcia-helguera","b":"casasweb:garcia-propiedades","verdict":"different","url":null,"on":"2026-12-31"},
   {"a":"casasweb:agustin-garcia-helguera-pocitos","b":"casasweb:garcia-propiedades","verdict":"different","url":null,"on":"2026-12-31"},
@@ -53,6 +55,7 @@
   {"a":"infocasas:175763716","b":"infocasas:64572","verdict":"different","url":null,"on":"2026-12-31"},
   {"a":"infocasas:176522668","b":"infocasas:176528192","verdict":"different","url":null,"on":"2026-12-31"},
   {"a":"infocasas:176527935","b":"mercadolibre:meikle","verdict":"different","url":null,"on":"2026-12-31"},
+  {"a":"infocasas:176825862","b":"infocasas:177060307","verdict":"different","url":null,"on":"2026-12-31"},
   {"a":"infocasas:17716","b":"infocasas:230","verdict":"unknown","url":null,"on":"2026-12-31"},
   {"a":"infocasas:18","b":"mercadolibre:campiglia","verdict":"same","url":"https://www.montevideo.com.uy/Negocios-y-Tendencias/Campiglia-lanzo-la-segunda-torre-del-proyecto-Estrellas-de-Malvin--uc832284","on":"2026-12-31"},
   {"a":"infocasas:358","b":"mercadolibre:campiglia","verdict":"different","url":null,"on":"2026-12-31"},
