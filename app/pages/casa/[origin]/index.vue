@@ -13,12 +13,12 @@
                 <v-icon size="32" color="primary">mdi-bank</v-icon>
               </v-avatar>
               <div class="flex-grow-1">
-                <ShareButtons corner :text="$t('casaPage.h1', { casa: casaName })" />
+                <ShareButtons corner :text="headingCasa" />
                 <h1 class="cu-page-title text-white mb-2">
-                  {{ $t('casaPage.h1', { casa: casaName }) }}
+                  {{ headingCasa }}
                 </h1>
                 <p class="text-body-1 text-grey-lighten-2 mb-0 casa-intro">
-                  {{ $t('casaPage.intro', { casa: casaName }) }}
+                  {{ introCasa }}
                 </p>
               </div>
             </div>
@@ -54,7 +54,7 @@
             </div>
           </div>
 
-          <v-card-text class="d-flex align-center flex-wrap ga-2 py-4">
+          <v-card-text v-if="rates.length" class="d-flex align-center flex-wrap ga-2 py-4">
             <v-chip color="primary" variant="tonal" size="small">
               <v-icon start size="small">mdi-cash-multiple</v-icon>
               {{ $t('casaPage.currencyCount', { count: rates.length }) }}
@@ -371,7 +371,19 @@ definePageMeta({
     const config = useRuntimeConfig()
     const baseURL = import.meta.server ? config.apiBaseServer : config.public.apiBase
     try {
-      const localData = await $fetch<LocalDataMap>('/localData', { baseURL })
+      const localData = await $fetch<LocalDataMap>('/localData', {
+        baseURL,
+        timeout: 2500,
+        retry: 0,
+      })
+      if (
+        !localData ||
+        typeof localData !== 'object' ||
+        Array.isArray(localData) ||
+        'error' in localData ||
+        Object.keys(localData).length === 0
+      )
+        return true
       return String(route.params.origin ?? '') in localData
     } catch {
       // API unreachable: can't safely 404, so let the page render and degrade.
@@ -577,6 +589,15 @@ const casaName = computed(() => data.value?.name ?? '')
 const website = computed(() => data.value?.website ?? '')
 const bcu = computed(() => data.value?.bcu ?? '')
 const rates = computed<CasaRate[]>(() => data.value?.rates ?? [])
+const headingCasa = computed(() =>
+  rates.value.length ? t('casaPage.h1', { casa: casaName.value }) : casaName.value
+)
+const titleCasa = computed(() =>
+  rates.value.length ? t('casaPage.metaTitle', { casa: casaName.value }) : casaName.value
+)
+const introCasa = computed(() =>
+  t(rates.value.length ? 'casaPage.intro' : 'casaPage.emptyText', { casa: casaName.value })
+)
 
 // Pizarras que llevan días con el mismo precio (`/api/frozen-quotes`): aviso arriba y marca por moneda.
 const { frozenEntries } = useFrozenQuotes()
@@ -628,7 +649,7 @@ const brandAlternates = computed(() =>
 // Branded OG image for the casa page.
 defineOgImageComponent('Cambio', {
   title: () => casaName.value,
-  subtitle: () => t('casaPage.ogSubtitle'),
+  subtitle: () => t(rates.value.length ? 'casaPage.ogSubtitle' : 'casaPage.emptyTitle'),
   locale: locale.value as 'es' | 'en' | 'pt',
   tag: 'CASA',
 })
@@ -638,6 +659,7 @@ defineOgImageComponent('Cambio', {
 // sentence for the origins that publish no USD quote (BCU quotes UI/UR/UP only)
 // rather than borrowing another casa's number.
 const seoDescription = computed(() => {
+  if (!rates.value.length) return t('casaPage.emptyText', { casa: casaName.value })
   const usd = data.value?.usdToday
   if (!usd) return t('casaPage.metaDescription', { casa: casaName.value })
   return t('casaPage.metaDescriptionLive', {
@@ -649,14 +671,14 @@ const seoDescription = computed(() => {
 
 // SEO meta.
 useSeoMeta({
-  title: () => t('casaPage.metaTitle', { casa: casaName.value }),
+  title: () => titleCasa.value,
   description: () => seoDescription.value,
-  ogTitle: () => t('casaPage.metaTitle', { casa: casaName.value }),
+  ogTitle: () => titleCasa.value,
   ogDescription: () => seoDescription.value,
   ogType: 'website',
   ogUrl: () => canonicalUrl.value,
   twitterCard: 'summary_large_image',
-  twitterTitle: () => t('casaPage.metaTitle', { casa: casaName.value }),
+  twitterTitle: () => titleCasa.value,
   twitterDescription: () => seoDescription.value,
 })
 
@@ -709,7 +731,7 @@ useHead({
                 {
                   '@type': 'ListItem',
                   position: 2,
-                  name: t('casaPage.h1', { casa: casaName.value }),
+                  name: headingCasa.value,
                   item: canonicalUrl.value,
                 },
               ],

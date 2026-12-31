@@ -1139,11 +1139,15 @@ const {
 // Sin `import.meta.server`: historicoDetailHead.test.ts corre la página compilada a CommonJS en una
 // VM, donde `import.meta` no existe. `useRequestEvent()` ya es `undefined` en el navegador.
 if (error.value) {
+  const failure = error.value as { statusCode?: number } | null
   const event = useRequestEvent()
   if (event) {
-    const failure = error.value as { statusCode?: number } | null
     setResponseStatus(event, failure?.statusCode === 404 ? 404 : 503)
     useResponseHeader('cache-control').value = 'no-store, max-age=0'
+  }
+  // La página 404 ofrece el buscador y otras casas. Reintentar sólo sirve ante una caída.
+  if (failure?.statusCode === 404) {
+    throw createError({ statusCode: 404, statusMessage: 'Not Found', fatal: true })
   }
 }
 

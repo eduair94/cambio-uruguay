@@ -95,6 +95,7 @@ function setupHistory(
   options: {
     origin?: string
     currency?: string
+    failureStatus?: 404 | 503
     evolution?: answer.EvolutionRow[]
     /** What `/api/rate-changes-recent` answers; the query it received is recorded in `fetchCalls`. */
     changes?: RecentChangeFixture[]
@@ -104,6 +105,8 @@ function setupHistory(
   } = {}
 ) {
   const fetchCalls: Array<{ url: string; options: Record<string, any> }> = []
+  const event = { statusCode: 200 }
+  const cacheControl = vue.ref('')
   const route = vue.reactive({
     params: { origin: options.origin ?? 'brou', currency: options.currency ?? 'usd', type },
     query: {},
@@ -206,9 +209,15 @@ function setupHistory(
       return { asOf: '2026-09-22T12:00:00.000Z', changes }
     },
     useLazyAsyncData: () => ({ data: vue.ref(null) }),
+    useRequestEvent: () => (server ? event : undefined),
+    setResponseStatus: (request: typeof event, status: number) => {
+      request.statusCode = status
+    },
+    useResponseHeader: (name: string) => (name === 'cache-control' ? cacheControl : vue.ref('')),
+    createError: (details: object) => Object.assign(new Error('History unavailable'), details),
     useAsyncData: async (_key: string, fetch: () => Promise<unknown>) => ({
-      data: vue.ref(await fetch()),
-      error: vue.ref(null),
+      data: vue.ref(options.failureStatus ? null : await fetch()),
+      error: vue.ref(options.failureStatus ? { statusCode: options.failureStatus } : null),
       pending: vue.ref(false),
       refresh: vi.fn(),
     }),
@@ -270,8 +279,33 @@ function setupHistory(
   } else {
     setup = context.exports.default.setup({}, { expose: () => {} })
   }
-  return { setup: setup!, route, head, errors, unmount, fetchCalls }
+  return { setup: setup!, route, head, errors, unmount, fetchCalls, event, cacheControl }
 }
+
+describe('historical detail failures', () => {
+  it.each([true, false])(
+    'opens the site’s 404 page for an unknown exchange house (SSR %s)',
+    async server => {
+      const { setup, event, cacheControl } = setupHistory(undefined, server, false, {
+        failureStatus: 404,
+      })
+      await expect(setup.then(() => null)).rejects.toMatchObject({ statusCode: 404, fatal: true })
+      if (server) {
+        expect(event.statusCode).toBe(404)
+        expect(cacheControl.value).toContain('no-store')
+      }
+    }
+  )
+
+  it('keeps the refresh action on the page during a temporary outage', async () => {
+    const { setup, event } = setupHistory(undefined, true, false, { failureStatus: 503 })
+    await expect(setup).resolves.toMatchObject({
+      error: expect.objectContaining({ value: { statusCode: 503 } }),
+      refresh: expect.any(Function),
+    })
+    expect(event.statusCode).toBe(503)
+  })
+})
 
 describe('historical detail client metadata', () => {
   it.each([undefined, 'BILLETE'])(

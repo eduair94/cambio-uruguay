@@ -89,8 +89,10 @@
       <VCard variant="flat" class="cu-panel highlight-card pa-5 pa-md-6">
         <p class="mb-0">
           La Ley 20.582, promulgada el 24 de diciembre de 2026, cambia lo que cuestan las multas por
-          velocidad en rutas nacionales. Hasta 20 km/h de más pasa de 5 a 2,5 UR si pagás dentro de
-          los 180 días. En
+          velocidad en rutas nacionales. Por exceder el límite hasta en 20 km/h, pagás 2,5 UR si
+          abonás dentro de los 180 días desde la notificación. Si el titular del vehículo registra
+          tres o más infracciones iguales o similares en rutas nacionales en un mismo año
+          calendario, la multa es de 5 UR aunque pague en ese plazo. En
           <NuxtLink
             :to="localePath('/actualidad/multas-velocidad-rutas-cuanto-bajan')"
             class="fines-link"

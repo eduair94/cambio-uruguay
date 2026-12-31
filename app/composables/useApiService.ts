@@ -73,6 +73,13 @@ if (typeof window !== 'undefined') {
 export const useApiService = () => {
   const config = useRuntimeConfig()
 
+  // Both feeds signal failure with an error field. A gateway may send plain text or HTML
+  // instead, which must never be processed as a rate or a directory of exchange houses.
+  const rateFetchFailure = (error: any) => {
+    const body = error.response?.data ?? error.data
+    return body?.error ? body : { error: 'Ha ocurrido un error' }
+  }
+
   /**
    * Get the appropriate API base URL based on environment
    * Uses server-side URL for SSR, client-side URL for browser
@@ -91,17 +98,13 @@ export const useApiService = () => {
       // SSR waits for these rates: a stalled API must reach the existing error/fallback path.
       timeout: 2500,
       retry: 0,
-    }).catch(error => {
-      // Extract detailed error information
-      const errorResponse = error.response?.data || error.data || null
-      if (errorResponse) {
-        return errorResponse
-      } else {
-        return {
-          error: 'Ha ocurrido un error',
-        }
-      }
     })
+      .then(data =>
+        Array.isArray(data) || (data && typeof data === 'object' && 'error' in data && data.error)
+          ? data
+          : { error: 'Ha ocurrido un error' }
+      )
+      .catch(rateFetchFailure)
   }
 
   /**
@@ -112,17 +115,13 @@ export const useApiService = () => {
       baseURL: getApiBaseUrl(),
       timeout: 2500,
       retry: 0,
-    }).catch(error => {
-      // Extract detailed error information
-      const errorResponse = error.response?.data || error.data || null
-      if (errorResponse) {
-        return errorResponse
-      } else {
-        return {
-          error: 'Ha ocurrido un error',
-        }
-      }
     })
+      .then(data => {
+        if (!data || typeof data !== 'object' || Array.isArray(data) || !Object.keys(data).length)
+          return { error: 'Ha ocurrido un error' }
+        return data
+      })
+      .catch(rateFetchFailure)
   }
 
   const getAllLocations = async (): Promise<any[]> => {
@@ -222,7 +221,7 @@ export const useApiService = () => {
       const live =
         exchangeError || localDataError
           ? {
-              error: exchangeError,
+              error: exchangeError || localDataError,
               exchangeData: [] as any[],
               localData: localDataError ? {} : localData,
               locations: localDataError ? [] : getLocations(localData),
