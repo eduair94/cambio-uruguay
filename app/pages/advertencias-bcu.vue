@@ -62,7 +62,7 @@
       <!-- La región viva tiene que existir SIEMPRE: si apareciera junto con el texto, el lector
            de pantalla no anunciaría nada. Por eso el v-if va adentro, no sobre el contenedor. -->
       <div aria-live="polite">
-        <p v-if="schemeHit" class="aka-hit-line mb-2">
+        <p v-if="schemeHit" class="aka-hit-line mb-2" data-clarity-mask>
           Buscaste “{{ query }}”. Esto es lo que estabas buscando.
         </p>
       </div>
@@ -105,7 +105,11 @@
           </VCard>
 
           <template v-else>
-            <p v-if="!filtered.length" class="text-body-2 text-medium-emphasis">
+            <p
+              v-if="!filtered.length"
+              class="warn-empty text-body-2 text-medium-emphasis"
+              data-clarity-mask
+            >
               El BCU no publicó ninguna advertencia que coincida con “{{ query }}”.
               <strong>Eso no significa que la empresa sea confiable</strong>: significa que el BCU
               no dijo nada sobre ella. Verificá si está en el

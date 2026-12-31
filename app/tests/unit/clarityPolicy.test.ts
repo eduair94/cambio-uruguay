@@ -131,6 +131,17 @@ describe('the routes Clarity never records', () => {
     expect(clarityRouteAllowed('/alquileres-uruguay?departamento=montevideo#mapa')).toBe(true)
   })
 
+  it('keeps free-text searches out of recordings, including a listing opened in a new tab', () => {
+    expect(clarityRouteAllowed('/buscar?q=texto+libre')).toBe(false)
+    expect(clarityRouteAllowed('/historico', { search: 'texto' })).toBe(false)
+    expect(clarityReferrerAllowed('https://cambio-uruguay.com/sucursales?search=texto')).toBe(false)
+    expect(clarityRouteAllowed('/autos-usados-uruguay', { q: 'texto libre' })).toBe(false)
+    expect(clarityReferrerAllowed('https://cambio-uruguay.com/consolas-uruguay?Q=texto')).toBe(
+      false
+    )
+    expect(clarityRouteAllowed('/autos-usados-uruguay?marca=ford')).toBe(true)
+  })
+
   it('excludes a tab opened from such a URL: Clarity sends the referrer as is', () => {
     expect(
       clarityReferrerAllowed(

@@ -25,6 +25,9 @@ export const CLARITY_PRIVATE_QUERY_PARAMS: readonly string[] = Object.freeze([
   'refLabel',
   // /mi-lista's share token: a list whose zone can be the sharer's position.
   'l',
+  // Search boxes mirror free text in the URL, beyond Clarity's input masking.
+  'q',
+  'search',
 ])
 
 /** The custom-event name Clarity may receive: the site's own `snake_case`/`kebab-case` names only. */
