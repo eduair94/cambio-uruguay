@@ -72,13 +72,21 @@
             />
             <DecimalField
               v-model="draft.area"
-              label="Superficie construida (m²)"
+              label="Superficie (m²)"
               placeholder="Ej. 65"
               persistent-placeholder
               variant="outlined"
               density="comfortable"
               hide-details
               data-testid="estimate-area"
+            />
+            <VSelect
+              v-model="draft.currency"
+              :items="CURRENCIES"
+              label="Moneda"
+              variant="outlined"
+              density="comfortable"
+              hide-details
             />
             <DecimalField
               v-model="draft.asking"
@@ -90,14 +98,6 @@
               density="comfortable"
               hide-details
               data-testid="estimate-asking"
-            />
-            <VSelect
-              v-model="draft.currency"
-              :items="CURRENCIES"
-              label="Moneda"
-              variant="outlined"
-              density="comfortable"
-              hide-details
             />
           </template>
         </div>
@@ -234,8 +234,8 @@ const places = computed(() =>
     }))
 )
 const askingExample = computed(() => {
-  if (draft.operation === 'sale') return 'Opcional. Ej. 180.000'
-  return draft.currency === 'UYU' ? 'Opcional. Ej. 35.000' : 'Opcional. Ej. 850'
+  if (draft.operation === 'sale') return 'Opcional: 180.000'
+  return draft.currency === 'UYU' ? 'Opcional: 35.000' : 'Opcional: 850'
 })
 /** Homes are sold in dollars and rented in pesos, until the person says another thing. */
 function choose(operation: PropertyEstimateOperation) {
@@ -307,15 +307,14 @@ async function ask() {
 @media (max-width: 599px) {
   .property-estimator__fields > :nth-child(-n + 2),
   .property-estimator__fields:not(.property-estimator__fields--season) > :nth-child(-n + 2),
-  .property-estimator__fields > :nth-child(5),
   .property-estimator__fields--season > * {
     grid-column: 1 / -1;
   }
-  .property-estimator__fields > :nth-child(6) {
-    grid-column: span 7;
+  .property-estimator__fields > :nth-child(n + 5) {
+    grid-column: span 6;
   }
   .property-estimator__fields > :nth-child(7) {
-    grid-column: span 5;
+    grid-column: 1 / -1;
   }
   .property-estimator__send .v-btn {
     width: 100%;
