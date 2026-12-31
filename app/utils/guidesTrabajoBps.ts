@@ -3528,7 +3528,10 @@ export const trabajoBpsGuides: readonly Guide[] = [
             ],
           },
         ],
-        links: [{ label: 'Cuánto vale la BPC hoy', to: '/indicadores/bpc' }],
+        links: [
+          { label: 'Cuánto vale la BPC hoy', to: '/indicadores/bpc' },
+          { label: 'Pedir los lentes por BPS', to: '/guias/lentes-bps-uruguay' },
+        ],
       },
       {
         heading: 'Lo que esta guía no publica, y por qué',

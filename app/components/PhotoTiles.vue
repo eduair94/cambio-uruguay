@@ -47,11 +47,15 @@
                   :is="heading"
                   class="photo-tiles__name"
                   :translate="proper ? 'no' : undefined"
-                  >{{ item.title }}</component
+                  >{{ glueFigures(item.title) }}</component
                 >
                 <slot :item="item">
-                  <strong v-if="item.value" class="photo-tiles__figure">{{ item.value }}</strong>
-                  <span v-if="item.note" class="photo-tiles__meta">{{ item.note }}</span>
+                  <strong v-if="item.value" class="photo-tiles__figure">{{
+                    glueFigures(item.value)
+                  }}</strong>
+                  <span v-if="item.note" class="photo-tiles__meta">{{
+                    glueFigures(item.note)
+                  }}</span>
                 </slot>
               </div>
             </component>
@@ -64,6 +68,7 @@
 
 <script setup lang="ts" generic="T extends PhotoTile">
 import CollapsibleSection from '~/components/CollapsibleSection.vue'
+import { glueFigures } from '~/utils/ogCardText'
 import type { PhotoTile } from '~/utils/photoTile'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
 

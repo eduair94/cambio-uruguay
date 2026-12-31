@@ -1,0 +1,367 @@
+{
+  "slug": "lentes-bps-uruguay",
+  "title": "Lentes por BPS: cuánto dan y cómo pedirlos",
+  "description": "El BPS da $ 1.953 por lentes de cerca o de lejos con armazón y $ 4.710 por multifocales. Se piden en la óptica, con receta de menos de 60 días.",
+  "tag": "BPS",
+  "updatedAt": "2026-12-31",
+  "sections": [
+    {
+      "heading": "Cuánto te da el BPS por los lentes",
+      "body": "Es un monto fijo según el tipo de lente: $ 1.953 si son de cerca o de lejos, armazón incluido, y $ 4.710 si son multifocales. Si elegís unos más caros, la diferencia la pagás vos.",
+      "blocks": [
+        {
+          "type": "stats",
+          "stats": [
+            { "label": "De cerca o de lejos", "value": "$ 1.953", "note": "Con armazón" },
+            { "label": "Bifocales", "value": "$ 3.331", "note": "Con armazón" },
+            { "label": "Multifocales", "value": "$ 4.710", "note": "Con armazón" }
+          ]
+        },
+        {
+          "type": "table",
+          "caption": "De dónde sale cada total: montos del BPS de julio de 2026",
+          "headers": [
+            { "title": "Lentes" },
+            { "title": "Cristales", "align": "end" },
+            { "title": "Armazón", "align": "end" },
+            { "title": "Total", "align": "end" }
+          ],
+          "rows": [
+            ["De cerca", "$ 1.379", "$ 574", "$ 1.953"],
+            ["De lejos", "$ 1.379", "$ 574", "$ 1.953"],
+            ["Bifocales", "$ 2.757", "$ 574", "$ 3.331"],
+            ["Multifocales", "$ 4.136", "$ 574", "$ 4.710"]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "El BPS publica cada monto por separado; el total lo sumamos nosotros. Se ajustan cada seis meses, así que pueden cambiar en estas semanas: el vigente está en [la ficha del BPS](https://www.bps.gub.uy/4771/contribucion-para-lentes-comunes.html)."
+        },
+        {
+          "type": "text",
+          "text": "**Si la receta pide prisma,** ese agregado se paga según presupuesto: llevá tres, de ópticas distintas. El armazón y los cristales se tramitan aparte."
+        }
+      ]
+    },
+    {
+      "heading": "Quién los puede pedir",
+      "body": "Quien trabaja en la actividad privada, quien cobra un subsidio del BPS y buena parte de los funcionarios públicos. Los jubilados y pensionistas no figuran en la lista.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Quién entra, según el BPS",
+          "headers": [{ "title": "Tu situación" }, { "title": "¿Entrás?", "prose": true }],
+          "rows": [
+            ["Empleado de una empresa, del campo o de la construcción", "Sí"],
+            ["Trabajadora o trabajador doméstico", "Sí"],
+            ["Cobrás seguro de paro, enfermedad o maternidad", "Sí"],
+            ["Cobrás el complemento por una indemnización del BSE", "Sí"],
+            ["Monotributista", "Sí, con o sin mutualista por el BPS"],
+            ["Dueño de una unipersonal", "Sí, con hasta cinco empleados"],
+            ["Socio de una cooperativa", "Sí"],
+            ["Administrador o representante legal de una SAS", "Sí"],
+            ["Director de una SAS", "Sí, si cobra remuneración"],
+            [
+              "Funcionario público",
+              "Si tu organismo está en [la lista del BPS](https://www.bps.gub.uy/19018/listado-de-beneficiarios-de-protesis-y-lentes-del-sector-publico.html). Pasantes y becarios, no"
+            ],
+            ["Jubilado o pensionista", "No figura entre los beneficiarios"],
+            ["Jornales solidarios", "No"]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "En la Udelar, la UTEC, la Fiscalía, la Corte Electoral, la Jutep, el TCA y el Parlamento depende de cuánto ganás: te pueden cubrir todo, la mitad o nada."
+        }
+      ],
+      "links": [
+        { "label": "Seguro de paro: quién lo cobra", "to": "/seguro-de-paro-uruguay" },
+        { "label": "Facturar con monotributo", "to": "/facturar-en-monotributo-uruguay" }
+      ]
+    },
+    {
+      "heading": "Cómo se piden, paso a paso",
+      "body": "El trámite lo hacés en la óptica, no en el BPS. Tiene que ser una óptica habilitada y tenés que ir vos: no aceptan que vaya otro con un poder.",
+      "blocks": [
+        {
+          "type": "steps",
+          "steps": [
+            {
+              "title": "Pedí la receta en tu mutualista o en ASSE",
+              "text": "Tiene que ser de tu propio prestador de salud. La de otro no la aceptan, y la de una óptica tampoco, aunque la firme un oftalmólogo."
+            },
+            {
+              "title": "Controlá que esté completa antes de salir",
+              "text": "Fecha, tu nombre completo, tu cédula, y la firma del oftalmólogo aclarada, con su número de la Caja de Profesionales."
+            },
+            {
+              "title": "Pegale el timbre profesional",
+              "text": "Y tachalo con una raya que pase del timbre al papel. Las recetas de ASSE y del Hospital de Clínicas no lo llevan."
+            },
+            {
+              "title": "Confirmá si ya te toca",
+              "text": "Entre un pedido y otro tienen que pasar dos años. Lo ves en [Consultar mis prestaciones](https://www.bps.gub.uy/13349/), con tu usuario del BPS."
+            },
+            {
+              "title": "Andá a una óptica habilitada",
+              "text": "Con la cédula vigente y la receta. La [lista del BPS](https://www.bps.gub.uy/8006/) está ordenada por ciudad y trae el teléfono de cada una."
+            }
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "La receta vence a los 60 días",
+          "text": "Se cuentan hasta el día en que hacés el pedido. Si se te pasó, hay que volver al oftalmólogo."
+        },
+        {
+          "type": "text",
+          "text": "**El timbre.** El BPS todavía publica $ 44, el valor de 2026. La Caja de Profesionales ya anunció que en 2027 el de las recetas pasa a $ 47. Dónde se compra: [timbre profesional](/timbre-profesional-uruguay)."
+        },
+        {
+          "type": "cards",
+          "cards": [
+            {
+              "title": "Ópticas de Uruguay",
+              "to": "/negocios-uruguay/opticas",
+              "image": "/img/grabados/negocios/opticas.webp",
+              "alt": "Grabado de una óptica con lentes en exhibición",
+              "note": "Por zona. Preguntá antes si trabaja con el BPS."
+            },
+            {
+              "title": "Usuario del BPS",
+              "to": "/guias/usuario-personal-bps-uruguay",
+              "image": "/img/grabados/garantias/aceptada.webp",
+              "alt": "Grabado de un documento aceptado",
+              "note": "Para ver cuándo te toca renovar."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Cada cuánto se renuevan",
+      "body": "Cada dos años desde el pedido anterior. Antes, sólo si la graduación cambió por lo menos un 15 %. Que te los roben, se rompan o se pierdan no alcanza.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "**Si te cambió la graduación,** llevá la receta nueva y también la anterior. Se pide por internet o con agenda en una oficina del BPS.",
+            "**Si tenés menos de 40 años y te indicaron multifocales,** sumá un informe del oftalmólogo que explique por qué.",
+            "**Si ya los compraste,** no cuentes con que te devuelvan la plata: primero se pide y después se retira."
+          ]
+        },
+        {
+          "type": "norm",
+          "headline": "Primero la autorización, después el producto",
+          "quote": "No se autorizará el reembolso del valor en dinero de aquellos productos incluidos en el catálogo, cuya implantación se hubiere realizado en forma previa al otorgamiento",
+          "article": "Reglamento de prestaciones ortoprotésicas del BPS, art. 10",
+          "url": "https://www.bps.gub.uy/11971/",
+          "detail": "La excepción es un riesgo de vida o un daño que se agrava sin vuelta atrás, y la decide el Directorio."
+        }
+      ]
+    },
+    {
+      "heading": "Lentes de contacto: sólo por algunos diagnósticos",
+      "body": "El BPS da entre $ 9.082 y $ 23.761 por el par, según el tipo. No alcanza con preferirlos: su catálogo los limita a graduaciones altas y a ciertas enfermedades del ojo.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Lentes de contacto, el par: montos del BPS de julio de 2026",
+          "headers": [
+            { "title": "Tipo" },
+            { "title": "Esféricos", "align": "end" },
+            { "title": "Tóricos, multicurvos o asféricos", "align": "end" }
+          ],
+          "rows": [
+            ["Blandos", "$ 9.082", "$ 21.300"],
+            ["Blandos teñidos filtrantes", "$ 10.733", "$ 21.300"],
+            ["Gas permeable", "$ 14.861", "$ 21.300"],
+            ["Alta permeabilidad", "$ 16.921", "$ 23.761"]
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Por graduación:** más de 8 dioptrías, más de 5 de astigmatismo, o más de 4 de diferencia entre un ojo y el otro.",
+            "**Por enfermedad:** queratocono, ojo seco, erosiones de la córnea o quemaduras químicas, entre otras.",
+            "**Porque no podés usar los comunes:** alergia grave al material o una alteración de la cara que no deja apoyarlos."
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Estos no se piden en la óptica: el trámite es [por internet](https://www.bps.gub.uy/11450/contribucion-para-lentes-de-contacto.html) o con agenda en el BPS. La receta, el timbre y los dos años son los mismos. Los diagnósticos salen del catálogo 2023, el que el BPS tiene publicado hoy."
+        }
+      ]
+    },
+    {
+      "heading": "Lentes para hijos: menores de 14 y con una patología de nacimiento",
+      "body": "No es para cualquier niño que usa lentes. Cubre los cristales de la receta y un monto fijo de armazón a menores de 14 años con una patología congénita o surgida de un riesgo al nacer.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "**Quién lo genera:** el padre, la madre o quien lo tiene a cargo, si es trabajador dependiente o jubilado de la actividad privada. También funcionarios del BPS y de los organismos que integran COFE.",
+            "**La receta dura más:** tiene que ser de menos de seis meses y decir los datos clínicos.",
+            "**Se renueva** a los dos años. Antes, si la graduación cambió un 15 % y al menos 0,50 dioptrías.",
+            "**Dónde:** es presencial. La Oficina de Lentes atiende en el 1997 1989, de lunes a viernes de 9:30 a 13 y de 13:30 a 16:30."
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "Asignación familiar doble por discapacidad",
+          "to": "/guias/asignacion-familiar-doble-uruguay"
+        }
+      ]
+    },
+    {
+      "heading": "Audífonos, plantillas, medias y otras órtesis",
+      "body": "El mismo beneficio paga otros productos que te indique el médico, a las mismas personas. Cada uno tiene su plazo y su lugar para pedirlo.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Lo que más se pide, con el monto fijo que publica el BPS",
+          "headers": [
+            { "title": "Producto" },
+            { "title": "Cuánto cubre", "prose": true },
+            { "title": "Se renueva" },
+            { "title": "Dónde se pide", "prose": true }
+          ],
+          "rows": [
+            [
+              "Audífonos",
+              "El total, si elegís uno de los modelos habilitados",
+              "4 años",
+              "[Por internet](https://www.bps.gub.uy/20065/audifonos.html)"
+            ],
+            [
+              "Medias de compresión hasta la rodilla",
+              "De $ 2.212,67 a $ 4.581, según la tensión",
+              "6 meses",
+              "[En el proveedor habilitado](https://www.bps.gub.uy/19314/medias-de-compresion.html)"
+            ],
+            [
+              "Plantillas, el par",
+              "$ 2.750,23",
+              "1 año",
+              "[Por internet](https://www.bps.gub.uy/11433/contribucion-para-protesis-y-ortesis.html)"
+            ],
+            [
+              "Rodillera",
+              "$ 1.068,30",
+              "1 año",
+              "[Por internet](https://www.bps.gub.uy/11433/contribucion-para-protesis-y-ortesis.html)"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "La [lista completa de montos](https://www.bps.gub.uy/13568/) trae muletas, bastones, fajas, corsés y más. Si un producto está en el catálogo pero no tiene monto fijo, piden tres presupuestos y pagan el más barato que cumpla."
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "Lo que no cubre",
+          "text": "Las fajas preventivas, las rodilleras elásticas sin flejes, los honorarios médicos y la internación."
+        }
+      ],
+      "links": [
+        { "label": "Precios de dentista en Uruguay", "to": "/precios-dentista-uruguay" },
+        { "label": "Accidente de trabajo y BSE", "to": "/accidente-de-trabajo-uruguay" }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "q": "¿Los jubilados pueden pedir lentes por el BPS?",
+      "a": "El BPS no los nombra entre los beneficiarios de los lentes para adultos: la lista es de trabajadores en actividad y de quienes cobran un subsidio. Si además de jubilado sos empleado, consultá por esa actividad en el 1997."
+    },
+    {
+      "q": "¿Qué óptica trabaja con el BPS?",
+      "a": "Sólo las habilitadas. El BPS publica la lista en un PDF ordenado por ciudad, con dirección y teléfono. Llamá antes y preguntá qué modelos te entran con el monto que cubre."
+    },
+    {
+      "q": "¿Sirve la receta que me hizo la óptica?",
+      "a": "No. Tiene que ser de un oftalmólogo de tu mutualista o de ASSE. El BPS no acepta recetas, órdenes ni facturas de ópticas, aunque tengan la firma de un oftalmólogo."
+    },
+    {
+      "q": "Se me rompieron los lentes, ¿puedo pedir otros antes de los dos años?",
+      "a": "No por ese motivo. Antes de los dos años sólo te los renuevan si la graduación cambió por lo menos un 15 %. La rotura, el robo y la pérdida no cuentan."
+    },
+    {
+      "q": "¿El BPS paga lentes de sol o de descanso?",
+      "a": "El catálogo tiene lentes de cerca, de lejos, bifocales y multifocales con receta, y dice que no se suministran otros tipos de lentes."
+    },
+    {
+      "q": "¿Dónde consulto por mi caso?",
+      "a": "En el BPS, de lunes a viernes de 8 a 18:\n- Desde un fijo: 0800 1997\n- Desde un celular: *1997"
+    }
+  ],
+  "related": [
+    { "label": "Usuario personal del BPS", "to": "/guias/usuario-personal-bps-uruguay" },
+    { "label": "Timbre profesional", "to": "/timbre-profesional-uruguay" },
+    {
+      "label": "Me certifiqué: cuánto cobro",
+      "to": "/guias/me-certifique-subsidio-por-enfermedad-uruguay"
+    },
+    { "label": "Fecha de cobro del BPS", "to": "/fecha-de-cobro-bps-uruguay" }
+  ],
+  "sources": [
+    {
+      "label": "Contribución para lentes comunes: beneficiarios, montos de 7/2026 y renovación (actualizada el 24/11/2026)",
+      "url": "https://www.bps.gub.uy/4771/contribucion-para-lentes-comunes.html",
+      "publisher": "BPS"
+    },
+    {
+      "label": "Trámite de lentes comunes: receta, timbre y ópticas habilitadas",
+      "url": "https://www.bps.gub.uy/11372/contribucion-para-lentes-comunes.html",
+      "publisher": "BPS"
+    },
+    {
+      "label": "Contribución para lentes de contacto: montos de 7/2026",
+      "url": "https://www.bps.gub.uy/10985/contribucion-para-lentes-de-contacto.html",
+      "publisher": "BPS"
+    },
+    {
+      "label": "Catálogo de prestaciones de prótesis y lentes, versión 7.7 de 2023: diagnósticos, plazos y exclusiones",
+      "url": "https://www.bps.gub.uy/8038/",
+      "publisher": "BPS"
+    },
+    {
+      "label": "Reglamento para el otorgamiento de prestaciones sanitarias ortoprotésicas",
+      "url": "https://www.bps.gub.uy/11971/",
+      "publisher": "BPS"
+    },
+    {
+      "label": "Lentes para niños y adolescentes con enfermedades congénitas",
+      "url": "https://www.bps.gub.uy/16645/lentes-para-ninos-y-adolescentes-con-enfermedades-congenitas.html",
+      "publisher": "BPS"
+    },
+    {
+      "label": "Listado de montos fijos de prótesis y órtesis (vigencia 8/2026)",
+      "url": "https://www.bps.gub.uy/13568/",
+      "publisher": "BPS"
+    },
+    {
+      "label": "Audífonos: requisitos, cobertura y renovación",
+      "url": "https://www.bps.gub.uy/20065/audifonos.html",
+      "publisher": "BPS"
+    },
+    {
+      "label": "Medias de compresión: formulario y proveedores",
+      "url": "https://www.bps.gub.uy/19314/medias-de-compresion.html",
+      "publisher": "BPS"
+    },
+    {
+      "label": "Organismos públicos cuyos funcionarios acceden a lentes y prótesis",
+      "url": "https://www.bps.gub.uy/19018/listado-de-beneficiarios-de-protesis-y-lentes-del-sector-publico.html",
+      "publisher": "BPS"
+    },
+    {
+      "label": "Valores de los timbres 2027, comparados con los de 2026",
+      "url": "https://www.cjppu.org.uy/download.php?m=timgrs&i=102",
+      "publisher": "Caja de Profesionales Universitarios"
+    }
+  ]
+}

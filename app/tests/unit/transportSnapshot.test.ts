@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
-  TRANSPORT_BASELINE_PRICE_SOURCES,
+  transportBaselinePriceSources,
   transportBaselinePrices,
   transportEmptyComparador,
   transportProjectComparador,
@@ -126,11 +126,17 @@ describe('los precios', () => {
   it('lee campo por campo y descarta un precio de vehículo en cero', () => {
     // Un cero no es un precio: si pasara, el modelo publicaría una moto gratis con punto de
     // equilibrio en el mes 1.
-    const { prices, usable } = transportProjectPrices(DOC.prices)
+    const { prices, usable } = transportProjectPrices(DOC.prices, new Date('2026-12-31T15:00:00Z'))
     expect(usable).toBe(true)
     expect(prices.busFareUyu).toBe(52)
     expect(prices.vehiclePriceUyu.auto?.measuredAnnualDepreciation).toBe(0.11)
     expect(prices.vehiclePriceUyu.moto).toBeUndefined()
+  })
+
+  it('el día que sube el boleto no usa el precio de ayer del relevamiento', () => {
+    const { prices, usable } = transportProjectPrices(DOC.prices, new Date('2027-01-01T03:00:00Z'))
+    expect(usable).toBe(true)
+    expect(prices.busFareUyu).toBe(54.5)
   })
 
   it('sin boleto o sin nafta el snapshot no sirve y manda la tabla horneada', () => {
@@ -149,7 +155,7 @@ describe('los precios', () => {
   })
 
   it('cada fuente horneada dice quién la publica y desde cuándo', () => {
-    for (const source of TRANSPORT_BASELINE_PRICE_SOURCES) {
+    for (const source of transportBaselinePriceSources()) {
       expect(source.label.length).toBeGreaterThan(10)
       expect(source.asOf).toMatch(/^\d{4}-\d{2}-\d{2}$/)
     }

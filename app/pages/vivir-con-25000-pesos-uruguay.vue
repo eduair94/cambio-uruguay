@@ -941,6 +941,9 @@ const opcionesCorte = [
   { title: '2 horas', value: 120 },
 ]
 
+const uyuConCent = (n: number) =>
+  '$\u00A0' + n.toLocaleString('es-UY', { maximumFractionDigits: 3 })
+
 const uyu = (n: number) =>
   `${n <= -0.5 ? '−\u00A0' : ''}$\u00A0${Math.abs(Math.round(n)).toLocaleString('es-UY')}`
 
@@ -1021,7 +1024,7 @@ function pisoExplicacion(
 ): string {
   return p.jornadaCompleta
     ? `Con ${formatHoras(j.horasDia)} por día y ${diasPorSemana.value} días por semana es jornada completa, así que el piso es el Salario Mínimo Nacional entero: ${uyu(p.piso)}.`
-    : `Es jornada reducida (${formatHoras(j.horasMes)} al mes), así que el piso se calcula por hora: ${formatHoras(j.horasMes)} × ${uyu(SMN_HORA)} = ${uyu(p.piso)}.`
+    : `Es jornada reducida (${formatHoras(j.horasMes)} al mes), así que el piso se calcula por hora: ${formatHoras(j.horasMes)} × ${uyuConCent(SMN_HORA)} = ${uyu(p.piso)}.`
 }
 
 const veredictos = computed(() => {
@@ -1421,7 +1424,7 @@ const supuestos = [
   },
   {
     label: 'Transporte',
-    detalle: `${uyu(TRANSPORTE_MES)}: ${BOLETO_STM.viajesPorDia} boletos por día, ${BOLETO_STM.diasPorMes} días, a ${uyu(BOLETO_STM.conTarjeta)} el boleto de una hora con tarjeta STM (Intendencia de Montevideo, vigente desde el 5 de enero de 2026). Sin tarjeta son ${uyu(BOLETO_STM.enEfectivo)} y el mes sale ${uyu(BOLETO_STM.enEfectivo * BOLETO_STM.viajesPorDia * BOLETO_STM.diasPorMes)}.`,
+    detalle: `${uyu(TRANSPORTE_MES)}: ${BOLETO_STM.viajesPorDia} boletos por día, ${BOLETO_STM.diasPorMes} días, a ${uyuConCent(BOLETO_STM.conTarjeta)} el boleto de una hora con tarjeta STM (Intendencia de Montevideo, vigente desde el ${BOLETO_STM.vigenteDesdeTexto}). Sin tarjeta son ${uyuConCent(BOLETO_STM.enEfectivo)} y el mes sale ${uyu(BOLETO_STM.enEfectivo * BOLETO_STM.viajesPorDia * BOLETO_STM.diasPorMes)}.`,
   },
   {
     label: 'Salud y limpieza',

@@ -8,13 +8,13 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 
 import {
-  BOLETO_FUENTE_ACTUALIZADA,
   BOLETO_SOURCES,
   BOLETO_SOURCE_URL,
+  BOLETO_TABLAS,
   BOLETO_VERIFIED_AT,
-  BOLETO_VIGENTE_DESDE,
   COSTO_TARJETAS,
   DEVOLUCION_FRECUENTE,
+  DEVOLUCION_TUS,
   DIFERENCIAL_DISCREPANCIA,
   DIAS_POR_MES,
   RECARGA_MINIMA,
@@ -22,32 +22,27 @@ import {
   SUBURBANO_FUERA_DE_MONTEVIDEO,
   SUBURBANO_JUBILADOS_MINIMO,
   SUBURBANO_PROTECCION,
-  TARIFAS_CON_TARJETA,
-  TARIFAS_EN_EFECTIVO,
   TARIFAS_TUS,
   VIAJES_POR_DIA,
+  boletoEn,
+  cambiosBoleto,
   costoMensual,
+  precioBoleto,
   sobrepreciosEfectivo,
   soloConTarjeta,
 } from '../../utils/boletoMontevideo'
 
-describe('la tabla oficial transcrita', () => {
+const [TABLA_2026, TABLA_2027] = BOLETO_TABLAS as [
+  (typeof BOLETO_TABLAS)[number],
+  (typeof BOLETO_TABLAS)[number],
+]
+
+describe.each(BOLETO_TABLAS)('la tabla oficial transcrita, desde $desde', tabla => {
+  const { conTarjeta: TARIFAS_CON_TARJETA, enEfectivo: TARIFAS_EN_EFECTIVO } = tabla
+
   it('trae los once renglones con tarjeta y los ocho en efectivo que publica la Intendencia', () => {
     expect(TARIFAS_CON_TARJETA).toHaveLength(11)
     expect(TARIFAS_EN_EFECTIVO).toHaveLength(8)
-  })
-
-  it('publica los precios de los boletos por los que más se pregunta', () => {
-    const tarjeta = new Map(TARIFAS_CON_TARJETA.map(t => [t.id, t.precio]))
-    const efectivo = new Map(TARIFAS_EN_EFECTIVO.map(t => [t.id, t.precio]))
-    expect(tarjeta.get('una-hora')).toBe(52)
-    expect(tarjeta.get('dos-horas')).toBe(78)
-    expect(efectivo.get('una-hora')).toBe(64)
-    expect(efectivo.get('dos-horas')).toBe(97)
-    // Los centésimos son de la fuente: no se redondean a un peso para que la tabla quede "linda".
-    expect(tarjeta.get('estudiante-a')).toBe(28.5)
-    expect(tarjeta.get('estudiante-b')).toBe(39.9)
-    expect(tarjeta.get('prepago-nominado')).toBe(46.8)
   })
 
   it('no repite un id dentro de la misma forma de pago', () => {
@@ -61,7 +56,7 @@ describe('la tabla oficial transcrita', () => {
     // sin existir con tarjeta sería una tarifa nuestra.
     const conTarjeta = new Set(TARIFAS_CON_TARJETA.map(t => t.id))
     for (const t of TARIFAS_EN_EFECTIVO) expect(conTarjeta.has(t.id)).toBe(true)
-    expect(soloConTarjeta().map(t => t.id)).toEqual([
+    expect(soloConTarjeta(tabla).map(t => t.id)).toEqual([
       'estudiante-a',
       'estudiante-b',
       'prepago-nominado',
@@ -75,6 +70,109 @@ describe('la tabla oficial transcrita', () => {
     for (const t of TARIFAS_EN_EFECTIVO) {
       expect(t.precio).toBeGreaterThanOrEqual(tarjeta.get(t.id)!)
     }
+  })
+})
+
+describe('los precios publicados', () => {
+  const precios = (tarifas: (typeof TABLA_2026)['conTarjeta']) =>
+    Object.fromEntries(tarifas.map(t => [t.id, t.precio]))
+
+  // Los centésimos son de la fuente: no se redondean a un peso para que la tabla quede "linda".
+  it('2026: la tabla de tarifas de la Intendencia', () => {
+    expect(precios(TABLA_2026.conTarjeta)).toEqual({
+      'una-hora': 52,
+      'dos-horas': 78,
+      'jubilado-a': 14,
+      'jubilado-b': 23,
+      'estudiante-a': 28.5,
+      'estudiante-b': 39.9,
+      zonal: 27,
+      centrico: 38,
+      'prepago-nominado': 46.8,
+      diferencial: 78,
+      'combinacion-metropolitana': 80,
+    })
+    expect(precios(TABLA_2026.enEfectivo)).toEqual({
+      'una-hora': 64,
+      'dos-horas': 97,
+      'jubilado-a': 17,
+      'jubilado-b': 26,
+      zonal: 34,
+      centrico: 48,
+      diferencial: 97,
+      'combinacion-metropolitana': 80,
+    })
+  })
+
+  it('2027: el aviso del ajuste del 30/12/2026', () => {
+    expect(precios(TABLA_2027.conTarjeta)).toEqual({
+      'una-hora': 54.5,
+      'dos-horas': 83,
+      'jubilado-a': 15,
+      'jubilado-b': 25,
+      'estudiante-a': 29.9,
+      'estudiante-b': 41.9,
+      zonal: 28,
+      centrico: 40,
+      'prepago-nominado': 47,
+      diferencial: 83,
+      'combinacion-metropolitana': 82,
+    })
+    expect(precios(TABLA_2027.enEfectivo)).toEqual({
+      'una-hora': 68,
+      'dos-horas': 103,
+      'jubilado-a': 18,
+      'jubilado-b': 28,
+      zonal: 36,
+      centrico: 51,
+      diferencial: 103,
+      'combinacion-metropolitana': 82,
+    })
+  })
+
+  it('el 1 hora con tarjeta sube el 4,8 % que declara la Intendencia', () => {
+    const suba = precioBoleto(TABLA_2027.conTarjeta, 'una-hora') / 52 - 1
+    expect(Math.round(suba * 1000) / 10).toBe(4.8)
+  })
+})
+
+describe('la tarifa cambia sola el día en que empieza', () => {
+  const unaHora = (iso: string) =>
+    precioBoleto(boletoEn(new Date(iso)).vigente.conTarjeta, 'una-hora')
+
+  it('pasa a la de 2027 a la medianoche de Uruguay, no a la de Greenwich', () => {
+    expect(unaHora('2026-12-31T15:00:00Z')).toBe(52)
+    expect(unaHora('2027-01-01T02:59:59Z')).toBe(52)
+    expect(unaHora('2027-01-01T03:00:00Z')).toBe(54.5)
+  })
+
+  it('anuncia la siguiente mientras no empezó, y deja de anunciarla después', () => {
+    expect(boletoEn(new Date('2026-12-31T15:00:00Z')).proxima).toBe(TABLA_2027)
+    expect(boletoEn(new Date('2027-01-02T15:00:00Z')).proxima).toBeNull()
+  })
+
+  it('van de la más vieja a la más nueva, cada una con su día escrito', () => {
+    const dias = BOLETO_TABLAS.map(t => t.desde)
+    expect(dias).toEqual([...dias].sort())
+    for (const t of BOLETO_TABLAS) expect(t.desdeTexto).toContain(t.desde.slice(0, 4))
+  })
+})
+
+describe('cambiosBoleto', () => {
+  it('compara cada renglón, y dice cuáles no tienen precio en efectivo', () => {
+    const cambios = cambiosBoleto(TABLA_2026, TABLA_2027)
+    expect(cambios).toHaveLength(11)
+    expect(cambios[0]).toMatchObject({
+      id: 'una-hora',
+      tarjeta: { antes: 52, despues: 54.5 },
+      efectivo: { antes: 64, despues: 68 },
+    })
+    expect(cambios.filter(c => !c.efectivo).map(c => c.id)).toEqual([
+      'estudiante-a',
+      'estudiante-b',
+      'prepago-nominado',
+    ])
+    for (const c of cambios) expect(c.tarjeta.despues).toBeGreaterThan(c.tarjeta.antes)
   })
 })
 
@@ -121,6 +219,11 @@ describe('el boleto TUS', () => {
     expect(metropolitano.devolucion).toBe(21)
   })
 
+  it('la devolución del 1 hora es la misma que se confirmó para 2027', () => {
+    expect(TARIFAS_TUS.find(t => t.id === 'una-hora')!.devolucion).toBe(DEVOLUCION_TUS)
+    expect(DEVOLUCION_FRECUENTE + DEVOLUCION_TUS).toBe(18)
+  })
+
   it('cobra menos al beneficiario que el valor a bordo, en todos los renglones', () => {
     for (const t of TARIFAS_TUS) {
       expect(t.valorTus).toBeLessThan(t.valorABordo)
@@ -129,22 +232,22 @@ describe('el boleto TUS', () => {
   })
 
   it('usa los mismos ids que la tabla general donde el boleto es el mismo', () => {
-    const conTarjeta = new Map(TARIFAS_CON_TARJETA.map(t => [t.id, t.precio]))
+    const conTarjeta = new Map(TABLA_2026.conTarjeta.map(t => [t.id, t.precio]))
     for (const t of TARIFAS_TUS) {
       const general = conTarjeta.get(t.id)
       if (general === undefined) continue
-      // El "valor a bordo" del TUS es la tarifa electrónica general: si se despegan, una de las
-      // dos transcripciones quedó vieja.
+      // El "valor a bordo" del TUS es la tarifa electrónica general de 2026, la única tabla TUS
+      // publicada: si se despegan, una de las dos transcripciones quedó vieja.
       expect(t.valorABordo).toBe(general)
     }
   })
 })
 
 describe('sobrepreciosEfectivo', () => {
-  const sobreprecios = sobrepreciosEfectivo()
+  const sobreprecios = sobrepreciosEfectivo(TABLA_2026)
 
   it('compara sólo los boletos que existen en las dos tablas', () => {
-    expect(sobreprecios).toHaveLength(TARIFAS_EN_EFECTIVO.length)
+    expect(sobreprecios).toHaveLength(TABLA_2026.enEfectivo.length)
     expect(sobreprecios.map(s => s.id)).not.toContain('estudiante-a')
   })
 
@@ -217,14 +320,10 @@ describe('las condiciones publicadas junto a la tabla', () => {
 })
 
 describe('la procedencia', () => {
-  it('fecha la verificación, la vigencia y la última actualización de la fuente por separado', () => {
-    for (const fecha of [BOLETO_VERIFIED_AT, BOLETO_VIGENTE_DESDE, BOLETO_FUENTE_ACTUALIZADA]) {
-      expect(fecha).toMatch(/^\d{4}-\d{2}-\d{2}$/)
-    }
-    // La vigencia del ajuste es anterior a la última actualización de la página, y las dos son
-    // anteriores al día en que se verificó: si se invirtieran, alguna quedó mal copiada.
-    expect(BOLETO_VIGENTE_DESDE < BOLETO_FUENTE_ACTUALIZADA).toBe(true)
-    expect(BOLETO_FUENTE_ACTUALIZADA <= BOLETO_VERIFIED_AT).toBe(true)
+  it('fecha la verificación después de la última tarifa publicada en la fuente', () => {
+    expect(BOLETO_VERIFIED_AT).toMatch(/^\d{4}-\d{2}-\d{2}$/)
+    // El aviso del ajuste de 2027 es del 30/12/2026: una lectura anterior no pudo verlo.
+    expect(BOLETO_VERIFIED_AT > '2026-12-30').toBe(true)
   })
 
   it('cita sólo fuentes oficiales de la Intendencia, con URL', () => {
@@ -243,4 +342,15 @@ describe('el buscador del sitio', () => {
     const entry = nav.slice(nav.indexOf("to: '/precio-del-boleto-montevideo'"))
     expect(entry.slice(0, entry.indexOf('],'))).toContain("'boleto suburbano'")
   })
+})
+
+it('la cuenta de 44 boletos conserva los centésimos del precio por viaje', () => {
+  const page = readFileSync(
+    resolve(__dirname, '../../pages/vivir-con-25000-pesos-uruguay.vue'),
+    'utf8'
+  )
+  expect(page).toContain('uyuConCent(BOLETO_STM.conTarjeta)')
+  expect(page).toContain('uyuConCent(SMN_HORA)')
+  expect(page).toMatch(/const uyuConCent[^;]{0,150}maximumFractionDigits: 3/)
+  expect(page).not.toContain('uyu(BOLETO_STM.conTarjeta)')
 })

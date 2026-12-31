@@ -29,6 +29,21 @@ import { usefulAppsGroup, usefulAppsSort } from '../../utils/usefulApps'
 import { USEFUL_APPS } from '../../utils/usefulAppsCatalog'
 
 const APP = join(__dirname, '..', '..')
+
+it('la ficha y la tabla distinguen el desbloqueo por teléfono de los controles en la app', () => {
+  const incident = ISSUER_INCIDENTS.find(i => i.issuerId === 'midinero')!
+  const facts = JSON.parse(readFileSync(join(APP, 'server/data/moneyAppFacts.json'), 'utf8'))
+  const faq = facts.find((entry: { id: string }) => entry.id === 'midinero').trouble
+  const unlock = faq.find((entry: { q: string }) => entry.q.includes('desbloqueo'))
+  expect(unlock.a).toContain('desactivaste la tarjeta desde la app')
+  expect(unlock.quote).toContain('Si desactivaste tu tarjeta desde la app')
+  if (incident.status !== 'open') return
+  expect(incident.works.join(' ')).toMatch(/desbloqueo.*desactivaste.*app/)
+  expect(incident.unconfirmedControls).toEqual(['aviso', 'bloqueoApp', 'limites'])
+  const page = readFileSync(join(APP, 'pages/clonacion-de-tarjetas-uruguay.vue'), 'utf8')
+  expect(page).toContain('sinConfirmar(item.issuer.id, id)')
+  expect(page).toContain('sinConfirmar(selected.id, id)')
+})
 const last = <T>(items: readonly T[]): T => items[items.length - 1]!
 
 const incidentFor = (issuerId: string, status: IssuerIncident['status']): IssuerIncident => ({

@@ -27,8 +27,15 @@ corrida horaria de autos. Lo que se encontró en los logs de pm2 de dos días:
 |---|---|---|---|---|
 | `primary` | `facebook_profile_browser` | `:9224` | `:9246/health` | `/tmp/cambio-facebook-profile.lock` |
 | `backup-1` | `facebook_profile_browser_backup_1` | `:9226` | `:9247/health` | `…profile.lock-backup-1` |
+| `backup-2` | `facebook_profile_browser_backup_2` | `:9227` | `:9248/health` | `…profile.lock-backup-2` |
+| `backup-4` | `facebook_profile_browser_backup_4` | `:9229` | `:9251/health` | `…profile.lock-backup-4` |
+| `backup-6` | `facebook_profile_browser_backup_6` | `:9231` | `:9253/health` | `…profile.lock-backup-6` |
 
-Las dos ya corren en el VPS (las administra el proyecto `trustpilot`, no este repo).
+Las tres últimas están desde el 2026-12-31. Ese día la principal cayó en un checkpoint y Facebook le
+quitó Marketplace a `backup-1` (`/marketplace/ineligible`). Ningún directorio leyó Marketplace, aunque
+`backup-6` podía. Una cuenta nueva del pool se agrega acá cuando `trustpilot` le saca `inReview`.
+
+Todas ya corren en el VPS (las administra el proyecto `trustpilot`, no este repo).
 
 - **Cada instancia tiene su propio candado**: dos jobs leen a la vez, uno por sesión.
 - **Un lector toma la que esté libre**, empezando por la que prefiere su dueño. Autos y
@@ -38,6 +45,12 @@ Las dos ya corren en el VPS (las administra el proyecto `trustpilot`, no este re
   espera, se saltea Facebook en esa corrida, como antes.
 - **Una instancia sin sesión nunca se elige.** La principal conserva su regla tolerante (`error` y
   `unknown` leen igual; ver `facebookSessionUsable`); un respaldo tiene que decir `valid`.
+- **La pausa de 6 h de una sesión manda a los lectores a las otras, no los frena a todos.** Si todas las
+  sesiones con salud `valid` están en pausa, se lee igual, primero con la que sale antes de la pausa
+  (decisión del dueño, 2026-12-31, con el riesgo de bloqueo aceptado). Los lectores de grupos escriben
+  como `backup-1` y respetan siempre su pausa.
+- **Una pausa por login o checkpoint termina cuando la cuenta vuelve a entrar** (salud `valid` con un
+  chequeo posterior a la pausa). Un bloqueo o una cuenta sin Marketplace cumplen las 6 h.
 - Si la principal pierde la sesión y el respaldo la tiene, los lectores siguen por el respaldo.
 - El log dice cuándo un lector va al respaldo: `[facebook] autos: leyendo con la sesión backup-1`.
 
@@ -76,7 +89,7 @@ que Facebook pida verificación, y el respaldo del mismo VPS da lo mismo sin ese
 
 | Variable | Por defecto | Para qué |
 |---|---|---|
-| `FB_PROFILE_BACKUPS` | `http://127.0.0.1:9226\|http://127.0.0.1:9247/health` | Respaldos, `cdp\|salud` separados por coma. `0` o vacío los apaga |
+| `FB_PROFILE_BACKUPS` | los cuatro respaldos de la tabla | Respaldos, `cdp\|salud\|id` separados por coma (el `id` es opcional). `0` o vacío los apaga |
 | `FB_PROFILE_PREFER_BACKUP` | `autos,currency-computadoras` | Dueños de candado (por prefijo) que empiezan por el respaldo |
 | `FB_PROFILE_CDP_URL`, `FB_PROFILE_HEALTH_URL`, `FB_PROFILE_LOCK_DIR` | los de la principal | Como antes |
 

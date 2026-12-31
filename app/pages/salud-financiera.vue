@@ -361,6 +361,7 @@ import {
   type EffortLevel,
 } from '~/utils/personalFinance'
 import { formatUYU } from '~/utils/format'
+import { BOLETO_HOY, precioBoleto } from '~/utils/boletoMontevideo'
 import { SMN_HOY } from '~/utils/salarioMinimoVigente'
 
 const localePath = useLocalePath()
@@ -382,7 +383,7 @@ const { data: figures } = await useFetch<UyFiguresResp>('/api/uy-figures', {
   default: () => ({
     salarioMinimo: SMN_HOY.vigente.mensual,
     bpc: 6864,
-    boletoStm: 52,
+    boletoStm: precioBoleto(BOLETO_HOY.conTarjeta, 'una-hora'),
     inflacionAnual: 4.3,
     asOf: null,
   }),

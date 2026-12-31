@@ -33,7 +33,7 @@
         >
           <slot :name="`item.${header.key}`" :item="item" :value="item[header.key]">
             <span :class="{ 'font-weight-medium': column === 0 }">{{
-              item[header.key] ?? '—'
+              shown(item[header.key])
             }}</span>
           </slot>
         </td>
@@ -43,7 +43,12 @@
 </template>
 
 <script setup lang="ts" generic="T extends object">
+import { glueFigures } from '~/utils/ogCardText'
+
 type Row = T & Record<string, any>
+
+/** A cell without a slot: a sentence keeps its figures whole, an empty field is a dash. */
+const shown = (value: unknown) => (typeof value === 'string' ? glueFigures(value) : (value ?? '—'))
 
 export interface FactTableHeader {
   key: string

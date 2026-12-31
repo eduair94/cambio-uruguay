@@ -34,7 +34,7 @@ export const SMN_ESCALONES: readonly SmnEscalon[] = Object.freeze([
 ])
 
 /** El día en Uruguay (UTC-3), `AAAA-MM-DD`. */
-const diaUruguay = (now: Date): string =>
+export const diaUruguay = (now: Date): string =>
   new Date(now.getTime() - 3 * 3_600_000).toISOString().slice(0, 10)
 
 /** El escalón que rige en `now` y el siguiente ya decretado, si hay. */

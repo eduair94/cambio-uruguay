@@ -6847,6 +6847,34 @@
         "cuanto cuesta abrir un restaurante en uruguay"
       ],
       "hypothesis": "Pagina nueva: los portales listan locales sin decir para que sirven, y las guias de 'abrir un restaurante' no traen cifras uruguayas ni ubicaciones. Esta cruza cada local publicado con quien vive y pasa cerca, los que compiten y las cuentas de once tipos de comida. Se espera entrar por 'local para restaurante' y 'cuanto cuesta abrir un restaurante'. Se mide a los 28 dias por clics de la pagina."
+    },
+    {
+      "id": "lentes-bps-guia-nueva",
+      "shippedOn": "2026-12-31",
+      "routes": [
+        "/guias/lentes-bps-uruguay"
+      ],
+      "queries": [
+        "lentes bps",
+        "lentes bps requisitos",
+        "lentes bps hijos",
+        "lentes bps jubilados"
+      ],
+      "hypothesis": "Pagina nueva. El autocompletado uruguayo completa 'lentes bps' con requisitos, hijos, jubilados y descuento, y el sitio no lo nombraba. Arriba en los resultados solo esta el BPS, que lo reparte en una decena de fichas y tres PDF y publica cristales y armazon por separado. La guia da el total por tipo de lente, quien entra y quien no, el paso a paso en la optica, la renovacion y los otros productos del mismo beneficio. A los 28 dias se espera que aparezca con impresiones en 'lentes bps'."
+    },
+    {
+      "id": "guia-cargar-auto-electrico",
+      "shippedOn": "2026-12-31",
+      "routes": [
+        "/guias/cuanto-sale-cargar-un-auto-electrico-uruguay"
+      ],
+      "queries": [
+        "cuanto sale cargar un auto electrico en uruguay",
+        "donde cargar auto electrico uruguay",
+        "como cargar auto electrico uruguay",
+        "puntos de carga auto electrico ute"
+      ],
+      "hypothesis": "Pagina nueva. El autocompletado uruguayo completa 'auto electrico' con cuanto sale, donde y como cargar, y el sitio solo daba la tarifa del hogar en un recuadro. UTE publica el precio nuevo sin IVA en una noticia, el viejo con IVA en otra pagina y la tarifa del hogar en un decreto escaneado. La guia los pone juntos, con IVA, y hace la cuenta por kWh cargados: antes y despues del 80 % y en casa por horario. A los 28 dias se espera que aparezca con impresiones en 'cuanto sale cargar un auto electrico'."
     }
   ]
 }

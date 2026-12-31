@@ -4944,6 +4944,12 @@ export const redditGuides: readonly Guide[] = [
             ],
           },
         ],
+        links: [
+          {
+            label: 'Cuánto sale cargar un auto eléctrico',
+            to: '/guias/cuanto-sale-cargar-un-auto-electrico-uruguay',
+          },
+        ],
       },
       {
         heading: 'Estacionamiento y la depreciación silenciosa',

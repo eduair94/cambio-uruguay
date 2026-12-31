@@ -9,7 +9,7 @@
 // backend, see classes/figures/refresh.ts). The `useStorage('figures')` mount stays in
 // nuxt.config.ts for this watchdog's dedupe key.
 import { sendTelegram } from './telegram'
-import { UY_FIGURES_FALLBACK, type UyFigures } from './uyFiguresFallback'
+import { uyFiguresFallback, type UyFigures } from './uyFiguresFallback'
 
 const STORAGE = 'figures'
 const WATCH_KEY = 'watchdog'
@@ -31,14 +31,14 @@ const WATCHED: Array<{
   {
     id: 'salarioMinimo',
     label: 'Salario mínimo nacional',
-    baked: UY_FIGURES_FALLBACK.salarioMinimo,
+    baked: uyFiguresFallback().salarioMinimo,
     tol: 0.03,
     where: 'SALARY_REFERENCE (costOfLiving.ts), UY_FACTS (personalFinance.ts), FAQ',
   },
   {
     id: 'bpc',
     label: 'BPC',
-    baked: UY_FIGURES_FALLBACK.bpc,
+    baked: uyFiguresFallback().bpc,
     tol: 0.03,
     where:
       'UY_FACTS (personalFinance.ts) y FIGURES (companyTypes.ts): la BPC mueve los topes, las tablas de BPS y las escalas de IRPF — TODAS se fijan por decreto en enero y se actualizan a mano',

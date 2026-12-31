@@ -76,7 +76,9 @@
         <template v-if="visible.length">
           <div class="gi-list-head">
             <div class="gi-list-title">
-              <h2 id="guias-lista" class="cu-block-title gi-h2">{{ heading }}</h2>
+              <h2 id="guias-lista" class="cu-block-title gi-h2 gi-query" data-clarity-mask>
+                {{ heading }}
+              </h2>
               <NuxtLink
                 v-if="activeTheme && !query"
                 :to="localePath(`/temas/${activeTheme.slug}`)"
@@ -131,7 +133,7 @@
         </template>
 
         <!-- Nothing matched: say what happened and where the answer may be. -->
-        <div v-else class="gi-empty" role="status" data-testid="guides-empty">
+        <div v-else class="gi-empty" data-clarity-mask role="status" data-testid="guides-empty">
           <h2 id="guias-lista" class="cu-block-title">
             {{ t('guias.emptyTitle', { q: query }) }}
           </h2>

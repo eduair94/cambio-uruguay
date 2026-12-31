@@ -153,10 +153,10 @@ describe('isOnlineCapableCasa', () => {
   it('flags only casas with documented online transacting', () => {
     expect(isOnlineCapableCasa('cambio18')).toBe(true)
     expect(isOnlineCapableCasa('cambio_minas')).toBe(true)
-    expect(isOnlineCapableCasa('fortex')).toBe(true)
     // Quoting over WhatsApp is not transacting.
     expect(isOnlineCapableCasa('cambio_fenix')).toBe(false)
     expect(isOnlineCapableCasa('suizo')).toBe(false)
+    expect(isOnlineCapableCasa('fortex')).toBe(false)
   })
 
   it('only ever flags real casas, never banks or fintechs', () => {

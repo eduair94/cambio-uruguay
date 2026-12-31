@@ -18,9 +18,9 @@
 //      hacia Canelones y San José, quien pregunta por «el boleto» también pregunta por ése, y va en
 //      su propia sección con su propia fuente (resolución del MTOP), nunca mezclado con la tabla IM.
 //
-//   2. NINGÚN PRECIO PROYECTADO NI «TARIFA 2027». El ajuste rige desde el 5 de enero de 2026 y la
-//      Intendencia no publica el siguiente hasta que lo resuelve. Multiplicar por la inflación
-//      daría una tabla verosímil y sería una cifra nuestra con cara de dato oficial.
+//   2. NINGÚN PRECIO PROYECTADO. Entra una tarifa cuando la Intendencia la publica, con el día en
+//      que empieza (`BOLETO_TABLAS`), y cambia sola ese día. Multiplicar por la inflación daría una
+//      tabla verosímil y sería una cifra nuestra con cara de dato oficial.
 //
 //   3. NINGUNA ARMONIZACIÓN DE LA LÍNEA «DIFERENCIAL». La propia página oficial enumera dos
 //      conjuntos de líneas distintos para el mismo boleto según cómo se pague (ver
@@ -28,33 +28,39 @@
 //      no coinciden. Elegir uno "porque seguro es el bueno" sería inventar la respuesta a algo que
 //      la fuente no responde.
 //
-// FUENTE PRIMARIA, verificada el 2026-10-04 (ver `BOLETO_SOURCES`):
-//   - Intendencia de Montevideo — «Tarifas del transporte colectivo urbano». Tarifas con tarjeta
-//     STM y en efectivo, costo de las tarjetas, devolución al usuario frecuente, mínimo de recarga
-//     y la tabla del boleto TUS del MIDES. La página declara «Última actualización: 31/08/2026» y
-//     el ajuste vigente «a partir de la hora 00:00 del lunes 5 de enero de 2026».
+// FUENTES PRIMARIAS, leídas el 2026-12-31 (ver `BOLETO_SOURCES`):
+//   - Intendencia de Montevideo — «Ajuste anual del boleto del sistema urbano», del 30/12/2026: la
+//     tarifa que rige desde la hora cero del 1/1/2027, con tarjeta y en efectivo, y las dos
+//     devoluciones que siguen ($2 al usuario frecuente, $16 por boleto con la TUS, acumulables).
+//   - Intendencia de Montevideo — «Tarifas del transporte colectivo urbano»: la tarifa de 2026, el
+//     costo de las tarjetas, el mínimo de recarga, las líneas del diferencial y la tabla del boleto
+//     TUS por tipo de viaje. Al 31/12/2026 seguía con los precios de 2026.
+
+import { diaUruguay } from './salarioMinimoVigente'
 
 export interface BoletoSource {
   readonly label: string
   readonly url: string
 }
 
-/** Fecha en la que se contrastó todo este archivo contra la tabla oficial. */
-export const BOLETO_VERIFIED_AT = '2026-10-04'
-
-/** Desde cuándo rige el ajuste que publica la tabla, en palabras de la propia Intendencia. */
-export const BOLETO_VIGENTE_DESDE = '2026-01-05'
-
-/** «Última actualización» que declara la página oficial. No es lo mismo que la vigencia. */
-export const BOLETO_FUENTE_ACTUALIZADA = '2026-08-31'
+/** Fecha en la que se contrastó todo este archivo contra las fuentes oficiales. */
+export const BOLETO_VERIFIED_AT = '2026-12-31'
 
 export const BOLETO_SOURCE_URL =
   'https://montevideo.gub.uy/tipo/area-tematica/sistema-de-transporte-metropolitano/tarifas-del-transporte-colectivo-urbano'
 
+export const BOLETO_AJUSTE_2027_URL =
+  'https://montevideo.gub.uy/noticias/ajuste-anual-del-boleto-del-sistema-urbano'
+
 export const BOLETO_SOURCES: readonly BoletoSource[] = Object.freeze([
   {
     label:
-      'Intendencia de Montevideo — Tarifas del transporte colectivo urbano (vigentes desde el 5 de enero de 2026)',
+      'Intendencia de Montevideo — Ajuste anual del boleto del sistema urbano (tarifas desde el 1.º de enero de 2027)',
+    url: BOLETO_AJUSTE_2027_URL,
+  },
+  {
+    label:
+      'Intendencia de Montevideo — Tarifas del transporte colectivo urbano (tarifas de 2026, tarjetas y boleto TUS)',
     url: BOLETO_SOURCE_URL,
   },
   {
@@ -74,56 +80,21 @@ export interface Tarifa {
   readonly nota?: string
 }
 
-/**
- * Viajes abonados con tarjeta STM (dinero electrónico o pospago).
- *
- * El orden es el de la página oficial, no de menor a mayor: así la tabla del sitio se puede
- * cotejar renglón a renglón contra la fuente sin reordenar nada mentalmente.
- */
-export const TARIFAS_CON_TARJETA: readonly Tarifa[] = Object.freeze([
-  {
-    id: 'una-hora',
-    label: '1 hora',
-    precio: 52,
-    nota: 'Habilita dos ómnibus urbanos, tres en los puntos de intercambio.',
-  },
-  { id: 'dos-horas', label: '2 horas', precio: 78 },
-  { id: 'jubilado-a', label: 'Jubilado categoría A', precio: 14 },
-  { id: 'jubilado-b', label: 'Jubilado categoría B', precio: 23 },
-  { id: 'estudiante-a', label: 'Estudiante categoría A', precio: 28.5 },
-  { id: 'estudiante-b', label: 'Estudiante categoría B', precio: 39.9 },
-  { id: 'zonal', label: 'Zonal', precio: 27 },
-  { id: 'centrico', label: 'Céntrico', precio: 38 },
-  {
-    id: 'prepago-nominado',
-    label: 'Prepago nominado (abono institucional)',
-    precio: 46.8,
-  },
-  {
-    id: 'diferencial',
-    label: 'Diferencial',
-    precio: 78,
-    nota: 'Líneas D 1, 5, 8, 9, 10 y 11.',
-  },
-  { id: 'combinacion-metropolitana', label: 'Combinación metropolitana', precio: 80 },
-])
+/** Lo que cuesta cada boleto desde un día, según cómo se pague. */
+export interface TablaBoleto {
+  /** Primer día en que rige, `AAAA-MM-DD`. */
+  readonly desde: string
+  /** El mismo día, escrito. */
+  readonly desdeTexto: string
+  /** La página de la Intendencia que publica estos precios. */
+  readonly fuenteUrl: string
+  /** Dinero electrónico o pospago. */
+  readonly conTarjeta: readonly Tarifa[]
+  /** No incluye estudiante ni prepago: la Intendencia no publica precio en efectivo para ellos. */
+  readonly enEfectivo: readonly Tarifa[]
+}
 
-/** Viajes abonados en efectivo. No incluye estudiante ni prepago: la tabla oficial no los lista. */
-export const TARIFAS_EN_EFECTIVO: readonly Tarifa[] = Object.freeze([
-  { id: 'una-hora', label: 'Común y 1 hora', precio: 64 },
-  { id: 'dos-horas', label: '2 horas', precio: 97 },
-  { id: 'jubilado-a', label: 'Jubilado categoría A', precio: 17 },
-  { id: 'jubilado-b', label: 'Jubilado categoría B', precio: 26 },
-  { id: 'zonal', label: 'Zonal', precio: 34 },
-  { id: 'centrico', label: 'Céntrico', precio: 48 },
-  {
-    id: 'diferencial',
-    label: 'Diferencial',
-    precio: 97,
-    nota: 'Líneas D 1, 2, 3, 5, 8, 9, 10 y 11.',
-  },
-  { id: 'combinacion-metropolitana', label: 'Combinación Metropolitana', precio: 80 },
-])
+const NOTA_UNA_HORA = 'Habilita dos ómnibus urbanos, tres en los puntos de intercambio.'
 
 /**
  * La página oficial enumera DOS conjuntos de líneas para el boleto diferencial, uno en la tabla de
@@ -135,6 +106,191 @@ export const DIFERENCIAL_DISCREPANCIA = Object.freeze({
   enEfectivo: 'D 1, 2, 3, 5, 8, 9, 10 y 11',
   soloEnEfectivo: Object.freeze(['D 2', 'D 3']),
 })
+
+type Precios<Id extends string> = Readonly<Record<Id, number>>
+
+/** Los renglones con tarjeta, en el orden de la tabla oficial para poder cotejarlos uno a uno. */
+const conTarjeta = (
+  p: Precios<
+    | 'unaHora'
+    | 'dosHoras'
+    | 'jubiladoA'
+    | 'jubiladoB'
+    | 'estudianteA'
+    | 'estudianteB'
+    | 'zonal'
+    | 'centrico'
+    | 'prepago'
+    | 'diferencial'
+    | 'metropolitana'
+  >
+): readonly Tarifa[] =>
+  Object.freeze([
+    { id: 'una-hora', label: '1 hora', precio: p.unaHora, nota: NOTA_UNA_HORA },
+    { id: 'dos-horas', label: '2 horas', precio: p.dosHoras },
+    { id: 'jubilado-a', label: 'Jubilado categoría A', precio: p.jubiladoA },
+    { id: 'jubilado-b', label: 'Jubilado categoría B', precio: p.jubiladoB },
+    { id: 'estudiante-a', label: 'Estudiante categoría A', precio: p.estudianteA },
+    { id: 'estudiante-b', label: 'Estudiante categoría B', precio: p.estudianteB },
+    { id: 'zonal', label: 'Zonal', precio: p.zonal },
+    { id: 'centrico', label: 'Céntrico', precio: p.centrico },
+    {
+      id: 'prepago-nominado',
+      label: 'Prepago nominado (abono institucional)',
+      precio: p.prepago,
+    },
+    {
+      id: 'diferencial',
+      label: 'Diferencial',
+      precio: p.diferencial,
+      nota: `Líneas ${DIFERENCIAL_DISCREPANCIA.conTarjeta}.`,
+    },
+    {
+      id: 'combinacion-metropolitana',
+      label: 'Combinación metropolitana',
+      precio: p.metropolitana,
+    },
+  ])
+
+/** Los renglones en efectivo, en el orden de la tabla oficial. */
+const enEfectivo = (
+  p: Precios<
+    | 'unaHora'
+    | 'dosHoras'
+    | 'jubiladoA'
+    | 'jubiladoB'
+    | 'zonal'
+    | 'centrico'
+    | 'diferencial'
+    | 'metropolitana'
+  >
+): readonly Tarifa[] =>
+  Object.freeze([
+    { id: 'una-hora', label: 'Común y 1 hora', precio: p.unaHora },
+    { id: 'dos-horas', label: '2 horas', precio: p.dosHoras },
+    { id: 'jubilado-a', label: 'Jubilado categoría A', precio: p.jubiladoA },
+    { id: 'jubilado-b', label: 'Jubilado categoría B', precio: p.jubiladoB },
+    { id: 'zonal', label: 'Zonal', precio: p.zonal },
+    { id: 'centrico', label: 'Céntrico', precio: p.centrico },
+    {
+      id: 'diferencial',
+      label: 'Diferencial',
+      precio: p.diferencial,
+      nota: `Líneas ${DIFERENCIAL_DISCREPANCIA.enEfectivo}.`,
+    },
+    {
+      id: 'combinacion-metropolitana',
+      label: 'Combinación metropolitana',
+      precio: p.metropolitana,
+    },
+  ])
+
+/**
+ * Las tarifas publicadas, de la más vieja a la más nueva. La siguiente se agrega al final cuando la
+ * Intendencia la publica, y el sitio entero la toma el día en que empieza. El precio de 1 hora con
+ * tarjeta tiene su espejo en `BOLETO_STEPS` (classes/figures/bands.ts).
+ */
+export const BOLETO_TABLAS: readonly TablaBoleto[] = Object.freeze([
+  {
+    desde: '2026-01-05',
+    desdeTexto: '5 de enero de 2026',
+    fuenteUrl: BOLETO_SOURCE_URL,
+    conTarjeta: conTarjeta({
+      unaHora: 52,
+      dosHoras: 78,
+      jubiladoA: 14,
+      jubiladoB: 23,
+      estudianteA: 28.5,
+      estudianteB: 39.9,
+      zonal: 27,
+      centrico: 38,
+      prepago: 46.8,
+      diferencial: 78,
+      metropolitana: 80,
+    }),
+    enEfectivo: enEfectivo({
+      unaHora: 64,
+      dosHoras: 97,
+      jubiladoA: 17,
+      jubiladoB: 26,
+      zonal: 34,
+      centrico: 48,
+      diferencial: 97,
+      metropolitana: 80,
+    }),
+  },
+  {
+    desde: '2027-01-01',
+    desdeTexto: '1.º de enero de 2027',
+    fuenteUrl: BOLETO_AJUSTE_2027_URL,
+    conTarjeta: conTarjeta({
+      unaHora: 54.5,
+      dosHoras: 83,
+      jubiladoA: 15,
+      jubiladoB: 25,
+      estudianteA: 29.9,
+      estudianteB: 41.9,
+      zonal: 28,
+      centrico: 40,
+      prepago: 47,
+      diferencial: 83,
+      metropolitana: 82,
+    }),
+    enEfectivo: enEfectivo({
+      unaHora: 68,
+      dosHoras: 103,
+      jubiladoA: 18,
+      jubiladoB: 28,
+      zonal: 36,
+      centrico: 51,
+      diferencial: 103,
+      metropolitana: 82,
+    }),
+  },
+])
+
+/** La tarifa que rige en `now`, y la siguiente ya publicada, si hay. */
+export function boletoEn(now: Date): { vigente: TablaBoleto; proxima: TablaBoleto | null } {
+  const dia = diaUruguay(now)
+  const i = Math.max(BOLETO_TABLAS.filter(t => t.desde <= dia).length - 1, 0)
+  return { vigente: BOLETO_TABLAS[i]!, proxima: BOLETO_TABLAS[i + 1] ?? null }
+}
+
+/** El precio de un boleto dentro de una de las dos listas de una tabla. */
+export const precioBoleto = (tarifas: readonly Tarifa[], id: string): number =>
+  tarifas.find(t => t.id === id)!.precio
+
+/**
+ * La tarifa vigente para las páginas que usan el boleto como un dato más. Se resuelve al cargar el
+ * módulo, como `SMN_HOY`: el servidor la toma en cada arranque y cada deploy lo reinicia. Una ruta de
+ * la API usa `boletoEn(new Date())` en cada pedido.
+ */
+export const BOLETO_HOY = boletoEn(new Date()).vigente
+
+export interface CambioBoleto {
+  readonly id: string
+  readonly label: string
+  readonly tarjeta: { readonly antes: number; readonly despues: number }
+  /** `null` cuando la Intendencia no publica ese boleto en efectivo. */
+  readonly efectivo: { readonly antes: number; readonly despues: number } | null
+}
+
+/** Renglón por renglón, lo que cuesta cada boleto en dos tarifas publicadas. */
+export function cambiosBoleto(antes: TablaBoleto, despues: TablaBoleto): CambioBoleto[] {
+  const publicado = (tarifas: readonly Tarifa[], id: string) => tarifas.some(t => t.id === id)
+  return despues.conTarjeta.map(({ id, label, precio }) => ({
+    id,
+    label,
+    tarjeta: { antes: precioBoleto(antes.conTarjeta, id), despues: precio },
+    efectivo:
+      publicado(antes.enEfectivo, id) && publicado(despues.enEfectivo, id)
+        ? {
+            antes: precioBoleto(antes.enEfectivo, id),
+            despues: precioBoleto(despues.enEfectivo, id),
+          }
+        : null,
+  }))
+}
 
 /** Lo que cuesta la tarjeta, en viajes comunes, según cuántas veces la pediste. */
 export const COSTO_TARJETAS = Object.freeze({
@@ -156,6 +312,9 @@ export const COSTO_TARJETAS = Object.freeze({
 /** Devolución al usuario o usuaria frecuente, a mes vencido, por cada boleto. */
 export const DEVOLUCION_FRECUENTE = 2
 
+/** Devolución por boleto con la tarjeta TUS, confirmada para 2027. Se suma a la de arriba. */
+export const DEVOLUCION_TUS = 16
+
 /** Mínimo de recarga de la tarjeta común, en pesos. */
 export const RECARGA_MINIMA = 100
 
@@ -174,6 +333,9 @@ export interface TarifaTus {
  * y porque `devolucion` NO siempre es la resta de los otros dos: en el metropolitano saliente la
  * fuente publica $80, $59 y $21, y en el 2 horas $78, $55 y $23 (ahí sí cierra). Se transcriben
  * los tres valores publicados en vez de calcular uno a partir de los otros.
+ *
+ * Son los de 2026: el aviso del ajuste de 2027 sólo confirma los $16 por boleto (`DEVOLUCION_TUS`) y
+ * no trae la tabla por tipo de viaje. La página lo dice mientras no se publique la nueva.
  */
 export const TARIFAS_TUS: readonly TarifaTus[] = Object.freeze([
   { id: 'zonal', label: 'Zonal electrónico', valorABordo: 27, valorTus: 21, devolucion: 6 },
@@ -281,27 +443,29 @@ export interface SobreprecioEfectivo {
  * tablas —el estudiante y el prepago no tienen precio en efectivo publicado, así que no aparecen—,
  * y el orden es de mayor a menor sobreprecio relativo, que es lo que la pregunta quiere saber.
  */
-export function sobrepreciosEfectivo(): SobreprecioEfectivo[] {
-  const porTarjeta = new Map(TARIFAS_CON_TARJETA.map(t => [t.id, t]))
-  return TARIFAS_EN_EFECTIVO.flatMap(efectivo => {
-    const tarjeta = porTarjeta.get(efectivo.id)
-    if (!tarjeta) return []
-    const diferencia = Math.round((efectivo.precio - tarjeta.precio) * 100) / 100
-    return [
-      {
-        id: efectivo.id,
-        label: tarjeta.label,
-        conTarjeta: tarjeta.precio,
-        enEfectivo: efectivo.precio,
-        diferencia,
-        ratio: diferencia / tarjeta.precio,
-      },
-    ]
-  }).sort((a, b) => b.ratio - a.ratio || a.id.localeCompare(b.id))
+export function sobrepreciosEfectivo(tabla: TablaBoleto): SobreprecioEfectivo[] {
+  const porTarjeta = new Map(tabla.conTarjeta.map(t => [t.id, t]))
+  return tabla.enEfectivo
+    .flatMap(efectivo => {
+      const tarjeta = porTarjeta.get(efectivo.id)
+      if (!tarjeta) return []
+      const diferencia = Math.round((efectivo.precio - tarjeta.precio) * 100) / 100
+      return [
+        {
+          id: efectivo.id,
+          label: tarjeta.label,
+          conTarjeta: tarjeta.precio,
+          enEfectivo: efectivo.precio,
+          diferencia,
+          ratio: diferencia / tarjeta.precio,
+        },
+      ]
+    })
+    .sort((a, b) => b.ratio - a.ratio || a.id.localeCompare(b.id))
 }
 
 /** Las tarifas con tarjeta que la tabla de efectivo no publica. */
-export function soloConTarjeta(): Tarifa[] {
-  const enEfectivo = new Set(TARIFAS_EN_EFECTIVO.map(t => t.id))
-  return TARIFAS_CON_TARJETA.filter(t => !enEfectivo.has(t.id))
+export function soloConTarjeta(tabla: TablaBoleto): Tarifa[] {
+  const enLosDos = new Set(tabla.enEfectivo.map(t => t.id))
+  return tabla.conTarjeta.filter(t => !enLosDos.has(t.id))
 }
