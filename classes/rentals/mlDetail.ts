@@ -200,6 +200,37 @@ export function parseMlRentalImages(html: string): string[] | null {
   return images.length ? images : null;
 }
 
+/** How many photos the page says the advert has ("Imagen 1 de 21"); 0 = it does not say. */
+export function mlPhotoCount(html: string): number {
+  return Number(/aria-label="Imagen \d{1,3} de (\d{1,3})\b/.exec(html)?.[1] ?? 0);
+}
+
+/**
+ * Every photo of the advert, from the gallery the page opens on "21 Fotos" (`readMlGallery`), the
+ * page's own five first so the order a visitor sees is kept. Taken only when it lists as many photos
+ * as its own tab says and holds the ones of the page: anything else is another layout, and the page's
+ * five stay.
+ */
+export function parseMlRentalGallery(html: string, listed: readonly string[]): string[] | null {
+  const tab = /"text":"Fotos \((\d{1,3})\)","id":"pictures"([\s\S]*?)(?:"id":"media_player"|<\/script>)/.exec(html);
+  if (!tab) return null;
+  const ids = [...new Set([...tab[2]!.matchAll(/"id":"(\d{3,9}-ML[A-Z]\d{6,15}_\d{4,8})"/g)].map(match => match[1]!))];
+  const first = listed.map(mlPhotoKey);
+  if (ids.length !== Number(tab[1]) || first.some(id => !ids.includes(id))) return null;
+  const images = rentalImages([...new Set([...first, ...ids])].map(mlPictureUrl));
+  return images.length ? images : null;
+}
+
+/**
+ * The photos a read leaves stored. A reread that could not open the gallery comes back with the
+ * page's five, and saving them over the whole gallery of a month ago would take photos off the
+ * advert. So the stored ones stay while the page says it has more than were read, or does not say
+ * how many it has (`listed` 0).
+ */
+export function mlPhotosToKeep(read: readonly string[], listed: number, stored: readonly string[] = []): readonly string[] {
+  return stored.length > read.length && (listed === 0 || listed > read.length) ? stored : read;
+}
+
 const squash = (text: string): string => text.replace(/\s+/g, " ").trim();
 
 /**
@@ -312,6 +343,8 @@ export interface MlDetailTarget {
   reread?: boolean;
   /** On a reread, what the stored read stated: `mlRereadRefusal` compares the new read against it. */
   stated?: MlDetailStated;
+  /** On a reread, the photos already stored: `mlPhotosToKeep` never trades them for fewer. */
+  storedImages?: string[];
 }
 
 /** What a read stated, per field a later read of the same page could blank. */
@@ -406,7 +439,7 @@ export async function mlDetailTargets(now: Date, budget: number, days = 10): Pro
   }
   const fresh = new Date(now.getTime() - ML_DETAIL_REFRESH_DAYS * 86_400_000).toISOString();
   const current = new Set<string>();
-  const readBefore = new Map<string, MlDetailStated>();
+  const readBefore = new Map<string, Required<Pick<MlDetailTarget, "stated" | "storedImages">>>();
   for (let i = 0; i < targets.length; i += 5_000) {
     const ids = targets.slice(i, i + 5_000).map(target => target.listingId);
     const docs = await details()
@@ -417,12 +450,12 @@ export async function mlDetailTargets(now: Date, budget: number, days = 10): Pro
       .toArray();
     for (const doc of docs) {
       if (mlDetailIsCurrent(doc, fresh)) current.add(String(doc.listingId));
-      else readBefore.set(String(doc.listingId), mlDetailStated(doc as Partial<MlRentalDetail>));
+      else readBefore.set(String(doc.listingId), { stated: mlDetailStated(doc as Partial<MlRentalDetail>), storedImages: Array.isArray(doc.images) ? doc.images : [] });
     }
   }
   const pending = targets
     .filter(target => !current.has(target.listingId))
-    .map(target => (readBefore.has(target.listingId) ? { ...target, reread: true, stated: readBefore.get(target.listingId) } : target));
+    .map(target => (readBefore.has(target.listingId) ? { ...target, reread: true, ...readBefore.get(target.listingId) } : target));
   return prioritizeMlDetailTargets(pending, budget);
 }
 

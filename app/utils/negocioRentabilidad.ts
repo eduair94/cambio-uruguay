@@ -32,6 +32,8 @@ export interface RubroEconomia {
   goodsPct: Range
   /** Sin contar al dueño, en personas de jornada completa. */
   staff: { role: string; count: Range; nominalUyu: number }[]
+  /** Lo que se vende por aplicaciones y lo que se lleva cada pedido, en %. */
+  delivery?: { sharePct: number; commissionPct: number }
   /** `payUyu`: lo que ganaría como empleado haciendo lo mismo. `feeUyu`: lo que aporta si no va por el BPS común. */
   owner: { role: string; payUyu: number; feeUyu: number | null }
   /** El profesional que exige la ley. `usual`: lo común es que lo sea el dueño. */
@@ -47,11 +49,15 @@ export interface RubroEconomia {
   equipment: { what: string; qty: number; usd: number }[]
   equipmentUsd: Range
   fitOutUsdM2: Range
+  /** Si el local ya fue del mismo rubro: la obra por m² y lo que falta comprar. */
+  equipped?: { fitOutUsdM2: number; equipmentUsd: number }
   stockUsd: Range
   permitsUsd: Range
   permits: { what: string; who: string; url: string }[]
   /** Cuánto más se gasta en el rubro por cada 1 % más de ingreso, en %. */
   elasticity: number
+  /** De 100 que abren, cuántos cerraron antes de cumplir tres años, si no es lo de cualquier comercio. */
+  closedByYear3?: number
   premises: string
   sources: { label: string; url: string }[]
   /** Lo más flojo de la ficha. */
@@ -71,6 +77,8 @@ export interface CaseSetup {
   investmentUsd: number
   /** El dueño es el profesional que exige la ley. Donde no se exige ninguno, da igual. */
   ownerIsProfessional: boolean
+  /** El local ya fue del mismo rubro y tiene la obra hecha. */
+  equipped?: boolean
 }
 
 const clamp = (value: number, low: number, high: number): number =>
@@ -94,6 +102,21 @@ export const volumeOf = ({ count, expected }: Pick<NicheCell, 'count' | 'expecte
 export const incomeEffect = (income: number, elasticity: number): number =>
   clamp((income / 100) ** elasticity, ...INCOME_EFFECT)
 
+/** De la mitad al que está peor (o mejor) que nueve de cada diez, en una campana. */
+const TENTH = 1.2816
+/** Cuánto varían las ventas entre locales del mismo rubro, en logaritmo. */
+export const salesSpread = ({ sales }: Pick<RubroEconomia, 'sales'>): number =>
+  Math.log(sales.high / sales.low) / (2 * TENTH)
+/**
+ * Lo que vendería contra el local típico, juntando lo que se sabe del lugar. Lo que no se sabe (quién atiende, qué tan bueno
+ * es) pesa más: en el mejor lugar, lo esperable no pasa de lo que venden 84 de cada 100. Se frena de a poco, así un lugar
+ * mejor sigue dando más que uno bueno.
+ */
+export function salesShare(economia: Pick<RubroEconomia, 'sales'>, ...effects: number[]): number {
+  const spread = salesSpread(economia)
+  return Math.exp(spread * Math.tanh(sum(effects, effect => Math.log(effect)) / spread))
+}
+
 /** Lo que piden por un local de ese tamaño en la zona. */
 export function shopPrice(
   perM2: number,
@@ -113,10 +136,11 @@ export interface CaseContext {
 }
 
 /** Las partes de lo que cuesta dejar el local listo para abrir, en dólares. `share`: lo que vende contra el típico. */
-export function setupParts(economia: RubroEconomia, m2: number, share: number) {
+export function setupParts(economia: RubroEconomia, m2: number, share: number, equipped = false) {
+  const ready = equipped ? economia.equipped : undefined
   return {
-    equipment: economia.equipmentUsd.mid,
-    fitOut: economia.fitOutUsdM2.mid * m2,
+    equipment: ready?.equipmentUsd ?? economia.equipmentUsd.mid,
+    fitOut: (ready?.fitOutUsdM2 ?? economia.fitOutUsdM2.mid) * m2,
     stock: economia.stockUsd.mid * share,
     permits: economia.permitsUsd.mid,
   }
@@ -137,7 +161,7 @@ export function setupOf(
   { economia, zone, cell, prices }: CaseContext,
   changed: Partial<CaseSetup> = {}
 ): CaseSetup {
-  const usual = volumeOf(cell) * incomeEffect(zone.income, economia.elasticity)
+  const usual = salesShare(economia, volumeOf(cell), incomeEffect(zone.income, economia.elasticity))
   const { low, mid, high } = economia.m2
   const m2 = changed.m2 ?? Math.round(clamp(mid * Math.sqrt(usual), low, high))
   const salesUyu = changed.salesUyu ?? near(economia.sales.mid * usual, 1000)
@@ -149,7 +173,7 @@ export function setupOf(
     staff: near(staffOf(economia, share), 0.1),
     goodsPct: economia.goodsPct.mid,
     investmentUsd: near(
-      sum(Object.values(setupParts(economia, m2, share)), part => part),
+      sum(Object.values(setupParts(economia, m2, share, changed.equipped)), part => part),
       100
     ),
     ownerIsProfessional: economia.professional?.usual ?? true,
@@ -167,7 +191,16 @@ function averagePay({ staff, owner }: RubroEconomia): number {
 }
 
 export type CostKey =
-  'goods' | 'staff' | 'rent' | 'professional' | 'energy' | 'cards' | 'other' | 'ownerBps' | 'taxes'
+  | 'goods'
+  | 'staff'
+  | 'rent'
+  | 'delivery'
+  | 'professional'
+  | 'energy'
+  | 'cards'
+  | 'other'
+  | 'ownerBps'
+  | 'taxes'
 export interface MonthResult {
   salesUyu: number
   /** Lo que se vende sin el IVA que se le pasa a la DGI. En Literal E, todo. */
@@ -225,14 +258,17 @@ export function monthOf(economia: RubroEconomia, setup: CaseSetup): MonthResult 
   // En el régimen general el IVA de lo que se compra se descuenta. En Literal E no, pero tampoco se paga el de lo vendido.
   const energy = C.energy.fixedUyu + C.energy.kwhUyu * economia.energyKwh.mid
   const cards = (salesUyu * C.cardsPct) / 100
-  const income = net - goods - running - (energy + cards) / withVat
+  // La comisión se cobra sobre el pedido con IVA, y la aplicación le suma el suyo.
+  const { sharePct = 0, commissionPct = 0 } = economia.delivery ?? {}
+  const delivery = (salesUyu * sharePct * commissionPct) / 1e4
+  const income = net - goods - running - delivery - (energy + cards) / withVat
   const taxes = irae(net, income, ownerBase)
   const general = income - taxes
 
   const { capUyu, quotaUyu, maxPct } = C.literalE
   const quota = Math.min(quotaUyu, (salesUyu * maxPct) / 100)
   const goodsWithVat = goods * (1 + economia.goodsVatRate / 100)
-  const simple = salesUyu - goodsWithVat - running - energy - cards - quota
+  const simple = salesUyu - goodsWithVat - running - energy - cards - delivery * withVat - quota
   const literalE = economia.literalE && salesUyu * 12 <= capUyu && simple >= general
 
   const takesUyu = literalE ? simple : general
@@ -241,8 +277,8 @@ export function monthOf(economia: RubroEconomia, setup: CaseSetup): MonthResult 
     netUyu: literalE ? salesUyu : net,
     regime: literalE ? 'literalE' : 'general',
     costs: literalE
-      ? { goods: goodsWithVat, ...same, energy, cards, taxes: quota }
-      : { goods, ...same, energy: energy / withVat, cards: cards / withVat, taxes },
+      ? { goods: goodsWithVat, ...same, delivery: delivery * withVat, energy, cards, taxes: quota }
+      : { goods, ...same, delivery, energy: energy / withVat, cards: cards / withVat, taxes },
     takesUyu,
     ownerPayUyu,
     profitUyu: takesUyu - ownerPayUyu,
@@ -272,12 +308,21 @@ export interface CaseLimits {
 export interface BuyResult {
   priceUsd: number
   closingUsd: number
+  /** Los primeros meses, sin alquiler. */
+  rampUsd: number
+  /** El local, la escritura, dejarlo listo y los primeros meses. */
+  totalUsd: number
   /** Impuestos, seguro y arreglos del edificio, por año. */
   yearlyUsd: number
   /** Lo que se ahorra de alquiler, menos esos gastos, sobre lo que cuesta comprar. En % por año. */
   yieldPct: number
   /** El negocio y el local juntos: lo que dejan en un año sobre todo lo puesto, en %. */
   roiPct: number
+  /** Meses hasta recuperar todo lo puesto. null si no deja nada después del sueldo del dueño. */
+  paybackMonths: number | null
+  /** El mes de quien es dueño del local: en lugar del alquiler van los gastos del edificio. */
+  setup: CaseSetup
+  month: MonthResult
 }
 
 /** Los primeros meses se vende menos: arranca en un tercio y sube parejo. */
@@ -302,8 +347,6 @@ function below(z: number): number {
     (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))))
   return z > 0 ? 1 - tail : tail
 }
-/** De la mitad al que está peor (o mejor) que nueve de cada diez, en una campana. */
-const TENTH = 1.2816
 
 /** Nadie vende más que esto en un local así: si no alcanza, el margen no da. */
 const MOST_SALES = 2e7
@@ -403,26 +446,38 @@ export const limitsOf = (economia: RubroEconomia, setup: CaseSetup): CaseLimits 
   maxRentUyu: maxRent(economia, setup),
 })
 
-/** Comprar el local en vez de alquilarlo. null mientras no se sepa cuánto piden en la zona. */
+/** Comprar el local en vez de alquilarlo. `askedUsd`: lo que piden por uno publicado. null si no se sabe el precio. */
 export function buyCase(
   { zone, prices, economia, usdUyu }: CaseContext,
   setup: CaseSetup,
-  { month, entry }: CaseResult
+  { month, entry }: CaseResult,
+  askedUsd?: number
 ): BuyResult | null {
-  if (!zone.sale || !prices.sale) return null
-  const priceUsd = shopPrice(zone.sale.perM2, prices.sale, setup.m2)
+  const priceUsd =
+    askedUsd ??
+    (zone.sale && prices.sale ? shopPrice(zone.sale.perM2, prices.sale, setup.m2) : null)
+  if (priceUsd === null) return null
   const closingUsd = (priceUsd * C.purchasePct) / 100
   const yearlyUsd = (priceUsd * C.ownershipPct) / 100
-  const savedUsd = (month.costs.rent * 12) / usdUyu - yearlyUsd
-  const profitUsd = (month.profitUyu * 12) / usdUyu
+  // Sin alquiler se gana más y se paga más impuesto: se hace el mes de nuevo en vez de sumarle el alquiler.
+  const rentUyu = (yearlyUsd * usdUyu) / 12 / (1 + C.rentExtraPct / 100)
+  const owned = { ...setup, rentUyu }
+  const own = monthOf(economia, owned)
+  const savedUsd = ((own.takesUyu - month.takesUyu) * 12) / usdUyu
+  const profitUsd = (own.profitUyu * 12) / usdUyu
   const ownUsd = priceUsd + closingUsd
-  // El dueño del local tampoco paga alquiler en los primeros meses.
-  const rampUsd = rampLoss(economia, { ...setup, rentUyu: 0 }) / usdUyu
+  const rampUsd = rampLoss(economia, owned) / usdUyu
+  const totalUsd = entry.setupUsd + rampUsd + ownUsd
   return {
     priceUsd,
     closingUsd,
+    rampUsd,
+    totalUsd,
     yearlyUsd,
     yieldPct: (100 * savedUsd) / ownUsd,
-    roiPct: (100 * (profitUsd + savedUsd)) / (entry.setupUsd + rampUsd + ownUsd),
+    roiPct: (100 * profitUsd) / totalUsd,
+    paybackMonths: profitUsd > 0 ? totalUsd / (profitUsd / 12) : null,
+    setup: owned,
+    month: own,
   }
 }

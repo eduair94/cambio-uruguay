@@ -2280,6 +2280,12 @@ const hubs: readonly GuideHub[] = [
           'Mayoristas que venden pocas prendas, cuánto queda por prenda y qué se puede traer de Argentina.',
         to: '/emprendimiento-de-ropa-uruguay',
       },
+      {
+        label: 'Dónde abrir un restaurante',
+        description:
+          'Qué comida cerraría mejor en cada local en alquiler o en venta, con sus cuentas.',
+        to: '/donde-abrir-un-restaurante-uruguay',
+      },
     ],
     terms: ['irae', 'iva', 'dgi', 'dividendo-ficto', 'ficto-20', 'bpc'],
     relatedHubs: ['sueldo-trabajo-e-impuestos-uruguay', 'ahorrar-e-invertir-uruguay'],

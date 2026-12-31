@@ -547,6 +547,20 @@ export const NEGOCIO_RUBROS: readonly NegocioRubro[] = Object.freeze([
   },
 ])
 
+/** Los de comida: cada uno se prueba en los locales de /donde-abrir-un-restaurante-uruguay. */
+export const FOOD_RUBROS: ReadonlySet<string> = new Set([
+  'restaurantes',
+  'parrilladas',
+  'pizzerias',
+  'hamburgueserias',
+  'cafeterias',
+  'panaderias',
+  'heladerias',
+  'fabricas-de-pastas',
+  'rotiserias',
+  'sushi',
+  'bares',
+])
 export const negocioRubro = (key: unknown): NegocioRubro | null =>
   NEGOCIO_RUBROS.find(rubro => rubro.key === key) ?? null
 /** «dentistas», «ferreterías»: lo que se cuenta. */

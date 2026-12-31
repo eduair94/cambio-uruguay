@@ -11,6 +11,11 @@
     :label="field.label"
     :items="field.items"
     :search="field.items.length > 8"
+    :placeholder="
+      field.example && field.items.length > 8 && !filters[field.key]
+        ? `Por ejemplo, ${field.example}`
+        : undefined
+    "
     :data-testid="`${testid}-${field.key}`"
     @update:model-value="
       (values: string[] | null) => emit('update', { [field.key]: (values ?? []).join(',') })

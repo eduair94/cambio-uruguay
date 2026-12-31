@@ -18,6 +18,7 @@ completa» (tecla F), con Anterior y Siguiente con su palabra; la elección se r
 | motos | `pages/motos-usadas-uruguay/index.vue` | sí | `cu_saved_v1:motos`, compara hasta 3 |
 | computadoras | el directorio y `/oportunidades-computadoras-usadas-uruguay` | sí | `cu_saved_v1:computadoras`, compartidos por las dos páginas |
 | cortadoras | `components/cortacesped/Directory.vue` | **no** | `cu_saved_v1:cortadoras`, cada fila lleva al aviso original |
+| locales para comida | `components/negocioLocales/Results.vue` y `Map.vue` | sólo los alquileres | `cu_saved_v1:locales-comida` |
 
 Ventas pasó de un visor de fotos a la vista rápida completa (fotos de la galería de la ficha, precio
 por m², condiciones arriba). Sin ficha propia (cortadoras), el botón principal de la vista rápida es

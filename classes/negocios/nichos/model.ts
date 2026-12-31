@@ -5,7 +5,7 @@
 // y de 4,6 a 2,0 en ópticas; sumar cuánta gente vive alrededor, de 1,8 a 1,4 en gomerías y a 3,4 en dentistas.
 
 /** Resuelve A·x = b por eliminación de Gauss. A es chica, simétrica y tiene algo sumado en la diagonal. */
-function solve(matrix: readonly (readonly number[])[], right: readonly number[]): number[] {
+export function solve(matrix: readonly (readonly number[])[], right: readonly number[]): number[] {
   const rows = matrix.map((row, i) => [...row, right[i]]);
   const size = rows.length;
   for (let i = 0; i < size; i++) {

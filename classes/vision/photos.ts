@@ -11,10 +11,10 @@
 // no es JPEG (los WebP de Mercado Libre) se pide primero en su variante `.jpg`, que el CDN sirve
 // igual, y si no se manda tal cual: Claude lo lee, sólo que sin achicar ni huella.
 //
-// La huella (dHash, 64 bits) sirve para dos cosas y para ninguna más: descartar la misma foto en dos
-// tamaños dentro del mismo aviso, y CONTAR cuántas fotos aparecen en avisos de anunciantes distintos.
-// Nunca une avisos: una foto compartida no prueba que sea la misma vivienda (el caso de San Luis,
-// docs/app/RENTALS.md).
+// Para qué se usa acá la huella (dHash, 64 bits): descartar la misma foto en dos tamaños dentro del
+// mismo aviso, y CONTAR cuántas fotos aparecen en avisos de anunciantes distintos. Una foto compartida
+// no prueba que sea la misma vivienda (el caso de San Luis, docs/app/RENTALS.md): `rentals/twins.ts`
+// la usa junto con los datos, la galería casi entera y el veto de unidad, y por ahora en sombra.
 import { createHash } from "crypto";
 import { decode, encode } from "jpeg-js";
 import { sniffImageMime } from "../anthropic";

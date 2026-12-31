@@ -14,6 +14,8 @@ export interface DirectoryFilterField {
   key: string
   label: string
   hint?: string
+  /** Qué se escribe en un campo largo, que también busca. */
+  example?: string
 }
 export type ListFacets<Key extends string> = Record<Key, ListOption[]>
 

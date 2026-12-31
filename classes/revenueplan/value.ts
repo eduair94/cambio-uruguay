@@ -316,6 +316,8 @@ export const DIRECTORIO_PATHS = new Set([
   "/ideas-de-negocio-para-retomar-uruguay",
   // 2026-12-30: página nueva, clasificada en el mismo commit que la publica.
   "/cuanto-vale-mi-propiedad-uruguay",
+  // 2026-12-31: página nueva, clasificada en el mismo commit que la publica.
+  "/donde-abrir-un-restaurante-uruguay",
 ]);
 
 /**

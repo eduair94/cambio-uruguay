@@ -6834,6 +6834,19 @@
         "comprar en pozo uruguay"
       ],
       "hypothesis": "Pagina nueva: el directorio de ventas con solo los apartamentos en pozo, cada uno comparado con uno terminado parecido, y la diferencia por barrio, que ningun portal publica. Se espera que aparezca por 'apartamentos en pozo' y 'comprar en pozo', donde hoy contestan listas de desarrolladoras. Se mide en clics a la ruta a los 28 dias."
+    },
+    {
+      "id": "donde-abrir-un-restaurante-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-31",
+      "routes": [
+        "/donde-abrir-un-restaurante-uruguay"
+      ],
+      "queries": [
+        "donde abrir un restaurante en uruguay",
+        "local para restaurante en alquiler montevideo",
+        "cuanto cuesta abrir un restaurante en uruguay"
+      ],
+      "hypothesis": "Pagina nueva: los portales listan locales sin decir para que sirven, y las guias de 'abrir un restaurante' no traen cifras uruguayas ni ubicaciones. Esta cruza cada local publicado con quien vive y pasa cerca, los que compiten y las cuentas de once tipos de comida. Se espera entrar por 'local para restaurante' y 'cuanto cuesta abrir un restaurante'. Se mide a los 28 dias por clics de la pagina."
     }
   ]
 }
