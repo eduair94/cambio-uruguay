@@ -24,6 +24,8 @@ export interface Cut {
 export interface View {
   value: Json;
   cuts: Cut[];
+  /** Numbers, in the whole answer, of the rows shown when they are not the first ones: `section` names a row by it. */
+  rows: { section: string; numbers: string[] }[];
   /** Section of the first text that ends in "…" because it did not fit. */
   clipped?: string;
   /** Character where a text asked for by its section goes on. */
@@ -86,11 +88,12 @@ export function viewOf(answer: Json, input: ViewInput = {}): View {
   if (typeof answer === "string") {
     const from = input.offset ?? 0;
     const end = from + MAX_CHARS - 1_000;
-    return { value: answer.slice(from, end), cuts: [], ...(end < answer.length && { clipped: input.section ?? "", next: end }) };
+    return { value: answer.slice(from, end), cuts: [], rows: [], ...(end < answer.length && { clipped: input.section ?? "", next: end }) };
   }
-  let view: View = { value: null, cuts: [] };
+  let view: View = { value: null, cuts: [], rows: [] };
   for (const [turn, { rows, text, depth }] of STEPS.entries()) {
     const cuts: Cut[] = [];
+    const numbered: View["rows"] = [];
     let clipped: string | undefined;
     // Rows of the lists that were asked for; the ones inside each row keep the step's own size.
     const wanted = input.limit ? Math.max(1, Math.floor(input.limit / 2 ** turn)) : rows;
@@ -109,7 +112,10 @@ export function viewOf(answer: Json, input: ViewInput = {}): View {
       if (value === null || typeof value === "boolean") return value;
       const list = Array.isArray(value);
       let entries = Object.entries(value).filter(([key, item]) => list || (item !== null && !NOISE.test(key)));
-      const isList = list || entries.length > MAX_KEYS;
+      // An advert with 41 fields is not a list with names: in a list, all the values are alike. The last
+      // turn cuts it all the same, so the answer always fits.
+      const alike = new Set(entries.map(([, item]) => typeof item)).size === 1;
+      const isList = list || (entries.length > MAX_KEYS && (alike || turn === STEPS.length - 1));
       if (isList && outer && words.length) entries = entries.filter(([key, row]) => hasWords(row, list ? "" : key, words));
       if (!left) {
         if (!entries.length) return list ? [] : {};
@@ -123,13 +129,14 @@ export function viewOf(answer: Json, input: ViewInput = {}): View {
         const newest = from === undefined && list && entries.length > size && growsWithTime(entries.map(([, row]) => row));
         shown = newest ? entries.slice(-size) : entries.slice(from ?? 0, (from ?? 0) + size);
         if (shown.length < entries.length) cuts.push({ section: path, total: entries.length, shown: shown.length, ...(newest && { newest }) });
+        if (list && outer && shown.some(([key], i) => key !== String(i))) numbered.push({ section: path, numbers: shown.map(([key]) => key) });
       }
       const result = shown.map(([key, item]) => [key, shorten(item, path ? `${path}.${key}` : key, left - 1, outer && !isList)] as const);
       return list ? result.map(([, item]) => item) : Object.fromEntries(result);
     };
 
     const value = shorten(answer, input.section ?? "", depth, true);
-    view = { value, cuts, ...(clipped !== undefined && { clipped }) };
+    view = { value, cuts, rows: numbered, ...(clipped !== undefined && { clipped }) };
     if (JSON.stringify(view.value).length <= MAX_CHARS) break;
   }
   return view;

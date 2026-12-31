@@ -1,10 +1,10 @@
 // get_site_data: one tool over every dataset in registry.ts.
 
-import { fold, siteUrl, slugify, type QueryValue } from "../format.js";
+import { fold, siteUrl, type QueryValue } from "../format.js";
 import { UserInputError, type ToolOutput } from "../output.js";
-import { DEPARTMENTS } from "../register/departments.js";
 import { TTL, type SiteApi } from "../site.js";
-import { plain, unreadParams } from "./echo.js";
+import { unreadParams } from "./echo.js";
+import { optionsText, paramValue } from "./params.js";
 import { SITE_DATA, SITE_DATA_KEYS, type SiteDataKey, type SiteDataset } from "./registry.js";
 import { sectionNames, sectionOf, viewOf, type Cut, type Json, type ViewInput } from "./view.js";
 
@@ -19,16 +19,6 @@ const paramHelp = ({ params = {}, needs = [] }: SiteDataset): string =>
     .map(([name, hint]) => `${name}${needs.includes(name) ? " (obligatorio)" : ""}: ${hint}`)
     .join("; ") || "ninguno";
 
-/** "alquiler | venta" → its options; undefined for a hint in words. */
-const optionsOf = (hint: string) => (/^[\w-]+( \| [\w-]+)+$/.test(hint) ? hint.split(" | ") : undefined);
-
-/** The department as the route wants it: its name, or with hyphens when the hint says so. */
-function departmentOf(name: string, value: string, hint: string): string {
-  const found = DEPARTMENTS.find((one) => plain(one) === plain(value));
-  if (!found) throw new UserInputError(`"${value.slice(0, 40)}" no sirve para "${name}": va ${DEPARTMENTS.join(" | ")}.`);
-  return hint.startsWith("con guiones") ? slugify(found) : found;
-}
-
 /** The address of the request, with everything checked: the site answers an unknown parameter as if nothing was asked. */
 export function datasetRequest(key: SiteDataKey, raw: readonly string[] = []): { path: string; query: Record<string, QueryValue>; page: string } {
   const dataset = SITE_DATA[key];
@@ -40,14 +30,13 @@ export function datasetRequest(key: SiteDataKey, raw: readonly string[] = []): {
     const value = at < 0 ? "" : item.slice(at + 1).trim();
     if (!Object.hasOwn(known, name)) throw new UserInputError(`"${key}" no tiene el parámetro "${name.slice(0, 40)}". Parámetros: ${paramHelp(dataset)}.`);
     if (!value) throw new UserInputError(`A "${name}" le falta el valor: ${known[name]}.`);
-    const options = optionsOf(known[name]!);
-    const option = options?.find((one) => fold(one) === fold(value));
-    if (options && !option) throw new UserInputError(`"${value.slice(0, 40)}" no sirve para "${name}": va ${known[name]}.`);
-    given[name] = option ?? (/^dep(t|art)/.test(name) ? departmentOf(name, value, known[name]!) : value.slice(0, 100));
+    const read = paramValue(value, known[name]!);
+    if (read === undefined) throw new UserInputError(`"${value.slice(0, 40)}" no sirve para "${name}": va ${optionsText(known[name]!)}.`);
+    given[name] = read;
   }
   const missing = dataset.needs?.filter((name) => !given[name]);
   if (missing?.length) throw new UserInputError(`A "${key}" le falta ${missing.map((name) => `${name} (${known[name]})`).join(" y ")}. Parámetros: ${paramHelp(dataset)}.`);
-  const page = Object.values(given).reduce((found, value) => dataset.pageOf?.[value] ?? found, dataset.page).replace(/\{(\w+)\}/g, (_, name: string) => encodeURIComponent(given[name]!));
+  const page = (Object.entries(dataset.pageOf ?? {}).find(([value]) => Object.values(given).includes(value))?.[1] ?? dataset.page).replace(/\{(\w+)\}/g, (_, name: string) => encodeURIComponent(given[name]!));
   const path = dataset.api.replace(/\{(\w+)\}/g, (_, name: string) => {
     const value = given[name]!;
     delete given[name];
@@ -98,16 +87,19 @@ export async function getSiteData(site: SiteApi, input: SiteDataInput): Promise<
     const names = sectionNames(answer);
     throw new UserInputError(`"${input.dataset}" no tiene la sección "${input.section?.slice(0, 80)}". Secciones: ${names.join(", ") || "ninguna"}.`);
   }
-  const { value, cuts, clipped, next } = viewOf(part, input);
+  const { value, cuts, clipped, next, rows } = viewOf(part, input);
   const page = siteUrl(address);
-  const ignored = unreadParams(query, sectionOf(answer, "query"));
+  const lost = dataset.proof && Object.keys(query).length && !sectionOf(answer, dataset.proof);
+  const ignored = lost ? Object.keys(query) : unreadParams(query, sectionOf(answer, "query"));
   const rest = pending(answer, dataset);
   const paged = rest && (!input.section || input.section === rest.list) ? rest : undefined;
   const lines = [
     `${dataset.label} — ${page}`,
-    ...ignored.map((name) => `OJO: el sitio no reconoció ${name}=${query[name]} y contestó sin ese dato. Va: ${dataset.params?.[name]}.`),
+    ...(ignored.length
+      ? [`OJO: el sitio no reconoció ${lost && ignored.length > 1 ? "alguno de estos valores" : "esto"} y contestó sin ese dato: ${ignored.map((name) => `${name}=${query[name]} (va ${dataset.params?.[name]})`).join("; ")}.`]
+      : []),
     ...(input.find ? [`Sólo las filas con «${input.find}»${paged ? ", buscadas nada más que en esta página" : ""}. Una lista vacía quiere decir que esta respuesta no tiene ninguna.`] : []),
-    ...(paged ? [`El sitio mandó ${paged.sent} de ${paged.total} filas.${paged.next ? ` Las siguientes: params ${paged.next}.` : ""}${Object.keys(dataset.params ?? {}).some((name) => name !== "limit" && !PAGERS.some((pager) => pager === name)) ? " Para buscar entre todas, filtrá con params." : ""}`] : []),
+    ...(paged ? [`El sitio mandó ${paged.sent} de ${paged.total} filas.${paged.next ? ` Las siguientes: params ${paged.next}.` : ""}${paged.next && Object.keys(dataset.params ?? {}).length > 2 ? " Para buscar entre todas, filtrá con params." : ""}`] : []),
     JSON.stringify(value),
     ...(cuts.length
       ? [
@@ -115,6 +107,7 @@ export async function getSiteData(site: SiteApi, input: SiteDataInput): Promise<
             "Pedilo con section, y con find, offset o limit.",
         ]
       : []),
+    ...rows.map(({ section, numbers }) => `Número de las filas de ${section || "la lista"}, para section: ${numbers.join(", ")}.`),
     ...(next ? [`El texto sigue: la misma section con offset=${next}.`] : clipped ? [`Un texto que termina en «…» está cortado. Entero, con su section: ${clipped}.`] : []),
   ];
   return { text: lines.join("\n"), data: { dataset: input.dataset, label: dataset.label, page, section: input.section ?? null, value, more: cuts, ...(ignored.length && { ignored }), ...(paged && { total: paged.total }) } };

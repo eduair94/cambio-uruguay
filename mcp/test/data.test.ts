@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { SITE_DATA_KEYS } from "../src/data/registry";
+import { AS_IT_COMES, hasKind } from "../src/data/params";
+import { SITE_DATA, SITE_DATA_KEYS } from "../src/data/registry";
 import { datasetRequest, getSiteData } from "../src/data/tool";
 import { MAX_CHARS, sectionOf, viewOf, type Json } from "../src/data/view";
 import type { SiteApi } from "../src/site";
@@ -32,6 +33,33 @@ describe("the request", () => {
     expect(datasetRequest("donde-vivir", ["departamento=cerro largo"]).query).toEqual({ departamento: "Cerro Largo" });
     expect(datasetRequest("serie-de-mercado", ["mercado=alquiler", "departamento=Paysandú"]).query.departamento).toBe("paysandu");
     expect(() => datasetRequest("donde-vivir", ["departamento=Maldonaldo"])).toThrow("Maldonado");
+  });
+
+  it("writes each value as the route reads it, or refuses it", () => {
+    const read = (key: any, ...params: string[]) => datasetRequest(key, params).query;
+    expect(read("autos-vendidos", "brand=Toyota", "model=Toyota Corolla", "kmMax=80 mil", "priceMax=US$ 20.000")).toEqual({ brand: "toyota", model: "toyota-corolla", kmMax: "80000", priceMax: "20000" });
+    expect(read("valor-propiedad", "department=Salto", "zone=Centro", "area=60 m2", "garage=sí")).toMatchObject({ area: "60", garage: "1" });
+    expect(read("comparar-autos", "modelos=Toyota Corolla, volkswagen-gol")).toEqual({ modelos: "toyota-corolla,volkswagen-gol" });
+    const cards = SITE_DATA["descuentos-cerca"].params!.cards!.replace("varios de: ", "");
+    expect(read("descuentos-cerca", "lat=-34.9205", "lng=-56.15", `cards=${cards}`).cards).toBe(cards.replaceAll(" ", ""));
+    for (const [key, param] of [
+      ["viviendas-alquiladas", "bedrooms=dos"],
+      ["autos-vendidos", "yearMin=15"],
+      ["autos-vendidos", "priceMax=20.5"],
+      ["descuentos-cerca", "cards=itau"],
+      ["descuentos-cerca", "lat=34 sur"],
+      ["region-historia", "from=01/12/2026"],
+    ] as const)
+      expect(() => datasetRequest(key, [param]), param).toThrow("no sirve");
+  });
+
+  it("knows the kind of every parameter", () => {
+    const unknown = Object.entries(SITE_DATA).flatMap(([key, { params = {} }]) => Object.entries(params).filter(([, hint]) => !hasKind(hint) && !AS_IT_COMES.test(hint)).map(([name]) => `${key}.${name}`));
+    expect(unknown).toEqual([]);
+  });
+
+  it("takes the page only from its own values", () => {
+    expect(datasetRequest("modelo-movilidad", ["slug=constructor"]).page).toBe("/monopatines-electricos-uruguay/constructor");
   });
 
   it("refuses what the site would ignore, and says what goes there", () => {
@@ -69,9 +97,15 @@ describe("the view", () => {
   it("names a row by its place in the whole answer, also after a search", () => {
     const inner = (city: string) => Array.from({ length: 30 }, (_, i) => ({ city, i }));
     const answer = { rows: Array.from({ length: 50 }, (_, i) => ({ name: i === 37 ? "Gales" : "otra", inner: inner(`c${i}`) })) };
-    const { cuts } = viewOf(answer, { find: "gales" });
+    const { cuts, rows } = viewOf(answer, { find: "gales" });
+    expect(rows).toEqual([{ section: "rows", numbers: ["37"] }]);
     expect(cuts).toEqual([{ section: "rows.37.inner", total: 30, shown: 20 }]);
     expect((sectionOf(answer, cuts[0]!.section) as any)[0].city).toBe("c37");
+  });
+
+  it("shows a row with many fields whole", () => {
+    const row = Object.fromEntries(Array.from({ length: 45 }, (_, i) => [`field_${i}`, i % 2 ? i : `v${i}`]));
+    expect(Object.keys((viewOf({ rows: [row] }).value as any).rows[0])).toHaveLength(45);
   });
 
   it("names a text it cut, which is read whole by its section", () => {
@@ -120,7 +154,9 @@ describe("get_site_data", () => {
   it("warns about a value the site did not take", async () => {
     const { site } = siteWith({ query: { rubro: "", zona: "pocitos" }, rows: [] });
     const { text, data } = await getSiteData(site, { dataset: "donde-abrir-negocio", params: ["rubro=panaderia", "zona=Pocitos"] });
-    expect(text).toContain("no reconoció rubro=panaderia");
+    expect(text).toContain("no reconoció esto y contestó sin ese dato: rubro=panaderia");
     expect(data.ignored).toEqual(["rubro"]);
+    const { site: noPair } = siteWith({ pair: null, zones: [] });
+    expect((await getSiteData(noPair, { dataset: "auto-moto-u-omnibus", params: ["desde=pocitoss", "hasta=aguada"] })).data.ignored).toEqual(["desde", "hasta"]);
   });
 });

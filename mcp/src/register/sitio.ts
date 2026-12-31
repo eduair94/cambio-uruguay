@@ -113,7 +113,7 @@ export function registerSite(server: McpServer, site: SiteApi): void {
         "Sin dataset devuelve la lista con los parámetros de cada uno (find la acorta). Las listas largas vienen cortadas: la respuesta dice qué falta y se pide con section, find y offset.",
       inputSchema: {
         dataset: z.enum(SITE_DATA_KEYS).optional().describe("Qué datos. Si dudás entre dos, o no sabés sus parámetros, llamá primero sin dataset."),
-        params: z.array(z.string().max(160)).max(12).optional().describe('Uno por elemento: ["modelo=toyota-corolla", "anio=2015"]. Uno equivocado responde con los válidos.'),
+        params: z.array(z.string().max(300)).max(12).optional().describe('Uno por elemento: ["modelo=toyota-corolla", "anio=2015"]. Uno equivocado responde con los válidos.'),
         section: z.string().max(120).optional().describe('Parte de la respuesta, con puntos: "data.models".'),
         find: z.string().max(80).optional().describe("Sólo las filas con estas palabras."),
         offset: z.number().int().min(0).optional().describe("Desde qué fila."),

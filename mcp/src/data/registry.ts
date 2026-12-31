@@ -16,21 +16,23 @@ export interface SiteDataset {
   /** Parameters that always go. */
   fixed?: Readonly<Record<string, string>>;
   /**
-   * What it accepts: name → what goes there. "a | b" is a closed list. The site ignores in silence what it
-   * does not know, so the tool refuses it.
+   * What it accepts: name → what goes there. The start of the text is its kind, which the tool checks
+   * (params.ts): "a | b", "número: …", "año", "con guiones: …", "varios de: a, b", "texto: …".
    */
   params?: Readonly<Record<string, string>>;
+  /** Section that comes empty when the site did not know the values, for a route that says nothing else. */
+  proof?: string;
   /** Parameters it cannot answer without. */
   needs?: readonly string[];
 }
 
 const DEPARTMENT = "nombre del departamento";
-const PAGE = "página";
-const CAR = { modelo: 'modelo con guiones, como lo da "autos-modelos": toyota-corolla' } as const;
+const PAGE = "número: página";
+const CAR = { modelo: 'con guiones, como lo da "autos-modelos": toyota-corolla' } as const;
 const HOME = {
   departamento: DEPARTMENT,
   tipo: "apartamento | casa",
-  dormitorios: "0 a 4",
+  dormitorios: "número: 0 a 4",
 } as const;
 
 const DATA = {
@@ -55,7 +57,7 @@ const DATA = {
     label: "Historia de un mercado de la región",
     api: "/api/regional-history",
     page: "/cotizaciones-de-la-region",
-    params: { country: "AR | BR | PY | CL | BO | UY", market: 'mercado, como lo da "region": blue, ptax', base: "USD", quote: "ARS", from: "AAAA-MM-DD", to: "AAAA-MM-DD", limit: "filas, hasta 5000" },
+    params: { country: "AR | BR | PY | CL | BO | UY", market: 'mercado, como lo da "region": blue, ptax', base: "moneda: USD", quote: "moneda: ARS", from: "AAAA-MM-DD", to: "AAAA-MM-DD", limit: "número: filas, hasta 5000" },
     needs: ["country"],
   },
   "dolar-blue": { label: "Dólar blue y oficial en Argentina, y peso argentino en Uruguay", api: "/api/dolar-blue", page: "/dolar-blue-hoy" },
@@ -68,9 +70,9 @@ const DATA = {
   "opiniones-bancos": { label: "Qué se dice de bancos y tarjetas en Reddit", api: "/api/reddit-sentiment", page: "/mejores-bancos-uruguay" },
   "noticias-bancos": { label: "Noticias de bancos y tarjetas", api: "/api/banks-news", page: "/mejores-bancos-uruguay" },
   "economia-hoy": { label: "Resumen de la economía del día", api: "/api/economy-ai", page: "/economia-uruguay" },
-  actualidad: { label: "Notas del sitio", api: "/api/actualidad", page: "/actualidad", params: { tema: "tarifas | trabajo | bancos | seguridad | impuestos | consumo | vivienda | transporte | jubilaciones | economia", limit: "1 a 100" } },
-  newsletters: { label: "Números publicados del newsletter", api: "/api/newsletter/issues", page: "/newsletter", params: { limit: "1 a 200", offset: "desde qué número" } },
-  blog: { label: "Notas diarias del blog: dólar, economía y mercados", api: "/api/blog", page: "/blog", params: { limit: "1 a 200" } },
+  actualidad: { label: "Notas del sitio", api: "/api/actualidad", page: "/actualidad", params: { tema: "tarifas | trabajo | bancos | seguridad | impuestos | consumo | vivienda | transporte | jubilaciones | economia", limit: "número: 1 a 100" } },
+  newsletters: { label: "Números publicados del newsletter", api: "/api/newsletter/issues", page: "/newsletter", params: { limit: "número: 1 a 200", offset: "número: desde cuál" } },
+  blog: { label: "Notas diarias del blog: dólar, economía y mercados", api: "/api/blog", page: "/blog", params: { limit: "número: 1 a 200" } },
   "nota-blog": { label: "Una nota del blog entera", api: "/api/blog/{slug}", page: "/blog/{slug}", params: { slug: 'como lo da "blog"' }, needs: ["slug"] },
   "preguntas-frecuentes": { label: "Preguntas frecuentes sobre el dólar y cambiar plata, con la cotización de hoy", api: "/api/faq", page: "/preguntas-frecuentes", params: { lang: "es | en | pt" } },
   "analisis-trimestral": { label: "Análisis de la economía uruguaya por tema, con fuentes", api: "/api/temas-analysis", page: "/mapa-de-temas" },
@@ -90,23 +92,23 @@ const DATA = {
     params: {
       operacion: "alquilar | comprar | comparar",
       ...HOME,
-      ingreso: "ingreso líquido del hogar por mes, en pesos",
-      alquilerMax: "pesos por mes",
-      ahorro: "ahorro en dólares",
-      plazo: "años de crédito, 5 a 30",
-      prioridad: "hasta tres, con coma: precio, metros, seguridad, servicios, luz, reclamos, inversion",
+      ingreso: "número: ingreso líquido del hogar por mes, en pesos",
+      alquilerMax: "número: pesos por mes",
+      ahorro: "número: ahorro en dólares",
+      plazo: "número: años de crédito, 5 a 30",
+      prioridad: "hasta tres de: precio, metros, seguridad, servicios, luz, reclamos, inversion",
     },
   },
   "valor-propiedad": {
     label: "Cuánto pedir por una vivienda, en alquiler, venta o temporada",
     api: "/api/property-estimate",
     page: "/cuanto-vale-mi-propiedad-uruguay",
-    params: { operation: "rent | sale | season", department: DEPARTMENT, zone: 'zona, como la da "zonas-valor"', type: "apartamento | casa", bedrooms: "dormitorios", bathrooms: "baños", area: "metros cuadrados", garage: "1", furnished: "1", new: "1 si es a estrenar", asking: "lo que se pide hoy", currency: "UYU | USD" },
+    params: { operation: "rent | sale | season", department: DEPARTMENT, zone: 'zona, como la da "zonas-valor"', type: "apartamento | casa", bedrooms: "número: dormitorios", bathrooms: "número: baños", area: "número: metros cuadrados", garage: "1", furnished: "1", new: "1 si es a estrenar", asking: "número: lo que se pide hoy", currency: "UYU | USD" },
     needs: ["department", "zone"],
   },
   "zonas-valor": { label: 'Zonas que acepta "valor-propiedad"', api: "/api/property-estimate/zonas", page: "/cuanto-vale-mi-propiedad-uruguay" },
   "rentabilidad-vivienda": { label: "Cuánto rinde comprar para alquilar, por zona", api: "/api/property-sales/rentabilidad", page: "/oportunidades-compra-para-alquilar-uruguay" },
-  "alquileres-baratos": { label: "Alquileres por tramo de precio bajo", api: "/api/rentals/budget", page: "/alquileres-uruguay", params: { band: "under10000 | 10000_13000 | 13000_16000 | 16000_20000 | 20000_25000", department: DEPARTMENT, neighborhood: "barrio", type: "apartamento | casa", bedrooms: "dormitorios", page: PAGE } },
+  "alquileres-baratos": { label: "Alquileres por tramo de precio bajo", api: "/api/rentals/budget", page: "/alquileres-uruguay", params: { band: "under10000 | 10000_13000 | 13000_16000 | 16000_20000 | 20000_25000", department: DEPARTMENT, neighborhood: "texto: barrio", type: "apartamento | casa", bedrooms: "número: dormitorios", page: PAGE } },
   "vivir-con-minimo": { label: "Dónde y cómo vivir con un salario mínimo", api: "/api/rentals/salario-minimo", page: "/vivir-con-el-salario-minimo-uruguay", params: { forma: 'forma, como la da "formas": pieza', departamento: DEPARTMENT, page: PAGE } },
   "portales-alquiler": { label: "Cuántos avisos aporta cada portal de alquileres", api: "/api/rentals/portales", page: "/alquileres-uruguay" },
   "servicios-y-alquiler": { label: "Cuánto pesan luz, agua y reclamos del barrio en el alquiler", api: "/api/rentals/zone-impact", page: "/alquileres-uruguay" },
@@ -114,19 +116,19 @@ const DATA = {
   "venta-aviso": { label: "Ficha de una vivienda en venta", api: "/api/property-sales/ficha/{key}", page: "/venta-viviendas-uruguay/{key}", params: { key: "del enlace del aviso: infocasas-123" }, needs: ["key"] },
   "terreno-aviso": { label: "Ficha de un terreno, con suelo y riesgo de inundación", api: "/api/land/ficha/{key}", page: "/terrenos-en-venta-uruguay/{key}", params: { key: "del enlace del aviso" }, needs: ["key"] },
   "servicios-cerca": { label: "Escuelas, salud, transporte y comercios cerca de un aviso", api: "/api/property-nearby/{operation}/{key}", page: "/alquileres-uruguay", params: { operation: "rent | sale", key: "del enlace del aviso" }, needs: ["operation", "key"] },
-  "barrio-alquiler": { label: "Alquiler en un barrio: precios y avisos", api: "/api/rentals/barrio", page: "/alquiler/{department}/{barrio}", params: { department: "con guiones: montevideo", barrio: "con guiones: pocitos" }, needs: ["department", "barrio"] },
-  inmobiliaria: { label: "Una inmobiliaria: sus avisos y contactos comerciales", api: "/api/agencies/{key}", page: "/inmobiliarias-uruguay/{key}", params: { key: "infocasas:175318672" }, needs: ["key"] },
+  "barrio-alquiler": { label: "Alquiler en un barrio: precios y avisos", api: "/api/rentals/barrio", page: "/alquiler/{department}/{barrio}", params: { department: "departamento con guiones: montevideo", barrio: "con guiones: pocitos" }, needs: ["department", "barrio"] },
+  inmobiliaria: { label: "Una inmobiliaria: sus avisos y contactos comerciales", api: "/api/agencies/{key}", page: "/inmobiliarias-uruguay/{key}", params: { key: "del enlace de la inmobiliaria: infocasas:175318672" }, needs: ["key"] },
   "viviendas-alquiladas": {
     label: "Viviendas que se alquilaron o dejaron de ofrecerse, y a cuánto se pedían",
     api: "/api/rentals/alquilados",
     page: "/alquileres-uruguay/alquilados",
-    params: { department: DEPARTMENT, neighborhood: "barrio", type: "apartamento | casa", bedrooms: "dormitorios, mínimo", currency: "UYU | USD", priceMin: "monto", priceMax: "monto", page: PAGE },
+    params: { department: DEPARTMENT, neighborhood: "texto: barrio", type: "apartamento | casa", bedrooms: "número: dormitorios, mínimo", currency: "UYU | USD", priceMin: "número: precio", priceMax: "número: precio", page: PAGE },
   },
   "viviendas-vendidas": {
     label: "Viviendas que salieron de la venta, y a cuánto se pedían",
     api: "/api/property-sales/vendidas",
     page: "/venta-viviendas-uruguay/vendidas",
-    params: { department: DEPARTMENT, neighborhood: "barrio", type: "apartamento | casa", bedrooms: "dormitorios", minPrice: "dólares", maxPrice: "dólares", page: PAGE },
+    params: { department: DEPARTMENT, neighborhood: "texto: barrio", type: "apartamento | casa", bedrooms: "número: dormitorios", minPrice: "número: dólares", maxPrice: "número: dólares", page: PAGE },
   },
   termometro: { label: "¿Suben o bajan alquileres, viviendas, autos y monedas?", api: "/api/market-trends", page: "/termometro-del-mercado-uruguay" },
   "termometro-mes": { label: "Informe cerrado de un mes del termómetro", api: "/api/market-trends/report/{mes}", page: "/termometro-del-mercado-uruguay/{mes}", params: { mes: "AAAA-MM, desde 2026-11" }, needs: ["mes"] },
@@ -134,7 +136,7 @@ const DATA = {
     label: "Mediana y rango que se pide por barrio o por modelo de auto",
     api: "/api/datos/mercado/actual",
     page: "/datos-abiertos-uruguay",
-    params: { mercado: "alquiler | venta | autos", departamento: "con guiones: montevideo", tipo: "apartamento | casa | todas", dormitorios: "0 | 1 | 2 | 3 | 4plus | todos", moneda: "UYU | USD" },
+    params: { mercado: "alquiler | venta | autos", departamento: "departamento con guiones: montevideo", tipo: "apartamento | casa | todas", dormitorios: "0 | 1 | 2 | 3 | 4plus | todos", moneda: "UYU | USD" },
     needs: ["mercado"],
   },
 
@@ -142,16 +144,16 @@ const DATA = {
     label: "Serie diaria de lo que se pide en un barrio o por un modelo de auto",
     api: "/api/datos/mercado/serie",
     page: "/datos-abiertos-uruguay",
-    params: { mercado: "alquiler | venta | autos", departamento: "con guiones: montevideo", barrio: "con guiones: pocitos", tipo: "apartamento | casa | todas", dormitorios: "0 | 1 | 2 | 3 | 4plus | todos", moneda: "UYU | USD", modelo: "con guiones: toyota-corolla", anio: "año del auto" },
+    params: { mercado: "alquiler | venta | autos", departamento: "departamento con guiones: montevideo", barrio: "con guiones: pocitos", tipo: "apartamento | casa | todas", dormitorios: "0 | 1 | 2 | 3 | 4plus | todos", moneda: "UYU | USD", modelo: "con guiones: toyota-corolla", anio: "año del auto" },
     needs: ["mercado"],
   },
 
   // Business and work
   "donde-abrir-negocio": { label: "En qué zona falta cada rubro y cuánto dejaría", api: "/api/negocio-nichos", page: "/donde-abrir-un-negocio-uruguay", params: { rubro: 'como lo da "rubros"', zona: 'como la da "zones"' } },
-  "locales-para-negocio": { label: "Locales en alquiler o venta, con la cuenta de cada rubro", api: "/api/negocio-locales", page: "/donde-abrir-un-negocio-uruguay", params: { q: "texto", tipo: "rubro", para: "alquiler | venta", departamento: "con guiones", zona: "con guiones", pagina: PAGE } },
-  negocio: { label: "Un negocio: servicios, precios y horario", api: "/api/negocios/{rubro}/ficha/{slug}", page: "/negocios-uruguay/{rubro}/local/{slug}", params: { rubro: "dentistas, ferreterias, farmacias…", slug: "del enlace del negocio" }, needs: ["rubro", "slug"] },
+  "locales-para-negocio": { label: "Locales en alquiler o venta, con la cuenta de cada rubro", api: "/api/negocio-locales", page: "/donde-abrir-un-negocio-uruguay", params: { q: "texto", tipo: "con guiones: dentistas", para: "alquiler | venta", departamento: "departamento con guiones: montevideo", zona: "con guiones: pocitos", pagina: PAGE } },
+  negocio: { label: "Un negocio: servicios, precios y horario", api: "/api/negocios/{rubro}/ficha/{slug}", page: "/negocios-uruguay/{rubro}/local/{slug}", params: { rubro: "con guiones: dentistas, ferreterias, farmacias…", slug: "del enlace del negocio" }, needs: ["rubro", "slug"] },
   residencial: { label: "Un residencial de adultos mayores: habilitación, servicios y contacto", api: "/api/residenciales/ficha/{slug}", page: "/residenciales-para-adultos-mayores-uruguay/residencial/{slug}", params: { slug: "del enlace del residencial" }, needs: ["slug"] },
-  llamado: { label: "Un llamado público entero: qué pide y qué paga", api: "/api/llamados/{id}", page: "/llamados-publicos-uruguay", params: { id: "número del llamado" }, needs: ["id"] },
+  llamado: { label: "Un llamado público entero: qué pide y qué paga", api: "/api/llamados/{id}", page: "/llamados-publicos-uruguay", params: { id: "número: del llamado" }, needs: ["id"] },
   "idea-de-negocio": { label: "Un proyecto uruguayo para retomar: qué era y qué se sabe", api: "/api/incubadoras/ideas/{slug}", page: "/ideas-de-negocio-para-retomar-uruguay/{slug}", params: { slug: "del enlace de la idea" }, needs: ["slug"] },
   "app-uruguaya": { label: "Una app o un juego hecho en Uruguay", api: "/api/apps-hechas/{slug}", page: "/apps-hechas-en-uruguay/{slug}", params: { slug: "del enlace de la app" }, needs: ["slug"] },
   "precios-dentista": { label: "Precio de cada tratamiento dental, por clínica", api: "/api/dentista/precios/clinicas", page: "/precios-dentista-uruguay" },
@@ -162,14 +164,14 @@ const DATA = {
     label: "Qué modelos convienen según presupuesto y uso",
     api: "/api/cars/advisor",
     page: "/que-auto-comprar-uruguay",
-    params: { presupuesto: "dólares", uso: "ciudad | mixto | ruta | carga | campo", km: "por año", personas: "1 a 9", caja: "manual | automatica", gastoMes: "tope por mes en pesos" },
+    params: { presupuesto: "número: dólares", uso: "ciudad | mixto | ruta | carga | campo", km: "número: por año", personas: "número: 1 a 9", caja: "manual | automatica", gastoMes: "número: tope por mes en pesos" },
     needs: ["presupuesto"],
   },
   "tasar-auto": {
     label: "Cuánto vale un auto usado",
     api: "/api/cars/tasar",
     page: "/cuanto-vale-mi-auto-uruguay",
-    params: { ...CAR, anio: "año", km: "kilómetros", combustible: "nafta | diesel | hibrido | electrico", precio: "lo que se pide, en dólares" },
+    params: { ...CAR, anio: "año", km: "número: kilómetros", combustible: "nafta | diesel | hibrido | electrico", precio: "número: lo que se pide, en dólares" },
     needs: ["modelo", "anio"],
   },
   "autos-modelos": { label: "Modelos de autos usados y cuántos avisos tienen", api: "/api/cars/modelos", page: "/autos-usados-uruguay" },
@@ -180,13 +182,13 @@ const DATA = {
   "auto-opiniones": { label: "Puntaje de dueños de un modelo", api: "/api/cars/opiniones/{modelo}", page: "/autos-usados-uruguay/precios/{modelo}", params: CAR, needs: ["modelo"] },
   "auto-repuestos": { label: "Precio de los repuestos de un modelo y si se consiguen", api: "/api/cars/repuestos/{modelo}", page: "/autos-usados-uruguay/precios/{modelo}", params: { ...CAR, year: "año del auto" }, needs: ["modelo", "year"] },
   "auto-costo": { label: "Cuánto sale por mes tener un auto del directorio", api: "/api/cars/costos/{key}", page: "/autos-usados-uruguay/{key}", params: { key: "del aviso, como la da search_used_cars" }, needs: ["key"] },
-  "comparar-autos": { label: "Modelos de autos lado a lado", api: "/api/cars/compare", page: "/autos-usados-uruguay/comparar", params: { modelos: "con coma: toyota-corolla,volkswagen-gol" }, needs: ["modelos"] },
+  "comparar-autos": { label: "Modelos de autos lado a lado", api: "/api/cars/compare", page: "/autos-usados-uruguay/comparar", params: { modelos: "varios con guiones: toyota-corolla,volkswagen-gol" }, needs: ["modelos"] },
   "autos-de-marca": { label: "Modelos usados de una marca, con precio", api: "/api/cars/marcas/{marca}", page: "/autos-usados-uruguay/marcas/{marca}", params: { marca: "con guiones: toyota" }, needs: ["marca"] },
   "autos-vendidos": {
     label: "Autos que se vendieron o salieron hace poco, y a cuánto se pedían",
     api: "/api/cars/vendidos",
     page: "/autos-usados-uruguay/vendidos",
-    params: { brand: "con guiones: toyota", model: CAR.modelo, yearMin: "año", yearMax: "año", kmMax: "kilómetros", priceMin: "dólares", priceMax: "dólares", department: DEPARTMENT, page: PAGE },
+    params: { brand: "con guiones: toyota", model: CAR.modelo, yearMin: "año", yearMax: "año", kmMax: "número: kilómetros", priceMin: "número: dólares", priceMax: "número: dólares", department: DEPARTMENT, page: PAGE },
   },
   "auto-seguro": { label: "Lo que pagan de seguro los lectores por un modelo", api: "/api/cars/seguro", page: "/autos-usados-uruguay", params: CAR, needs: ["modelo"] },
   "preguntas-autos": { label: "Preguntas de compra frecuentes contestadas con avisos", api: "/api/cars/questions", page: "/autos-usados-uruguay/preguntas" },
@@ -196,7 +198,7 @@ const DATA = {
     label: "Cuánto vale una moto usada",
     api: "/api/motos/tasar",
     page: "/cuanto-vale-mi-moto-uruguay",
-    params: { marca: "con guiones: honda", modelo: "sin la marca: wave", anio: "año", km: "kilómetros", cc: "cilindrada", electrica: "1", precio: "lo que se pide, en dólares" },
+    params: { marca: "con guiones: honda", modelo: "con guiones y sin la marca: wave", anio: "año", km: "número: kilómetros", cc: "número: cilindrada", electrica: "1", precio: "número: lo que se pide, en dólares" },
     needs: ["marca", "anio"],
   },
   "moto-aviso": { label: "Ficha de una moto usada", api: "/api/motos/aviso/{key}", page: "/motos-usadas-uruguay/aviso/{key}", params: { key: "del enlace del aviso" }, needs: ["key"] },
@@ -204,30 +206,30 @@ const DATA = {
     label: "Motos que se vendieron o salieron hace poco, y a cuánto se pedían",
     api: "/api/motos/vendidos",
     page: "/motos-usadas-uruguay/vendidas",
-    params: { q: "texto: honda wave", marca: "con guiones: honda", anioDesde: "año", anioHasta: "año", precioMinUsd: "dólares", precioMaxUsd: "dólares", departamento: DEPARTMENT, page: PAGE },
+    params: { q: "texto: honda wave", marca: "con guiones: honda", anioDesde: "año", anioHasta: "año", precioMinUsd: "número: dólares", precioMaxUsd: "número: dólares", departamento: DEPARTMENT, page: PAGE },
   },
   "modelo-movilidad": { label: "Un modelo de monopatín o bicicleta eléctrica", api: "/api/movilidad/modelos/{slug}", page: "/monopatines-electricos-uruguay/{slug}", params: { slug: 'como lo da "modelos-movilidad"', categoria: "monopatin-electrico | bicicleta-electrica" }, needs: ["slug"], pageOf: { "bicicleta-electrica": "/bicicletas-electricas-uruguay/{slug}" } },
   "modelos-movilidad": { label: "Modelos de monopatines o bicicletas eléctricas, con ficha y precio", api: "/api/movilidad/modelos", page: "/monopatines-electricos-uruguay", params: { categoria: "monopatin-electrico | bicicleta-electrica" }, pageOf: { "bicicleta-electrica": "/bicicletas-electricas-uruguay" } },
-  "auto-moto-u-omnibus": { label: "Tiempo y costo de un trayecto por medio de transporte", api: "/api/transporte/comparador", page: "/conviene-auto-moto-o-omnibus-uruguay", params: { desde: 'zona, como la da "zones"', hasta: "zona" } },
+  "auto-moto-u-omnibus": { label: "Tiempo y costo de un trayecto por medio de transporte", api: "/api/transporte/comparador", page: "/conviene-auto-moto-o-omnibus-uruguay", params: { desde: 'con guiones, como la da "zones": pocitos', hasta: "con guiones: aguada" }, proof: "pair" },
 
   // Things to buy
-  "armar-pc": { label: "PC por piezas según uso y presupuesto", api: "/api/computadoras/armar", page: "/armar-pc-uruguay", params: { uso: "juegos | trabajo | diseno | oficina", presupuesto: "dólares", modo: "mixto | nuevo" } },
-  "mejorar-pc": { label: "Una pieza de PC que rinde más por la misma plata", api: "/api/computadoras/mejor", page: "/armar-pc-uruguay", params: { modelo: "la pieza: cpu:ryzen-7-5700", precio: "dólares", estado: "nuevo | usado" }, needs: ["modelo"] },
+  "armar-pc": { label: "PC por piezas según uso y presupuesto", api: "/api/computadoras/armar", page: "/armar-pc-uruguay", params: { uso: "juegos | trabajo | diseno | oficina", presupuesto: "número: dólares", modo: "mixto | nuevo" } },
+  "mejorar-pc": { label: "Una pieza de PC que rinde más por la misma plata", api: "/api/computadoras/mejor", page: "/armar-pc-uruguay", params: { modelo: "texto: la pieza, cpu:ryzen-7-5700", precio: "número: dólares", estado: "nuevo | usado" }, needs: ["modelo"] },
   "computadoras-vendidas": {
     label: "Computadoras que se vendieron o salieron hace poco, y a cuánto se pedían",
     api: "/api/computadoras/vendidos",
     page: "/computadoras-usadas-uruguay/vendidas",
-    params: { q: "texto: ryzen 5", tipo: "desktop | notebook | gpu | ram", marcaEquipo: "con guiones: lenovo", precioMinUsd: "dólares", precioMaxUsd: "dólares", departamento: DEPARTMENT, pagina: PAGE },
+    params: { q: "texto: ryzen 5", tipo: "desktop | notebook | gpu | ram", marcaEquipo: "con guiones: lenovo", precioMinUsd: "número: dólares", precioMaxUsd: "número: dólares", departamento: DEPARTMENT, pagina: PAGE },
   },
   "precios-notebooks": { label: "Precio de notebooks usadas por marca, línea y generación", api: "/api/computadoras/notebooks", page: "/precios-notebooks-usadas-uruguay" },
   "analisis-pc": { label: "Rendimiento por dólar de procesadores y placas, y precio en EE.UU.", api: "/api/computadoras/analisis", page: "/analisis-computadoras-uruguay" },
   celular: { label: "Un modelo de celular: precio por condición y dónde", api: "/api/phones/{modelo}", page: "/celulares-uruguay/{modelo}", params: { modelo: "del enlace del modelo" }, needs: ["modelo"] },
   silla: { label: "Una silla: precio, tiendas y opiniones", api: "/api/chairs/{slug}", page: "/sillas-escritorio-uruguay/{slug}", params: { slug: "del enlace de la silla" }, needs: ["slug"] },
-  "categoria-hogar": { label: "Un producto para la casa: precio típico nuevo y usado, y modelos", api: "/api/equipar/{categoria}", page: "/equipar-casa-uruguay/{categoria}", params: { categoria: "heladera, lavarropas, colchon…" }, needs: ["categoria"] },
-  "marcas-hogar": { label: "Marcas de un producto para la casa, con precio desde y avisos", api: "/api/data-pages/list", page: "/equipar-casa-uruguay/productos", fixed: { family: "hogar-marca", key: "categoria" }, params: { value: "heladera, lavarropas, colchon…" }, needs: ["value"] },
+  "categoria-hogar": { label: "Un producto para la casa: precio típico nuevo y usado, y modelos", api: "/api/equipar/{categoria}", page: "/equipar-casa-uruguay/{categoria}", params: { categoria: "con guiones: heladera, lavarropas, colchon…" }, needs: ["categoria"] },
+  "marcas-hogar": { label: "Marcas de un producto para la casa, con precio desde y avisos", api: "/api/data-pages/list", page: "/equipar-casa-uruguay/productos", fixed: { family: "hogar-marca", key: "categoria" }, params: { value: "con guiones: heladera, lavarropas, colchon…" }, needs: ["value"] },
   "marca-hogar": { label: "Un producto para la casa de una marca: precios, tamaños, modelos y avisos", api: "/api/data-pages", page: "/equipar-casa-uruguay/productos", params: { path: 'como lo da "marcas-hogar" en key: /equipar-casa-uruguay/productos/lavarropas/james' }, needs: ["path"] },
-  "articulo-super": { label: "Precio de un artículo del súper en cada local", api: "/api/precios/article", page: "/precios-de-supermercado-uruguay", params: { id: "número, como lo da supermarket_prices" }, needs: ["id"] },
-  "local-super": { label: "Precios de un supermercado", api: "/api/precios/store", page: "/precios-de-supermercado-uruguay", params: { id: "número del local" }, needs: ["id"] },
+  "articulo-super": { label: "Precio de un artículo del súper en cada local", api: "/api/precios/article", page: "/precios-de-supermercado-uruguay", params: { id: "número: como lo da supermarket_prices" }, needs: ["id"] },
+  "local-super": { label: "Precios de un supermercado", api: "/api/precios/store", page: "/precios-de-supermercado-uruguay", params: { id: "número: del local" }, needs: ["id"] },
   "productos-vida": { label: "Productos que recomiendan los uruguayos, con precio", api: "/api/productos-vida", page: "/productos-que-te-cambian-la-vida-uruguay" },
   sommier: { label: "Cuánto gastar en un sommier, por medida", api: "/api/sommier", page: "/cuanto-gastar-en-un-sommier-uruguay" },
   "sillas-recomendadas": { label: "Sillas de escritorio según r/CharruaDevs", api: "/api/chair-tiers", page: "/sillas-escritorio-uruguay" },
@@ -240,12 +242,12 @@ const DATA = {
     api: "/api/bankos/cerca",
     page: "/descuentos-con-tarjeta-uruguay/cerca-de-mi",
     params: {
-      lat: "latitud",
-      lng: "longitud",
+      lat: "coordenada: latitud",
+      lng: "coordenada: longitud",
       cards:
-        "con coma: itau_debit, itau_credit, bbva_debit, bbva_credit, santander_debit, santander_credit, scotiabank_debit, scotiabank_credit, brou_debit, brou_credit, " +
+        "varios de: itau_debit, itau_credit, bbva_debit, bbva_credit, santander_debit, santander_credit, scotiabank_debit, scotiabank_credit, brou_debit, brou_credit, " +
         "oca_debit, oca_credit, clubelpais_debit, mercadopago_debit, prex_debit, anda_credit",
-      r: "metros, hasta 1000; sin él, 40",
+      r: "número: metros, hasta 1000. Sin él, 40",
     },
     needs: ["lat", "lng", "cards"],
   },
