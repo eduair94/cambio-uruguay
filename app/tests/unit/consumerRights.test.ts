@@ -182,7 +182,7 @@ describe('the verified legal facts must not regress', () => {
     expect(s.deadlines.join(' ')).toMatch(/contrato o desde la entrega/i)
   })
 
-  it('no page or data file states the old withdrawal period without the new one', () => {
+  it('no line of a page or data file states the old withdrawal period without the new one', () => {
     const app = resolve(__dirname, '../..')
     const withdrawal = /arrepent|retracto|rescindi|venta a distancia|compra a distancia/i
     const oldPeriod = /\b(?:5|cinco) días hábiles/i
@@ -201,6 +201,20 @@ describe('the verified legal facts must not regress', () => {
 
     expect(mentions.length).toBeGreaterThan(10)
     expect(mentions.filter(m => !newPeriod.test(m.line))).toEqual([])
+  })
+
+  it.each([
+    'pages/terminos.vue',
+    'pages/cuenta/sin-publicidad.vue',
+    'utils/transactionalEmails.ts',
+  ])('the refund terms of the site give the periods of the law: %s', file => {
+    const text = readFileSync(resolve(__dirname, '../..', file), 'utf8').replace(/\s+/g, ' ')
+    const refunds = text.match(
+      /10 días corridos si pagaste desde el 1\/1\/2027, o 5 días hábiles si pagaste antes/g
+    )
+
+    expect(refunds).not.toBeNull()
+    expect(text.match(/5 días hábiles/g)).toHaveLength(refunds!.length)
   })
 
   it('the not-delivered case gives the consumer the choice of remedy (art. 33)', () => {

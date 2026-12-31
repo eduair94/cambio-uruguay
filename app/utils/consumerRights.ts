@@ -1283,7 +1283,7 @@ export const CONSUMER_FAQS: readonly Faq[] = Object.freeze([
   },
   {
     q: 'Compré antes del 1 de enero de 2027. ¿Tengo 5 días hábiles o 10 días corridos?',
-    a: 'Contá 5 días hábiles, no 10 días corridos. La Ley 20.531 no trae una regla para las compras anteriores, y las leyes no tienen efecto retroactivo (Código Civil, art. 7). La ley tampoco aclara qué pasa si el producto te llega después de esa fecha. Para no depender de esa duda, arrepentite dentro del plazo más corto.',
+    a: 'Contá 5 días hábiles, no 10 días corridos. La Ley 20.531 no trae una regla para las compras anteriores, y las leyes no tienen efecto retroactivo (Código Civil, art. 7). La ley tampoco aclara qué pasa si el producto te llega después de esa fecha. Para no depender de esa duda, arrepentite antes de que venza el primero de los dos plazos.',
   },
   {
     q: '¿Tengo que explicar por qué me arrepiento?',
