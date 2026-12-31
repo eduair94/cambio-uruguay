@@ -3,7 +3,8 @@
 // Pure. Only InfoCasas gives an agency a key; the other portals give a name, and Mercado Libre only the
 // name of an official store. Two names are one agency when they say the same without the words of the
 // trade AND publish the same homes: a name alone joins strangers ("Foti", "Foti Carrasco"), and homes
-// alone join partners who share a portfolio.
+// alone join partners who share a portfolio. Google Maps joins them too, when it takes both for the same
+// business (business.ts).
 //
 // What a Mercado Libre advert without a name inherits from its copy on another portal is a deduction.
 // Measured 2026-12-30 with 2.811 adverts whose store is known: 991 of 1.092 answers right. It is
@@ -72,6 +73,15 @@ const plain = (text: string): string => flatten(text || "").replace(/[^a-z0-9]+/
 export const agencyCore = (name: string): string =>
   plain(name).replace(/\bre max\b/g, "remax").replace(TRADE, " ").replace(/\s+/g, " ").trim();
 
+/** What a name adds on Google or on a portal: more trade, its legal form, its city. Not a neighbourhood: «Foti Carrasco» is not «Foti». */
+const ADDED = /\b(?:inmobiliari[ao]s?|inmuebles|inversiones|investments?|asoc|asociad[oa]s|administracion(?:es)?|ltda|sas|srl|sa|realty|properties|agencia|plataforma|oficina|sucursal|casa central|en|montevideo|punta del este|maldonado|piriapolis|canelones|ciudad de la costa|atlantida|colonia|salto|paysandu)\b/g;
+
+/** A name without all that, in one word; the plain core when too little is left («La Casa»). */
+export function businessCore(name: string): string {
+  const core = agencyCore(name), short = core.replace(ADDED, "").replace(/ /g, "");
+  return short.length >= 4 ? short : core.replace(/ /g, "");
+}
+
 /** The same advert on two portals: same home as far as a card tells, same price and same words. */
 export function copyKey(advert: PanelAdvert): string | null {
   const zone = plain(advert.neighborhood), title = plain(advert.title);
@@ -91,7 +101,8 @@ function push<T>(map: Map<string, T[]>, key: string, value: T): void {
   else map.set(key, [value]);
 }
 
-export function buildAgencies(adverts: readonly PanelAdvert[]): AgencyIndex {
+/** `places`: the business of Google Maps each name was linked to on the last run (businessStore.ts). */
+export function buildAgencies(adverts: readonly PanelAdvert[], places: ReadonlyMap<string, string> = new Map()): AgencyIndex {
   const names = new Map<string, AgencyName & { adverts: number }>();
   const nodes = new Map<string, string>(), groups = new Map<string, PanelAdvert[]>(), keys = new Map<string, string>();
   for (const advert of adverts) {
@@ -137,6 +148,19 @@ export function buildAgencies(adverts: readonly PanelAdvert[]): AgencyIndex {
     } else if (count >= AGENCY_POLICY.reviewShared && count >= AGENCY_POLICY.reviewShare * Math.min(one.adverts, other.adverts)) {
       review.push({ a, b, shared: count });
     }
+  }
+  // One business of Google Maps under the same name twice: also two accounts of one portal, or two
+  // portals whose adverts are written differently.
+  const byPlace = new Map<string, string>();
+  for (const node of names.keys()) {
+    const place = places.get(node), core = businessCore(names.get(node)!.name);
+    if (!place || !core) continue;
+    const key = `${place}|${core}`, known = byPlace.get(key);
+    if (!known) { byPlace.set(key, node); continue; }
+    const first = members.get(known)!, second = members.get(node)!;
+    if (first === second) continue;
+    first.push(...second);
+    for (const other of second) members.set(other, first);
   }
 
   const agencies: Agency[] = [], byNode = new Map<string, Agency>();

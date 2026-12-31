@@ -1967,5 +1967,15 @@ module.exports = {
       cron_restart: "51 14 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
+    {
+      // Qué negocio de Google Maps es cada inmobiliaria del panel: web, puntaje, reseñas, teléfono y
+      // sucursales. Pregunta por todas, todos los días. 15:21 UTC, media hora después del panel.
+      name: "currency-agency-business",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_agency_business.js",
+      cron_restart: "21 15 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
   ],
 };

@@ -125,6 +125,16 @@ describe("what a run may say of each portal", () => {
     expect(model.of({ ...home, source: "mercadolibre" })!.halfWeeks).toBeGreaterThan(0);
   });
 
+  it("changes what a portal shows only after three equal runs", () => {
+    const good = mixed(0.032, 0.012), bad = good.map((row, i) => (i % 2 && row.end > cut && row.start <= cut ? { ...row, end: cut + 1, gone: 1 } : row));
+    let check = buildTimeModel(good, range).check;
+    const shown = [bad, bad, good, bad, bad, bad].map(spells => {
+      check = buildTimeModel(spells, range, check).check;
+      return of(check, "infocasas").weeksPublishable;
+    });
+    expect(shown).toEqual([true, true, true, true, true, false]);
+  });
+
   it("does not judge a portal on a handful of adverts", () => {
     const { check } = buildTimeModel([...mixed(0.032, 0.012), ...market(160, 0.05, { source: "tiktok" })], range);
     for (const portal of check.portals) if (portal.n < TIME_POLICY.minimumChecked) expect(portal.weeksPublishable).toBe(false);
