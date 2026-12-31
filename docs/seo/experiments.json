@@ -6875,6 +6875,19 @@
         "puntos de carga auto electrico ute"
       ],
       "hypothesis": "Pagina nueva. El autocompletado uruguayo completa 'auto electrico' con cuanto sale, donde y como cargar, y el sitio solo daba la tarifa del hogar en un recuadro. UTE publica el precio nuevo sin IVA en una noticia, el viejo con IVA en otra pagina y la tarifa del hogar en un decreto escaneado. La guia los pone juntos, con IVA, y hace la cuenta por kWh cargados: antes y despues del 80 % y en casa por horario. A los 28 dias se espera que aparezca con impresiones en 'cuanto sale cargar un auto electrico'."
+    },
+    {
+      "id": "panel-inmobiliario-indexable",
+      "shippedOn": "2026-12-31",
+      "routes": [
+        "/panel-inmobiliario"
+      ],
+      "queries": [
+        "panel inmobiliario",
+        "panel para inmobiliarias uruguay",
+        "software para inmobiliarias uruguay"
+      ],
+      "hypothesis": "La portada del panel sale del noindex y entra al menu y al buscador del sitio, porque el video de presentacion manda a la gente ahi. Muestra una tabla de ejemplo con avisos reales del dia. Sin demanda medida: se esperan pocas impresiones, casi todas de marca. Se mira a los 28 dias si aparece por las consultas declaradas."
     }
   ]
 }

@@ -51,7 +51,8 @@ const NEVER = [
   '/opiniones-alquileres',
   '/opinion-detallada',
   '/contactos-comerciales',
-  '/panel-inmobiliario',
+  // The cover of the panel is the same for everybody (the account's part is drawn in the browser).
+  '/panel-inmobiliario/informe',
   '/ranking-usuarios-charruadevs',
   '/oportunidades-reddit',
 ]

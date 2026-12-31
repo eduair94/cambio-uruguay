@@ -950,6 +950,11 @@ const hubs: readonly GuideHub[] = [
         description: 'Cuánto pedir por tu casa o apartamento, en alquiler, temporada o venta.',
         to: '/cuanto-vale-mi-propiedad-uruguay',
       },
+      {
+        label: 'Panel para dueños e inmobiliarias',
+        description: 'Seguí tus propiedades: si están en precio y qué pasa en su zona.',
+        to: '/panel-inmobiliario',
+      },
     ],
     terms: [
       'ui',
