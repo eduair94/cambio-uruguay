@@ -20,8 +20,8 @@ export default defineCachedEventHandler(
     const detail = await fetchBackend(
       timeout => $fetch<any>(`${base}/precios/article/${id}`, { timeout, retry: 0 }),
       { timeoutsMs: [4000, 8000] }
-    ).catch(() => {
-      throw createError({ statusCode: 502, statusMessage: 'Sin respuesta del backend' })
+    ).catch(cause => {
+      throw createError({ statusCode: 502, statusMessage: 'Sin respuesta del backend', cause })
     })
 
     return detail ?? { day: null, article: null, stats: null, series: [], cheapest: null, rows: [] }

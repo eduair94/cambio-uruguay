@@ -49,6 +49,11 @@ describe('un backend que no contesta a tiempo', () => {
     }
   )
 
+  it('el 502 de un artículo lleva la falla que lo causó, para que Sentry la nombre', async () => {
+    fetchMock.mockRejectedValue(timedOut)
+    await expect(routes.article({})).rejects.toMatchObject({ statusCode: 502, cause: timedOut })
+  })
+
   it('una canasta que no contesta tampoco se guarda como «no hay canasta»', async () => {
     fetchMock.mockImplementation(async (url: string) => {
       if (url.endsWith('/precios/articles')) return { day: '2026-12-28', articles: [] }
