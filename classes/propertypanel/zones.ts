@@ -63,27 +63,23 @@ export function buildZones(rows: readonly PanelRow[], agencies: readonly Agency[
   const leftDays = Math.min(ZONE_POLICY.days, Math.max(0, to - from + 1));
   const recent = (day: string | null): boolean => day !== null && today - dayOf(day) <= ZONE_POLICY.days;
   return [...group<PanelRow>(rows, zoneIdOf)].map(([id, adverts]): PanelZone => {
-    const own = [...group(adverts, row => row.home).values()];
-    // One advert per home: the oldest, which is when the home came out, with the last change of any of them.
-    const homes = own.map(copies => {
-      const first = copies.reduce((a, b) => ((b.since ?? "9") < (a.since ?? "9") ? b : a)), moved = copies.reduce((a, b) => ((b.changedOn ?? "") > (a.changedOn ?? "") ? b : a));
-      return { ...first, changedOn: moved.changedOn, lastPct: moved.lastPct };
-    });
+    // One advert per home, the one that knows most of it: every advert says what is true of its home.
+    const oneEach = (some: PanelRow[]) => [...group(some, row => row.home).values()].map(copies => copies.find(row => row.estimate) ?? copies[0]!);
+    const homes = oneEach(adverts);
     const { operation, department, neighborhood, propertyType } = homes[0]!;
-    const moved = homes.filter(row => recent(row.changedOn));
+    const moved = homes.filter(row => recent(row.homeChangedOn));
     return {
       id, operation, department, neighborhood, propertyType, homes: homes.length,
-      entered: homes.filter(row => recent(row.since)).length,
-      lowered: moved.filter(row => (row.lastPct ?? 0) < 0).length, raised: moved.filter(row => (row.lastPct ?? 0) > 0).length,
+      entered: homes.filter(row => recent(row.homeSince)).length,
+      lowered: moved.filter(row => (row.homeLastPct ?? 0) < 0).length, raised: moved.filter(row => (row.homeLastPct ?? 0) > 0).length,
       left: operation === "rent" && leftDays > 0 ? Math.round(left.get(id) ?? 0) : null, leftDays,
-      ageDays: median(homes.flatMap(row => (row.since ? [today - dayOf(row.since)] : []))),
+      ageDays: median(homes.flatMap(row => (row.homeSince ? [today - dayOf(row.homeSince)] : []))),
       byBedrooms: [...group(homes, row => (row.bedrooms === null ? null : String(row.bedrooms)))].flatMap(([bedrooms, alike]) => {
         if (alike.length < ZONE_POLICY.minimum) return [];
         const prices = alike.map(row => row.priceUsd).sort((a, b) => a - b), at = (share: number) => Math.round(quantile(prices, share));
         return [{ bedrooms: Number(bedrooms), n: alike.length, lowUsd: at(0.25), usd: at(0.5), highUsd: at(0.75) }];
       }).sort((a, b) => a.bedrooms - b.bedrooms),
-      // An agency has a home when any of its adverts there is one of the home's.
-      agencies: [...group(adverts.filter(row => row.lead), row => row.agencyId)].sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).slice(0, ZONE_POLICY.agencies)
+      agencies: [...group(adverts, row => row.agencyId)].map(([agencyId, its]) => [agencyId, oneEach(its)] as const).sort((a, b) => b[1].length - a[1].length || a[0].localeCompare(b[0])).slice(0, ZONE_POLICY.agencies)
         .map(([agencyId, its]) => {
           const gap = median(its.flatMap(row => (row.estimate ? [row.estimate.gapPct] : [])), 3);
           return { id: agencyId, name: names.get(agencyId) ?? "", homes: its.length, gapPct: gap === null ? null : Number(gap.toFixed(1)) };

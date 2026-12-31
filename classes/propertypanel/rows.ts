@@ -52,19 +52,20 @@ function accuracyOf(model: AskingModel): PanelAccuracy {
   return { n, medianErrorPct, within20Pct, rangeHoldsPct };
 }
 
-/** Says on each advert which home it is, where that home is published, and which one stands for it. */
+/** Says on each advert which home it is, what is true of that home, and which advert stands for it. */
 function gatherHomes(rows: PanelRow[]): void {
-  const homes = homesOf(rows), portals = new Map<string, Set<string>>(), leads = new Map<string, PanelRow>();
-  for (const row of rows) {
-    row.home = homes.get(row.id)!;
-    portals.set(row.home, (portals.get(row.home) ?? new Set()).add(row.source));
-    // With an estimate before without one; then the first published.
-    const key = `${row.home}\n${row.agencyId}`, best = leads.get(key), rank = (one: PanelRow) => `${one.estimate ? 0 : 1}|${one.since ?? "9"}|${one.id}`;
-    if (!best || rank(row) < rank(best)) leads.set(key, row);
-  }
-  for (const row of rows) {
-    row.portals = [...portals.get(row.home)!].sort();
-    row.lead = leads.get(`${row.home}\n${row.agencyId}`) === row;
+  const names = homesOf(rows), homes = new Map<string, PanelRow[]>();
+  for (const row of rows) homes.set(names.get(row.id)!, [...(homes.get(names.get(row.id)!) ?? []), row]);
+  // With an estimate before without one; then the first published.
+  const rank = (row: PanelRow): string => `${row.estimate ? 0 : 1}|${row.since ?? "9"}|${row.id}`;
+  for (const [home, adverts] of homes) {
+    const portals = [...new Set(adverts.map(row => row.source))].sort(), since = adverts.flatMap(row => row.since ?? []).sort()[0] ?? null;
+    const moved = adverts.reduce((a, b) => ((b.changedOn ?? "") > (a.changedOn ?? "") ? b : a)), leads = new Map<string | null, PanelRow>();
+    for (const row of adverts) {
+      const best = leads.get(row.agencyId);
+      if (!best || rank(row) < rank(best)) leads.set(row.agencyId, row);
+    }
+    for (const row of adverts) Object.assign(row, { home, portals, homeSince: since, homeLastPct: moved.lastPct, homeChangedOn: moved.changedOn, lead: leads.get(row.agencyId) === row });
   }
 }
 
@@ -126,14 +127,14 @@ export function buildPanel(input: PanelInput): PanelResult {
       estimate: estimateOf(advert),
       time: timed ? time.model.of({ ...spell, ageDays: Math.max(0, time.today - spell.start) }) : null,
       since: advert.since, changes: advert.changes, changedPct: advert.changedPct, lastPct: advert.lastPct, changedOn: advert.changedOn, zoneAgeDays: null, late: false, agencyId: agency?.agencyId ?? null, agencyBasis: agency?.basis ?? null, copies,
-      home: advert.id, portals: [advert.source], lead: true,
+      home: advert.id, portals: [advert.source], homeSince: advert.since, homeLastPct: advert.lastPct, homeChangedOn: advert.changedOn, lead: true,
     };
   });
   gatherHomes(rows);
   const zones = buildZones(rows, index.agencies, time.spells, { today: time.today, ...time.range }), ages = new Map(zones.map(zone => [zone.id, zone.ageDays]));
   for (const row of rows) {
     row.zoneAgeDays = ages.get(zoneIdOf(row)) ?? null;
-    row.late = row.since !== null && row.zoneAgeDays !== null && time.today - dayOf(row.since) > row.zoneAgeDays;
+    row.late = row.homeSince !== null && row.zoneAgeDays !== null && time.today - dayOf(row.homeSince) > row.zoneAgeDays;
   }
   const count = (operation: "rent" | "sale") => {
     const own = rows.filter(row => row.operation === operation);

@@ -103,3 +103,11 @@ describe("what the panel says of one advert", () => {
     expect(result.meta.rows).toMatchObject({ rent: { total: 20, estimated: 20, timed: 20, withAgency: 20 }, sale: { total: 21, estimated: 20, timed: 0 } });
   });
 });
+
+it("the advert that stands for a home carries what happened to it on any of them", () => {
+  const own = { page: "same", sellerName: "Acsa", agencyKey: "infocasas:9" }, [first, second] = [advert("1"), advert("2", { ...own, since: "2026-12-20", lastPct: -10, changedOn: "2026-12-22" })];
+  const rows = panel([{ ...first!, ...own, since: "2026-11-01" }, second!]).rows;
+  expect(rows.map(row => [row.lead, row.homeSince, row.homeLastPct, row.homeChangedOn])).toEqual([
+    [true, "2026-11-01", -10, "2026-12-22"], [false, "2026-11-01", -10, "2026-12-22"],
+  ]);
+});

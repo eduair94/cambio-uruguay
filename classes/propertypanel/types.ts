@@ -37,7 +37,7 @@ export interface PanelRow {
   changedOn: string | null;
   /** Half of the homes on offer in its zone, of its type, have been published for longer. */
   zoneAgeDays: number | null;
-  /** It is one of that half. */
+  /** Its home is one of that half. */
   late: boolean;
   agencyId: string | null;
   /** `matched`: deduced from the same advert on another portal, and labelled so. */
@@ -47,6 +47,10 @@ export interface PanelRow {
   /** Its home, the same on all its adverts (homes.ts), and where that home is published. */
   home: string;
   portals: string[];
+  /** Of the home, on whichever of its adverts: the day it came out, and its last change of price. */
+  homeSince: string | null;
+  homeLastPct: number | null;
+  homeChangedOn: string | null;
   /** The one advert that stands for the home among the ones of its agency. */
   lead: boolean;
 }
