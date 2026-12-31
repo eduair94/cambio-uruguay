@@ -6807,6 +6807,19 @@
         "como traer ropa de argentina para vender en uruguay"
       ],
       "hypothesis": "Pagina nueva. Responde la pregunta de r/uruguay del 30/12/2026: como empezar a vender ropa con poca plata, donde comprar pocas prendas y que se puede traer de Argentina. El sitio tenia la ropa usada por kilo y el regimen general para importar, no el arranque de un emprendimiento de ropa nueva. A los 28 dias se espera que aparezca con impresiones en 'ropa por mayor uruguay' y en 'vender ropa uruguay'."
+    },
+    {
+      "id": "donde-abrir-un-restaurante-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-31",
+      "routes": [
+        "/donde-abrir-un-restaurante-uruguay"
+      ],
+      "queries": [
+        "donde abrir un restaurante en uruguay",
+        "local para restaurante en alquiler montevideo",
+        "cuanto cuesta abrir un restaurante en uruguay"
+      ],
+      "hypothesis": "Pagina nueva: los portales listan locales sin decir para que sirven, y las guias de 'abrir un restaurante' no traen cifras uruguayas ni ubicaciones. Esta cruza cada local publicado con quien vive y pasa cerca, los que compiten y las cuentas de once tipos de comida. Se espera entrar por 'local para restaurante' y 'cuanto cuesta abrir un restaurante'. Se mide a los 28 dias por clics de la pagina."
     }
   ]
 }

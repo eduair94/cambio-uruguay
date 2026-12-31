@@ -287,6 +287,8 @@ const NOINDEXED = [
   // equipar se indexan en su URL limpia; cada combinación de filtros se sale, como autos.
   // Dónde falta cada rubro se indexa en su URL; con un rubro o una zona elegidos se sale.
   'donde-abrir-un-negocio-uruguay.vue',
+  // Lo mismo los locales para poner comida: cada búsqueda y cada filtro se salen.
+  'donde-abrir-un-restaurante-uruguay.vue',
   // El asesor de vivienda se indexa en su URL; cada combinación de respuestas se sale.
   'donde-vivir-uruguay.vue',
   // Emprendimientos de Instagram: la portada y cada rubro con 5 cuentas o más se indexan en su URL

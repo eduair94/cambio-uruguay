@@ -1,6 +1,7 @@
 <!--
   Las cuentas de abrir un rubro en una zona: qué dejaría por mes, cuánto hay que poner, en cuánto se recupera y si conviene
   comprar el local. Los números que estima la página se pueden cambiar y todo se vuelve a calcular en el navegador.
+  Con `start` son las de un local publicado: arrancan con su precio, su tamaño y lo que vendería en esa cuadra.
   La cuenta: utils/negocioRentabilidad.ts.
 -->
 <template>
@@ -23,10 +24,14 @@
           <template v-if="typeof typed.salesUyu === 'number'">Pusiste</template>
           <template v-else>Estimamos</template> {{ roughPesos(setup.salesUyu) }}.
         </li>
-        <li v-if="limits.maxRentUyu">
+        <li v-if="owned">
+          Ya descontamos los impuestos, el seguro y los arreglos del local. Alquiler no pagás.
+        </li>
+        <li v-else-if="limits.maxRentUyu">
           Aguanta un alquiler de hasta <strong>{{ roughPesos(limits.maxRentUyu) }}</strong
           >.
           <template v-if="typeof typed.rentUyu === 'number'">Pusiste</template>
+          <template v-else-if="rentIsKnown">Por este piden</template>
           <template v-else>Un local así pide</template> {{ roughPesos(setup.rentUyu) }}.
         </li>
         <li v-else>Ni sin pagar alquiler llegaría a cubrirlos.</li>
@@ -38,14 +43,18 @@
         <StatTile :label="stat.label" :value="stat.value">
           <template #note>
             <template v-if="stat.label === LABELS.takes">
-              Entre {{ roughPesos(result.profitRange.low + month.ownerPayUyu) }} y
-              {{ roughPesos(result.profitRange.high + month.ownerPayUyu) }} en 8 de cada 10 casos
+              Entre {{ roughPesos(shown.profitRange.low + month.ownerPayUyu) }} y
+              {{ roughPesos(shown.profitRange.high + month.ownerPayUyu) }} en 8 de cada 10 casos
             </template>
             <template v-else-if="stat.label === LABELS.entry">
-              Con la firma del alquiler y los primeros meses
+              <template v-if="owned">Con el local, la escritura y los primeros meses</template>
+              <template v-else>Con la firma del alquiler y los primeros meses</template>
             </template>
             <template v-else-if="stat.label === LABELS.payback">
-              Rinde {{ percent(result.roiPct) }} por año, ya pagado el sueldo del dueño
+              Rinde {{ percent((owned ?? result).roiPct) }} por año, ya pagado el sueldo del dueño
+            </template>
+            <template v-else-if="owned">
+              Cubrirían los costos y el sueldo del dueño si pagaran alquiler
             </template>
             <template v-else>Cubrirían los costos y el sueldo del dueño</template>
           </template>
@@ -63,7 +72,7 @@
         <h3 class="cu-block-title mb-3">Cambiá los números</h3>
         <div class="case__inputs">
           <DecimalField
-            v-for="field in FIELDS"
+            v-for="field in fields"
             :key="field.key"
             :model-value="typed[field.key] === null ? null : setup[field.key]"
             :label="field.label"
@@ -91,9 +100,27 @@
             </span>
           </template>
         </VCheckbox>
+        <VCheckbox
+          v-if="economia.equipped"
+          :model-value="setup.equipped ?? false"
+          label="El local ya fue de comida y tiene la cocina hecha"
+          hide-details
+          data-testid="caso-equipado"
+          @update:model-value="typed.equipped = $event ?? false"
+        />
+        <p v-if="setup.equipped" class="text-body-2">
+          Si el que se va cobra la llave, sumala a lo que ponés: por la de un local de comida piden
+          unos US$ 37.000 (la mitad de 40 avisos pide menos).
+        </p>
         <p class="text-body-2 text-medium-emphasis mt-3">
-          Vienen con lo que estimamos para esta zona. Si tenés un presupuesto o un local visto, poné
-          esos números.
+          <template v-if="start">
+            Vienen con lo que pide el aviso y lo que estimamos para esa cuadra. Si tenés un
+            presupuesto, poné esos números.
+          </template>
+          <template v-else>
+            Vienen con lo que estimamos para esta zona. Si tenés un presupuesto o un local visto,
+            poné esos números.
+          </template>
         </p>
         <VBtn v-if="touched" variant="tonal" color="primary" class="mt-3" @click="typed = {}">
           Volver a los nuestros
@@ -105,7 +132,10 @@
 
     <div class="case__halves">
       <section>
-        <h3 class="cu-block-title mb-3">¿Y si comprás el local?</h3>
+        <h3 class="cu-block-title mb-3">
+          <template v-if="owned">¿Conviene comprarlo o alquilar uno?</template>
+          <template v-else>¿Y si comprás el local?</template>
+        </h3>
         <template v-if="buy">
           <NegocioNichosAmounts :rows="buyRows" caption="Comprar el local" />
           <p class="mt-3">
@@ -138,6 +168,7 @@
       <BulletList>
         <li>{{ economia.caveat }}</li>
         <li v-if="typeof typed.rentUyu === 'number'">Alquiler: el que escribiste.</li>
+        <li v-else-if="rentIsKnown">Alquiler: el que pide el aviso.</li>
         <li v-else-if="zone.rent.sample">
           Alquiler: con {{ formatCount(zone.rent.sample) }} avisos de la zona. La mitad de los
           locales pide hasta {{ percent(prices.prices.rent.error.typical) }} más o menos que lo que
@@ -148,7 +179,12 @@
           Ingreso de los hogares: {{ formatCount(zone.income) }} si el promedio del país es 100. Es
           una estimación nuestra.
         </li>
-        <li>
+        <li v-if="economia.closedByYear3">
+          De cada 100 locales de comida y hoteles que abren en Uruguay,
+          {{ formatCount(economia.closedByYear3) }} cierran antes de los tres años. Esos años
+          incluyen la pandemia.
+        </li>
+        <li v-else>
           De cada 100 comercios que abren en Uruguay, {{ formatCount(COSTOS.closedByYear3) }}
           cierran antes de los tres años.
         </li>
@@ -183,13 +219,18 @@ const props = defineProps<{
   zone: NicheZone
   cell: NicheCell
   prices: CasePrices
+  start?: Partial<CaseSetup>
+  /** Lo que piden por el local, si está en venta. */
+  askedUsd?: number
 }>()
 
-type Field = Exclude<keyof CaseSetup, 'ownerIsProfessional'>
+type Field = Exclude<keyof CaseSetup, 'ownerIsProfessional' | 'equipped'>
 /** Lo que el lector cambió. null: vació el campo y todavía no escribió otro número. */
-const typed = ref<{ [key in Field]?: number | null } & { ownerIsProfessional?: boolean }>({})
+const typed = ref<
+  { [key in Field]?: number | null } & { ownerIsProfessional?: boolean; equipped?: boolean }
+>({})
 watch(
-  () => `${props.economia.rubro} ${props.zone.id}`,
+  () => [props.economia.rubro, props.zone.id, props.start],
   () => (typed.value = {})
 )
 const type = (key: Field, value: number | null) => {
@@ -197,7 +238,7 @@ const type = (key: Field, value: number | null) => {
   if (typed.value[key] === null || value !== setup.value[key])
     typed.value[key] = value === null || value < 0 ? null : value
 }
-const touched = computed(() => Object.keys(typed.value).length > 0)
+const touched = computed(() => Object.values(typed.value).some(value => value !== undefined))
 
 const context = computed(() => ({
   economia: props.economia,
@@ -206,19 +247,28 @@ const context = computed(() => ({
   ...props.prices,
 }))
 const setup = computed(() =>
-  setupOf(
-    context.value,
-    Object.fromEntries(
+  setupOf(context.value, {
+    ...props.start,
+    ...Object.fromEntries(
       Object.entries(typed.value).filter(([, value]) => value !== null && value !== undefined)
-    )
-  )
+    ),
+  })
 )
-const result = computed(() =>
-  evaluateCase(context.value, setup.value, typeof typed.value.rentUyu === 'number')
+/** El que escribió el lector o el que pide el aviso. */
+const rentIsKnown = computed(
+  () => typeof typed.value.rentUyu === 'number' || props.start?.rentUyu !== undefined
 )
-const month = computed(() => result.value.month)
-const limits = computed(() => limitsOf(props.economia, setup.value))
-const buy = computed(() => buyCase(context.value, setup.value, result.value))
+const result = computed(() => evaluateCase(context.value, setup.value, rentIsKnown.value))
+const buy = computed(() => buyCase(context.value, setup.value, result.value, props.askedUsd))
+/** De un local en venta, el mes, lo que hay que poner y el recupero son los de quien lo compra. */
+const owned = computed(() => (props.askedUsd ? buy.value : null))
+const shown = computed(() =>
+  owned.value ? evaluateCase(context.value, owned.value.setup, true) : result.value
+)
+const month = computed(() => shown.value.month)
+const limits = computed(() =>
+  limitsOf(props.economia, (owned.value ?? { setup: setup.value }).setup)
+)
 
 const SAFE = COSTOS.safeReturnPct
 const percent = (value: number) =>
@@ -230,16 +280,17 @@ const LABELS = {
   payback: 'Se recupera en',
   chance: 'De 100 locales así',
 }
+const payback = computed(() => {
+  const { paybackMonths } = owned.value ?? result.value
+  return paybackMonths === null ? 'No se recupera' : monthsText(paybackMonths)
+})
 const stats = computed(() => [
   { label: LABELS.takes, value: roughPesos(month.value.takesUyu) },
-  { label: LABELS.entry, value: roughDollars(result.value.entry.totalUsd) },
   {
-    label: LABELS.payback,
-    value:
-      result.value.paybackMonths === null
-        ? 'No se recupera'
-        : monthsText(result.value.paybackMonths),
+    label: LABELS.entry,
+    value: roughDollars(owned.value ? owned.value.totalUsd : result.value.entry.totalUsd),
   },
+  { label: LABELS.payback, value: payback.value },
   { label: LABELS.chance, value: formatCount(result.value.chance) },
 ])
 
@@ -282,10 +333,13 @@ const FIELDS: readonly {
   },
 ]
 
+const fields = computed(() => FIELDS.filter(({ key }) => !owned.value || key !== 'rentUyu'))
+
 const COST_LABELS: Record<CostKey, string> = {
   goods: 'Mercadería e insumos',
   staff: 'Empleados, con aportes y aguinaldo',
   rent: 'Alquiler, garantía y tributos',
+  delivery: 'Comisión de las aplicaciones de pedidos',
   professional: 'Profesional contratado',
   other: 'Contador, seguros, limpieza y otros',
   energy: 'Luz',
@@ -309,7 +363,12 @@ const monthRows = computed((): AmountRow[] => {
     ...(Object.keys(COST_LABELS) as CostKey[])
       .filter(key => costs[key] > 0)
       .map(key => ({
-        what: key === 'taxes' && small ? 'Cuota fija de empresa chica' : COST_LABELS[key],
+        what:
+          key === 'taxes' && small
+            ? 'Cuota fija de empresa chica'
+            : key === 'rent' && owned.value
+              ? 'Impuestos, seguro y arreglos del local'
+              : COST_LABELS[key],
         amount: minus(costs[key]),
       })),
     { what: 'Te queda por mes', amount: roughPesos(takesUyu), total: true as const },
@@ -325,6 +384,14 @@ const minus = (value: number) => roughPesos(-value)
 
 const entryRows = computed((): AmountRow[] => {
   const { setupUsd, signingUsd, rampUsd, totalUsd } = result.value.entry
+  if (owned.value)
+    return [
+      { what: 'Este local', amount: roughDollars(owned.value.priceUsd) },
+      { what: 'Escribano, impuestos y comisión', amount: roughDollars(owned.value.closingUsd) },
+      { what: 'Equipos, obra, mercadería y trámites', amount: roughDollars(setupUsd) },
+      { what: 'Aguantar hasta que se pague solo', amount: roughDollars(owned.value.rampUsd) },
+      { what: 'Total', amount: roughDollars(owned.value.totalUsd), total: true as const },
+    ]
   return [
     { what: 'Equipos, obra, mercadería y trámites', amount: roughDollars(setupUsd) },
     { what: 'Firmar: garantía y comisión', amount: roughDollars(signingUsd) },
@@ -336,8 +403,12 @@ const buyRows = computed((): AmountRow[] => {
   if (!buy.value) return []
   const { priceUsd, closingUsd, yearlyUsd, yieldPct, roiPct } = buy.value
   return [
-    { what: 'Un local así en la zona', amount: roughDollars(priceUsd) },
-    { what: 'Escribano, impuestos y comisión', amount: roughDollars(closingUsd) },
+    ...(owned.value
+      ? [{ what: 'Alquilar uno así en la zona, por mes', amount: roughPesos(setup.value.rentUyu) }]
+      : [
+          { what: 'Un local así en la zona', amount: roughDollars(priceUsd) },
+          { what: 'Escribano, impuestos y comisión', amount: roughDollars(closingUsd) },
+        ]),
     { what: 'Impuestos, seguro y arreglos por año', amount: roughDollars(yearlyUsd) },
     { what: 'Rinde el ahorro de alquiler, por año', amount: percent(yieldPct) },
     { what: 'Rinden el negocio y el local juntos, por año', amount: percent(roiPct) },
@@ -356,7 +427,7 @@ const DRIVER_LABELS = {
 }
 const plus = (value: number) => `${value > 0 ? '+' : ''}${roughPesos(value)}`
 const driverRows = computed(() =>
-  result.value.drivers.map(({ key, low, high }) => ({
+  shown.value.drivers.map(({ key, low, high }) => ({
     what: DRIVER_LABELS[key],
     low: plus(low),
     high: plus(high),
@@ -372,15 +443,17 @@ const driverRows = computed(() =>
   grid-template-columns: minmax(0, 1fr);
   gap: var(--cu-space-4);
 }
+/* Se acomoda a su lugar y no a la pantalla: también va en la columna de la vista rápida de un local. */
 .case {
+  container-type: inline-size;
   gap: var(--cu-space-6);
 }
-@media (min-width: 600px) {
+@container (min-width: 440px) {
   .case__inputs {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }
 }
-@media (min-width: 960px) {
+@container (min-width: 760px) {
   .case__halves {
     grid-template-columns: repeat(2, minmax(0, 1fr));
   }

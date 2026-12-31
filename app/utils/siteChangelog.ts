@@ -45,6 +45,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-31',
+    kind: 'nuevo',
+    title: 'Qué comida poner en cada local en alquiler',
+    body: 'Cada local en alquiler o en venta dice qué tipo de comida cerraría mejor ahí, cuánto hay que poner, cuánto quedaría por mes y cuántos compiten cerca. Al abrirlo podés cambiar los números y se vuelve a calcular.',
+    to: '/donde-abrir-un-restaurante-uruguay',
+  },
+  {
     date: '2026-12-30',
     kind: 'nuevo',
     title: 'Dónde abrir un negocio, por barrio y ciudad',

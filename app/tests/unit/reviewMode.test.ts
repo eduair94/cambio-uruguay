@@ -134,6 +134,11 @@ describe('los demás catálogos, con las piezas comunes', () => {
       card: 'components/repuestos/ListingCard.vue',
       quickView: 'components/directory/ReviewDialogs.vue',
     },
+    'locales para comida': {
+      page: 'components/negocioLocales/Results.vue',
+      card: 'components/negocioLocales/Card.vue',
+      quickView: 'components/negocioLocales/QuickView.vue',
+    },
     // Una grilla para cuatro páginas: equipar (y su categoría), monopatines y bicicletas.
     'equipar, monopatines y bicicletas': {
       page: 'components/equipar/Directorio.vue',
@@ -143,7 +148,7 @@ describe('los demás catálogos, con las piezas comunes', () => {
   }
   it.each(Object.entries(catalogs))('%s: ocultos fuera de la lista y a la vista', (_, files) => {
     const page = read(files.page)
-    expect(page).toMatch(/use(Directory|Computer)Review/)
+    expect(page).toMatch(/use(Directory|Computer|Premises)Review/)
     expect(page).not.toContain('LISTING_HIDDEN_PREFIX')
     expect(page).toContain('<DirectoryHiddenNotice')
     expect(page).toMatch(/v-if="review\.hidden\.has\([a-zA-Z.]+\)" class="d-none"/)

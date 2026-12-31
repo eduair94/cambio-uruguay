@@ -235,19 +235,24 @@ export function buildNiches({
   function findSpots(rubro: string, entries: readonly NicheBusiness[], near: Uint8Array, enough: number, closed: ReadonlySet<number>): NicheSpot[] {
     const waiting = new Map(cells.flatMap((cell, index) => (near[index] || !zoneByUnit[cell.unit] ? [] : [[index, cell] as const])));
     const reach = (cell: PopulationCell): number => sum(everyone.within(cell, WALK_KM), ({ item }) => (waiting.has(item.index) ? item.people : 0));
-    const candidates = [...waiting.values()].filter(cell => !closed.has(cell.unit)).map(cell => ({ cell, people: reach(cell) })).filter(({ people }) => people >= enough);
+    const candidates = [...waiting.values()].filter(cell => !closed.has(cell.unit)).map(cell => ({ cell, people: reach(cell) })).filter(({ people }) => people >= enough).sort((a, b) => b.people - a.people);
     const found: NicheSpot[] = [];
     while (candidates.length && found.length < SPOTS_PER_RUBRO) {
       // Lo que alcanzaba un punto sólo puede bajar: si el primero sigue siendo el mayor después de recontar, es el mayor.
-      candidates.sort((a, b) => b.people - a.people);
-      const best = candidates[0];
+      const best = candidates.shift()!;
       best.people = reach(best.cell);
-      if (best.people < enough) {
-        candidates.shift();
+      if (best.people < enough) continue;
+      if (candidates[0] && candidates[0].people > best.people) {
+        // Vuelve a su lugar en la fila, buscándolo por la mitad.
+        let low = 0, high = candidates.length;
+        while (low < high) {
+          const middle = (low + high) >> 1;
+          if (candidates[middle].people > best.people) low = middle + 1;
+          else high = middle;
+        }
+        candidates.splice(low, 0, best);
         continue;
       }
-      if (candidates[1] && candidates[1].people > best.people) continue;
-      candidates.shift();
       const others = allBusinesses.within(best.cell, WALK_KM).filter(({ item }) => !item.keys.includes(rubro));
       for (const { item } of everyone.within(best.cell, WALK_KM)) waiting.delete(item.index);
       if (others.length < SPOT_COMMERCE) continue;

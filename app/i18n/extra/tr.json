@@ -2090,7 +2090,8 @@
     "householdTax": "Montevideo hane halkı ücretleri",
     "negocioNichosContent": "İş yeri açmak için nereye gidilir?",
     "holidayHomeSite": "Tatil eviniz için web sitesi",
-    "clothingStart": "Kıyafet satmaya başlayın."
+    "clothingStart": "Kıyafet satmaya başlayın.",
+    "negocioLocalesContent": "Restoran nerede açılır?"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay site haritası",

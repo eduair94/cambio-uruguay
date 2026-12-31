@@ -48,6 +48,17 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
         />
       </PageSection>
 
+      <p v-if="!rubro || isFood" class="cu-gap-below">
+        ¿Pensás en algo de comida? Mirá
+        <NuxtLink
+          :to="
+            localePath({ path: PREMISES_PATH, query: isFood ? { tipo: query.rubro } : undefined })
+          "
+          class="cu-link"
+          >qué cerraría mejor en cada local publicado</NuxtLink
+        >.
+      </p>
+
       <PageSection v-if="toRent.length" id="alquilar" title="Locales en alquiler en la zona" free>
         <NegocioNichosOffers :offers="toRent" />
       </PageSection>
@@ -252,6 +263,7 @@ Lo calcula sync_negocios_nichos.ts (classes/negocios/nichos/); acá sólo se esc
 <script setup lang="ts">
 import CollapsibleSection from '~/components/CollapsibleSection.vue'
 import { formatCount } from '~/utils/apiKeys'
+import { PREMISES_PATH } from '~/utils/negocioLocales'
 import type { DataTableToolsHeader } from '~/utils/tableTools'
 import {
   closedOnSunday,
@@ -269,7 +281,7 @@ import {
   verdictLabel,
 } from '~/utils/negocioNichos'
 import { NICHES_PAGE, OPTICIAN_PERMIT_URL, PHARMACY_LAW_URL } from '~/utils/negocioNichosContent'
-import { negocioRubro } from '~/utils/negociosRubros'
+import { FOOD_RUBROS, negocioRubro } from '~/utils/negociosRubros'
 
 const route = useRoute()
 const asked = computed(() => nichesQuery(route.query))
@@ -298,6 +310,7 @@ const rubro = computed(() => negocioRubro(query.value.rubro))
 const zone = computed(() => (rubro.value ? null : (zones.value.get(query.value.zona) ?? null)))
 /** Por zona y no por rubro: una pizzería que también es bar está en los dos. */
 const total = computed(() => view.value.zones.reduce((sum, zone) => sum + zone.commerce, 0))
+const isFood = computed(() => FOOD_RUBROS.has(query.value.rubro))
 const nameOf = (cell: { zone: string }) => zones.value.get(cell.zone)?.name ?? ''
 
 /** La portada: cada rubro con su dibujo, primero los que faltan en más zonas. */

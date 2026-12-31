@@ -2090,7 +2090,8 @@
     "householdTax": "Montevideon kotitalousmaksut",
     "negocioNichosContent": "Missä avata yritys",
     "holidayHomeSite": "Loma-asuntosi verkkosivusto",
-    "clothingStart": "Aloita vaatteiden myynti"
+    "clothingStart": "Aloita vaatteiden myynti",
+    "negocioLocalesContent": "Missä avata ravintola"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay-sivustokartta",

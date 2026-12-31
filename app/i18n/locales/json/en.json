@@ -2079,7 +2079,8 @@
     "householdTax": "Montevideo household charges",
     "negocioNichosContent": "Where to open a business",
     "holidayHomeSite": "Website for your holiday home",
-    "clothingStart": "Start selling clothes"
+    "clothingStart": "Start selling clothes",
+    "negocioLocalesContent": "Where to open a restaurant"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay sitemap",
