@@ -171,7 +171,7 @@ export const AI_TOOLSETS: readonly AiToolset[] = Object.freeze([
 export const AI_ACCOUNT = Object.freeze({
   url: `${MCP_ENDPOINT}/cuenta`,
   steps: [
-    'En tu asistente, agregá un conector nuevo con la dirección de abajo.',
+    'En tu asistente, agregá un conector nuevo con la dirección de arriba.',
     'Tocá «Conectar». Se abre una página de este sitio: entrá con tu cuenta.',
     'Leé qué va a poder ver y tocá «Permitir». Si querés que sólo lea, desmarcá los cambios.',
   ],

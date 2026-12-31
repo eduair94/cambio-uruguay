@@ -30,8 +30,8 @@
           <b class="notranslate">{{ view.client }}</b> <span>quiere entrar a tu cuenta</span>
         </p>
         <p class="mb-0">
-          <span>{{ DESTINATION[view.destination.kind] }}</span>
-          <b class="notranslate oauth-ask__host">{{ view.destination.label }}</b>
+          <span>{{ DESTINATION[view.destination.kind] }}</span
+          >{{ ' ' }}<b class="notranslate oauth-ask__host">{{ view.destination.label }}</b>
         </p>
       </div>
 
