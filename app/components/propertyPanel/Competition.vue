@@ -17,8 +17,8 @@
       <PropertyPanelZoneFacts :zone="reply.zone" :usd-uyu="reply.usdUyu" />
       <VAlert v-if="reply.plan === 'gratis'" type="info" variant="tonal" class="mt-4">
         <p class="mb-2">
-          Con el <strong>plan Completo</strong> ves qué inmobiliarias publican más en la zona, cómo
-          están sus precios y qué propiedades bajaron o entraron este mes.
+          El plan Completo muestra qué inmobiliarias publican más en la zona, cómo están sus precios
+          y qué propiedades bajaron o entraron este mes.
         </p>
         <VBtn
           color="primary"

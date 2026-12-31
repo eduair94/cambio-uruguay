@@ -335,15 +335,15 @@ export interface PanelReport {
 const panelWholeWeeks = (weeks: number): number => Math.max(1, Math.round(weeks))
 export const panelWeeks = (days: number): number => panelWholeWeeks(days / 7)
 
-/** «5–13» weeks; a side nobody measured is «más de». Null when there is nothing to say. */
+/** «5–13» weeks, or «9+» where nobody measured the end. Null when there is nothing to say. */
 export function panelWeeksRange(time: PanelTime | null, longest = 26): string | null {
   if (!time) return null
   const { fromWeeks, toWeeks } = time
-  if (fromWeeks === null) return `Más de ${longest}`
+  if (fromWeeks === null) return `${longest}+`
   const from = panelWholeWeeks(fromWeeks)
-  if (toWeeks === null) return `${from} o más`
+  if (toWeeks === null) return `${from}+`
   const to = panelWholeWeeks(toWeeks)
-  return from === to ? String(from) : `${from} a ${to}`
+  return from === to ? String(from) : `${from}–${to}`
 }
 
 export const panelPrice = ({ amount, currency }: PanelHome['price']): string =>
@@ -362,12 +362,12 @@ export const panelSize = ({ bedrooms, areaM2 }: Pick<PanelHome, 'bedrooms' | 'ar
     .filter(Boolean)
     .join(' · ')
 
-const TYPE_PLURAL: Readonly<Record<string, string>> = {
-  apartamento: 'Apartamentos',
-  casa: 'Casas',
+const ZONE_KIND: Readonly<Record<string, string>> = {
+  'rent|apartamento': 'Apartamentos en alquiler',
+  'rent|casa': 'Casas en alquiler',
+  'sale|apartamento': 'Apartamentos en venta',
+  'sale|casa': 'Casas en venta',
 }
-/** The kind of home and the operation of a zone: «Apartamentos · Alquiler». */
-export function panelZoneKind(id: string): string {
-  const type = id.slice(id.lastIndexOf('|') + 1)
-  return `${TYPE_PLURAL[type] ?? 'Otras'} · ${PANEL_OPERATION_LABEL[id.startsWith('sale') ? 'sale' : 'rent']}`
-}
+/** What a zone of the panel gathers, from its id: `rent|montevideo|pocitos|apartamento`. */
+export const panelZoneKind = (id: string): string =>
+  ZONE_KIND[`${id.slice(0, 4)}${id.slice(id.lastIndexOf('|'))}`] ?? 'Viviendas'

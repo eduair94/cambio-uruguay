@@ -39,7 +39,7 @@ export const PROPERTY_PANEL_PAGE: ContentPageMeta = {
     },
     {
       id: 'semanas',
-      question: '¿De dónde salen las semanas que faltarían?',
+      question: '¿De dónde salen las semanas hasta irse?',
       answer:
         'De cuánto tardaron en irse de cada portal los avisos parecidos que llevaban el mismo tiempo publicados. Es de alquileres: de ventas todavía no hay historia suficiente.',
     },

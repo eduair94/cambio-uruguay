@@ -18,13 +18,13 @@
         <span v-if="agency.department" translate="no">{{
           panelPlace({ department: agency.department, neighborhood: agency.neighborhood ?? '' })
         }}</span>
-        <span v-else>todo el país</span>
+        <span v-else>Todo el país</span>
       </p>
       <p v-if="agency.gone" class="text-body-2">Hoy no tiene avisos en los portales que leemos.</p>
       <template v-else>
         <p>
+          <span>Propiedades publicadas:</span>&#32;
           <strong>{{ formatNumber(agency.homes, 0) }}</strong>
-          <span>{{ agency.homes === 1 ? ' propiedad publicada' : ' propiedades publicadas' }}</span>
         </p>
         <p class="text-body-2 text-medium-emphasis" translate="no">
           {{ agency.portals.map(portalName).join(' · ') }}

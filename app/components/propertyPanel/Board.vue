@@ -114,8 +114,7 @@
           <div :aria-busy="pending" :class="{ 'property-panel__stale': pending }">
             <p class="property-panel__count mb-2" role="status">
               <span
-                ><strong>{{ formatNumber(data.total, 0) }}</strong>
-                <span>{{ data.total === 1 ? ' propiedad' : ' propiedades' }}</span></span
+                ><span>Propiedades:</span> <strong>{{ formatNumber(data.total, 0) }}</strong></span
               >
               <VBtn
                 v-if="data.total"

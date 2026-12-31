@@ -116,10 +116,10 @@ describe('what the figures say', () => {
 
   it('weeks, never days and never zero', () => {
     expect([0, 3, 7, 25].map(panelWeeks)).toEqual([1, 1, 1, 4])
-    expect(panelWeeksRange({ fromWeeks: 4.6, halfWeeks: 8, toWeeks: 13.2 })).toBe('5 a 13')
+    expect(panelWeeksRange({ fromWeeks: 4.6, halfWeeks: 8, toWeeks: 13.2 })).toBe('5–13')
     expect(panelWeeksRange({ fromWeeks: 0.2, halfWeeks: 1, toWeeks: 1.2 })).toBe('1')
-    expect(panelWeeksRange({ fromWeeks: 9, halfWeeks: 20, toWeeks: null })).toBe('9 o más')
-    expect(panelWeeksRange({ fromWeeks: null, halfWeeks: null, toWeeks: null })).toBe('Más de 26')
+    expect(panelWeeksRange({ fromWeeks: 9, halfWeeks: 20, toWeeks: null })).toBe('9+')
+    expect(panelWeeksRange({ fromWeeks: null, halfWeeks: null, toWeeks: null })).toBe('26+')
     expect(panelWeeksRange(null)).toBeNull()
   })
 

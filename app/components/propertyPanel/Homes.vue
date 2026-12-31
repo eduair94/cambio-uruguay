@@ -121,7 +121,7 @@ const localePath = useLocalePath()
 const { locale } = useI18n()
 
 const STATE_COLOR = { above: 'warning', price: 'success', below: 'link' } as const
-const SHORT_STATE = { above: 'más cara', price: 'en precio', below: 'más barata' } as const
+const SHORT_STATE = { above: 'Más cara', price: 'En precio', below: 'Más barata' } as const
 
 const headers = computed<DataTableToolsHeader<PanelHome>[]>(() => {
   const all: (DataTableToolsHeader<PanelHome> | false)[] = [
@@ -133,7 +133,7 @@ const headers = computed<DataTableToolsHeader<PanelHome>[]>(() => {
     // Sales have no record of how long they take.
     props.homes.some(home => home.time) && {
       key: 'time',
-      title: 'Semanas que faltarían',
+      title: 'Semanas hasta irse',
       sortable: false,
       stack: 'fact',
     },

@@ -20,10 +20,7 @@
     </ClientOnly>
 
     <PageSection v-if="!signedIn && example?.homes.length" id="ejemplo" title="Así se ve">
-      <p>
-        Apartamentos en alquiler en <span translate="no">Pocitos</span>, con los precios de hoy.
-        Tocá uno para abrir su informe.
-      </p>
+      <p>Apartamentos en alquiler con los precios de hoy. Tocá uno para abrir su informe.</p>
       <PropertyPanelHomes :homes="example.homes" :usd-uyu="example.usdUyu" label="el ejemplo" />
     </PageSection>
   </ContentPage>

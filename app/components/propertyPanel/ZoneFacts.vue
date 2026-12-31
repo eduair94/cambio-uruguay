@@ -5,8 +5,8 @@
       <template #default="{ stat }">
         <StatTile :label="stat.label" :value="stat.value">
           <template v-if="stat.note" #note>
-            <span v-if="stat.count !== undefined">{{ formatNumber(stat.count, 0) }}&#32;</span>
             <span>{{ stat.note }}</span>
+            <template v-if="stat.count !== undefined"> {{ formatNumber(stat.count, 0) }}</template>
           </template>
         </StatTile>
       </template>
@@ -61,18 +61,18 @@ const stats = computed<Stat[]>(() => {
   const { zone } = props
   const all: (Stat | false)[] = [
     { label: 'Publicadas hoy', value: formatNumber(zone.homes, 0) },
-    { label: 'Entraron', value: formatNumber(zone.entered, 0), note: 'en 30 días' },
-    { label: 'Bajaron el precio', value: formatNumber(zone.lowered, 0), note: 'en 30 días' },
+    { label: 'Entraron', value: formatNumber(zone.entered, 0), note: 'En 30 días' },
+    { label: 'Bajaron el precio', value: formatNumber(zone.lowered, 0), note: 'En 30 días' },
     zone.left !== null && {
       label: 'Avisos que se fueron',
       value: formatNumber(zone.left, 0),
       count: zone.leftDays,
-      note: 'días medidos',
+      note: 'Días medidos:',
     },
     zone.ageDays !== null && {
       label: 'Semanas publicadas',
       value: formatNumber(panelWeeks(zone.ageDays), 0),
-      note: 'la mitad lleva más',
+      note: 'La mitad lleva más',
     },
   ]
   return all.filter(stat => stat !== false)

@@ -12,7 +12,7 @@
     >
       <span translate="no">{{ place }}</span>
       <template v-if="panelSize(home)"> · {{ panelSize(home) }}</template> ·
-      <span>{{ home.operation === 'rent' ? 'en alquiler' : 'en venta' }}</span>
+      <span>{{ home.operation === 'rent' ? 'En alquiler' : 'En venta' }}</span>
       <template #share><ShareButtons corner :url="canonicalUrl" /></template>
       <template #after>
         <div class="cu-actions d-print-none">
@@ -56,8 +56,10 @@
             class="my-4"
           />
           <p>
-            Las parecidas piden cerca de <strong>{{ money(home.estimate.usd) }}</strong
-            >, casi siempre entre <strong>{{ money(home.estimate.lowUsd) }}</strong> y
+            <span>Las parecidas piden cerca de</span>&#32;
+            <strong>{{ money(home.estimate.usd) }}</strong
+            >. <span>Ocho de cada diez están en este rango:</span>&#32;
+            <strong>{{ money(home.estimate.lowUsd) }}</strong> –
             <strong>{{ money(home.estimate.highUsd) }}</strong
             >.
           </p>
@@ -203,7 +205,7 @@ const stats = computed(() => {
       label: 'Las de su zona',
       value: formatNumber(panelWeeks(zoneDays), 0),
     },
-    left !== null && { label: 'Semanas que faltarían', value: left },
+    left !== null && { label: 'Semanas hasta irse', value: left },
   ].filter(stat => stat !== false)
 })
 const weeks = computed(() =>

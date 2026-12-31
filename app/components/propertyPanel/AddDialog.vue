@@ -34,10 +34,8 @@
               data-testid="panel-add-link"
             />
             <p class="text-body-2 text-medium-emphasis mt-2">
-              Sirve el de <span translate="no">InfoCasas</span>,
-              <span translate="no">Mercado Libre</span>, <span translate="no">El País</span>,
-              <span translate="no">Casasweb</span> o <span translate="no">Facebook</span>, y también
-              el de nuestra ficha.
+              <span>También sirve la dirección de nuestra ficha. Leemos estos portales:</span>&#32;
+              <span translate="no">InfoCasas, Mercado Libre, El País, Casasweb, Facebook</span>.
             </p>
           </template>
           <template v-else>
