@@ -28,24 +28,33 @@ vi.mock('../../server/utils/rentalAvailability', () => ({
 vi.mock('h3', async importOriginal => ({
   ...(await importOriginal<typeof import('h3')>()),
   getQuery: () => ({ department: 'Montevideo' }),
-  readBody: () => ({
-    department: 'Montevideo',
-    neighborhood: 'Cordón',
-    type: 'apartamento',
-    bedrooms: 1,
-    bathrooms: 1,
-    currency: 'UYU',
-    area: 48,
-    areaBasis: 'total',
-  }),
   setResponseHeader: headers,
 }))
 
+const subject = {
+  department: 'Montevideo',
+  neighborhood: 'Cordón',
+  type: 'apartamento',
+  bedrooms: 1,
+  bathrooms: 1,
+  currency: 'UYU',
+  area: 48,
+  areaBasis: 'total',
+}
+
 const now = new Date('2026-09-07T12:00:00Z')
-const event = {} as H3Event
+/** A JSON request with this body, as the web adapter hands it over. */
+const post = (body: string) =>
+  ({
+    method: 'POST',
+    node: { req: { headers: { 'content-type': 'application/json' } } },
+    web: { request: { body: new Blob([body]).stream() } },
+  }) as unknown as H3Event
+let event: H3Event
 beforeEach(() => {
   vi.resetModules()
   vi.clearAllMocks()
+  event = post(JSON.stringify(subject))
   // Sólo el reloj: el recorrido del catálogo suelta el hilo con `setImmediate`, que tiene que correr.
   vi.useFakeTimers({ toFake: ['Date'] })
   vi.setSystemTime(now)
@@ -287,6 +296,15 @@ describe('rental analysis API unavailable responses', () => {
       expect(headers).toHaveBeenCalledWith(event, 'cache-control', 'no-store')
     }
   )
+
+  it('refuses an estimate body over its cap before it reads the catalogue', async () => {
+    const handler = (await import('../../server/api/rentals/estimate.post')).default
+    const body = JSON.stringify({ ...subject, department: 'x'.repeat(5000) })
+    await expect(handler(post(body))).rejects.toMatchObject({ statusCode: 413 })
+    await expect(handler(post('{'))).rejects.toMatchObject({ statusCode: 400 })
+    await expect(handler(post('[]'))).rejects.toMatchObject({ statusCode: 400 })
+    expect(connect).not.toHaveBeenCalled()
+  })
 
   it('does not expose arbitrary dependency failures as stale catalogue data', async () => {
     connect.mockRejectedValue(new Error('PRIVATE dependency details'))

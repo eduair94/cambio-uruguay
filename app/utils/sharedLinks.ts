@@ -4,6 +4,7 @@ import { CLOSED_SCOPE_KEYS } from './closedScope'
 import { DYNAMIC_ROUTE_KEYS, EXCLUDED_ROUTES, navRoutes, UNLISTED_ROUTES } from './siteNav'
 import { MOST_VIEWED_PAGES } from './mostViewed'
 import { searchLandingDirectory } from './searchLandings/core'
+import { stripTags } from './stripTags'
 import { toolSlugs } from './tools'
 
 export const SHARED_LINK_ORIGIN = 'https://cambio-uruguay.com'
@@ -26,8 +27,7 @@ export function isSharedLinkId(input: unknown): input is string {
 /** Metadata is text, never HTML. Strip control/bidi characters before truncating. */
 export function normalizeShareText(value: unknown, maxLength: number): string {
   if (typeof value !== 'string') return ''
-  return value
-    .replace(/<[^>]*>/g, '')
+  return stripTags(value)
     .replace(/[<>\u0000-\u001F\u007F-\u009F\u202A-\u202E\u2066-\u2069]/g, ' ')
     .replace(/\s+/g, ' ')
     .trim()

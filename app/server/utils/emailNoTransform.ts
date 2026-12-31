@@ -13,7 +13,9 @@
 // What Cloudflare obfuscates: an address in the text or in a `mailto:` link. Scripts and styles are
 // left alone by the edge, and the Nuxt payload carries strings like a Sentry DSN (`key@o1.ingest…`)
 // that must not mark every page; other attributes (`srcset="logo@2x.png"`) are not text either.
-const EMAIL = /[\w.%+-]+@[a-z\d-]+(?:\.[a-z\d-]+)*\.[a-z]{2,}/i
+// `{1,64}` (the longest local part an address may have) keeps the search linear: with `+`, a long word
+// without an @ is read again from each of its letters.
+const EMAIL = /[\w.%+-]{1,64}@[a-z\d-]+(?:\.[a-z\d-]+)*\.[a-z]{2,}/i
 const SCRIPT_OR_STYLE = /<(script|style)\b[\s\S]*?<\/\1>/gi
 
 export function hasVisibleEmail(html: string): boolean {

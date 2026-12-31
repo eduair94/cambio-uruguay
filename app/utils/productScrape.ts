@@ -6,23 +6,95 @@
 //   - `parseProductHtml`    — pull title/image/price out of OpenGraph + JSON-LD.
 //
 // The endpoint only ever fetches hosts that pass `isAllowedProductUrl`, so the
-// guard is the security boundary: https-only, a small brand allowlist, and no
-// credentials / IP-literal / loopback hosts. Scraping is best-effort — when a
+// guard is the security boundary: https-only, a closed list of marketplace domains,
+// and no credentials / IP-literal / loopback hosts. Scraping is best-effort — when a
 // field is missing the caller falls back to manual entry.
 
-/** Marketplace brands whose product pages we will fetch metadata from. */
-const ALLOWED_BRANDS = ['amazon', 'ebay', 'mercadolibre', 'mercadolivre'] as const
+/**
+ * The marketplaces' own domains, one by one. A rule such as "the brand before a short suffix" also
+ * accepts names that anybody can register, so a new country goes here by hand.
+ */
+const EBAY_DOMAINS = [
+  'ebay.com',
+  'ebay.at',
+  'ebay.be',
+  'ebay.ca',
+  'ebay.ch',
+  'ebay.co.nz',
+  'ebay.co.uk',
+  'ebay.com.au',
+  'ebay.com.cn',
+  'ebay.com.hk',
+  'ebay.com.mx',
+  'ebay.com.my',
+  'ebay.com.sg',
+  'ebay.de',
+  'ebay.es',
+  'ebay.fr',
+  'ebay.ie',
+  'ebay.in',
+  'ebay.it',
+  'ebay.nl',
+  'ebay.ph',
+  'ebay.pl',
+  'ebay.us', // share links of the app
+  'ebay.vn',
+] as const
+const PRODUCT_DOMAINS = [
+  'amazon.com',
+  'amazon.ae',
+  'amazon.ca',
+  'amazon.cn',
+  'amazon.co.jp',
+  'amazon.co.uk',
+  'amazon.co.za',
+  'amazon.com.au',
+  'amazon.com.be',
+  'amazon.com.br',
+  'amazon.com.mx',
+  'amazon.com.tr',
+  'amazon.de',
+  'amazon.eg',
+  'amazon.es',
+  'amazon.fr',
+  'amazon.ie',
+  'amazon.in',
+  'amazon.it',
+  'amazon.nl',
+  'amazon.pl',
+  'amazon.sa',
+  'amazon.se',
+  'amazon.sg',
+  ...EBAY_DOMAINS,
+  'mercadolibre.com',
+  'mercadolibre.cl',
+  'mercadolibre.co.cr',
+  'mercadolibre.com.ar',
+  'mercadolibre.com.bo',
+  'mercadolibre.com.co',
+  'mercadolibre.com.do',
+  'mercadolibre.com.ec',
+  'mercadolibre.com.gt',
+  'mercadolibre.com.hn',
+  'mercadolibre.com.mx',
+  'mercadolibre.com.ni',
+  'mercadolibre.com.pa',
+  'mercadolibre.com.pe',
+  'mercadolibre.com.py',
+  'mercadolibre.com.sv',
+  'mercadolibre.com.uy',
+  'mercadolibre.com.ve',
+  'mercadolivre.com', // share links of the Brazilian app
+  'mercadolivre.com.br',
+] as const
 
-/** A public-suffix-ish label: 2–3 ASCII letters (e.g. `com`, `co`, `uk`, `uy`). */
-function looksLikeSuffixLabel(label: string): boolean {
-  return /^[a-z]{2,3}$/.test(label)
-}
+const isOn = (host: string, domains: readonly string[]) =>
+  domains.some(domain => host === domain || host.endsWith(`.${domain}`))
 
 /**
- * True when `raw` is an https URL whose host is one of the allowlisted
- * marketplace brands as the registrable domain (subdomains allowed), with no
- * embedded credentials and no IP-literal / loopback host. This is the SSRF
- * boundary — only matching URLs should ever be fetched server-side.
+ * True when `raw` is an https URL on one of the marketplaces' own domains (subdomains allowed), with
+ * no embedded credentials. This is the SSRF boundary: only matching URLs are ever fetched
+ * server-side, and an IP literal or a loopback name is on no list.
  */
 export function isAllowedProductUrl(raw: string): boolean {
   let url: URL
@@ -31,25 +103,8 @@ export function isAllowedProductUrl(raw: string): boolean {
   } catch {
     return false
   }
-  if (url.protocol !== 'https:') return false
-  if (url.username || url.password) return false
-
-  const host = url.hostname.toLowerCase()
-  // Reject IPv6 literals (bracketed) and bare IPv4 literals.
-  if (host.includes(':') || /^\d{1,3}(?:\.\d{1,3}){3}$/.test(host)) return false
-
-  const labels = host.split('.')
-  for (let i = 0; i < labels.length; i++) {
-    if (!(ALLOWED_BRANDS as readonly string[]).includes(labels[i]!)) continue
-    const suffix = labels.slice(i + 1)
-    // Brand must sit directly before a 1–2 label public suffix
-    // (amazon.com, amazon.co.uk, mercadolibre.com.uy) — this rejects
-    // look-alikes like `amazon.evil.com`.
-    if (suffix.length >= 1 && suffix.length <= 2 && suffix.every(looksLikeSuffixLabel)) {
-      return true
-    }
-  }
-  return false
+  if (url.protocol !== 'https:' || url.username || url.password) return false
+  return isOn(url.hostname.toLowerCase(), PRODUCT_DOMAINS)
 }
 
 /**
@@ -60,7 +115,7 @@ export function isAllowedProductUrl(raw: string): boolean {
 export function isEbayUrl(raw: string): boolean {
   if (!isAllowedProductUrl(raw)) return false
   try {
-    return new URL(raw).hostname.toLowerCase().split('.').includes('ebay')
+    return isOn(new URL(raw).hostname.toLowerCase(), EBAY_DOMAINS)
   } catch {
     return false
   }
@@ -86,18 +141,49 @@ function decodeEntities(value: string): string {
     .trim()
 }
 
-/** Content of a `<meta>` whose `property`/`name` equals `key`, either attr order. */
-function metaContent(html: string, key: string): string | undefined {
-  const k = key.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')
-  const patterns = [
-    new RegExp(`<meta[^>]+(?:property|name)=["']${k}["'][^>]*\\bcontent=["']([^"']*)["']`, 'i'),
-    new RegExp(`<meta[^>]+content=["']([^"']*)["'][^>]*(?:property|name)=["']${k}["']`, 'i'),
-  ]
-  for (const re of patterns) {
-    const m = html.match(re)
-    if (m?.[1]) return decodeEntities(m[1])
+/** One attribute that names or fills a `<meta>`, any other quoted value, or the end of the tag. */
+const META_PART =
+  /(?<![\w-])(property|name|content)\s*=\s*(?:"([^"]*)"|'([^']*)')|"[^"]*"|'[^']*'|>/gi
+
+/**
+ * The page's `<meta>` contents by `property`/`name` in lower case, either attribute order; the first
+ * non-empty one wins. Each tag is read once, so the time grows with the page and no faster.
+ */
+function metaContents(html: string): Map<string, string> {
+  const found = new Map<string, string>()
+  for (const tag of html.split(/<meta\b/i).slice(1)) {
+    const names: string[] = []
+    let content = ''
+    for (const [part, attribute, double, single] of tag.matchAll(META_PART)) {
+      if (part === '>') break
+      if (!attribute) continue
+      const value = double ?? single ?? ''
+      if (attribute.toLowerCase() === 'content') content ||= value
+      else names.push(value.toLowerCase())
+    }
+    if (content) for (const name of names) if (!found.has(name)) found.set(name, content)
   }
-  return undefined
+  for (const [name, content] of found) found.set(name, decodeEntities(content))
+  return found
+}
+
+/**
+ * The body of every `<name …>body</name>` whose opening tag matches `wanted`, in order, read once from
+ * start to end. An opening that is not wanted is passed over alone, so a stray one hides nothing.
+ */
+function* bodies(html: string, name: 'script' | 'title', wanted = /^/): Generator<string> {
+  // Past the last `>` no tag can close: without that tail every opening below finds its end.
+  const page = html.slice(0, html.lastIndexOf('>') + 1)
+  const opening = new RegExp(`<${name}\\b[^>]*>`, 'gi')
+  const closing = new RegExp(`</${name}\\s*>`, 'gi')
+  for (let start = opening.exec(page); start; start = opening.exec(page)) {
+    if (!wanted.test(start[0])) continue
+    closing.lastIndex = opening.lastIndex
+    const end = closing.exec(page)
+    if (!end) return
+    yield page.slice(opening.lastIndex, end.index)
+    opening.lastIndex = closing.lastIndex
+  }
 }
 
 /** Coerce a price-ish string/number to a finite positive number, or undefined. */
@@ -145,14 +231,14 @@ function priceFromJsonLd(node: unknown): { price?: number; currency?: string; ti
   return out
 }
 
+const JSON_LD = /\btype=["']application\/ld\+json["']/i
+
 /** Parse all `<script type="application/ld+json">` blocks, ignoring bad JSON. */
 function parseJsonLd(html: string): { price?: number; currency?: string; title?: string } {
-  const re = /<script[^>]+type=["']application\/ld\+json["'][^>]*>([\s\S]*?)<\/script>/gi
-  let match: RegExpExecArray | null
   const acc: { price?: number; currency?: string; title?: string } = {}
-  while ((match = re.exec(html)) !== null) {
+  for (const body of bodies(html, 'script', JSON_LD)) {
     try {
-      const found = priceFromJsonLd(JSON.parse(match[1]!.trim()))
+      const found = priceFromJsonLd(JSON.parse(body.trim()))
       acc.title = acc.title ?? found.title // keep the first non-empty values
       acc.price = acc.price ?? found.price
       acc.currency = acc.currency ?? found.currency
@@ -194,13 +280,12 @@ export function parseEbayApiJson(data: unknown): ProductPreview {
 export function parseProductHtml(html: string): ProductPreview {
   const out: ProductPreview = {}
 
-  out.title = metaContent(html, 'og:title')
-  out.image = metaContent(html, 'og:image')
+  const meta = metaContents(html)
+  out.title = meta.get('og:title')
+  out.image = meta.get('og:image')
 
-  const priceMeta =
-    metaContent(html, 'product:price:amount') ?? metaContent(html, 'og:price:amount')
-  const currencyMeta =
-    metaContent(html, 'product:price:currency') ?? metaContent(html, 'og:price:currency')
+  const priceMeta = meta.get('product:price:amount') ?? meta.get('og:price:amount')
+  const currencyMeta = meta.get('product:price:currency') ?? meta.get('og:price:currency')
   if (priceMeta) out.price = toPrice(priceMeta)
   if (currencyMeta) out.currency = currencyMeta.trim()
 
@@ -212,8 +297,8 @@ export function parseProductHtml(html: string): ProductPreview {
   }
 
   if (out.title == null) {
-    const m = html.match(/<title[^>]*>([\s\S]*?)<\/title>/i)
-    if (m?.[1]) out.title = decodeEntities(m[1])
+    const heading = bodies(html, 'title').next().value
+    if (heading) out.title = decodeEntities(heading)
   }
 
   // Drop undefined keys so an all-empty parse equals `{}`.

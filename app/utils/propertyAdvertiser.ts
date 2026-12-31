@@ -1,3 +1,5 @@
+import { stripTags } from './stripTags'
+
 /** Public source evidence only. Never expose the raw publisher or property identity objects. */
 export interface Agency {
   version: 1
@@ -78,8 +80,7 @@ const record = (value: unknown): Record<string, unknown> =>
     : {}
 const plain = (value: unknown, max = 160) =>
   typeof value === 'string'
-    ? value
-        .replace(/<[^>]*>/g, '')
+    ? stripTags(value)
         .replace(/\p{Cc}/gu, ' ')
         .replace(/\s+/g, ' ')
         .trim()
