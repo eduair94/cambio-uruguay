@@ -12,7 +12,7 @@
       <img
         src="/img/web-para-tu-casa/recorrido-3d.webp"
         alt="El recorrido 3D de una casa de temporada"
-        width="960"
+        width="800"
         height="600"
         loading="lazy"
         decoding="async"

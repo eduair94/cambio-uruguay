@@ -132,7 +132,7 @@ watch(draft, () => {
 <style scoped>
 .site-request {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(280px, 40%)), 1fr));
   gap: 12px;
   align-items: start;
   position: relative;
