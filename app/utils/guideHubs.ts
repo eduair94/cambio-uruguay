@@ -2269,6 +2269,12 @@ const hubs: readonly GuideHub[] = [
         description: 'Qué rubro falta en cada barrio y ciudad, con mapa y locales en alquiler.',
         to: '/donde-abrir-un-negocio-uruguay',
       },
+      {
+        label: 'Empezar a vender ropa',
+        description:
+          'Mayoristas que venden pocas prendas, cuánto queda por prenda y qué se puede traer de Argentina.',
+        to: '/emprendimiento-de-ropa-uruguay',
+      },
     ],
     terms: ['irae', 'iva', 'dgi', 'dividendo-ficto', 'ficto-20', 'bpc'],
     relatedHubs: ['sueldo-trabajo-e-impuestos-uruguay', 'ahorrar-e-invertir-uruguay'],
