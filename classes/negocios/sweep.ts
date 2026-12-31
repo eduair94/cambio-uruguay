@@ -68,7 +68,10 @@ export function touchesUruguay({ lat, lng, half }: Cell): boolean {
   return false;
 }
 
-export function rootCells(): Cell[] {
+let roots: readonly Cell[] | null = null;
+/** El país entero. Se calcula una vez: cada rubro nuevo arranca de los mismos cuadrados. */
+export const rootCells = (): readonly Cell[] => (roots ??= findRootCells());
+function findRootCells(): Cell[] {
   const cells: Cell[] = [];
   for (let lat = SOUTH + ROOT_HALF_KM / KM_PER_DEGREE; lat - ROOT_HALF_KM / KM_PER_DEGREE < NORTH; lat += (2 * ROOT_HALF_KM) / KM_PER_DEGREE) {
     const dLng = lngDegrees(ROOT_HALF_KM, lat);

@@ -181,7 +181,7 @@ const tech = (
   }),
 });
 const STORAGE = ["64", "128", "256", "512", "1tb", "2tb"] as const;
-const BUSINESS_TYPES = ["dentistas", "ferreterias", "farmacias", "veterinarias", "gomerias", "cerrajerias", "opticas", "gimnasios", "peluquerias", "barberias", "carnicerias"] as const;
+const BUSINESS_TYPES = ["dentistas", "ferreterias", "farmacias", "veterinarias", "gomerias", "cerrajerias", "opticas", "gimnasios", "peluquerias", "barberias", "carnicerias", "restaurantes", "parrilladas", "pizzerias", "hamburgueserias", "cafeterias", "panaderias", "heladerias", "fabricas-de-pastas", "rotiserias", "sushi", "bares"] as const;
 
 function depositRow(raw: Raw): DirectoryRow {
   return {
@@ -444,7 +444,7 @@ export const DIRECTORIES_BY_KEY = {
     note: "La habilitación es la que publican el MSP y el MIDES; confirmala antes de decidir. Las cuotas casi nunca se publican.",
   },
   negocios: {
-    label: "Dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas, gimnasios, peluquerías, barberías y carnicerías",
+    label: "Dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas, gimnasios, peluquerías, barberías, carnicerías y locales de comida (restaurantes, parrilladas, pizzerías, hamburgueserías, cafeterías, panaderías, heladerías, fábricas de pastas, rotiserías, sushi y bares)",
     // `rubro` is part of the path: see `routeOf`.
     api: "/api/negocios",
     page: "/negocios-uruguay",

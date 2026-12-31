@@ -29,14 +29,43 @@ export interface Rubro {
   notTypes?: readonly string[];
   accept: RegExp;
   reject: RegExp | null;
+  /** Se come o se toma algo: «Bar» y «Restaurante» en el nombre no lo hacen de otro rubro. */
+  food?: boolean;
   services: readonly RubroService[];
 }
 
 /** Lo que un nombre dice cuando la palabra del rubro es un apellido o un adorno: «Iglesia Visión de Futuro», «Bar Las Llaves». */
-export const OTHER_TRADE =
-  /\b(?:iglesia|ministerio|inmobiliaria|propiedades|abogad[oa]s?|escribania|hotel|hostel|bar|restaurante?|parrillada|pizzeria|cafeteria|lava|lavadero|lavanderia)\b/;
+export const OTHER_TRADE = /\b(?:iglesia|ministerio|inmobiliaria|propiedades|abogad[oa]s?|escribania|hotel|hostel|lava|lavadero|lavanderia)\b/;
+export const FOOD_TRADE = /\b(?:bar|restaurante?|parrillada|pizzeria|cafeteria)\b/;
 
 const service = (key: string, label: string, proof: RegExp, band: RubroService["band"] = null, name: RegExp | null = proof): RubroService => ({ key, label, name, proof, band });
+
+const delivery = service("envio", "Envío a domicilio", /\benvios?\b|delivery|a domicilio/);
+const online = service("compra-online", "Pedidos por la web", /carrito|(?:compra|pedidos?|pedi|tienda|comprar|ordena\w*) (?:tu \w+ )?(?:online|en linea|por la web)/, null, null);
+const booking = service("reserva", "Reserva por la web", /reserv\w* (?:tu (?:mesa|lugar) |una mesa )?(?:online|en linea|por la web|web|aqui|ahora)\b|reserv\w* (?:tu|una) mesa/, null, null);
+const glutenFree = service("sin-gluten", "Sin gluten", /sin (?:gluten|tacc)|gluten ?free|celiac/);
+const vegan = service("vegano", "Vegetariano y vegano", /vegan|vegetarian|plant ?based/);
+const events = service("eventos", "Fiestas y eventos", /\beventos?\b|catering|\bcumpleanos\b|\bfiestas\b/, null, /catering|\beventos\b/);
+const dayMenu = service("menu-del-dia", "Menú del día", /menu (?:del dia|ejecutivo|diario)|almuerzo ejecutivo|plato del dia/, null, null);
+const chivitos = service("chivitos", "Chivitos", /chivit/);
+const pastas = service("pastas", "Pastas", /\bpastas\b|raviol|sorrentin|noqui/);
+const beer = service("cerveza", "Cerveza artesanal", /cervez\w* artesanal|\bcraft beer|\btap ?room|cerveceria|\bbirra/);
+
+// Cómo se llama cada lugar de comida. Van aparte porque el restaurante es lo que no es ninguno de los otros.
+const PIZZA = /pizz|\bmuz+a|\bfaina/;
+const GRILL = /parrill|\basador|\basados?\b|\bbrasas?\b|\bgrill|steak/;
+const BURGER = /burg(?:u?er|er)|hamburg|chivit|\bsmash|lomiter|\blomitos?\b|carrito de|pancher|\blanch(?:es|eria)/;
+const CAFE = /\bcafe\b|\bcaf?fe\b|cafeter|\bcafecito|coffee|brunch|espresso|\bcasa de te\b|\btea ?(?:house|room|shop)|\bkaffe/;
+const BAKERY = /panader|panific|\bpan\b|bakery|\bbake\b|confiter|bizcoch|masa madre|croissant|pasteler|reposter|patisser|boulanger/;
+const ICE_CREAM = /helad(?:eri|os?\b)|gelat|ice ?cream|\b(?:grido|freddo|crufi|la cigale)\b/;
+const FRESH_PASTA = /(?:fabrica|casa) de pastas?|\bpastas\b|raviol|\bnoqui|pastific|\bpasterias?\b/;
+const TAKEAWAY = /rotiser|\bviandas?\b|para llevar|comidas? (?:caser|al paso|pront)|empanad|al spiedo|\bpollos?\b|\btartas\b/;
+const SUSHI = /sushi|nikkei|japones|\bpokes?\b|\bmaki|\bramen/;
+const BAR = /\bbar(?:cito)?\b|cervec|\bpub\b|\bbeer|\bbirra|\btap ?(?:room|house)|\bbrew|\bwine|vermut|cocktail|coctel|\bbodegas? bar/;
+
+/** Lo que vende o enseña cosas de comida, y no la sirve. */
+const NOT_A_KITCHEN = "insumos|merendero|olla popular|plaza de comidas|distribuidora|mayorista|maquinari\\w*|equipamientos?|repuestos|veterinari\\w*|supermercado|escuela|academia|instituto|camara|asociacion|food ?truck\\w* en alquiler|alquiler de";
+const notKitchen = (more = ""): RegExp => new RegExp(`\\b(?:${NOT_A_KITCHEN})\\b${more && `|${more}`}`);
 
 export const RUBROS: readonly Rubro[] = [
   {
@@ -253,6 +282,278 @@ export const RUBROS: readonly Rubro[] = [
       service("almacen", "Almacén o autoservicio", /\balmacen\b(?! de carnes?)|\bprovision(?:es)?\b|auto ?servic|mini ?mercado|mini ?market/),
       service("verduleria", "Frutas y verduras", /verduler|fruter|frutas y verduras/),
       service("parrilla", "Leña y carbón", /\blena\b|\bcarbon\b/, null, null),
+    ],
+  },
+  {
+    key: "restaurantes",
+    searches: [{ keyword: "restaurante" }],
+    type: "restaurant",
+    notTypes: ["lodging", "supermarket", "gas_station"],
+    accept: /restauran|restoran|\bresto\b|comedor|cantina|bodegon|trattoria|ristorante|bistro|\bcocina\b|gastro|marisqueri|cevicheri|taqueri|\bfonda\b|\btaberna|\bmeson\b|tenedor libre/,
+    // Google le pone «restaurant» a casi todo lo que sirve comida: el que en el nombre dice pizzería o parrilla y no dice
+    // restaurante está en su rubro.
+    reject: notKitchen(
+      `^(?!.*(?:restauran|resto\\b|comedor|cantina|bodegon|trattoria|bistro)).*(?:${[PIZZA, GRILL, BURGER, CAFE, BAKERY, ICE_CREAM, FRESH_PASTA, TAKEAWAY, SUSHI, BAR].map(rule => rule.source).join("|")})|\\bcomedor (?:escolar|universitario|municipal|social)`
+    ),
+    food: true,
+    services: [
+      delivery,
+      online,
+      booking,
+      dayMenu,
+      glutenFree,
+      vegan,
+      service("parrilla", "Parrilla", /parrill|\basado\b/),
+      pastas,
+      service("pescados", "Pescados y mariscos", /pescad|marisc|cevich/),
+      chivitos,
+      service("italiana", "Cocina italiana", /italian|trattoria|ristorante/),
+      service("peruana", "Cocina peruana", /peruan|cevich|nikkei/),
+      service("mexicana", "Cocina mexicana", /mexican|\btacos?\b|taqueri|burrito/),
+      service("china", "Cocina china", /\b(?:comida|cocina|restaurante?|gastronomia) china?\b|\bchino\b|cantones|\bwok\b|chop ?suey/),
+      service("arabe", "Cocina árabe y armenia", /\barabe\b|armeni|libanes|shawarma|falafel|lehmeyun|kebab/),
+      service("espanola", "Cocina española", /cocina espanola|\bgalleg[oa]\b|\bvasc[oa]\b|paella|\btapas\b/),
+      service("venezolana", "Cocina venezolana", /venezolan|\barepa/),
+      service("tenedor-libre", "Tenedor libre", /tenedor libre|\bbuffet\b|come todo lo que/),
+      events,
+    ],
+  },
+  {
+    key: "parrilladas",
+    searches: [{ keyword: "parrillada" }],
+    type: null,
+    accept: GRILL,
+    reject: notKitchen("parriller[oa]s? (?:a medida|prefabricad)|(?:fabrica|venta|herreria) .*parrill|\\bcarniceria\\b|calefacc|\\bestufas?\\b"),
+    food: true,
+    services: [
+      delivery,
+      online,
+      booking,
+      dayMenu,
+      service("libre", "Parrillada libre", /(?:parrillada|parrilla|asado|tenedor) libre|come todo lo que/),
+      service("achuras", "Achuras", /achura|molleja|chinchulin/, null, null),
+      service("cordero", "Cordero", /\bcorderos?\b/),
+      service("pescados", "Pescados y mariscos", /pescad|marisc/),
+      pastas,
+      chivitos,
+      service("pizza", "Pizza", /\bpizzas?\b|pizzeri/),
+      glutenFree,
+      vegan,
+      events,
+    ],
+  },
+  {
+    key: "pizzerias",
+    searches: [{ keyword: "pizzería" }],
+    type: null,
+    accept: PIZZA,
+    reject: notKitchen(),
+    food: true,
+    services: [
+      delivery,
+      online,
+      booking,
+      service("lena", "Horno a leña", /a (?:la )?lena|horno de barro/),
+      service("tacho", "Pizza al tacho", /al tacho/),
+      service("faina", "Fainá", /\bfaina/),
+      service("napolitana", "Napolitana o de masa madre", /pizz\w+ napolitana|estilo napolitano|masa madre|napoletan/),
+      service("metro", "Pizza por metro", /por metro|\bal metro\b/),
+      chivitos,
+      service("empanadas", "Empanadas", /empanad/),
+      service("milanesas", "Milanesas", /milanes/),
+      pastas,
+      glutenFree,
+      vegan,
+      events,
+    ],
+  },
+  {
+    key: "hamburgueserias",
+    searches: [{ keyword: "hamburguesería" }, { keyword: "chivitería" }],
+    type: null,
+    accept: BURGER,
+    reject: notKitchen("\\bcarniceria\\b"),
+    food: true,
+    services: [
+      delivery,
+      online,
+      service("hamburguesas", "Hamburguesas", /hamburg|burger|burguer/),
+      chivitos,
+      service("smash", "Smash", /\bsmash/),
+      service("panchos", "Panchos", /\bpanch[oi]|hot ?dog/),
+      service("pizza", "Pizza", /\bpizzas?\b|pizzeri/),
+      service("milanesas", "Milanesas", /milanes/),
+      beer,
+      glutenFree,
+      vegan,
+      events,
+    ],
+  },
+  {
+    key: "cafeterias",
+    searches: [{ keyword: "cafetería" }],
+    type: "cafe",
+    notTypes: ["lodging", "gas_station", "supermarket"],
+    accept: CAFE,
+    reject: notKitchen(
+      `^(?!.*(?:cafe|coffee)).*(?:${[PIZZA, GRILL, BURGER, BAKERY, ICE_CREAM, FRESH_PASTA, TAKEAWAY, SUSHI, BAR].map(rule => rule.source).join("|")})|\\b(?:internet|ciber|cyber|vending|capsulas)\\b`
+    ),
+    food: true,
+    services: [
+      service("especialidad", "Café de especialidad", /(?:cafe|coffee) de especialidad|specialty coffee|tostador/),
+      service("brunch", "Brunch", /\bbrunch/),
+      service("desayunos", "Desayunos y meriendas", /desayun|meriend/),
+      service("pasteleria", "Pastelería", /pasteler|\btortas\b|cheesecake|reposter/),
+      service("almuerzos", "Almuerzos", /almuerz|menu (?:del dia|ejecutivo)/),
+      delivery,
+      online,
+      booking,
+      glutenFree,
+      vegan,
+      service("te", "Casa de té", /casa de te\b|salon de te\b|\btea ?(?:house|room|shop)/),
+      service("libros", "Con librería", /libreria|\blibros\b/),
+      events,
+    ],
+  },
+  {
+    key: "panaderias",
+    searches: [{ keyword: "panadería" }, { keyword: "confitería" }],
+    type: "bakery",
+    notTypes: ["supermarket", "gas_station"],
+    accept: BAKERY,
+    reject: notKitchen(`^(?!.*(?:panader|confiter|bakery)).*(?:${[PIZZA, BURGER, ICE_CREAM, FRESH_PASTA].map(rule => rule.source).join("|")})|\\bcotillon\\b`),
+    food: true,
+    services: [
+      delivery,
+      online,
+      service("confiteria", "Confitería", /confiter/),
+      service("masa-madre", "Pan de masa madre", /masa madre|sourdough/),
+      service("tortas", "Tortas por encargo", /\btortas\b|reposter|pasteler/),
+      service("sandwiches", "Sándwiches", /sand?wich|\bsanguch/),
+      service("bizcochos", "Bizcochos", /bizcoch|croissant|medialuna|factura/),
+      service("integral", "Panes integrales", /\bintegral(?:es)?\b/, null, null),
+      service("cafeteria", "Con cafetería", /cafeter|\bcafe\b|\bcoffee\b/),
+      service("rotiseria", "Con rotisería", /rotiser/),
+      service("pizza", "Pizza", /\bpizzas?\b|pizzeri/),
+      glutenFree,
+      vegan,
+      events,
+    ],
+  },
+  {
+    key: "heladerias",
+    searches: [{ keyword: "heladería" }],
+    type: null,
+    accept: ICE_CREAM,
+    reject: notKitchen("heladeras\\b|refrigeraci"),
+    food: true,
+    services: [
+      service("artesanal", "Helado artesanal", /artesanal|artigianal/),
+      delivery,
+      online,
+      service("sin-azucar", "Sin azúcar", /sin azucar|sugar ?free|diabetic/, null, null),
+      glutenFree,
+      vegan,
+      service("tortas", "Tortas heladas y postres", /tortas? helad|\bpostres?\b/),
+      service("cafeteria", "Con cafetería", /cafeter|\bcafe\b|\bcoffee\b/),
+      service("yogur", "Yogur helado", /yogh?ur|frozen/),
+      service("paletas", "Paletas", /\bpaletas?\b/),
+      service("waffles", "Waffles y crepes", /\bwaff?les?\b|\bcrep/),
+      events,
+    ],
+  },
+  {
+    key: "fabricas-de-pastas",
+    searches: [{ keyword: "fábrica de pastas" }],
+    type: null,
+    accept: FRESH_PASTA,
+    reject: notKitchen("\\bpastas? (?:dental|base)\\b"),
+    food: true,
+    services: [
+      delivery,
+      online,
+      service("ravioles", "Ravioles", /raviol/),
+      service("sorrentinos", "Sorrentinos y capelettis", /sorrentin|cap+el+et+i/),
+      service("noquis", "Ñoquis", /\bnoqui/),
+      service("tallarines", "Tallarines y cintas", /tallarin|\bcintas\b|fideos frescos/),
+      service("lasana", "Lasaña y canelones", /lasa(?:na|gna)|canelon/),
+      service("salsas", "Salsas", /\bsalsas?\b|tuco|caruso/, null, null),
+      service("rotiseria", "Comida pronta", /rotiser|comida (?:pronta|casera|para llevar)|viandas?/),
+      service("tortas", "Tortas y postres", /\btortas\b|\bpostres?\b/),
+      glutenFree,
+      vegan,
+    ],
+  },
+  {
+    key: "rotiserias",
+    searches: [{ keyword: "rotisería" }, { keyword: "empanadas" }, { keyword: "comida para llevar" }],
+    // «Comidas 2 Hermanos», «La Sazón»: los que sólo llevan a domicilio.
+    type: "meal_delivery",
+    notTypes: ["supermarket", "gas_station", "bar", "cafe", "bakery"],
+    accept: TAKEAWAY,
+    reject: notKitchen(`^(?!.*(?:${TAKEAWAY.source})).*(?:${[PIZZA, GRILL, BURGER, CAFE, BAKERY, ICE_CREAM, FRESH_PASTA, SUSHI, BAR].map(rule => rule.source).join("|")}|restauran|\\bresto\\b)|\\b(?:mascotas?|pets?|avicola|polleria|perros?)\\b`),
+    food: true,
+    services: [
+      delivery,
+      online,
+      service("empanadas", "Empanadas", /empanad/),
+      service("viandas", "Viandas", /\bviandas?\b/),
+      dayMenu,
+      service("milanesas", "Milanesas", /milanes/),
+      service("pollo", "Pollo al spiedo", /pollos? (?:al (?:spiedo|horno)|a la (?:brasa|lena)|asad)|\bspiedo\b/, null, /\bpollos?\b/),
+      service("tartas", "Tartas", /\btartas?\b/),
+      service("congelados", "Congelados", /congelad/),
+      pastas,
+      service("pizza", "Pizza", /\bpizzas?\b|pizzeri/),
+      glutenFree,
+      vegan,
+      events,
+    ],
+  },
+  {
+    key: "sushi",
+    searches: [{ keyword: "sushi" }],
+    type: null,
+    accept: SUSHI,
+    reject: notKitchen("karate|\\bjudo\\b|aikido|\\bidioma\\b|embajada"),
+    food: true,
+    services: [
+      delivery,
+      online,
+      booking,
+      service("libre", "Sushi libre", /sushi libre|tenedor libre|come todo lo que/),
+      service("nikkei", "Nikkei y ceviche", /nikkei|cevich|peruan/),
+      service("poke", "Poke", /\bpokes?\b/),
+      service("ramen", "Ramen y wok", /\bramen|\bwok\b|yakisoba|\budon\b/),
+      glutenFree,
+      vegan,
+      events,
+    ],
+  },
+  {
+    key: "bares",
+    searches: [{ keyword: "bar" }, { keyword: "cervecería" }],
+    type: "bar",
+    notTypes: ["lodging", "gas_station", "casino"],
+    accept: BAR,
+    reject: notKitchen(
+      `^(?!.*(?:\\bbar\\b|cervec|\\bpub\\b|\\bbeer)).*(?:${[PIZZA, BURGER, BAKERY, ICE_CREAM, FRESH_PASTA, TAKEAWAY, SUSHI].map(rule => rule.source).join("|")})|\\bsalon (?:de (?:fiestas?|eventos)|comunal)|\\b(?:nail|lash|brow|barber|hair|beauty|dent\\w*|oxigeno|whiskeria|night ?club|cabaret)\\b`
+    ),
+    food: true,
+    services: [
+      beer,
+      service("tragos", "Tragos", /\btragos\b|cocktail|coctel|\bgin\b/),
+      service("vinos", "Vinos", /\bvinos?\b|\bwine|vinoteca|enoteca/),
+      service("picadas", "Picadas y tapas", /\bpicadas?\b|\btapas\b|tapeo/),
+      service("musica", "Música en vivo", /musica en vivo|live music|\bshows? en vivo|\btoques?\b|\bjazz\b/),
+      service("minutas", "Minutas y chivitos", /minutas|chivit/),
+      service("pizza", "Pizza", /\bpizzas?\b|pizzeri/),
+      service("deportes", "Pasa los partidos", /\bpartidos?\b|\bsports?\b|pantalla gigante/),
+      service("juegos", "Pool y juegos", /\bpool\b|\bbillar|juegos de mesa|\bdardos\b/),
+      service("karaoke", "Karaoke", /karaoke/),
+      delivery,
+      booking,
+      events,
     ],
   },
 ];
