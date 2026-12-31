@@ -1,10 +1,10 @@
 <!--
 THESIS: Move from a local asking-price distribution to a home-specific reference with evidence.
 OWN-WORLD: Existing Open Sans, paper/navy surfaces, blue actions, familiar labeled controls.
-STORY: Select comparable homes, inspect area ranges and costs, then test one property's rent.
+STORY: Select comparable homes, inspect area ranges and costs. One home's price is another page.
 FIRST VIEWPORT: Compact heading, visible map and estimator actions, filters and area comparison.
-FORM: Market explorer and estimation worksheet (surface seed ab18f049, structure 7); labeled ranges,
-not decorative charts. On phones the chart rows recompose and the form stays in document flow.
+FORM: Market explorer (surface seed ab18f049, structure 7); labeled ranges, not decorative charts. On
+phones the chart rows recompose.
 -->
 <template>
   <VContainer class="rental-analysis">
@@ -20,7 +20,7 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
         >
           {{ t('mapLink') }}
         </VBtn>
-        <VBtn href="#estimar-alquiler" variant="outlined" prepend-icon="mdi-home-search-outline">
+        <VBtn :to="estimatorLink" variant="outlined" prepend-icon="mdi-home-search-outline">
           {{ t('estimate') }}
         </VBtn>
       </div>
@@ -374,20 +374,6 @@ not decorative charts. On phones the chart rows recompose and the form stays in 
       <RentalsZonesPriceImpact />
     </div>
 
-    <div id="estimar-alquiler" class="rental-analysis__estimator">
-      <RentalsPriceEstimator
-        :department="query.department"
-        :neighborhood="query.neighborhood"
-        :departments="departments"
-        :neighborhoods="data?.facets.neighborhoods ?? []"
-        :currency="query.currency"
-        :facets-ready="!loading && !error"
-        :facets-error="Boolean(error) && !ssrRetrying"
-        :facets-stale="staleCatalogue"
-        @retry-facets="refresh"
-      />
-    </div>
-
     <section
       id="metodologia-alquileres"
       class="rental-analysis__method"
@@ -434,9 +420,28 @@ import { rentalAnalysisIncome } from '~/utils/rentalAnalysisComparison'
 import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
 import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
 import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
+import { propertyEstimateParams, propertyEstimateQueryOf } from '~/utils/propertyEstimate'
+import { PROPERTY_ESTIMATE_PAGE } from '~/utils/propertyEstimatePage'
 
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalAnalysisMessages })
 const localePath = useLocalePath()
+/** The estimator, already asked for the zone and the home being looked at. */
+const estimatorLink = computed(() => {
+  const { department, neighborhood, type, bedrooms, currency } = query.value
+  return localePath({
+    path: PROPERTY_ESTIMATE_PAGE.path,
+    query: neighborhood
+      ? propertyEstimateParams({
+          ...propertyEstimateQueryOf({}),
+          department,
+          zone: neighborhood,
+          type: type === 'casa' ? 'casa' : 'apartamento',
+          bedrooms: typeof bedrooms === 'number' ? bedrooms : 2,
+          currency,
+        })
+      : {},
+  })
+})
 const route = useRoute()
 const router = useRouter()
 const query = computed(() =>
@@ -483,10 +488,8 @@ async function openMap() {
  * Una sola vez: si el segundo intento también falla, el estado de error queda y decide el lector.
  *
  * Y mientras el reintento está en vuelo la página tiene que verse CARGANDO, no rota. `refresh()`
- * no limpia `error` hasta que resuelve, así que sin `ssrRetrying` el lector —y el estimador, que
- * recibe `facets-error`— ven el estado de falla durante todo el reintento: la lista de zonas decía
- * "Sin zonas con avisos en esta moneda" cuando la respuesta todavía estaba viajando. Un reintento
- * automático que muestra el fracaso mientras reintenta es peor que no reintentar.
+ * no limpia `error` hasta que resuelve, así que sin `ssrRetrying` el lector ve el estado de
+ * falla durante todo el reintento, cuando la respuesta todavía está viajando. Un reintento automático que muestra el fracaso mientras reintenta es peor que no reintentar.
  */
 const ssrRetried = ref(false)
 const ssrRetrying = ref(false)
@@ -1030,7 +1033,6 @@ useHead(() => ({
   font-size: var(--cu-font-section);
   font-variant-numeric: tabular-nums;
 }
-.rental-analysis__estimator,
 .rental-analysis__method {
   margin-top: var(--cu-section-gap);
   scroll-margin-top: 95px;

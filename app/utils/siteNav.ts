@@ -2417,26 +2417,6 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
-        // Las listas del MSP y del MIDES unidas (currency-residenciales, 26/12/2026). Cada zona es una
-        // página (DYNAMIC_ROUTE_KEYS).
-        to: '/residenciales-para-adultos-mayores-uruguay',
-        labelKey: 'nav.residenciales',
-        icon: 'mdi-human-cane',
-        priority: 0.8,
-        changefreq: 'weekly',
-        fresh: true,
-        keywords: [
-          'residenciales de ancianos',
-          'hogar de ancianos uruguay',
-          'geriatricos montevideo',
-          'casa de salud montevideo',
-          'residenciales habilitados msp',
-          'elepem',
-          'residencial para adultos mayores',
-          'cuanto cuesta un residencial de ancianos',
-        ],
-      },
-      {
         // El crédito más grande que toma una familia uruguaya y el sitio no tenía página propia:
         // `/comprar-o-alquilar-uruguay` compara la cuota contra el alquiler y la da por sabida. Va
         // en `credit` y no en `houses` porque la consulta es de crédito ("cuánto me prestan", "BHU",
@@ -2582,6 +2562,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'garantia sura',
           'garantia mapfre',
           'tier list garantias de alquiler',
+        ],
+      },
+      {
+        to: '/cuanto-vale-mi-propiedad-uruguay',
+        labelKey: 'nav.propertyEstimatePage',
+        icon: 'mdi-home-search-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'cuanto vale mi casa',
+          'tasar casa online uruguay',
+          'tasador de propiedades',
+          'cuanto cobrar de alquiler',
+          'estimar precio alquiler',
+          'valor de mi apartamento',
+          'cuanto pedir por mi casa en temporada',
+          'tiempo para alquilar',
         ],
       },
     ],
@@ -5265,6 +5262,26 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Las listas del MSP y del MIDES unidas (currency-residenciales, 26/12/2026). Cada zona es una
+        // página (DYNAMIC_ROUTE_KEYS).
+        to: '/residenciales-para-adultos-mayores-uruguay',
+        labelKey: 'nav.residenciales',
+        icon: 'mdi-human-cane',
+        priority: 0.8,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'residenciales de ancianos',
+          'hogar de ancianos uruguay',
+          'geriatricos montevideo',
+          'casa de salud montevideo',
+          'residenciales habilitados msp',
+          'elepem',
+          'residencial para adultos mayores',
+          'cuanto cuesta un residencial de ancianos',
+        ],
+      },
+      {
         // Aranceles de la AOU y de la Facultad, y lo que publican las clínicas.
         to: '/precios-dentista-uruguay',
         labelKey: 'nav.preciosDentista',
@@ -6979,8 +6996,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'repuestos-de-autos-uruguay/[marca]': 'cars',
   'inmobiliarias-uruguay/[key]': 'housing',
   // Un departamento, una ciudad o un barrio con búsquedas propias (RESIDENCIAL_ZONES).
-  'residenciales-para-adultos-mayores-uruguay/[zona]': 'housing',
-  'residenciales-para-adultos-mayores-uruguay/residencial/[slug]': 'housing',
+  'residenciales-para-adultos-mayores-uruguay/[zona]': 'claims',
+  'residenciales-para-adultos-mayores-uruguay/residencial/[slug]': 'claims',
   // Un rubro, el rubro en una zona y un negocio: misma sección que la portada.
   'negocios-uruguay/[rubro]/index': 'claims',
   'negocios-uruguay/[rubro]/[zona]': 'claims',

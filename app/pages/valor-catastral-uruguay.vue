@@ -47,7 +47,12 @@
               <p class="text-body-2 cat-alert">
                 <strong>No es lo que vale tu casa.</strong> No es el precio de mercado ni lo que
                 pagaste por ella, y no sirve para tasar una venta. Es un valor fiscal, y por eso las
-                dos cuentas de arriba se mueven cuando Catastro lo actualiza.
+                dos cuentas de arriba se mueven cuando Catastro lo actualiza. Si vas a vender o
+                alquilar, mirá
+                <NuxtLink :to="localePath('/cuanto-vale-mi-propiedad-uruguay')" class="cu-link">
+                  cuánto se pide
+                </NuxtLink>
+                por una parecida.
               </p>
             </VAlert>
           </section>

@@ -2695,7 +2695,7 @@ Se mide como experimento `fichas-alquiler-calle-precio-total-y-miga-al-barrio` e
     - el de zonas (`components/rentals/zones/Explorer.vue`, en el directorio, `/alquiler-ideal-uruguay`
       y `/barrios-alquileres-uruguay`);
     - el de `/oportunidades-inmobiliarias-uruguay` por presupuesto (`BudgetRentals.vue`);
-    - el del estimador de `/analisis-alquileres-uruguay` (`PriceEstimator.vue`).
+    - el del estimador que tuvo `/analisis-alquileres-uruguay` hasta el 30/12/2026.
   - El de zonas no filtraba nada antes, así que además deja de ofrecer superficies y "Uruguay", la
     regla de las páginas de barrio. En todo el país (apartamentos) pasa de 1.025 zonas a 426, y en
     Montevideo de 547 a 127. Una zona ya elegida sigue en la lista mientras el selector está abierto.
