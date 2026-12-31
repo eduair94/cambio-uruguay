@@ -3,7 +3,7 @@
   directorios; acá están la tarjeta, el popup con las cuentas y qué hace cada cambio con la URL.
 -->
 <template>
-  <div>
+  <div class="lc-directory">
     <DirectoryBrowser
       testid="locales"
       noun="local"
@@ -142,3 +142,10 @@ const relaxSuggestions = useRelaxCounts({
     fetchList(premisesQueryWithout(query.value, keys), signal).then(response => response.matched),
 })
 </script>
+
+<style scoped>
+/* Siete filtros y el orden: dos filas de cuatro. */
+.lc-directory {
+  --filter-min: 240px;
+}
+</style>

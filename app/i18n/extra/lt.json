@@ -2090,7 +2090,8 @@
     "householdTax": "Montevidėjo namų ūkio mokesčiai",
     "negocioNichosContent": "Kur atidaryti verslą",
     "holidayHomeSite": "Jūsų atostogų namo svetainė",
-    "clothingStart": "Pradėkite pardavinėti drabužius"
+    "clothingStart": "Pradėkite pardavinėti drabužius",
+    "negocioLocalesContent": "Kur atidaryti restoraną"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay svetainės schema",

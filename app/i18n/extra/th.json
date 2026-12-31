@@ -2090,7 +2090,8 @@
     "householdTax": "ค่าธรรมเนียมเทศบาลสำหรับครัวเรือนในมอนเตวิเดโอ",
     "negocioNichosContent": "ควรเริ่มต้นธุรกิจที่ไหนดี",
     "holidayHomeSite": "เว็บไซต์สำหรับบ้านพักตากอากาศของคุณ",
-    "clothingStart": "เริ่มขายเสื้อผ้า"
+    "clothingStart": "เริ่มขายเสื้อผ้า",
+    "negocioLocalesContent": "ควรเปิดร้านอาหารที่ไหนดี"
   },
   "sitemapPage": {
     "h1": "แผนผังเว็บไซต์ Cambio Uruguay",

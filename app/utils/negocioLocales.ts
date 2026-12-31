@@ -5,6 +5,7 @@
 // Puro y sin Vue: lo usan la API, la página y vitest. Por qué así: docs/app/DONDE_ABRIR_UN_RESTAURANTE.md.
 import type { Branch } from './branches'
 import {
+  type DirectoryFilterField,
   type ListChip,
   type ListFacets,
   type ListFilter,
@@ -253,11 +254,11 @@ export interface PremisesQuery extends Record<PremisesFilterKey, string> {
   vista: 'lista' | 'mapa'
   pagina: number
 }
-export const PREMISES_FILTERS: readonly { key: PremisesFilterKey; label: string }[] = [
-  { key: 'tipo', label: 'Qué querés abrir' },
+export const PREMISES_FILTERS: readonly (DirectoryFilterField & { key: PremisesFilterKey })[] = [
+  { key: 'tipo', label: 'Qué querés abrir', example: 'Cafeterías' },
   { key: 'para', label: 'Alquilar o comprar' },
-  { key: 'departamento', label: 'Departamento' },
-  { key: 'zona', label: 'Barrio o ciudad' },
+  { key: 'departamento', label: 'Departamento', example: 'Montevideo' },
+  { key: 'zona', label: 'Barrio o ciudad', example: 'Pocitos' },
   { key: 'poner', label: 'Cuánto podés poner' },
   { key: 'tamano', label: 'Tamaño' },
   { key: 'cocina', label: 'Cocina' },
@@ -396,14 +397,24 @@ const SORTERS: Record<string, (a: PremiseOption, b: PremiseOption) => number> = 
 }
 
 /** La tarjeta de un local: lo mejor que se puede abrir ahí y dos más. */
-export interface PremiseCard extends Omit<PremiseRow, 'rivals' | 'demand'> {
+export interface PremiseCard extends Omit<PremiseRow, 'rivals' | 'demand' | 'title' | 'options'> {
   name: string
+  options: Pick<PremiseOption, 'rubro' | 'chance' | 'takesUyu' | 'totalUsd'>[]
 }
 const CARD_OPTIONS = 3
-const asCard = ({ rivals: _rivals, demand: _demand, ...row }: PremiseRow): PremiseCard => ({
+const asCard = ({
+  rivals: _rivals,
+  demand: _demand,
+  title: name,
+  options,
+  ...row
+}: PremiseRow): PremiseCard => ({
   ...row,
-  name: row.title,
-  options: row.options.slice(0, CARD_OPTIONS),
+  name,
+  // El mapa trae miles de tarjetas: de cada tipo va sólo lo que se dibuja.
+  options: options
+    .slice(0, CARD_OPTIONS)
+    .map(({ rubro, chance, takesUyu, totalUsd }) => ({ rubro, chance, takesUyu, totalUsd })),
 })
 
 const textOf = (row: PremiseRow): string => `${row.title} ${row.zoneName} ${row.department}`

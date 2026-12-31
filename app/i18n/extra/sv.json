@@ -2090,7 +2090,8 @@
     "householdTax": "Hushållsavgifter i Montevideo",
     "negocioNichosContent": "Var man ska öppna ett företag",
     "holidayHomeSite": "Hemsida för ditt fritidshus",
-    "clothingStart": "Börja sälja kläder"
+    "clothingStart": "Börja sälja kläder",
+    "negocioLocalesContent": "Var man ska öppna en restaurang"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay webbplatskarta",

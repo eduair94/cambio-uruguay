@@ -25,19 +25,24 @@ docs/app/DONDE_ABRIR_UN_RESTAURANTE.md.
       en cada zona.
     </VAlert>
 
-    <div v-else class="page-free">
+    <div v-else class="page-free" @click="showList">
       <VAlert type="warning" variant="tonal" class="cu-gap-below">
         De cada 100 locales de comida y hoteles que abren, 67 cierran antes de los tres años.
         Nuestras cuentas te comparan con los que siguen abiertos: usalas para elegir qué ir a ver,
         no para firmar.
       </VAlert>
-      <NegocioLocalesDirectory :directory="directory" class="cu-gap-below" />
+      <NegocioLocalesDirectory id="locales" :directory="directory" class="cu-gap-below" />
 
       <PageSection v-if="kinds.length" id="tipos" title="Qué comida cierra en más locales" free>
         <template #intro>
           Cada tipo, probado en todos los locales en alquiler donde entra. Las cifras son las del
           local del medio: la mitad da más y la mitad da menos.
         </template>
+        <PhotoTiles :items="tiles" :visible="4" more-label="Ver los demás tipos" class="mb-6">
+          <template #default="{ item }">
+            <span class="photo-tiles__meta">Cierra en {{ item.closes }} locales</span>
+          </template>
+        </PhotoTiles>
         <FactTable :headers="KINDS" :items="kinds" caption="Los tipos de comida comparados">
           <template #item.kind="{ item }">
             <NuxtLink :to="{ query: { tipo: item.key } }" class="cu-link cu-target">
@@ -115,6 +120,7 @@ docs/app/DONDE_ABRIR_UN_RESTAURANTE.md.
 
 <script setup lang="ts">
 import { formatCount } from '~/utils/apiKeys'
+import { PREMISES_PATH } from '~/utils/negocioLocales'
 import { PREMISES_ASK, PREMISES_PAGE } from '~/utils/negocioLocalesContent'
 import { NICHES_PATH, roughDollars, roughPesos, rubroOfKey } from '~/utils/negocioNichos'
 
@@ -149,4 +155,20 @@ const kinds = computed(() =>
     zones: one.zones,
   }))
 )
+const tiles = computed(() =>
+  kinds.value.map(({ key, kind, closes }) => ({
+    key,
+    title: kind,
+    photo: `/img/grabados/negocios/${key}.webp`,
+    alt: '',
+    href: localePath({ path: PREMISES_PATH, query: { tipo: key } }),
+    closes,
+  }))
+)
+/** Elegir un tipo o una zona de abajo filtra la lista, que está arriba. */
+function showList(event: MouseEvent) {
+  const link = (event.target as Element).closest('#tipos a') as HTMLAnchorElement | null
+  if (!link || event.ctrlKey || event.metaKey) return
+  document.getElementById('locales')?.scrollIntoView({ block: 'start' })
+}
 </script>

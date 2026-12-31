@@ -16,7 +16,7 @@
     <VCard>
       <DialogHeader
         ref="header"
-        :title="premise.title"
+        :title="premise.name"
         :title-id="titleId"
         icon="mdi-storefront-outline"
         close-label="Cerrar"

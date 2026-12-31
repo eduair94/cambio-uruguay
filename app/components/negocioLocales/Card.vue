@@ -21,7 +21,7 @@
         <span translate="no">{{ premise.zoneName }}</span>
         <strong v-if="km !== null"> · {{ distanceLabel(km * 1000) }}</strong>
       </p>
-      <h3 v-if="!bare" class="cu-listing-card__title lc-card__title">{{ premise.title }}</h3>
+      <h3 v-if="!bare" class="cu-listing-card__title lc-card__title">{{ premise.name }}</h3>
 
       <div class="lc-card__best">
         <p class="lc-card__kind">
@@ -47,10 +47,11 @@
 
       <p v-if="others.length" class="lc-card__others">
         <span>También:</span>{{ ' ' }}
-        <template v-for="(option, index) in others" :key="option.rubro">
-          <template v-if="index">, </template>
-          <span>{{ kindOf(option.rubro).title.toLowerCase() }}</span> ({{ option.chance }})
-        </template>
+        <span v-for="(option, index) in others" :key="option.rubro"
+          ><span>{{ kindOf(option.rubro).title.toLowerCase() }}</span> ({{ option.chance }}){{
+            index < others.length - 1 ? ', ' : ''
+          }}</span
+        >
       </p>
 
       <ul class="lc-card__why cu-list-reset text-medium-emphasis">
@@ -67,7 +68,7 @@
         @click="emit('open', best.rubro)"
       >
         Ver las cuentas
-        <span class="d-sr-only" translate="no">{{ premise.title }}</span>
+        <span class="d-sr-only" translate="no">{{ premise.name }}</span>
       </VBtn>
     </div>
   </component>

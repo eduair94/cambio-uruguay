@@ -22,7 +22,7 @@ export const PREMISES_ASK: readonly string[] = [
 
 export const PREMISES_PAGE: ContentPageMeta = {
   path: PREMISES_PATH,
-  title: 'Dónde abrir un restaurante: locales y cuentas',
+  title: 'Dónde abrir un restaurante: local por local',
   h1: 'Dónde abrir un restaurante en Uruguay',
   description:
     'Cada local en alquiler o en venta, con la comida que cerraría mejor ahí: cuánto hay que poner, cuánto dejaría por mes y cuántos compiten cerca.',
