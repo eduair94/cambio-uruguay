@@ -2,7 +2,7 @@
 
 The MCP server runs as a pm2 process (`currency-mcp`, defined in the repo-root
 `ecosystem.config.js`) in HTTP mode, fronted by nginx at
-`https://mcp.cambio-uruguay.com/mcp`. Stateless and read-only.
+`https://mcp.cambio-uruguay.com/mcp`. Stateless. `/mcp/cuenta` asks for an account (`docs/api/OAUTH.md`); every other path is open and read-only.
 
 **Since 2026-12-03 a merge deploys it.** `.github/workflows/deploy.yml` runs the MCP tests when
 `mcp/` changes (job `MCP unit tests`), and `scripts/deploy-backend.sh` ends by calling

@@ -149,6 +149,7 @@ describe('the navigation model has no dead links', () => {
       '/contactos-inmobiliarios-uruguay',
       '/contactos-productos-uruguay',
       '/cuenta',
+      '/cuenta/autorizar',
       '/cuenta/sin-publicidad',
       '/descuentos-con-tarjeta-uruguay/cerca-de-mi',
       '/equipar-casa-uruguay/mi-lista',

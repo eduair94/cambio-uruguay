@@ -15,7 +15,7 @@
 // y lo sirve `server/routes/llms.txt.ts`. Determinista y sin reloj: la caché compartida de una hora
 // del route depende de eso. Por eso tampoco lleva cifras de avisos ni fechas: cada página imprime
 // las suyas, y el texto libre le pide al asistente que cite ésas.
-import { MCP_ENDPOINT, type AiToolset } from './aiSearch'
+import { AI_ACCOUNT, MCP_ENDPOINT, type AiToolset } from './aiSearch'
 import { DIRECTORIO_FAMILIAS, type DirectorioEntry } from './directorios'
 import { LLMS_FULL_TITLE, LLMS_SITE_SUMMARY, normalizeSiteUrl, oneLine } from './llmsFull'
 import {
@@ -451,6 +451,13 @@ function renderDatosAbiertos(
     ),
     ...mcpToolsets.map(set =>
       item(`MCP: ${set.title}`, set.url, `${set.tools.map(tool => tool.name).join(', ')}.`)
+    ),
+    item(
+      'MCP con la cuenta del lector',
+      AI_ACCOUNT.url,
+      `todo lo anterior y además su cuenta, con su permiso (OAuth 2.1): ${AI_ACCOUNT.tools
+        .map(tool => tool.name)
+        .join(', ')}.`
     ),
     item(
       'Buscar con IA',

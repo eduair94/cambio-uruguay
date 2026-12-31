@@ -129,7 +129,7 @@ interface ListingDirectory {
   /** A value the page accepts and an alert cannot follow. */
   refuses?: (params: Record<string, string>) => boolean
   /** The filter that chooses the page, for a directory that lives on two. */
-  place?: { key: string; path: (value: string | undefined) => string }
+  place?: { key: string; values: readonly string[]; path: (value: string | undefined) => string }
 }
 
 const homeParams = (vertical: RetailProductosVertical) => (input: Record<string, unknown>) =>
@@ -185,6 +185,7 @@ const DIRECTORIES: Record<ListingAlertKind, ListingDirectory> = {
     refuses: params => 'precio' in params || !params.categoria,
     place: {
       key: 'categoria',
+      values: Object.keys(MOVILIDAD_MODEL_HUBS),
       path: value =>
         MOVILIDAD_MODEL_HUBS[isMovilidadModelCategoria(value) ? value : 'monopatin-electrico'],
     },
@@ -204,7 +205,11 @@ const DIRECTORIES: Record<ListingAlertKind, ListingDirectory> = {
       ...contenedorParams(contenedorNormalize(input)),
       ambito: contenedorScopeOf(input.ambito),
     }),
-    place: { key: 'ambito', path: value => CONTENEDOR_PATHS[contenedorScopeOf(value)] },
+    place: {
+      key: 'ambito',
+      values: Object.keys(CONTENEDOR_PATHS),
+      path: value => CONTENEDOR_PATHS[contenedorScopeOf(value)],
+    },
   },
   'tech-search': {
     path: TECNOLOGIA_PAGES.consola.path,
@@ -219,6 +224,7 @@ const DIRECTORIES: Record<ListingAlertKind, ListingDirectory> = {
     refuses: params => !params.categoria,
     place: {
       key: 'categoria',
+      values: Object.keys(TECNOLOGIA_PAGES),
       path: value => TECNOLOGIA_PAGES[isTecnologiaCategory(value) ? value : 'consola'].path,
     },
   },
@@ -241,6 +247,22 @@ export function listingAlertUrlFilters(
 ): Record<string, string> {
   const place = DIRECTORIES[kind].place
   return Object.fromEntries(Object.entries(filters).filter(([key]) => key !== place?.key))
+}
+
+/** The directory a page belongs to, and the filter the page itself chooses: `listingAlertPath` read back. */
+export function listingAlertOfPath(
+  path: string
+): { kind: ListingAlertKind; filters: Record<string, string> } | null {
+  for (const kind of LISTING_ALERT_KINDS) {
+    const { path: own, place } = DIRECTORIES[kind]
+    if (!place) {
+      if (own === path) return { kind, filters: {} }
+      continue
+    }
+    const value = place.values.find(option => place.path(option) === path)
+    if (value) return { kind, filters: { [place.key]: value } }
+  }
+  return null
 }
 
 const populated = (value: unknown) =>

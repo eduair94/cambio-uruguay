@@ -1,13 +1,13 @@
 # mcp/ — AGENTS
 
-Open-source MCP server (`cambio-uruguay-mcp`, published to npm) wrapping the public cambio-uruguay rates API AND the site API (rentals, used cars, used computers, products) as 41 read-only tools in 7 toolsets, plus a Claude skill; isolated package with its own build and deploy surface.
+Open-source MCP server (`cambio-uruguay-mcp`, published to npm) wrapping the public cambio-uruguay rates API AND the site API (rentals, used cars, used computers, products) as 41 read-only tools in 7 toolsets, plus the reader's own account (11 tools at `/mcp/cuenta`, OAuth) and a Claude skill; isolated package with its own build and deploy surface.
 
 Start with `mcp/README.md` (client configs, tool list, env table) and `mcp/DEPLOY.md` (hosted endpoint, nginx). This file = only what's beyond them.
 
 ## Layout (all under `src/`, ESM, `tsc` Node16 → `dist/`)
 | file | role |
 |---|---|
-| `index.ts` | entrypoint (`bin`). Picks transport from `MCP_TRANSPORT`: `stdio` (default) or `http`. HTTP server exposes only `/mcp` + `/health`. |
+| `index.ts` | entrypoint (`bin`). Picks transport from `MCP_TRANSPORT`: `stdio` (default) or `http`. HTTP server exposes `/mcp`, `/mcp/<toolset>`, `/mcp/cuenta`, its metadata under `/.well-known/` and `/health`. |
 | `server.ts` | `buildServer(api, { site, toolsets })` — registers each toolset from `src/register/` (exchange = the original 7 tools + prompt) and sends `instructions.ts`. |
 | `tools.ts` | PURE handlers over the `CambioApi` seam (data in → structured data out, no MCP types, no network). Rate/retail-filter logic. |
 | `api.ts` | `CambioApi` interface + `httpCambioApi(base)` live client (global `fetch`). Types: `RateRow`, `HouseInfo`, `InsightResult`. |
@@ -37,6 +37,24 @@ at initialisation; `src/register/prompts.ts` holds 7 guided workflows.
 | `src/sitio/` | whole-site search (`/api/site/search`: navigation hits from the header search index + BM25 passages from the nightly RAG index `ragchunks`, no embeddings per query), page text (`/api/site/page`, 8 000-char windows), menu (`/api/site/sections`). Passage numbers are as of the crawl date, which every result carries |
 | `skills/buscador-uruguay/` | Agent Skill; `npm run pack-skill` writes `app/public/descargas/buscador-uruguay-skill.zip` (test fails on drift) |
 | `scripts/smoke.mjs` | `npm run smoke`: every site handler against production. Run it after touching a handler: it found 4 real defects the unit tests could not |
+
+## The account: `/mcp/cuenta`
+
+Everything `/mcp` has, plus what the person has in their account. Protocol, scopes and routes: `docs/api/OAUTH.md`.
+
+| file | role |
+|---|---|
+| `src/account/http.ts` | the door: RFC 9728 metadata for this path only, 401 + `WWW-Authenticate` without a good token, 503 when the site cannot check it |
+| `src/account/api.ts` | `AccountApi`: one per request, with the token of the person. **No cache and no shared requests**, unlike `SiteApi`. `tokenChecker` remembers a good token for 30 s (by hash) |
+| `src/account/tools.ts` | pure handlers over `AccountApi`; `src/register/account.ts` registers them |
+
+- `cuenta` is not in `TOOLSETS`: `/mcp`, `?toolsets=cuenta` and stdio never show it.
+- `/mcp` publishes no metadata, and neither does the root path: a client that finds it asks for an account nobody needs.
+- The tools that change something exist only when the token has `account:write`. They use `ADDS`, `CHANGES` or `REMOVES`,
+  never `READ_ONLY`: clients ask the person before running them.
+- A route of the site answers a token only when it is in `OAUTH_ROUTES` (`app/utils/oauth.ts`). A new tool over another
+  route needs its line there, in the same commit.
+- Never log a token, a request or an answer.
 
 ### Gotchas measured against production (2026-09-21)
 - **Rental price filters are ALWAYS pesos** (`priceMin`/`priceMax` compare `priceUyu`); the site `currency`

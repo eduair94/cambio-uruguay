@@ -79,7 +79,7 @@ describe('alerts API', () => {
     deleteOne.mockResolvedValueOnce({ deletedCount: 1 })
     const res = await delH({} as any)
     expect(deleteOne).toHaveBeenCalledWith({ _id: 'a1', uid: 'u1' })
-    expect(res).toEqual({ ok: true })
+    expect(res).toEqual({ ok: true, deleted: 1 })
   })
 })
 

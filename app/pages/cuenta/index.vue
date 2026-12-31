@@ -68,6 +68,7 @@
         <AccountAlertsPanel />
       </VTabsWindowItem>
       <VTabsWindowItem value="api">
+        <AccountConnectedAppsPanel />
         <AccountApiKeysPanel />
         <AccountCompetitorMonitorPanel />
         <AccountApiClientsAdminPanel />

@@ -22,6 +22,8 @@ export const SITEMAP_NOINDEX_PATHS: readonly string[] = Object.freeze([
   '/cuenta',
   // El aporte sin anuncios: plumbing de la cuenta, noindex (pages/cuenta/sin-publicidad.vue).
   '/cuenta/sin-publicidad',
+  // Where an application asks for access to the account (utils/oauth.ts).
+  '/cuenta/autorizar',
   '/estado',
   '/api-reference',
   '/estadisticas-de-busqueda',

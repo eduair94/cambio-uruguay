@@ -52,6 +52,7 @@ export const PUBLIC_EXCLUDED_PATHS: readonly string[] = Object.freeze([
   "/equipar-casa-uruguay/mi-lista",
   "/widget",
   "/cuenta",
+  "/cuenta/autorizar",
   "/cuenta/sin-publicidad",
   "/estadisticas-de-busqueda",
   "/estadisticas-por-pagina",
