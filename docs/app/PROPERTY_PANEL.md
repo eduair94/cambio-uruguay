@@ -191,6 +191,15 @@ real de Pocitos, sin nombrar inmobiliarias. Una sesión de invitado no tiene pan
 - **Un solo filtro** (`panelFilters`) alimenta la tabla, los totales, las zonas y la descarga.
 - **«Por encima»** es pedir 15 % más que las parecidas o más (`PANEL_GAP_PCT`): el error mediano del cálculo es de
   12 % en alquiler y 15 % en venta.
+- **Fuera de escala** (`PANEL_UNLIKE`): más de 60 % por encima o de 40 % por debajo. Es otra clase de vivienda (un
+  penthouse frente al mar) o un aviso con los metros mal. No cuenta como cara ni como barata y va al final: con el orden
+  por diferencia, ocupaba el principio de la tabla de cualquier inmobiliaria. Son 5 % de los avisos (31/12/2026).
+- **«Llevan mucho más que su zona»** es más de una vez y media la mediana (`LATE_TIMES`). Con la mediana sola era la mitad
+  de los avisos por definición; así es un tercio en alquiler y un cuarto en venta.
+- **«Para revisar primero»** es por encima y además `late`. Entre 343 inmobiliarias con 20 viviendas o más, la mitad tiene
+  dos o menos y una de cada diez, doce o más. Medido el mismo día: 87 % de esos alquileres y 96 % de esas ventas nunca
+  bajaron el precio. Un aviso caro no baja más que los demás (12 % contra 19 % a los 30 días): el que ya bajó dejó de estar
+  por encima. No escribir que «los caros terminan bajando».
 - **El informe** se abre con el enlace, sin sesión: la inmobiliaria se lo manda al dueño. La cifra es la de la fila,
   que se calculó sin ver los avisos de su propia inmobiliaria; del estimador salen sólo las semanas y las parecidas.
 - Los cambios de precio son de la vivienda: si dos inmobiliarias la publican, el que bajó puede ser el aviso de la otra.

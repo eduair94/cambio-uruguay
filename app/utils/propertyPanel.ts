@@ -31,16 +31,27 @@ export const panelPlanOf = (tier: AdFreeTier): PanelPlan =>
  */
 export const PANEL_GAP_PCT = 15
 
-export const PANEL_STATES = ['above', 'price', 'below', 'late'] as const
+/**
+ * Past these the advert is another kind of home, or its surface is wrong: its estimate says nothing,
+ * so it counts neither as above nor as below and goes last. 5 % of the adverts (31/12/2026).
+ */
+export const PANEL_UNLIKE = Object.freeze({ above: 60, below: -40 })
+
+/** `first`: above its estimate and late, the short list to look at. */
+export const PANEL_STATES = ['first', 'above', 'price', 'below', 'late'] as const
 export type PanelState = (typeof PANEL_STATES)[number]
 export const PANEL_STATE_LABEL: Readonly<Record<PanelState, string>> = Object.freeze({
+  first: 'Para revisar primero',
   above: 'Por encima de lo estimado',
   price: 'En precio',
   below: 'Por debajo de lo estimado',
-  late: 'Llevan más que su zona',
+  late: 'Llevan mucho más que su zona',
 })
-export const priceStateOf = (gapPct: number): Exclude<PanelState, 'late'> =>
-  gapPct >= PANEL_GAP_PCT ? 'above' : gapPct <= -PANEL_GAP_PCT ? 'below' : 'price'
+export type PanelPriceState = 'above' | 'price' | 'below' | 'unlike'
+export function priceStateOf(gapPct: number): PanelPriceState {
+  if (gapPct > PANEL_UNLIKE.above || gapPct < PANEL_UNLIKE.below) return 'unlike'
+  return gapPct >= PANEL_GAP_PCT ? 'above' : gapPct <= -PANEL_GAP_PCT ? 'below' : 'price'
+}
 
 export type PanelOperation = 'rent' | 'sale'
 export const PANEL_OPERATION_LABEL: Readonly<Record<PanelOperation, string>> = Object.freeze({
@@ -233,17 +244,22 @@ export type PanelListing = Pick<PanelHome, 'id' | 'days' | 'zoneDays' | 'late' |
 export interface PanelSummary {
   homes: number
   estimated: number
+  first: number
   above: number
   price: number
   below: number
+  /** Too far from similar ones to compare. */
+  unlike: number
   late: number
 }
 export const EMPTY_PANEL_SUMMARY: PanelSummary = Object.freeze({
   homes: 0,
   estimated: 0,
+  first: 0,
   above: 0,
   price: 0,
   below: 0,
+  unlike: 0,
   late: 0,
 })
 
@@ -312,7 +328,7 @@ export interface PanelWeek {
   /** Homes whose price changed in seven days, and how many there are in all. */
   changed: PanelHome[]
   changedTotal: number
-  /** Asking more than similar ones and longer on offer than half of their zone. */
+  /** The ones to look at first. */
   stuck: PanelHome[]
   stuckTotal: number
   zones: { zone: PanelZoneOption; entered: number; lowered: number }[]

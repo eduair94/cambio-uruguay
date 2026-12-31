@@ -123,6 +123,16 @@ describe('what the figures say', () => {
     ])
   })
 
+  it('does not call dear or cheap what cannot be compared', () => {
+    expect([60, 60.1, 200, -40, -40.1].map(priceStateOf)).toEqual([
+      'above',
+      'unlike',
+      'unlike',
+      'below',
+      'unlike',
+    ])
+  })
+
   it('weeks, never days and never zero', () => {
     expect([0, 3, 7, 25].map(panelWeeks)).toEqual([1, 1, 1, 4])
     expect(panelWeeksRange({ fromWeeks: 4.6, halfWeeks: 8, toWeeks: 13.2 })).toBe('5–13')

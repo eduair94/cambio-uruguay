@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { agencyFilter, panelFilters } from '../../server/utils/propertyPanel'
+import { agencyFilter, panelFilters, viewFilter } from '../../server/utils/propertyPanel'
 
 const everywhere = { operation: null, department: null, neighborhood: null }
 
@@ -36,5 +36,19 @@ describe('the filter of everything an account follows', () => {
 
   it('matches nothing when nothing is followed', async () => {
     expect((await panelFilters([], [], 10)).all).toEqual({ id: { $in: [] } })
+  })
+})
+
+it('the list to look at first is dear, comparable and late', () => {
+  const query = {
+    operation: '',
+    zone: '',
+    state: 'first',
+    agency: '',
+    sort: 'gap',
+    page: 1,
+  } as const
+  expect(viewFilter(query, [])).toEqual({
+    $and: [{ $or: [{ late: true, 'estimate.gapPct': { $gte: 15, $lte: 60 } }] }],
   })
 })

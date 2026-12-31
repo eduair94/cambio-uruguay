@@ -1,6 +1,5 @@
 // The panel of one account: what it follows, read once for the page and again, whole, for the file.
 import {
-  PANEL_GAP_PCT,
   type PanelHome,
   PANEL_LIMITS,
   type PanelPlan,
@@ -12,6 +11,7 @@ import { PanelRowModel, type StoredPanelRow } from '../models/PropertyPanelData'
 import {
   agenciesByNode,
   agencyFilter,
+  FIRST,
   openFollows,
   panelBusinesses,
   panelCount,
@@ -135,9 +135,7 @@ export async function panelWeek(uid: string, plan: PanelPlan): Promise<PanelWeek
     $or: [{ homeLastPct: { $gte: 0.5 } }, { homeLastPct: { $lte: -0.5 } }],
   }
   const changed = { $and: [own.shown, changedNow] }
-  const stuck = {
-    $and: [own.shown, { late: true, 'estimate.gapPct': { $gte: PANEL_GAP_PCT } }],
-  }
+  const stuck = { $and: [own.shown, FIRST] }
   const [{ summary, zones }, changedRows, changedTotal, stuckRows, stuckTotal] = await Promise.all([
     panelTotals(own.all),
     panelRows(changed, 'gap', 1, EMAIL_HOMES),

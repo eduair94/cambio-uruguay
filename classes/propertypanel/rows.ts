@@ -16,6 +16,12 @@ import type { LearnedTime, Spell, TimeCheck, TimeModel } from "./time";
 import type { PanelAccuracy, PanelResult, PanelRow } from "./types";
 import { buildZones, zoneIdOf } from "./zones";
 
+/**
+ * Longer than half of its zone says nothing: half of the adverts are. From one and a half times on they are a third
+ * in rent and a quarter in sale (31/12/2026).
+ */
+export const LATE_TIMES = 1.5;
+
 /** An advert on offer, as its portal gives it. */
 export interface PanelListing extends Omit<PanelAdvert, "price" | "currency"> {
   listingId: string;
@@ -134,7 +140,7 @@ export function buildPanel(input: PanelInput): PanelResult {
   const zones = buildZones(rows, index.agencies, time.spells, { today: time.today, ...time.range }), ages = new Map(zones.map(zone => [zone.id, zone.ageDays]));
   for (const row of rows) {
     row.zoneAgeDays = ages.get(zoneIdOf(row)) ?? null;
-    row.late = row.homeSince !== null && row.zoneAgeDays !== null && time.today - dayOf(row.homeSince) > row.zoneAgeDays;
+    row.late = row.homeSince !== null && row.zoneAgeDays !== null && time.today - dayOf(row.homeSince) > row.zoneAgeDays * LATE_TIMES;
   }
   const count = (operation: "rent" | "sale") => {
     const own = rows.filter(row => row.operation === operation);

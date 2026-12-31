@@ -111,3 +111,10 @@ it("the advert that stands for a home carries what happened to it on any of them
     [true, "2026-11-01", -10, "2026-12-22"], [false, "2026-11-01", -10, "2026-12-22"],
   ]);
 });
+
+it("is late from one and a half times what half of its zone has been on offer", () => {
+  // Half of the zone has 29 days: 43 is not late yet, 44 is.
+  const rows = panel([...market(), advert("1", { since: "2026-11-17" }), advert("2", { since: "2026-11-16" })]).rows;
+  const late = (id: string) => rows.find(row => row.id === `rent:infocasas:${id}`)!.late;
+  expect([late("100"), late("1"), late("2")]).toEqual([false, false, true]);
+});

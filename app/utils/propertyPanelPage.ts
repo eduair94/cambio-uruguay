@@ -35,7 +35,13 @@ export const PROPERTY_PANEL_PAGE: ContentPageMeta = {
       id: 'por-encima',
       question: '¿Cuándo una propiedad está por encima de lo estimado?',
       answer:
-        'Cuando pide al menos 15 % más que las parecidas. Una diferencia menor puede ser error del cálculo.',
+        'Cuando pide al menos 15 % más que las parecidas. Una diferencia menor puede ser error del cálculo. Si pide más de 60 % por encima, o más de 40 % por debajo, no la contamos: es otra clase de vivienda, o los metros del aviso están mal.',
+    },
+    {
+      id: 'revisar-primero',
+      question: '¿Qué son las propiedades «Para revisar primero»?',
+      answer:
+        'Las que piden 15 % más que las parecidas, o más, y llevan publicadas más de una vez y media lo habitual en su zona. Suelen ser pocas: es por donde conviene empezar.',
     },
     {
       id: 'semanas',

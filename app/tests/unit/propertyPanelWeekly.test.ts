@@ -66,7 +66,7 @@ const home = (over: Partial<PanelHome>): PanelHome => ({
   ...over,
 })
 const week = (over: Partial<PanelWeek> = {}): PanelWeek => ({
-  summary: { homes: 12, estimated: 10, above: 3, price: 5, below: 2, late: 4 },
+  summary: { homes: 12, estimated: 10, first: 2, above: 3, price: 5, below: 2, unlike: 0, late: 4 },
   changed: [home({})],
   changedTotal: 4,
   stuck: [home({})],
@@ -93,7 +93,7 @@ const links = {
 describe('the email of a week', () => {
   it('says what is over the estimate, what changed and what moved in the zone', () => {
     const { subject, html, text } = panelWeeklyEmail(week(), links)
-    expect(subject).toBe('Tu panel: 3 propiedades por encima de lo estimado')
+    expect(subject).toBe('Tu panel: 2 propiedades para revisar primero')
     for (const said of [
       'Bajó 5 %: pide $ 42.000',
       'Semanas publicada: 9',
@@ -108,7 +108,16 @@ describe('the email of a week', () => {
   it('leaves out the parts with nothing to say', () => {
     const { subject, text } = panelWeeklyEmail(
       week({
-        summary: { homes: 1, estimated: 1, above: 0, price: 1, below: 0, late: 0 },
+        summary: {
+          homes: 1,
+          estimated: 1,
+          first: 0,
+          above: 0,
+          price: 1,
+          below: 0,
+          unlike: 0,
+          late: 0,
+        },
         changed: [],
         changedTotal: 0,
         stuck: [],

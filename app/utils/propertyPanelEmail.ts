@@ -9,6 +9,8 @@ import {
   panelWeeks,
   panelZoneKind,
   propertyPanelReportPath,
+  PANEL_STATE_LABEL,
+  PANEL_STATES,
   PROPERTY_PANEL_PATH,
   type PanelHome,
   type PanelWeek,
@@ -41,23 +43,18 @@ export function panelWeeklyEmail(
 ): TransactionalEmail {
   const { summary, changed, changedTotal, stuck, stuckTotal, zones } = week
   const panel = `${links.site}${PROPERTY_PANEL_PATH}`
-  const subject = summary.above
-    ? `Tu panel: ${homes(summary.above)} por encima de lo estimado`
+  const subject = summary.first
+    ? `Tu panel: ${homes(summary.first)} para revisar primero`
     : `Tu panel: ${homes(summary.homes)} esta semana`
   const blocks: EmailBlock[] = [
     {
       type: 'facts',
-      rows: [
-        ['Por encima de lo estimado', n(summary.above)],
-        ['En precio', n(summary.price)],
-        ['Por debajo de lo estimado', n(summary.below)],
-        ['Llevan más que su zona', n(summary.late)],
-      ],
+      rows: PANEL_STATES.map(state => [PANEL_STATE_LABEL[state], n(summary[state])]),
     },
   ]
   if (stuck.length) {
     blocks.push(
-      { type: 'heading', text: 'Piden más que las parecidas y tardan más que su zona' },
+      { type: 'heading', text: 'Para revisar primero: piden más y llevan mucho más que su zona' },
       cards(
         stuck,
         links.site,

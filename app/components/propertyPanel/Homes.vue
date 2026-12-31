@@ -123,8 +123,18 @@ const emit = defineEmits<{ remove: [home: PanelHome] }>()
 const localePath = useLocalePath()
 const { locale } = useI18n()
 
-const STATE_COLOR = { above: 'warning', price: 'success', below: 'link' } as const
-const SHORT_STATE = { above: 'Más cara', price: 'En precio', below: 'Más barata' } as const
+const STATE_COLOR = {
+  above: 'warning',
+  price: 'success',
+  below: 'link',
+  unlike: undefined,
+} as const
+const SHORT_STATE = {
+  above: 'Más cara',
+  price: 'En precio',
+  below: 'Más barata',
+  unlike: 'Muy distinta',
+} as const
 
 const headers = computed<DataTableToolsHeader<PanelHome>[]>(() => {
   const all: (DataTableToolsHeader<PanelHome> | false)[] = [
