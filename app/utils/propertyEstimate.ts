@@ -3,8 +3,8 @@
 import { formatNumber, formatUSD, formatUYU } from './format'
 
 export const PROPERTY_ESTIMATE_OPERATIONS = [
-  { value: 'rent', label: 'Alquilar todo el año' },
-  { value: 'season', label: 'Alquilar en temporada' },
+  { value: 'rent', label: 'Alquilar' },
+  { value: 'season', label: 'Temporada' },
   { value: 'sale', label: 'Vender' },
 ] as const
 export type PropertyEstimateOperation = (typeof PROPERTY_ESTIMATE_OPERATIONS)[number]['value']
@@ -192,13 +192,9 @@ export const askingGapLabel = ({ gapPct, asked }: PropertyEstimateWeeks): string
   return `${Math.abs(gapPct)} % ${gapPct > 0 ? 'más' : 'menos'}`
 }
 
-/** Half of the similar adverts had left by then. The model looks half a year ahead. */
+/** The weeks after which half of the similar adverts had left. The model looks half a year ahead. */
 export const weeksLabel = (weeks: number | null): string =>
-  weeks === null
-    ? 'Más de 6 meses'
-    : weeks <= 1
-      ? 'Una semana'
-      : `${formatNumber(Math.round(weeks), 0)} semanas`
+  weeks === null ? 'Más de 26' : formatNumber(Math.max(1, Math.round(weeks)), 0)
 
 /** One row per price and one column per portal. */
 export function weeksTable(time: PropertyEstimateFigure['time']) {

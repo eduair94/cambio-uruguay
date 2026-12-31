@@ -5,7 +5,7 @@
   the server. The form is a draft: nothing is asked until «Estimar».
 -->
 <template>
-  <div class="property-estimator">
+  <div class="property-estimator cu-gap-below">
     <SurfaceCard accent>
       <LoadError v-if="zonesError" @retry="reloadZones()" />
       <form v-else data-testid="property-estimator" @submit.prevent="ask">
@@ -26,7 +26,10 @@
           </VBtn>
         </VBtnToggle>
 
-        <div class="property-estimator__fields">
+        <div
+          class="property-estimator__fields"
+          :class="{ 'property-estimator__fields--season': draft.operation === 'season' }"
+        >
           <VAutocomplete
             v-model="draft.place"
             :items="places"
@@ -40,7 +43,6 @@
             :hide-details="!missingPlace"
             auto-select-first
             no-data-text="No tenemos avisos ahí. Probá con la ciudad o el barrio de al lado."
-            class="property-estimator__place"
             data-testid="estimate-place"
           />
           <VSelect
@@ -81,7 +83,7 @@
             <DecimalField
               v-model="draft.asking"
               thousands
-              label="Precio que pensás pedir (opcional)"
+              label="Precio que pedirías"
               :placeholder="askingExample"
               persistent-placeholder
               variant="outlined"
@@ -102,15 +104,28 @@
 
         <div class="property-estimator__send">
           <template v-if="draft.operation !== 'season'">
-            <VCheckbox v-model="draft.garage" label="Con garaje" color="primary" hide-details />
+            <VCheckbox
+              v-model="draft.garage"
+              label="Con garaje"
+              color="primary"
+              density="compact"
+              hide-details
+            />
             <VCheckbox
               v-if="draft.operation === 'rent'"
               v-model="draft.furnished"
               label="Amueblada"
               color="primary"
+              density="compact"
               hide-details
             />
-            <VCheckbox v-model="draft.brandNew" label="A estrenar" color="primary" hide-details />
+            <VCheckbox
+              v-model="draft.brandNew"
+              label="A estrenar"
+              color="primary"
+              density="compact"
+              hide-details
+            />
           </template>
           <VBtn
             type="submit"
@@ -219,8 +234,8 @@ const places = computed(() =>
     }))
 )
 const askingExample = computed(() => {
-  if (draft.operation === 'sale') return 'Ej. 180.000'
-  return draft.currency === 'UYU' ? 'Ej. 35.000' : 'Ej. 850'
+  if (draft.operation === 'sale') return 'Opcional. Ej. 180.000'
+  return draft.currency === 'UYU' ? 'Opcional. Ej. 35.000' : 'Opcional. Ej. 850'
 })
 /** Homes are sold in dollars and rented in pesos, until the person says another thing. */
 function choose(operation: PropertyEstimateOperation) {
@@ -251,10 +266,22 @@ async function ask() {
 </script>
 
 <style scoped>
+/* Three short words: they fit in one row of a phone. */
+.property-estimator .cu-btn-grid {
+  --cu-btn-grid-min: 5rem;
+}
+/* Every row is full: four and three fields, three and nothing else for the summer. */
 .property-estimator__fields {
   display: grid;
-  grid-template-columns: repeat(4, minmax(0, 1fr));
+  grid-template-columns: repeat(12, minmax(0, 1fr));
   gap: 12px;
+}
+.property-estimator__fields > * {
+  grid-column: span 3;
+}
+.property-estimator__fields > :nth-child(n + 5),
+.property-estimator__fields--season > * {
+  grid-column: span 4;
 }
 .property-estimator__send {
   display: flex;
@@ -263,6 +290,9 @@ async function ask() {
   gap: 4px 20px;
   margin-top: 12px;
 }
+.property-estimator__send .v-checkbox {
+  flex: none;
+}
 .property-estimator__send .v-btn {
   margin-inline-start: auto;
 }
@@ -270,13 +300,22 @@ async function ask() {
   scroll-margin-top: var(--cu-header-offset);
 }
 @media (max-width: 959px) {
-  .property-estimator__fields {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
+  .property-estimator__fields:not(.property-estimator__fields--season) > :nth-child(-n + 4) {
+    grid-column: span 6;
   }
 }
 @media (max-width: 599px) {
-  .property-estimator__place {
+  .property-estimator__fields > :nth-child(-n + 2),
+  .property-estimator__fields:not(.property-estimator__fields--season) > :nth-child(-n + 2),
+  .property-estimator__fields > :nth-child(5),
+  .property-estimator__fields--season > * {
     grid-column: 1 / -1;
+  }
+  .property-estimator__fields > :nth-child(6) {
+    grid-column: span 7;
+  }
+  .property-estimator__fields > :nth-child(7) {
+    grid-column: span 5;
   }
   .property-estimator__send .v-btn {
     width: 100%;

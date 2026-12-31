@@ -12,6 +12,7 @@
         <span translate="no">InfoCasas</span>.{{ scopeNote(season.scope) }}
       </p>
       <StatRow :stats="seasonStats" />
+      <HolidayHomeSiteOffer audience="owners" class="mt-4" />
     </template>
 
     <template v-else-if="figure">
@@ -40,12 +41,25 @@
           <p v-if="figure.asking" class="font-weight-bold" data-testid="estimate-verdict">
             {{ askingVerdict(figure.asking) }}.
           </p>
+          <p class="text-body-2 text-medium-emphasis mt-4">
+            Comparada con {{ formatNumber(figure.n, 0) }} avisos parecidos.{{
+              scopeNote(figure.scope)
+            }}
+            <template v-if="figure.errorPct !== null">
+              Cuando probamos con avisos de precio conocido, la mitad de las veces el error fue
+              menor a {{ figure.errorPct }} %.
+            </template>
+            <template v-if="query.area === null">
+              Con la superficie, el número es más fino.
+            </template>
+          </p>
         </SurfaceCard>
 
         <SurfaceCard v-if="weeks.length">
           <h3 class="cu-block-title">Cuánto tarda en irse el aviso</h3>
           <p class="text-body-2">
-            En cuánto se fue la mitad de los avisos parecidos, según lo que pedían.
+            <strong>Semanas</strong> hasta que se fue la mitad de los avisos parecidos, según lo que
+            pedían.
           </p>
           <FactTable :headers="weekHeaders" :items="weeks">
             <template #item.label="{ item }">
@@ -76,17 +90,8 @@
         </SurfaceCard>
       </div>
 
-      <p class="text-body-2 text-medium-emphasis">
-        Comparada con {{ formatNumber(figure.n, 0) }} avisos parecidos.{{ scopeNote(figure.scope) }}
-        <template v-if="figure.errorPct !== null">
-          Cuando probamos con avisos de precio conocido, la mitad de las veces el error fue menor a
-          {{ figure.errorPct }} %.
-        </template>
-        <template v-if="query.area === null"> Con la superficie, el número es más fino. </template>
-      </p>
-
       <section v-if="tiles.length" class="cu-gap-above">
-        <h3 class="cu-block-title">Las más parecidas, publicadas hoy</h3>
+        <h3 class="cu-block-title">Las más parecidas entre las publicadas</h3>
         <PhotoTiles :items="tiles" icon="mdi-home-outline" heading="h4" />
       </section>
     </template>
@@ -200,7 +205,6 @@ const tiles = computed<PhotoTile[]>(() =>
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--cu-space-4);
-  margin-bottom: 12px;
 }
 @media (max-width: 959px) {
   .estimate-result__row {

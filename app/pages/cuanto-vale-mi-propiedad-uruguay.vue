@@ -9,8 +9,8 @@
     <PageSection id="como-se-calcula" title="Cómo se calcula">
       <BulletList>
         <li>
-          Buscamos los avisos <strong>publicados hoy</strong> en tu zona, del mismo tipo y con los
-          mismos dormitorios.
+          Buscamos los avisos que <strong>siguen publicados</strong> en tu zona, del mismo tipo y
+          con los mismos dormitorios.
         </li>
         <li>
           Llevamos cada precio a <strong>tu superficie, baños y garaje</strong>, con lo que esas

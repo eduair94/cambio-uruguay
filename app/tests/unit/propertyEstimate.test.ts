@@ -110,19 +110,19 @@ describe('the words of the answer', () => {
         label: '10 % menos',
         asked: false,
         gapPct: -10,
-        weeks: { infocasas: '7 semanas', casasweb: 'Una semana' },
+        weeks: { infocasas: '7', casasweb: '1' },
       },
       {
         label: 'Lo estimado',
         asked: false,
         gapPct: 0,
-        weeks: { infocasas: '9 semanas', casasweb: '5 semanas' },
+        weeks: { infocasas: '9', casasweb: '5' },
       },
       {
         label: 'Tu precio',
         asked: true,
         gapPct: 7,
-        weeks: { infocasas: 'Más de 6 meses', casasweb: '6 semanas' },
+        weeks: { infocasas: 'Más de 26', casasweb: '6' },
       },
     ])
     expect(weeksTable([])).toEqual([])

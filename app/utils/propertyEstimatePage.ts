@@ -114,9 +114,23 @@ export const PROPERTY_ESTIMATE_EXAMPLES: readonly (PhotoTile & {
     },
   },
   {
+    key: 'venta-apartamento',
+    title: 'Vender un apartamento',
+    note: 'De 2 dormitorios en Punta del Este',
+    photo: '/img/grabados/propiedades/apartamento.webp',
+    query: {
+      operation: 'sale',
+      department: 'Maldonado',
+      zone: 'Punta del Este',
+      type: 'apartamento',
+      bedrooms: '2',
+      area: '80',
+    },
+  },
+  {
     key: 'venta',
-    title: 'Vender',
-    note: 'Casa de 3 dormitorios en Solymar',
+    title: 'Vender una casa',
+    note: 'De 3 dormitorios en Solymar',
     photo: '/img/grabados/propiedades/venta.webp',
     query: {
       operation: 'sale',
