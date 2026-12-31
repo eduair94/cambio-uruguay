@@ -1,8 +1,11 @@
-// Site toolset (sitio): 4 tools over everything the site publishes — guides, tools, glossary and
-// data pages, plus one search over every directory that has no tool of its own.
+// Site toolset (sitio): 5 tools over everything the site publishes — guides, tools, glossary and
+// data pages, one search over every directory that has no tool of its own, and one reader of the
+// data behind the rest of the pages.
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { SITE_DATA_KEYS } from "../data/registry.js";
+import { getSiteData } from "../data/tool.js";
 import { directorySummaries, SEARCHABLE_DIRECTORIES, searchDirectory } from "../directories/search.js";
 import { slugify } from "../format.js";
 import { safe } from "../output.js";
@@ -10,7 +13,7 @@ import type { SiteApi } from "../site.js";
 import { readPage, searchSite, siteSections } from "../sitio/site.js";
 import { READ_ONLY } from "./annotations.js";
 
-export const SITE_TOOLS = ["search_site", "read_page", "site_sections", "search_directory"] as const;
+export const SITE_TOOLS = ["search_site", "read_page", "site_sections", "search_directory", "get_site_data"] as const;
 
 /** Filters named per directory in the tool's own definition; its answers name the rest. */
 const SHOWN_FILTERS = 4;
@@ -99,5 +102,25 @@ export function registerSite(server: McpServer, site: SiteApi): void {
       annotations: READ_ONLY,
     },
     safe((input) => searchDirectory(site, input))
+  );
+
+  server.registerTool(
+    "get_site_data",
+    {
+      title: "Datos de una página o herramienta del sitio",
+      description:
+        "Los datos de hoy detrás de las páginas y calculadoras del sitio sin tool propia: combustibles, sueldos, tasas y topes, región, dónde vivir, tasar un auto, una moto o una vivienda, qué auto comprar, dónde abrir un negocio, armar una PC, y las fichas de cada directorio. " +
+        "Sin dataset devuelve la lista con los parámetros de cada uno (find la acorta). Las listas largas vienen cortadas: la respuesta dice qué falta y se pide con section, find y offset.",
+      inputSchema: {
+        dataset: z.enum(SITE_DATA_KEYS).optional().describe("Qué datos. Si dudás entre dos, o no sabés sus parámetros, llamá primero sin dataset."),
+        params: z.array(z.string().max(160)).max(12).optional().describe('Uno por elemento: ["modelo=toyota-corolla", "anio=2015"]. Uno equivocado responde con los válidos.'),
+        section: z.string().max(120).optional().describe('Parte de la respuesta, con puntos: "data.models".'),
+        find: z.string().max(80).optional().describe("Sólo las filas con estas palabras."),
+        offset: z.number().int().min(0).optional().describe("Desde qué fila."),
+        limit: z.number().int().min(1).max(100).optional().describe("Filas por lista."),
+      },
+      annotations: READ_ONLY,
+    },
+    safe((input) => getSiteData(site, input))
   );
 }

@@ -1,6 +1,6 @@
 # mcp/ — AGENTS
 
-Open-source MCP server (`cambio-uruguay-mcp`, published to npm) wrapping the public cambio-uruguay rates API AND the site API (rentals, used cars, used computers, products) as 41 read-only tools in 7 toolsets, plus the reader's own account (11 tools at `/mcp/cuenta`, OAuth) and a Claude skill; isolated package with its own build and deploy surface.
+Open-source MCP server (`cambio-uruguay-mcp`, published to npm) wrapping the public cambio-uruguay rates API AND the site API (rentals, used cars, used computers, products) as 42 read-only tools in 7 toolsets, plus the reader's own account (11 tools at `/mcp/cuenta`, OAuth) and a Claude skill; isolated package with its own build and deploy surface.
 
 Start with `mcp/README.md` (client configs, tool list, env table) and `mcp/DEPLOY.md` (hosted endpoint, nginx). This file = only what's beyond them.
 
@@ -17,7 +17,7 @@ Start with `mcp/README.md` (client configs, tool list, env table) and `mcp/DEPLO
 
 ## Site toolsets: alquileres, autos, computadoras, productos, sitio
 
-28 more tools read the **site** API (`SITE_BASE_URL`, default `https://cambio-uruguay.com`, the Nuxt
+29 more tools read the **site** API (`SITE_BASE_URL`, default `https://cambio-uruguay.com`, the Nuxt
 `app/server/api/*` routes over the APP DB), not the rates API. Same pattern as `tools.ts`: pure
 handlers `(site: SiteApi, input) => Promise<ToolOutput>` in `src/rentals/`, `src/cars/`,
 `src/products/`; zod + descriptions in `src/register/*.ts`; `safe()` turns failures into MCP tool
@@ -34,6 +34,7 @@ at initialisation; `src/register/prompts.ts` holds 7 guided workflows.
 | `src/computers/` | directory, opportunities, one advert, part prices, and `recommend.ts`: ranks the directory for a purpose and a budget. Its score is an ordering aid (tier + series year of the processor, RAM, disk, graphics card, unspent budget, discount), never shown as a benchmark |
 | `src/products/` | unified search (phones, chairs, equipar, movilidad), home basket, stores, SIPC prices, directories |
 | `src/directories/` | `search_directory`: one tool for every directory without its own. `registry.ts` is DATA (API route, page, filters, row → `cleanRow`), `search.ts` the only handler, `discounts.ts` the card discounts (two API routes). **A new directory on the site = one entry in `registry.ts`**; `app/tests/unit/mcpDirectories.test.ts` runs each filter through the page's own normaliser, so a filter the page does not understand fails in CI |
+| `src/data/` | `get_site_data`: one tool for the data behind every other page. `registry.ts` is DATA (about 105 datasets: API route, page, parameters), `tool.ts` checks the parameters, `view.ts` cuts the answer to 9 000 characters and says what is missing, `coverage.ts` lists the routes that stay out, each with its reason. **A new route in `app/server/api` = a tool, one line in `registry.ts`, or one in `coverage.ts`** (rule of the owner, 2026-12-31): `app/tests/unit/mcpCoverage.test.ts` fails for a route that is in none, and for a parameter the site does not read |
 | `src/sitio/` | whole-site search (`/api/site/search`: navigation hits from the header search index + BM25 passages from the nightly RAG index `ragchunks`, no embeddings per query), page text (`/api/site/page`, 8 000-char windows), menu (`/api/site/sections`). Passage numbers are as of the crawl date, which every result carries |
 | `skills/buscador-uruguay/` | Agent Skill; `npm run pack-skill` writes `app/public/descargas/buscador-uruguay-skill.zip` (test fails on drift) |
 | `scripts/smoke.mjs` | `npm run smoke`: every site handler against production. Run it after touching a handler: it found 4 real defects the unit tests could not |

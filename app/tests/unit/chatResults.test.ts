@@ -759,4 +759,12 @@ describe('searches, directories and the web', () => {
       },
     ])
   })
+
+  it('cites the page a dataset comes from, and only one of this site', () => {
+    const data = (page: string) => ({ name: 'get_site_data', data: { label: 'Nafta', page } })
+    expect(buildChatBlocks([data(`${site}/precio-de-la-nafta-uruguay`)])).toMatchObject([
+      { variant: 'sources', items: [{ title: 'Nafta' }] },
+    ])
+    expect(buildChatBlocks([data('https://otro.example/nafta')])).toEqual([])
+  })
 })

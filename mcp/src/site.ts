@@ -8,7 +8,7 @@
 
 import { toQuery, type QueryValue } from "./format.js";
 
-export const VERSION = "0.5.0";
+export const VERSION = "0.6.0";
 export const DEFAULT_SITE_BASE_URL = "https://cambio-uruguay.com";
 
 export interface SiteRequestOptions {

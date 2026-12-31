@@ -860,6 +860,11 @@ function readTool(acc: Collected, call: ToolCallRecord) {
       if (url && str(data.title)) acc.sources.push({ title: str(data.title)!, url })
       break
     }
+    case 'get_site_data': {
+      const url = ownPage(data.page)
+      if (url && str(data.label)) acc.sources.push({ title: str(data.label)!, url })
+      break
+    }
     case 'get_news':
       for (const item of list(data.items)) {
         const url = safeUrl(item.link)

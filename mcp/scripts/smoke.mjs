@@ -17,6 +17,8 @@ import { listDirectories, searchProducts } from "../dist/products/search.js";
 import { planHomeSetup } from "../dist/products/home.js";
 import { checkOnlineStore } from "../dist/products/stores.js";
 import { supermarketPrices } from "../dist/products/groceries.js";
+import { SITE_DATA, SITE_DATA_KEYS } from "../dist/data/registry.js";
+import { getSiteData } from "../dist/data/tool.js";
 import { searchDirectory, SEARCHABLE_DIRECTORIES } from "../dist/directories/search.js";
 import { readPage, searchSite, siteSections } from "../dist/sitio/site.js";
 
@@ -99,6 +101,9 @@ for (const directory of SEARCHABLE_DIRECTORIES)
     if (!out.data.items.length) throw new Error("no rows: the API changed shape, or the directory is empty");
     return out;
   });
+// The datasets that need no parameter; the rest need the key of a row that may be gone tomorrow.
+for (const dataset of SITE_DATA_KEYS.filter((key) => !SITE_DATA[key].needs))
+  await run(`get_site_data ${dataset}`, () => getSiteData(site, { dataset }));
 await run("site_sections", () => siteSections(site));
 
 console.log(failures ? `\n${failures} failure(s)` : "\nall green");
