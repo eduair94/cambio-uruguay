@@ -22,6 +22,8 @@ export interface PanelRow {
   bedrooms: number | null;
   areaM2: number | null;
   price: { amount: number; currency: "USD" | "UYU" };
+  /** Its portal says pesos and the amount says dollars: whoever publishes it has to correct it. */
+  currencyInferred?: true;
   priceUsd: number;
   /** What homes like it ask. Null when it cannot be compared: off-plan, by season, or too few alike. */
   estimate: { usd: number; lowUsd: number; highUsd: number; n: number; gapPct: number } | null;

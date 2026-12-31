@@ -69,6 +69,7 @@ describe("saleObservation", () => {
     expect(saleObservation({ ...sale, price: { amount: 10, currency: "EUR" } }, NOW, 21)).toBe("invalid");
     expect(saleObservation({ ...sale, lastSeen: "2026-08-01T00:00:00.000Z" }, NOW, 21)).toBe("stale");
     expect(saleObservation({ ...sale, price: { amount: 111111, currency: "USD" } }, NOW, 21)).toBe("placeholder");
+    expect(saleObservation({ ...sale, currencyInferred: true }, NOW, 21)).toBe("currency");
   });
   it("a built area outside 8..100000 m2 is unknown, not a reason to drop the row", () => {
     expect((saleObservation({ ...sale, areas: { built: 3 } }, NOW, 21) as { areaBuilt: unknown }).areaBuilt).toBeNull();

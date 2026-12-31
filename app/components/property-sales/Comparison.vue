@@ -71,7 +71,12 @@ const rows = computed(() => [
   {
     key: 'price',
     value: (p: PropertySaleSummary) =>
-      propertySaleMoney(p.price.amount, p.price.currency, locale.value),
+      [
+        propertySaleMoney(p.price.amount, p.price.currency, locale.value),
+        p.currencyInferred ? t('currencyInferred') : '',
+      ]
+        .filter(Boolean)
+        .join('. '),
   },
   {
     key: 'expenses',

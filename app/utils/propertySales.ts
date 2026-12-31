@@ -45,6 +45,8 @@ export interface PropertySaleListing extends AdvertiserMetadata {
   bathrooms: number | null
   parkingSpaces: number | null
   price: PropertySaleMoney
+  /** Published in pesos, read as dollars (classes/propertysales/currency.ts). */
+  currencyInferred?: true
   expenses: PropertySaleMoney | null
   areas: Record<PropertySaleAreaBasis | 'terrace', number | null>
   amenities: string[]
@@ -240,6 +242,7 @@ export interface PropertySaleMapPoint {
   lng: number
   precision: 'exact' | 'approximate'
   price: PropertySaleMoney
+  currencyInferred?: true
   propertyType: PropertySaleListing['propertyType']
   bedrooms: number | null
   neighborhood: string

@@ -60,7 +60,7 @@ export function rentAdverts(home: any, logs: PriceLogs, today: number): PanelLis
       title: offer.title ?? "", sellerName: offer.sellerName ?? "", agencyKey: offer.agency?.key ?? null,
       owner: offer.sellerType === "particular" || offer.ownerDirect?.declared === true,
       department: own.department ?? "", neighborhood: own.neighborhood ?? "", propertyType: own.propertyType, bedrooms: own.bedrooms ?? null,
-      areaM2: offer.details?.builtArea || offer.details?.totalArea || own.area || null, price,
+      areaM2: offer.details?.builtArea || offer.details?.totalArea || own.area || null, price, ...(offer.currencyInferred === true && { currencyInferred: true as const }),
       since: isoDay(publishedDay(offer.firstSeen, offer.publishedAt)), ...moveOf(logs, `alquiler:${listingId}`, price, today),
       live: today - dayOf(offer.lastSeen) <= RENTAL_DEPARTURE_DAYS,
     }];
@@ -72,7 +72,7 @@ export function saleAdvert(row: PublicSaleListing, logs: PriceLogs, today: numbe
     id: row.id, operation: "sale", source: row.source, listingId: row.listingId, page: row.key, url: row.url, title: row.title, sellerName: row.sellerName,
     agencyKey: row.agency?.key ?? null, owner: row.sellerType === "particular" || row.ownerDirect?.declared === true,
     department: row.department, neighborhood: row.neighborhood, propertyType: row.propertyType, bedrooms: row.bedrooms,
-    areaM2: row.areas.built ?? row.areas.total ?? row.areas.reported ?? null, price: row.price,
+    areaM2: row.areas.built ?? row.areas.total ?? row.areas.reported ?? null, price: row.price, ...(row.currencyInferred && { currencyInferred: true as const }),
     since: isoDay(publishedDay(row.firstSeen, row.publishedAt)), ...moveOf(logs, `venta:${row.key}`, row.price, today),
     live: true,
   };

@@ -3,7 +3,8 @@
 // are copied by their own jobs, which know how to build the row (sync_autos.ts, sync_motos.ts,
 // sync_computadoras.ts); rentals, by the job that deletes them (classes/rentals/closed.ts).
 import { appConnection } from "../appdb";
-import { closedSale } from "./build";
+import { saleCurrencyReader, type SalePriced } from "../propertysales/currency";
+import { closedSale, type SaleCurrencyRead } from "./build";
 import { keepWanted, wantedCopies } from "./snapshots";
 import type { ClosedRubro } from "./types";
 
@@ -21,7 +22,13 @@ export async function salesUsdUyu(): Promise<number> {
   return Number(meta?.usdUyu) || 0;
 }
 
-export async function keepStoredRows(now: Date, usdUyu: number): Promise<Record<string, { kept: number; unbuilt: number }>> {
+/** Reads a peso price as the directory did, against what it publishes today. */
+export async function salesCurrencyRead(usdUyu: number): Promise<SaleCurrencyRead> {
+  const catalog = await readRows("propertysalecatalog", {}, { price: 1, department: 1, propertyType: 1, bedrooms: 1, areas: 1, sellerName: 1, currencyInferred: 1 });
+  return saleCurrencyReader(catalog as SalePriced[], usdUyu);
+}
+
+export async function keepStoredRows(now: Date, usdUyu: number, readCurrency: SaleCurrencyRead): Promise<Record<string, { kept: number; unbuilt: number }>> {
   const results: Record<string, { kept: number; unbuilt: number }> = {};
   for (const rubro of Object.keys(LIVE) as Array<keyof typeof LIVE>) {
     const wanted = await wantedCopies(rubro, MAX);
@@ -32,7 +39,7 @@ export async function keepStoredRows(now: Date, usdUyu: number): Promise<Record<
   const homes = await wantedCopies("viviendas", MAX);
   if (homes.length) {
     const rows = await readRows("propertysalelistings", { id: { $in: homes.map(key => `sale:${key.replace("-", ":")}`) } }, { id: 1, firstSeen: 1, lastSeen: 1, listing: 1 });
-    results.viviendas = await keepWanted("viviendas", homes, rows.flatMap(row => closedSale(row, usdUyu) ?? []), now);
+    results.viviendas = await keepWanted("viviendas", homes, rows.flatMap(row => closedSale(row, usdUyu, readCurrency) ?? []), now);
   }
   return results;
 }

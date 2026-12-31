@@ -6,6 +6,7 @@ import { rentalDescription, rentalImages } from "../rentals/details";
 import { canonicalDepartment } from "../rentals/normalize";
 import type { PublicSaleCatalogMeta, PublicSaleListing } from "./types";
 import { retainCasaswebDetail } from "./casasweb";
+import { isPriceEvidence, resolveSaleCurrencies } from "./currency";
 
 export const SALE_CATALOG_FRESH_DAYS = 21;
 const DAY = 86_400_000;
@@ -44,10 +45,11 @@ export function mergeSaleCatalogInputs(stored: readonly SaleCatalogInput[], inco
 
 /** Comparison input keeps private own-identity evidence but shares the directory's data vetos. */
 export function saleOpportunityInputs(inputs: readonly SaleCatalogInput[], now: string, usdUyu: number): OpportunityListing[] {
-  return inputs.flatMap(input => {
-    const projection = publicSaleListing(input, now, usdUyu);
-    return projection ? [{ ...input.listing, expenses: projection.expenses, parkingSpaces: projection.parkingSpaces }] : [];
-  });
+  const projected = inputs.flatMap(input => { const row = publicSaleListing(input, now, usdUyu); return row ? [{ input, row }] : []; });
+  // A comparison is about price: a home whose currency was deduced is neither its subject nor its evidence.
+  const evidence = new Set(resolveSaleCurrencies(projected.map(({ row }) => row), usdUyu).listings.filter(isPriceEvidence).map(row => row.id));
+  return projected.flatMap(({ input, row }) =>
+    evidence.has(row.id) ? [{ ...input.listing, expenses: row.expenses, parkingSpaces: row.parkingSpaces }] : []);
 }
 
 /** Source-owned whitelisting is repeated at this boundary; private input objects never spread. */
@@ -78,6 +80,7 @@ export function publicSaleListing(input: SaleCatalogInput, now: string, usdUyu?:
   const askingUsd = price.currency === "USD" ? price.amount : usdUyu && Number.isFinite(usdUyu) && usdUyu > 0 ? price.amount / usdUyu : null;
   if (askingUsd === null || askingUsd < 1_000) return null;
   const ownText = `${row.title}\n${row.description}`.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+  if (/^\s*(?:test|prueba)\s*$/i.test(row.sellerName ?? "")) return null;
   if (/\b(?:inmueble|anuncio|aviso|publicacion|propiedad)\s+de\s+(?:prueba|test)\b|\btest\s+infocasas\b/.test(ownText)) return null;
   const unitCount = "(?:dos|tres|cuatro|cinco|seis|siete|ocho|nueve|[2-9]|[1-9]\\d)";
   const unitName = "(?:casas|apartamentos|aptos|unidades)";
@@ -169,14 +172,14 @@ export function buildSaleCatalog(inputs: readonly SaleCatalogInput[], now: strin
     const previous = own.get(input.listing.id);
     if (!previous || Date.parse(input.listing.lastSeen) > Date.parse(previous.listing.lastSeen)) own.set(input.listing.id, input);
   }
-  const projected = [...own.values()].map(input => publicSaleListing(input, now, usdUyu)).filter((row): row is PublicSaleListing => row !== null)
-    .sort((a, b) => a.key.localeCompare(b.key));
+  const { listings: projected, inferred, withheld } = resolveSaleCurrencies([...own.values()].map(input => publicSaleListing(input, now, usdUyu)).filter((row): row is PublicSaleListing => row !== null)
+    .sort((a, b) => a.key.localeCompare(b.key)), usdUyu);
   const listings = enrich ? enrich(projected) : projected;
   if (listings.length !== projected.length) throw new Error("Sale catalogue enrichment must not add or drop rows");
   const lastSeen = listings.map(row => row.lastSeen).sort().at(-1) || null;
   return { listings, meta: {
     key: "uy-sales", version: 1, generatedAt: new Date(now).toISOString(), lastSourceReadAt: lastSeen, usdUyu,
-    total: listings.length, freshDays: 21, sourceCoverage: "partial",
+    total: listings.length, freshDays: 21, sourceCoverage: "partial", currencies: { inferred, withheld },
     sources: (["infocasas", "casasweb"] as const).flatMap(key => {
       const own = listings.filter(row => row.source === key);
       return own.length ? [{ key, listings: own.length, lastSeen: own.map(row => row.lastSeen).sort().at(-1)!, complete: false as const }] : [];

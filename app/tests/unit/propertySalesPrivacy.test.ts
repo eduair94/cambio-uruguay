@@ -71,6 +71,13 @@ describe('public sale catalogue boundaries', () => {
     expect(propertySaleSummaryProjection).toHaveProperty('price.amount')
     expect(propertySaleSummaryProjection).not.toHaveProperty('price')
   })
+  it('says when the currency was deduced, and nothing when it was not', () => {
+    expect(
+      publicPropertySaleSummary({ ...fixture(), currencyInferred: true }).currencyInferred
+    ).toBe(true)
+    expect(publicPropertySaleSummary(fixture())).not.toHaveProperty('currencyInferred')
+    expect(propertySaleSummaryProjection).toHaveProperty('currencyInferred')
+  })
   it('preserves each source identity instead of relabeling or merging same numeric IDs', () => {
     const first = publicPropertySaleSummary(fixture())
     const second = publicPropertySaleSummary({

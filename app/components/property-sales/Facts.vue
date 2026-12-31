@@ -2,6 +2,13 @@
   <div class="sale-facts">
     <p class="sale-facts__label">{{ t('price') }}</p>
     <p class="cu-listing-price">{{ money(property.price.amount, property.price.currency) }}</p>
+    <p
+      v-if="property.currencyInferred"
+      class="sale-facts__muted"
+      data-test="sale-currency-inferred"
+    >
+      {{ t('currencyInferred') }}
+    </p>
     <p v-if="selectedArea" class="sale-facts__muted">
       {{
         t('perArea', {

@@ -18,6 +18,7 @@
     <div v-if="pending" class="sale-map-detail__loading">
       <!-- El precio y la zona ya están en el punto: se leen mientras llega el resto. -->
       <p v-if="point" class="sale-map-detail__price cu-num">{{ money(point.price) }}</p>
+      <p v-if="point?.currencyInferred" class="text-body-2">{{ t('currencyInferred') }}</p>
       <p v-if="point && place">{{ place }}</p>
       <LoadingState variant="skeleton" type="image, paragraph" :label="t('detailsLoading')" />
     </div>

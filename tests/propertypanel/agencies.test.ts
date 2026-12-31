@@ -25,7 +25,7 @@ describe("one agency under the names it uses on each portal", () => {
   it("joins two names that say the same and publish the same homes", () => {
     const index = buildAgencies(both(["infocasas", "ACSA"], ["mercadolibre", "Acsa Inmobiliaria"], 2));
     expect(index.agencies).toHaveLength(1);
-    expect(index.agencies[0]).toMatchObject({ name: "ACSA", adverts: 4, matched: 0 });
+    expect(index.agencies[0]).toMatchObject({ name: "ACSA", adverts: 4, matched: 0, place: { department: "Montevideo", neighborhood: "Pocitos" } });
     expect(index.agencies[0]!.names.map(name => name.source)).toEqual(["infocasas", "mercadolibre"]);
   });
 

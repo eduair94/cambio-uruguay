@@ -357,6 +357,7 @@ function pointName(point: PropertySaleMapPoint): string {
         : ''
   return [
     money(point),
+    point.currencyInferred ? t('currencyInferred') : '',
     t(point.propertyType),
     rooms,
     propertyCardPlace(point.neighborhood, point.locality || point.department),

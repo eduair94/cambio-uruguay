@@ -11,6 +11,7 @@ dotenv.config({ path: "app/.env", quiet: true });
 
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { loadBusinesses, placesByNode } from "./classes/propertypanel/businessStore";
+import { loadAgencyLinks } from "./classes/propertypanel/linkStore";
 import { buildPanel } from "./classes/propertypanel/rows";
 import { dayOf, rentalSpells, saveVerdicts } from "./classes/propertypanel/spells";
 import { loadPanelMarket, loadPanelMeta, panelRefusal, savePanel } from "./classes/propertypanel/store";
@@ -37,14 +38,14 @@ async function main(): Promise<void> {
 
   const usdUyu = await fetchUsdUyuRate();
   if (!(usdUyu > 0)) throw new Error("no USD/UYU rate: keeping the last panel");
-  const [market, spells, seasonal, previous, businesses] = await Promise.all([loadPanelMarket(now), rentalSpells(now), loadSeasonalListings(now.toISOString()), loadPanelMeta(), loadBusinesses()]);
+  const [market, spells, seasonal, previous, businesses, links] = await Promise.all([loadPanelMarket(now), rentalSpells(now), loadSeasonalListings(now.toISOString()), loadPanelMeta(), loadBusinesses(), loadAgencyLinks()]);
   lap("read", { adverts: market.adverts.length, rentals: market.rentals.length, sales: market.sales.length, spells: spells.spells.length, seasonal: seasonal.length });
 
   if (!dryRun) await saveVerdicts(spells.verdicts);
   lap("portal answers kept", spells.verdicts.length);
 
   const time = { ...buildTimeModel(spells.spells, spells.range, previous?.timeCheck), live: spells.live, spells: spells.spells, range: spells.range, today: dayOf(today), departures: Math.round(spells.spells.reduce((sum, row) => sum + row.gone, 0)) };
-  const result = buildPanel({ now: now.toISOString(), usdUyu, ...market, seasonal, places: placesByNode(businesses), time });
+  const result = buildPanel({ now: now.toISOString(), usdUyu, ...market, seasonal, places: placesByNode(businesses), links, time });
   lap("built", { ...result.meta, zones: result.zones.length });
 
   const refusal = panelRefusal(result.meta, previous);

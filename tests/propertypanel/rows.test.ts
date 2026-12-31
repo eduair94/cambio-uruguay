@@ -104,6 +104,22 @@ describe("what the panel says of one advert", () => {
   });
 });
 
+it("compares a home whose currency was deduced, without learning from its price, and says so", () => {
+  const sales = market({ operation: "sale" }).map(row => ({ ...row, id: row.id.replace("rent", "sale"), price: { amount: row.price.amount * 150, currency: "USD" as const } }));
+  const wrong = Array.from({ length: 12 }, (_, i) => ({ ...sales[0]!, id: `sale:infocasas:${i}`, listingId: `infocasas:${i}`, agencyKey: `infocasas:x${i}`, title: `Otra ${i}`, price: { amount: 190_000 + i, currency: "USD" as const }, currencyInferred: true as const }));
+  const estimate = (extra: typeof wrong) => panel([...sales, ...extra], { sales: [...sales.map(row => sale(row)), ...extra.map(row => sale(row, { currencyInferred: true }))] }).rows;
+  const usual = estimate([]).find(row => row.id === sales[3]!.id)!, rows = estimate(wrong);
+  expect(rows.find(row => row.id === sales[3]!.id)!.estimate).toEqual(usual.estimate);
+  expect(usual).not.toHaveProperty("currencyInferred");
+  expect(rows.find(row => row.id === "sale:infocasas:0")).toMatchObject({ currencyInferred: true, estimate: { gapPct: expect.any(Number) } });
+});
+
+it("joins the names a public page proves to be one agency", () => {
+  const adverts = [...market(), advert("1", { source: "elpais", sellerName: "Loop", agencyKey: null }), advert("2", { source: "elpais", sellerName: "Loop SAS", agencyKey: null })];
+  expect(panel(adverts).agencies.filter(row => /loop/i.test(row.name))).toHaveLength(2);
+  expect(panel(adverts, { links: [{ a: "elpais:loop", b: "elpais:loop-sas", verdict: "same" }] }).agencies.filter(row => /loop/i.test(row.name))).toHaveLength(1);
+});
+
 it("the advert that stands for a home carries what happened to it on any of them", () => {
   const own = { page: "same", sellerName: "Acsa", agencyKey: "infocasas:9" }, [first, second] = [advert("1"), advert("2", { ...own, since: "2026-12-20", lastPct: -10, changedOn: "2026-12-22" })];
   const rows = panel([{ ...first!, ...own, since: "2026-11-01" }, second!]).rows;

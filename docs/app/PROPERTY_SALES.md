@@ -6,7 +6,7 @@ Página independiente `/venta-viviendas-uruguay`, con fichas en `/venta-vivienda
 
 Un resultado es **un anuncio de venta de una fuente**, no una vivienda única certificada. Dos anuncios parecidos conservan su propia ficha; precio, fotos, texto o barrio compartidos no prueban que sean la misma unidad. No se reutilizan los grupos ni las direcciones de alquileres para crear fichas de venta.
 
-Se muestran el precio pedido y la moneda original. Los gastos comunes son mensuales y aparecen aparte; no se suman al precio de adquisición. Un gasto desconocido no equivale a cero. El precio por metro cuadrado identifica la superficie utilizada, porque terreno, superficie construida y superficie total no son intercambiables.
+Se muestran el precio pedido y la moneda original, salvo un precio en pesos que sólo puede ser en dólares (abajo, «Precios en pesos que son dólares»). Los gastos comunes son mensuales y aparecen aparte; no se suman al precio de adquisición. Un gasto desconocido no equivale a cero. El precio por metro cuadrado identifica la superficie utilizada, porque terreno, superficie construida y superficie total no son intercambiables.
 
 Proyectos, inmuebles ocupados, reformas y gastos adicionales requieren etiquetas basadas en el aviso. Una fecha de última lectura demuestra que vimos la publicación; no certifica que siga disponible. No se publican teléfonos, correos ni la calle que el origen oculta.
 
@@ -25,6 +25,28 @@ Las fotografías y características provienen del mismo anuncio que el precio. U
 Los grupos de anuncios sin coordenada pueden abrir la búsqueda de un barrio de Montevideo. Sus centros proceden de los polígonos públicos de [CAT_Barrios_Mvd del MVOT](https://sit.mvot.gub.uy/arcgis/rest/services/03_CBASE/MAPA_BASE_VECTORIAL/MapServer/56), leídos el 2026-09-06, y son puntos de navegación de zona, nunca ubicaciones de viviendas. Sólo coinciden nombres completos normalizados: no se convierte Pocitos Nuevo en Pocitos ni una localidad de otro departamento en Centro de Montevideo.
 
 La actualización usa el trabajo existente `currency-property-opportunities`; no agrega tareas al proceso API en clúster. Consultar `PROPERTY_OPPORTUNITIES.md` para horarios y bloqueo compartido. Se conserva el catálogo anterior ante una caída sustancial de las entradas.
+
+## Precios en pesos que son dólares
+
+Algunos avisos dicen pesos y son dólares: el portal publica «$ 1.136.000» por un apartamento de la Península.
+Medido el 31/12/2026 sobre 22.010 ventas: 17 en pesos, todas de InfoCasas y ninguna de verdad en pesos. Son 16
+viviendas de Punta del Este y un aviso de prueba del portal.
+
+`classes/propertysales/currency.ts` compara el precio con lo que piden las viviendas del mismo departamento y tipo,
+por metro cuadrado y en total (mismos dormitorios):
+
+- **En pesos no alcanza**: menos de la mitad del 10 % más barato, en todas las medidas que haya.
+- **En dólares es normal**: hasta cuatro veces el 10 % más caro.
+- Si cumple las dos, se publica en dólares con `currencyInferred: true`. La tarjeta, la ficha y la vista rápida lo dicen.
+- Si no tiene sentido en ninguna moneda, el aviso no se publica.
+- Sin superficie hay una sola medida, y una vivienda barata de verdad se ve igual. Sólo se cambia si la misma
+  inmobiliaria tiene otro aviso con el mismo error.
+- Si el aviso pide pesos con sus palabras, no se toca.
+- Un aviso cerrado se lee con la misma regla. La corrida anota cuántos cambió y cuántos retiró (`currencies`).
+- Con menos de 20 ventas en dólares para comparar, queda como está.
+
+Un precio con la moneda deducida no sirve de prueba: no entra en oportunidades, en los precios de las parecidas ni en
+las series del mercado. En el panel, el dueño del aviso ve «El portal dice pesos. Hay que corregir la moneda.».
 
 ## API y búsqueda
 

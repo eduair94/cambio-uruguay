@@ -302,6 +302,7 @@ export const DIRECTORIES_BY_KEY = {
       ),
       url: raw.url,
       siteUrl: ficha("/venta-viviendas-uruguay", raw.key),
+      warning: raw.currencyInferred ? "publicado en pesos: por el monto y la zona, son dólares" : undefined,
       image: raw.image,
       source: raw.sellerName ?? raw.source,
     }),

@@ -19,6 +19,7 @@ que tenga cupo de las tres. Una clave de API de pago no interviene.
 | `currency-loans` | la tasa de cada prestamista | el código abre la página citada, busca cada cifra y descarta los topes del BCU (`classes/loans/reading.ts`) |
 | `currency-loan-tiers` | condiciones de cada prestamista | dominio propio, página que contesta y bandas (`classes/loantiers/research.ts`) |
 | `currency-car-reviews` | qué opina de un modelo quien lo tiene (50 comentarios por pregunta, sin búsqueda) | nota entera de 1 a 5, temas de una lista cerrada, el modelo identificado con el diccionario de autos (`classes/carreviews/classify.ts`); 80 preguntas por día |
+| `currency-agency-business` | si dos nombres son la misma inmobiliaria, 10 pares por día | la página citada se abre, tiene la frase y muestra algo que sólo tienen ellas (`classes/propertypanel/links.ts`) |
 | todo lo que use `askGrounded` | una búsqueda con fuentes | sólo cuentan las fuentes que Claude abrió o encontró |
 
 Orden de `askGrounded`: OMEN 15 → crédito de API ya pagado → servicio del plan (`classes/claude_gateway.ts`) → Gemini.

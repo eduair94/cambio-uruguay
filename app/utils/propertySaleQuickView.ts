@@ -61,6 +61,9 @@ export function propertySaleQuickView(
         })
       : null,
     notices: [
+      ...(property.currencyInferred
+        ? [{ type: 'info' as const, text: t('currencyInferred') }]
+        : []),
       ...(rentalDeal ? [{ type: 'info' as const, text: rentalDeal.line }] : []),
       ...property.conditions.map(id => ({ type: 'warning' as const, text: t(id) })),
       ...(presale

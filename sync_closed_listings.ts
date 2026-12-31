@@ -12,7 +12,7 @@ import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { countClosed } from "./classes/closedlistings/build";
 import { answeredAsUsual, pruneChecks } from "./classes/closedlistings/confirm";
-import { keepStoredRows, salesUsdUyu } from "./classes/closedlistings/copies";
+import { keepStoredRows, salesCurrencyRead, salesUsdUyu } from "./classes/closedlistings/copies";
 import { readFacebookClosed, readPortalClosed } from "./classes/closedlistings/sources";
 import { keepConfirmedRentals, keepDepartedRentals } from "./classes/rentals/closed";
 import { stampClosed } from "./classes/closedlistings/stamp";
@@ -34,7 +34,7 @@ async function main(): Promise<void> {
   await appConnection().asPromise();
   const now = new Date();
 
-  const usdUyu = await salesUsdUyu();
+  const usdUyu = await salesUsdUyu(), readCurrency = await salesCurrencyRead(usdUyu);
 
   const facebook = await readFacebookClosed(now);
   const results = [await savePart("facebook", facebook.rows, { dryRun, keep: facebook.ids })];
@@ -42,7 +42,7 @@ async function main(): Promise<void> {
   const told = new Set(facebook.rows.map(row => row.id.replace(/^fb:/, "alquiler:facebook:")));
   if (!dryRun) await dropToldElsewhere(told);
 
-  const portals = await readPortalClosed(now, !dryRun, usdUyu);
+  const portals = await readPortalClosed(now, !dryRun, usdUyu, readCurrency);
   const rest = portals.rows.filter(row => !told.has(row.id));
   results.push(await savePart("portales", rest, { dryRun }));
   // The whole rows, then the block that publishes them (docs/app/AVISOS_VENDIDOS.md). The list is already
@@ -50,7 +50,7 @@ async function main(): Promise<void> {
   const copies = dryRun ? null : await guarded("copias", async () => ({
     alquileres: await keepConfirmedRentals(portals.rentals, now),
     alquileresDeFacebook: await keepDepartedRentals(facebook.rows.filter(row => row.rubro === "alquileres"), now),
-    ...await keepStoredRows(now, usdUyu),
+    ...await keepStoredRows(now, usdUyu, readCurrency),
   }));
   const { pages, failed } = dryRun ? { pages: null, failed: [] } : await stampClosed(now);
   const silent = Object.keys(portals.checked).filter(portal => !answeredAsUsual(portals.checked[portal]!));
