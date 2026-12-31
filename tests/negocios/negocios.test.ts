@@ -1038,6 +1038,19 @@ describe("los topes y las fallas de Google", () => {
     expect(details).toHaveBeenCalledTimes(2);
     expect(await since()).toBe("2027-01-10");
   });
+  it("un barrido que gasta su reloj no deja a las fichas ni a los sitios sin el suyo", async () => {
+    const run = async (stageMs?: number) => {
+      const late = options(memoryStore(), DAY, { stageMs });
+      const details = vi.fn(async (id: string) => ({ ...open(id), website: `https://${id}.com.uy` }));
+      const survey = vi.fn(async () => null);
+      Object.assign(late, { details, survey });
+      late.ask = () => async () => ((late.until = 0), { results: raws(30), next: null });
+      await runNegocios(late);
+      return [details.mock.calls.length, survey.mock.calls.length];
+    };
+    expect(await run()).toEqual([0, 0]);
+    expect(await run(60_000)).toEqual([30, 30]);
+  });
   it("a la hora límite deja de leer fichas y sigue en la próxima corrida", async () => {
     const store = memoryStore();
     const late = options(store, DAY);

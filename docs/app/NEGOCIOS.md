@@ -73,7 +73,9 @@ Reglas:
 
 - **Google no tiene tope** (regla del dueño, 29/12/2026, para todo el sitio): la clave del proxy
   (`google-maps-proxy.checkleaked.cc`, `:2221` en el VPS) es de uso ilimitado. Ni por mes, ni por día, ni por corrida. Lo
-  único que corta es el reloj de la corrida (45 minutos) o que Google no conteste: lo que falta sigue al otro día.
+  único que corta es el reloj o que Google no conteste: lo que falta sigue al otro día.
+- **Cada etapa tiene su reloj**: 45 minutos el barrido, y 30 las fichas, 30 los sitios y 30 Claude. Con uno solo, el
+  barrido de los rubros nuevos lo gastaba entero. El 31/12/2026 no se leyó ninguna ficha y quedaron 15.470 en cola.
 - Los topes que quedan son de Claude (`READINGS_PER_DAY`), que sale del plan del dueño. `prepareStore` deja un solo
   documento de estado y crea su índice único antes de contar.
 - **Cada respuesta se guarda apenas llega.** Una corrida cortada sigue donde quedó.
