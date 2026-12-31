@@ -8,11 +8,11 @@ describe("the app's database for the API", () => {
 
   it("opens another connection after one that failed, and keeps the one that opened", async () => {
     vi.stubEnv("APP_MONGO_URI", "mongodb://example.invalid/app");
-    const close = vi.fn(async () => undefined), good = { asPromise: async () => good };
-    createConnection.mockReturnValueOnce({ asPromise: () => Promise.reject(new Error("no server")), close }).mockReturnValue(good);
+    const destroy = vi.fn(async () => undefined), good = { asPromise: async () => good };
+    createConnection.mockReturnValueOnce({ asPromise: () => Promise.reject(new Error("no server")), destroy }).mockReturnValue(good);
     const { apiAppConnection } = await import("../../classes/appdb");
     await expect(apiAppConnection()).rejects.toThrow("no server");
-    expect(close).toHaveBeenCalledTimes(1);
+    expect(destroy).toHaveBeenCalledTimes(1);
     expect(await apiAppConnection()).toBe(good);
     expect(await apiAppConnection()).toBe(good);
     expect(createConnection).toHaveBeenCalledTimes(2);

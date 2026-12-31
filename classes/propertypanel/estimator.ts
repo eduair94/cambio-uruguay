@@ -109,7 +109,7 @@ export function questionOf(query: Record<string, unknown>): EstimatorQuestion | 
   if (!["rent", "sale", "season"].includes(operation) || !["apartamento", "casa"].includes(propertyType) || !["USD", "UYU"].includes(currency)) return null;
   if (!text("department") || !text("zone") || bedrooms === null || !Number.isInteger(bedrooms) || [bathrooms, areaM2, asking].includes(undefined)) return null;
   const said = (key: string): boolean => text(key) === "1";
-  const place = { department: text("department"), zone: text("zone"), propertyType: propertyType as "apartamento" | "casa", bedrooms: bedrooms! };
+  const place = { department: text("department"), zone: text("zone"), propertyType: propertyType as "apartamento" | "casa", bedrooms: bedroomsKey(bedrooms)! };
   // What does not change an answer is not kept: the same question is asked, and cached, once.
   if (operation === "season") return { operation, ...place, bathrooms: null, areaM2: null, garage: false, furnished: false, brandNew: false, asking: null };
   return {
@@ -190,10 +190,12 @@ const SEASON_PERIODS: readonly [SeasonAnswer["periods"][number]["key"], (seasons
 ];
 
 /** PURE. What the owners of homes with the same type and bedrooms ask for each period of the summer. Two
- *  summers never share a figure: it is the next one that enough of them priced, else the last one gone. */
+ *  summers never share a figure: it is the next one that enough of them priced, else the last one gone. A
+ *  barrio with only the last one does not hide the next one of its town. */
 export function seasonOf(question: EstimatorQuestion, zone: EstimatorZone, listings: readonly SeasonRow[], today: string): SeasonAnswer | null {
   const bedrooms = bedroomsKey(question.bedrooms), alike = listings.filter(row => row.propertyType === question.propertyType && bedroomsKey(row.bedrooms) === bedrooms);
-  for (const [scope, key] of stepsOf(zone)) {
+  for (const next of [true, false]) for (const [scope, key] of stepsOf(zone)) {
+    let coming = false;
     const here = alike.filter(row => zoneKeys(row.department, row.locality, row.neighborhood)[scope] === key), used = new Set<string>();
     const periods = SEASON_PERIODS.flatMap(([period, priceOf, keys]) => {
       const own = here.map(row => ({ row, seasons: row.seasons.filter(season => keys.includes(season.key)) }));
@@ -209,11 +211,12 @@ export function seasonOf(question: EstimatorQuestion, zone: EstimatorZone, listi
         const values = banded(asked.map(row => row.usd));
         if (values.length < YIELD_POLICY.minimumSeason[scope] || new Set(asked.map(row => row.seller)).size < YIELD_POLICY.minimumSeasonSellers) continue;
         asked.forEach(({ seen }) => used.add(seen));
+        coming ||= ahead.includes(year);
         return [{ key: period, year, lowUsd: Math.round(quantile(values, 0.25)), usd: Math.round(quantile(values, 0.5)), highUsd: Math.round(quantile(values, 0.75)), n: values.length }];
       }
       return [];
     });
-    if (periods.length) return { scope, readAt: [...used].sort().at(-1)!.slice(0, 10), periods };
+    if (periods.length && (coming || !next)) return { scope, readAt: [...used].sort().at(-1)!.slice(0, 10), periods };
   }
   return null;
 }

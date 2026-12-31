@@ -49,7 +49,8 @@ export function apiAppConnection(): Promise<mongoose.Connection> {
   api = opening;
   opening.catch(() => {
     if (api === opening) api = null;
-    opened.close().catch(() => undefined);
+    // Not `close`: mongoose would keep each failed connection in its list.
+    opened.destroy().catch(() => undefined);
   });
   return opening;
 }
