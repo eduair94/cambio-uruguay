@@ -174,6 +174,9 @@ const queryKeys: Record<string, Set<string>> = {
   '/pizarra': keys('c'),
   '/newsletter/archivo': keys('p'),
   '/cuanto-vale-mi-auto-uruguay': keys('marca modelo anio km version precio combustible'),
+  '/cuanto-vale-mi-propiedad-uruguay': keys(
+    'operation department zone type bedrooms bathrooms area garage furnished new asking currency'
+  ),
   '/cuanto-vale-mi-moto-uruguay': keys('marca modelo electrica cc anio km precio'),
   '/que-auto-comprar-uruguay': keys(
     'presupuesto uso km personas caja combustible carroceria prioridad gastoMes'

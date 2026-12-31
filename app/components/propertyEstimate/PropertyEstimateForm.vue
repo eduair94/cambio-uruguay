@@ -77,7 +77,8 @@
               persistent-placeholder
               variant="outlined"
               density="comfortable"
-              hide-details
+              :error-messages="wrongArea ? 'Entre 15 y 2.000 m².' : undefined"
+              :hide-details="!wrongArea"
               data-testid="estimate-area"
             />
             <VSelect
@@ -157,8 +158,10 @@ import {
   PROPERTY_ESTIMATE_OPERATIONS,
   propertyEstimateParams,
   propertyEstimateQueryOf,
+  usualCurrency,
   type PropertyEstimateOperation,
   type PropertyEstimateReply,
+  type PropertyEstimateZone,
   type PropertyEstimateZones,
 } from '~/utils/propertyEstimate'
 import { scrollMotion } from '~/utils/motionPresets'
@@ -170,10 +173,11 @@ const TYPES = [
 ]
 const BEDROOMS = [
   { title: 'Monoambiente', value: 0 },
-  ...Array.from({ length: PROPERTY_ESTIMATE_LIMITS.bedrooms }, (_, index) => ({
+  ...Array.from({ length: PROPERTY_ESTIMATE_LIMITS.bedrooms - 1 }, (_, index) => ({
     title: String(index + 1),
     value: index + 1,
   })),
+  { title: '5 o más', value: PROPERTY_ESTIMATE_LIMITS.bedrooms },
 ]
 const BATHROOMS = [
   { title: 'No sé', value: null },
@@ -194,25 +198,41 @@ const track = useTrack()
 const query = computed(() => propertyEstimateQueryOf(route.query))
 const asked = computed(() => isPropertyEstimateAsked(query.value))
 const params = computed(() => propertyEstimateParams(query.value))
+const questionKey = computed(() => JSON.stringify(params.value))
 
 const [
   { data: zones, error: zonesError, refresh: reloadZones },
-  { data: reply, error, status, refresh },
+  { data: answered, error, status, refresh },
 ] = await Promise.all([
   useAsyncData('property-estimate-zones', () =>
     $fetch<PropertyEstimateZones>('/api/property-estimate/zonas')
   ),
   useAsyncData(
     'property-estimate',
-    () =>
-      asked.value
-        ? $fetch<PropertyEstimateReply>('/api/property-estimate', { query: params.value })
-        : Promise.resolve(null),
-    { watch: [() => JSON.stringify(params.value)] }
+    async () => {
+      const question = questionKey.value
+      if (!asked.value) return null
+      const reply = await $fetch<PropertyEstimateReply>('/api/property-estimate', {
+        query: params.value,
+      })
+      return { question, reply }
+    },
+    { watch: [questionKey] }
   ),
 ])
+/** The answer to the question on screen: while a new one is on its way the last one is not it. */
+const reply = computed(() =>
+  answered.value?.question === questionKey.value ? answered.value.reply : null
+)
+// The server that drew the page may have asked while the data was out: once more from the browser.
+onMounted(() => {
+  if (zonesError.value) void reloadZones()
+  if (error.value) void refresh()
+})
 
 const placeOf = (department: string, zone: string): string => `${department}|${zone}`
+const hasAdverts = (zone: PropertyEstimateZone, operation: PropertyEstimateOperation): boolean =>
+  operation === 'season' || zone[operation] > 0
 /** The form as the address has it. */
 const draftOf = () => {
   const { department, zone, ...rest } = query.value
@@ -221,14 +241,15 @@ const draftOf = () => {
       item.department.toLowerCase() === department.toLowerCase() &&
       item.name.toLowerCase() === zone.toLowerCase()
   )
-  return { ...rest, place: known ? placeOf(known.department, known.name) : null }
+  const offered = known && hasAdverts(known, rest.operation)
+  return { ...rest, place: offered ? placeOf(known.department, known.name) : null }
 }
 const draft = reactive<ReturnType<typeof draftOf>>(draftOf())
-watch(query, () => Object.assign(draft, draftOf()))
+watch([query, zones], () => Object.assign(draft, draftOf()))
 
 const places = computed(() =>
   (zones.value?.zones ?? [])
-    .filter(zone => draft.operation === 'season' || zone[draft.operation] > 0)
+    .filter(zone => hasAdverts(zone, draft.operation))
     .map(zone => ({
       title: zone.name === zone.department ? zone.name : `${zone.name}, ${zone.department}`,
       value: placeOf(zone.department, zone.name),
@@ -238,11 +259,11 @@ const askingExample = computed(() => {
   if (draft.operation === 'sale') return 'Opcional: 180.000'
   return draft.currency === 'UYU' ? 'Opcional: 35.000' : 'Opcional: 850'
 })
-/** Homes are sold in dollars and rented in pesos, until the person says another thing. */
 function choose(operation: PropertyEstimateOperation) {
   draft.operation = operation
   draft.asking = null
-  draft.currency = operation === 'rent' ? 'UYU' : 'USD'
+  draft.currency = usualCurrency(operation)
+  if (!places.value.some(place => place.value === draft.place)) draft.place = null
 }
 
 const missingPlace = ref(false)
@@ -250,15 +271,21 @@ watch(
   () => draft.place,
   () => (missingPlace.value = false)
 )
+const wrongArea = computed(() => {
+  const [low, high] = PROPERTY_ESTIMATE_LIMITS.area
+  return (
+    draft.operation !== 'season' && draft.area !== null && (draft.area < low || draft.area > high)
+  )
+})
 const answer = ref<HTMLElement | null>(null)
 
 async function ask() {
   const [department = '', zone = ''] = (draft.place ?? '').split('|')
   missingPlace.value = !zone
-  if (!zone) return
+  if (!zone || wrongArea.value) return
   const { place: _, ...rest } = draft
   const next = propertyEstimateParams({ ...rest, department, zone })
-  if (JSON.stringify(next) === JSON.stringify(params.value) && asked.value) await refresh()
+  if (JSON.stringify(next) === questionKey.value && asked.value) await refresh()
   else await router.push({ path: route.path, query: next })
   track('property_estimate', { operation: draft.operation })
   await nextTick()

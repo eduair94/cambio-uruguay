@@ -10,11 +10,11 @@
       <BulletList>
         <li>
           Buscamos los avisos que <strong>siguen publicados</strong> en tu zona, del mismo tipo y
-          con los mismos dormitorios.
+          con los mismos dormitorios, o uno más o uno menos.
         </li>
         <li>
           Llevamos cada precio a <strong>tu superficie, baños y garaje</strong>, con lo que esas
-          diferencias pesan en todo el país.
+          diferencias pesan en el mercado.
         </li>
         <li>
           Los más parecidos cuentan más. Si en el barrio no alcanzan, miramos la ciudad y después el

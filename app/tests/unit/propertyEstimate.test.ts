@@ -1,10 +1,12 @@
 import { describe, expect, it } from 'vitest'
 import {
   askingVerdict,
+  estimatePeriodLabel,
   isPropertyEstimateAsked,
   propertyEstimateMoney,
   propertyEstimateParams,
   propertyEstimateQueryOf,
+  signedPct,
   weeksTable,
 } from '../../utils/propertyEstimate'
 import { PROPERTY_ESTIMATE_EXAMPLES } from '../../utils/propertyEstimatePage'
@@ -43,7 +45,7 @@ describe('the question of the estimator', () => {
       ...asked,
       operation: 'x',
       type: 'castillo',
-      bedrooms: '99',
+      bedrooms: 'dos',
       bathrooms: '-1',
       area: '5',
       asking: 'mucho',
@@ -58,6 +60,17 @@ describe('the question of the estimator', () => {
       asking: null,
       currency: 'UYU',
     })
+  })
+
+  it('answers six bedrooms as five or more, and keeps the currency somebody chose', () => {
+    expect(propertyEstimateQueryOf({ ...asked, bedrooms: '6' }).bedrooms).toBe(5)
+    const { asking: _, ...open } = asked
+    const dollars = propertyEstimateParams(propertyEstimateQueryOf({ ...open, currency: 'USD' }))
+    expect(dollars).toMatchObject({ currency: 'USD' })
+    expect(propertyEstimateQueryOf(dollars).currency).toBe('USD')
+    expect(
+      propertyEstimateParams(propertyEstimateQueryOf({ ...open, currency: 'UYU' }))
+    ).not.toHaveProperty('currency')
   })
 
   it('asks a season only for what changes its answer, and a sale never as furnished', () => {
@@ -84,13 +97,15 @@ describe('the words of the answer', () => {
 
   it('says where the asking price falls', () => {
     const asking = { usd: 1, gapPct: 1.4, position: 'within' } as const
-    expect(askingVerdict(asking)).toBe('Tu precio es el que se pide por una parecida')
+    expect(askingVerdict(asking)).toBe('Tu precio es el que se pide por una parecida.')
     expect(askingVerdict({ ...asking, gapPct: 12.3 })).toBe(
-      'Tu precio está 12 % por encima de lo estimado, dentro de lo que se pide'
+      'Tu precio está por encima de lo estimado, dentro de lo que se pide.'
     )
     expect(askingVerdict({ ...asking, gapPct: -40, position: 'below' })).toBe(
-      'Tu precio está 40 % por debajo de lo estimado, fuera de lo habitual'
+      'Tu precio está por debajo de lo estimado, fuera de lo habitual.'
     )
+    expect([29.4, -8, 0].map(signedPct)).toEqual(['+29 %', '−8 %', '0 %'])
+    expect(estimatePeriodLabel({ key: 'reveillon', year: 2026 })).toBe('Fin de Año 2026')
   })
 
   it('has one row per price and one column per portal, and never a week it does not know', () => {

@@ -15,8 +15,8 @@
   </div>
 </template>
 
-<script setup lang="ts">
-defineProps<{ stats: ReadonlyArray<{ label: string; value: string; note?: string }> }>()
+<script setup lang="ts" generic="T extends { label: string; value: string; note?: string }">
+defineProps<{ stats: readonly T[] }>()
 
 /** «US$ 9.500» never breaks after the currency: a figure too wide for half a row takes a row. */
 const wholeFigure = (value: string) =>

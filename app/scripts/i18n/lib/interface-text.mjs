@@ -20,7 +20,7 @@ const OTHER_LANGUAGES = new Set(['en', 'pt'])
 /** A figure: any number keys the same segment (utils/autoTranslate.ts `segmentKey`). */
 const FIGURE = '2'
 const COUNTS =
-  /(?:count|total|length|size|cantidad|amount|years|months|weeks|days|hours|minutes|spots|left|page|index)\w*\)?$/i
+  /(?:count|total|length|size|cantidad|amount|years?|months|weeks|days|hours|minutes|spots|left|page|index)\w*\)?$/i
 
 /** Whether a string from code is a sentence or a label, and not a class, a key or a path. */
 export function isProse(text) {

@@ -27,7 +27,8 @@ export interface PropertyEstimateQuery {
 
 /** The limits of the API: outside them there is no question. */
 export const PROPERTY_ESTIMATE_LIMITS = {
-  bedrooms: 6,
+  /** This many or more: the model does not tell them apart. */
+  bedrooms: 5,
   bathrooms: 5,
   area: [15, 2_000],
   asking: [1, 100_000_000],
@@ -40,26 +41,27 @@ const numberIn = (value: unknown, low: number, high: number): number | null => {
   return Number.isFinite(found) && found >= low && found <= high ? found : null
 }
 
+/** Homes are sold in dollars and rented in pesos, until the person says another thing. */
+export const usualCurrency = (operation: PropertyEstimateOperation): 'UYU' | 'USD' =>
+  operation === 'rent' ? 'UYU' : 'USD'
+
 /** What the address says, with a default for what it does not. Without a zone there is no question yet. */
 export function propertyEstimateQueryOf(query: Record<string, unknown>): PropertyEstimateQuery {
   const [lowArea, highArea] = PROPERTY_ESTIMATE_LIMITS.area
   const [lowAsking, highAsking] = PROPERTY_ESTIMATE_LIMITS.asking
   const operation =
     PROPERTY_ESTIMATE_OPERATIONS.find(option => option.value === query.operation)?.value ?? 'rent'
-  const bedrooms = numberIn(query.bedrooms, 0, PROPERTY_ESTIMATE_LIMITS.bedrooms)
+  const bedrooms = numberIn(query.bedrooms, 0, 20)
   const bathrooms = numberIn(query.bathrooms, 1, PROPERTY_ESTIMATE_LIMITS.bathrooms)
   const currency =
-    query.currency === 'USD' || query.currency === 'UYU'
-      ? query.currency
-      : operation === 'rent'
-        ? 'UYU'
-        : 'USD'
+    query.currency === 'USD' || query.currency === 'UYU' ? query.currency : usualCurrency(operation)
   return {
     operation,
     department: text(query.department),
     zone: text(query.zone),
     type: query.type === 'casa' ? 'casa' : 'apartamento',
-    bedrooms: bedrooms === null ? 2 : Math.round(bedrooms),
+    bedrooms:
+      bedrooms === null ? 2 : Math.min(PROPERTY_ESTIMATE_LIMITS.bedrooms, Math.round(bedrooms)),
     bathrooms: bathrooms === null ? null : Math.round(bathrooms),
     area: numberIn(query.area, lowArea, highArea),
     garage: query.garage === '1',
@@ -85,10 +87,9 @@ export function propertyEstimateParams(query: PropertyEstimateQuery): Record<str
   if (query.garage) params.garage = '1'
   if (query.furnished && query.operation === 'rent') params.furnished = '1'
   if (query.brandNew) params.new = '1'
-  if (query.asking !== null) {
-    params.asking = String(query.asking)
+  if (query.asking !== null) params.asking = String(query.asking)
+  if (query.asking !== null || query.currency !== usualCurrency(query.operation))
     params.currency = query.currency
-  }
   return params
 }
 
@@ -171,25 +172,36 @@ export function propertyEstimateMoney(
   return currency === 'UYU' ? formatUYU(round(usd * usdUyu, 100), 0) : formatUSD(round(usd, 5), 0)
 }
 
-export const ESTIMATE_PERIOD_LABELS = {
-  enero: 'Enero',
-  febrero: 'Febrero',
-  reveillon: 'Fin de Año',
-} as const
-
-/** Where the asking price falls, in one line. */
-export function askingVerdict(asking: NonNullable<PropertyEstimateFigure['asking']>): string {
-  const gap = Math.round(Math.abs(asking.gapPct))
-  if (gap < 3) return 'Tu precio es el que se pide por una parecida'
-  const side = asking.gapPct > 0 ? 'por encima' : 'por debajo'
-  const range = asking.position === 'within' ? 'dentro de lo que se pide' : 'fuera de lo habitual'
-  return `Tu precio está ${formatNumber(gap, 0)} % ${side} de lo estimado, ${range}`
+type EstimatePeriod = NonNullable<PropertyEstimateReply['season']>['periods'][number]
+export function estimatePeriodLabel({ key, year }: Pick<EstimatePeriod, 'key' | 'year'>): string {
+  if (key === 'enero') return `Enero ${year}`
+  return key === 'febrero' ? `Febrero ${year}` : `Fin de Año ${year}`
 }
+
+/** Where the asking price falls. Whole sentences: the translator reads them from here. */
+export function askingVerdict({
+  gapPct,
+  position,
+}: NonNullable<PropertyEstimateFigure['asking']>): string {
+  if (Math.round(Math.abs(gapPct)) < 3) return 'Tu precio es el que se pide por una parecida.'
+  if (gapPct > 0)
+    return position === 'within'
+      ? 'Tu precio está por encima de lo estimado, dentro de lo que se pide.'
+      : 'Tu precio está por encima de lo estimado, fuera de lo habitual.'
+  return position === 'within'
+    ? 'Tu precio está por debajo de lo estimado, dentro de lo que se pide.'
+    : 'Tu precio está por debajo de lo estimado, fuera de lo habitual.'
+}
+
+/** «+29 %». */
+export const signedPct = (pct: number): string =>
+  `${pct > 0 ? '+' : pct < 0 ? '−' : ''}${formatNumber(Math.abs(Math.round(pct)), 0)} %`
 
 export const askingGapLabel = ({ gapPct, asked }: PropertyEstimateWeeks): string => {
   if (asked) return 'Tu precio'
   if (gapPct === 0) return 'Lo estimado'
-  return `${Math.abs(gapPct)} % ${gapPct > 0 ? 'más' : 'menos'}`
+  const count = Math.abs(gapPct)
+  return gapPct > 0 ? `${count} % más` : `${count} % menos`
 }
 
 /** The weeks after which half of the similar adverts had left. The model looks half a year ahead. */

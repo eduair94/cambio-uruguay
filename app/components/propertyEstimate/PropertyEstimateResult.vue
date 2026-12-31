@@ -4,14 +4,33 @@
 -->
 <template>
   <div class="estimate-result cu-gap-above" data-testid="property-estimate-result">
-    <h2 class="cu-section-title">{{ heading }}</h2>
+    <h2 class="cu-section-title">
+      <span>{{ query.type === 'casa' ? 'Casa' : 'Apartamento' }}</span> ·
+      <span v-if="query.bedrooms === 0">monoambiente</span>
+      <span v-else-if="query.bedrooms === 1">1 dormitorio</span>
+      <span v-else-if="query.bedrooms >= PROPERTY_ESTIMATE_LIMITS.bedrooms"
+        >5 o más dormitorios</span
+      >
+      <span v-else>{{ bedroomCount }} dormitorios</span> ·
+      <span translate="no">{{ reply.zone?.name ?? query.zone }}</span>
+    </h2>
 
     <template v-if="season">
       <p>
         Es lo que piden los dueños por todo el período, en
-        <span translate="no">InfoCasas</span>.{{ scopeNote(season.scope) }}
+        <span translate="no">InfoCasas</span>.
+        <span v-if="scopeNote(season.scope)">{{ scopeNote(season.scope) }}</span>
       </p>
-      <StatRow :stats="seasonStats" />
+      <StatRow :stats="seasonStats">
+        <template #default="{ stat }">
+          <StatTile :label="stat.label" :value="stat.value">
+            <template #note>
+              La mitad pide entre <strong>{{ stat.low }}</strong> y <strong>{{ stat.high }}</strong
+              >. <span>{{ stat.count }} avisos</span>
+            </template>
+          </StatTile>
+        </template>
+      </StatRow>
       <HolidayHomeSiteOffer audience="owners" class="mt-4" />
     </template>
 
@@ -39,19 +58,17 @@
             >.
           </p>
           <p v-if="figure.asking" class="font-weight-bold" data-testid="estimate-verdict">
-            {{ askingVerdict(figure.asking) }}.
+            <span v-if="showsGap">{{ signedPct(figure.asking.gapPct) }} · </span>
+            <span>{{ askingVerdict(figure.asking) }}</span>
           </p>
           <p class="text-body-2 text-medium-emphasis mt-4">
-            Comparada con {{ formatNumber(figure.n, 0) }} avisos parecidos.{{
-              scopeNote(figure.scope)
-            }}
-            <template v-if="figure.errorPct !== null">
+            <span>Comparada con {{ formatNumber(figure.n, 0) }} avisos parecidos.</span>&#32;
+            <span v-if="scopeNote(figure.scope)">{{ scopeNote(figure.scope) }}&#32;</span>
+            <span v-if="figure.errorPct !== null">
               Cuando probamos con avisos de precio conocido, la mitad de las veces el error fue
-              menor a {{ figure.errorPct }} %.
-            </template>
-            <template v-if="query.area === null">
-              Con la superficie, el número es más fino.
-            </template>
+              menor a {{ formatNumber(figure.errorPct, 0) }} %.&#32;
+            </span>
+            <span v-if="query.area === null">Con la superficie, el número es más fino.</span>
           </p>
         </SurfaceCard>
 
@@ -107,8 +124,10 @@ import { formatNumber, formatUSD, formatUYU } from '~/utils/format'
 import type { PhotoTile } from '~/utils/photoTile'
 import {
   askingVerdict,
-  ESTIMATE_PERIOD_LABELS,
+  estimatePeriodLabel,
+  PROPERTY_ESTIMATE_LIMITS,
   propertyEstimateMoney,
+  signedPct,
   weeksTable,
   type PropertyEstimateQuery,
   type PropertyEstimateReply,
@@ -120,13 +139,9 @@ const localePath = useLocalePath()
 
 const figure = computed(() => props.reply.estimate)
 const season = computed(() => props.reply.season)
-const heading = computed(() => {
-  const { type, bedrooms, zone } = props.query
-  const kind = type === 'casa' ? 'Casa' : 'Apartamento'
-  const rooms =
-    bedrooms === 0 ? 'monoambiente' : `${bedrooms} ${bedrooms === 1 ? 'dormitorio' : 'dormitorios'}`
-  return `${kind} · ${rooms} · ${props.reply.zone?.name ?? zone}`
-})
+const bedroomCount = computed(() => props.query.bedrooms)
+/** Under 3 % the sentence says «the price one like it asks»: a figure beside it would argue. */
+const showsGap = computed(() => Math.round(Math.abs(figure.value?.asking?.gapPct ?? 0)) >= 3)
 const priceLabel = computed(() =>
   props.query.operation === 'rent' ? 'Alquiler por mes, sin gastos comunes' : 'Precio de venta'
 )
@@ -168,16 +183,20 @@ const portals = computed(() =>
 const weekHeaders = computed(() => [{ key: 'label', title: 'Si pedís' }, ...portals.value])
 
 const seasonStats = computed(() =>
-  (season.value?.periods ?? []).map(({ key, year, usd, lowUsd, highUsd, n }) => ({
-    label: `${ESTIMATE_PERIOD_LABELS[key]} ${year}`,
-    value: money(usd),
-    note: `La mitad pide entre ${money(lowUsd)} y ${money(highUsd)}. ${n} avisos.`,
+  (season.value?.periods ?? []).map(period => ({
+    label: estimatePeriodLabel(period),
+    value: money(period.usd),
+    low: money(period.lowUsd),
+    high: money(period.highUsd),
+    count: period.n,
   }))
 )
 const scopeNote = (scope: 'barrio' | 'localidad' | 'departamento'): string =>
-  scope === 'departamento' && props.reply.zone?.name !== props.reply.zone?.department
-    ? ' En la zona no alcanzan: usamos los de todo el departamento.'
-    : ''
+  scope === 'departamento'
+    ? 'Son avisos de todo el departamento.'
+    : scope === 'localidad'
+      ? 'Son avisos de toda la localidad.'
+      : ''
 
 const tiles = computed<PhotoTile[]>(() =>
   (figure.value?.comparables ?? []).map(item => ({
