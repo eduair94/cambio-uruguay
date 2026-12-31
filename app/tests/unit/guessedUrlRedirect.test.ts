@@ -223,9 +223,45 @@ describe('guessedUrlRedirect: rubros y bancos de descuentos escritos a mano', ()
     expect(guessedUrlRedirect(`${D}/cerca-de-mi`)).toBeNull()
   })
 
+  it('el rubro sin /rubro/ delante también va al rubro (replay del 31/12/2026)', () => {
+    expect(guessedUrlRedirect(`${D}/librerias`)).toBe(`${D}/rubro/librerias-y-papelerias`)
+    expect(guessedUrlRedirect(`${D}/farmacias`)).toBe(`${D}/rubro/farmacias`)
+    for (const page of ['marca', 'rubro', 'local', 'cerca-de-mi', 'scotiabank', 'zzz'])
+      expect(guessedUrlRedirect(`${D}/${page}`), page).toBeNull()
+  })
+
   it('el indicador de inflación, que no existe, va a la calculadora', () => {
     expect(guessedUrlRedirect('/indicadores/inflacion')).toBe('/herramientas/calculadora-inflacion')
     expect(guessedUrlRedirect('/pt/indicadores/ipc')).toBe('/pt/herramientas/calculadora-inflacion')
     expect(guessedUrlRedirect('/indicadores/unidad-indexada')).toBeNull()
+  })
+})
+
+describe('guessedUrlRedirect: una tilde en la dirección', () => {
+  it('se saca del primer tramo, con su idioma y su query', () => {
+    expect(guessedUrlRedirect('/tarjetas-de-d%C3%A9bito-uruguay')).toBe(
+      '/tarjetas-de-debito-uruguay'
+    )
+    expect(guessedUrlRedirect('/en/tarjetas-de-d%c3%a9bito-uruguay', '?a=1')).toBe(
+      '/en/tarjetas-de-debito-uruguay?a=1'
+    )
+    expect(guessedUrlRedirect('/inflaci%C3%B3n')).toBe('/herramientas/calculadora-inflacion')
+  })
+
+  it('no toca otro tramo, otro alfabeto ni una codificación rota', () => {
+    expect(guessedUrlRedirect('/sucursales/brou/paysand%C3%BA')).toBeNull()
+    expect(guessedUrlRedirect('/%D0%BA%D1%83%D1%80%D1%81')).toBeNull()
+    expect(guessedUrlRedirect('/%C3%28')).toBeNull()
+  })
+
+  it('nunca manda a otro sitio', () => {
+    for (const path of [
+      '/es//example.com',
+      '//example.com)',
+      '/es/\\example.com',
+      '/es/es//example.com',
+      '/es///example.com',
+    ])
+      expect(guessedUrlRedirect(path), path).toBeNull()
   })
 })

@@ -22,6 +22,27 @@ describe('patientFetch', () => {
     expect(fetch).toHaveBeenCalledTimes(2)
   })
 
+  it('repeats, once, an attempt cut by the ten seconds of an older socket (issue 34, 31/12/2026)', async () => {
+    const refused = async () => {
+      throw Object.assign(new TypeError('fetch failed'), {
+        cause: { code: 'UND_ERR_CONNECT_TIMEOUT' },
+      })
+    }
+    const fetch = vi.fn(hang)
+    fetch.mockImplementationOnce(hang).mockImplementationOnce(refused)
+    fetch.mockImplementationOnce(async () => new Response('iframe'))
+    vi.stubGlobal('fetch', fetch)
+    const response = await patientFetch('https://x/', {}, { headersMs: [5, 50] })
+    expect(await response.text()).toBe('iframe')
+
+    const down = vi.fn(refused)
+    vi.stubGlobal('fetch', down)
+    await expect(patientFetch('https://x/', {}, { headersMs: [5, 5] })).rejects.toThrow(
+      'fetch failed'
+    )
+    expect(down).toHaveBeenCalledTimes(3)
+  })
+
   it('returns an HTTP error as an answer and throws the last failure', async () => {
     const fetch = vi.fn(async () => new Response('', { status: 404 }))
     vi.stubGlobal('fetch', fetch)

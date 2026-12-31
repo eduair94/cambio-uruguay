@@ -4,6 +4,7 @@ import BCU_Details from "./bcu_details";
 import { evolutionStatistics } from "./evolution_stats";
 import { currentFrozenMarks, markFrozen } from "./frozen_marks";
 import { Cambio } from "./cambio";
+import { boardAtDayChange, inDayChange } from "./day_change";
 import { origins } from "./origins";
 import { latestOfficialRates, OFFICIAL_LOOKBACK_DAYS, OfficialRate } from "./official_rates";
 import {
@@ -254,6 +255,19 @@ class CambioInfo extends Cambio {
     if (date.getTime() === today.getTime()) return markFrozen(obj, currentFrozenMarks()) as any;
     return obj as any;
   }
+  /**
+   * The board a reader sees: `get_data`, completed during the first minutes of a day with yesterday's
+   * last rows (day_change.ts). Only for answers. A job that stores or compares what it reads uses
+   * `get_data`: yesterday's price saved as today's stays wrong for good on a holiday.
+   */
+  async get_board(date?: Date): Promise<CambioObj[]> {
+    const rows = await this.get_data(date);
+    const today = moment.tz("America/Montevideo").startOf("day").toDate();
+    if ((date && date.getTime() !== today.getTime()) || !inDayChange(new Date(), today)) return rows;
+    const yesterday = moment.tz(today, "America/Montevideo").subtract(1, "day").toDate();
+    // `get_data` marks the still boards of today only; these rows stand in for today's.
+    return boardAtDayChange(rows as any[], markFrozen((await this.get_data(yesterday)) as any[], currentFrozenMarks())) as any;
+  }
   private house_names(): Record<string, string> {
     return Object.fromEntries(
       Object.keys(origins).map(origin => {
@@ -269,13 +283,13 @@ class CambioInfo extends Cambio {
     return buildIntraday(this.db, query, this.house_names());
   }
   async get_market_change(hours = 24): Promise<MarketChangeSummary> {
-    const current = await this.get_data();
+    const current = await this.get_board();
     return buildMarketChangeSummary(current, this.db, hours);
   }
   async get_rate_analytics(
     query: RateAnalyticsQuery
   ): Promise<RateAnalyticsResponse> {
-    const current = await this.get_data();
+    const current = await this.get_board();
     return buildRateAnalytics(current, this.db, query, this.house_names());
   }
   async get_currency_evolution(origin: string, code: string, periodMonths: number = 6, type?: string): Promise<any> {

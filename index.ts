@@ -350,7 +350,7 @@ const main = async () => {
     const { day: date, start: dateM } = dateQueryParam(req.query.date);
     console.log("Date", dateM);
     const cacheKey = `data:${date || "latest"}`;
-    const res = await redisCache.getOrSet(cacheKey, () => cambio_info.get_data(dateM, req.query), 30);
+    const res = await redisCache.getOrSet(cacheKey, () => cambio_info.get_board(dateM), 30);
     if (!res?.length) {
       throw new NotFoundError({
         error: "No results found",
@@ -4265,7 +4265,7 @@ const main = async () => {
     const { day: date, start: dateM } = dateQueryParam(req.query.date);
     
     try {
-      const data = await cambio_info.get_data(dateM, req.query);
+      const data = await cambio_info.get_board(dateM);
       const currencies = [...new Set(data.map(item => item.code))].sort();
       
       return {
@@ -4335,7 +4335,7 @@ const main = async () => {
     const origin = req.query.origin as string;
     const code = req.query.code as string;
     
-    let data = await cambio_info.get_data(dateM, req.query);
+    let data = await cambio_info.get_board(dateM);
     
     // Apply filters if provided
     if (origin) {
@@ -4489,7 +4489,7 @@ const main = async () => {
     const availableOrigins = Object.keys(origins).sort();
     
     // Get currencies and types from data
-    const data = await cambio_info.get_data(dateM, req.query);
+    const data = await cambio_info.get_board(dateM);
     const currencies = [...new Set(data.map(item => item.code))].sort();
     const types = [...new Set(data.map(item => item.type).filter(Boolean))].sort();
     

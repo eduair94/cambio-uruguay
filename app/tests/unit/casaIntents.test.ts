@@ -369,6 +369,13 @@ describe('branch filters', () => {
     ])
     expect(branchesWithHours(pages)).toHaveLength(1)
     expect(branchesWithPhone(pages)).toHaveLength(1)
+    // The sitemap asks with the reduced branches of the directory, some without a phone at all.
+    expect(branchesWithPhone([{ slug: 'brou-1' } as (typeof pages)[number]])).toEqual([])
+  })
+
+  it('keeps an extension that no link can dial: the reader still sees it', () => {
+    const pages = buildBranchPages([branch({ id: '1', phone: '1747 interno 0500' })])
+    expect(branchesWithPhone(pages)).toHaveLength(1)
   })
 
   it('lists departments deduped and alphabetical', () => {

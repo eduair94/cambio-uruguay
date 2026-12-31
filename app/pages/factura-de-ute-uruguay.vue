@@ -278,7 +278,7 @@
               <td data-label="Los kW de más">120 % del precio del kW</td>
             </tr>
             <tr>
-              <td data-label="">Más de {{ num(excess.higherFromKw) }} kW</td>
+              <td data-label="">Desde {{ num(excess.higherFromKw) }} kW</td>
               <td data-label="Los kW de más">150 % del precio del kW</td>
             </tr>
           </tbody>

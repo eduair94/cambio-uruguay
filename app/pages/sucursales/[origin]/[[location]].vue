@@ -162,7 +162,15 @@
 
             <template #item.Telefono="{ item }">
               <div class="text-wrap">
-                {{ (item as any).Telefono }}
+                <template
+                  v-for="(part, index) in phoneLinks((item as any).Telefono || '')"
+                  :key="index"
+                >
+                  <a v-if="part.href" :href="part.href" class="cu-link cu-target" translate="no">{{
+                    part.text
+                  }}</a>
+                  <template v-else>{{ part.text }}</template>
+                </template>
               </div>
               <BranchDataSources
                 v-if="(item as any).fieldSources?.phone"
@@ -262,6 +270,7 @@ import {
   deptLabel,
   dominantWeekdayHours,
   humaniseOrigin,
+  phoneLinks,
   spokenClock,
   type BranchPage,
 } from '~/utils/branches'

@@ -6888,6 +6888,13 @@
         "software para inmobiliarias uruguay"
       ],
       "hypothesis": "La portada del panel sale del noindex y entra al menu y al buscador del sitio, porque el video de presentacion manda a la gente ahi. Muestra una tabla de ejemplo con avisos reales del dia. Sin demanda medida: se esperan pocas impresiones, casi todas de marca. Se mira a los 28 dias si aparece por las consultas declaradas."
+    },
+    {
+      "id": "home-el-precio-de-hoy-en-la-primera-linea",
+      "shippedOn": "2026-12-31",
+      "routes": ["/"],
+      "queries": ["dolar hoy", "cotizacion del dolar hoy", "cotizaciones dolar", "dolares"],
+      "hypothesis": "La portada sale entre los puestos 8 y 12 en 'dolar hoy' y sus variantes. Su primera linea era una frase generica y la cifra recien aparecia muchas pantallas mas abajo en el HTML. Ahora la frase bajo el titulo dice a cuanto se vende y se compra el dolar hoy y entre cuantas casas, en el HTML del servidor. A los 28 dias se espera mas porcion de clics de la portada en esas consultas."
     }
   ]
 }

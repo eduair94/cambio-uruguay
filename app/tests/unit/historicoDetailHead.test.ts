@@ -96,6 +96,8 @@ function setupHistory(
     origin?: string
     currency?: string
     failureStatus?: 404 | 503
+    /** What the rates API answers when it has no series: the page decides the status from it. */
+    apiFailure?: { status: number; data?: object }
     evolution?: answer.EvolutionRow[]
     /** What `/api/rate-changes-recent` answers; the query it received is recorded in `fetchCalls`. */
     changes?: RecentChangeFixture[]
@@ -169,6 +171,7 @@ function setupHistory(
       code && code !== 'es' ? `/${code}${path}` : path,
     useApiService: () => ({
       getEvolutionData: async () => ({
+        error: options.apiFailure ? { message: 'No data', ...options.apiFailure } : null,
         data: {
           evolution: options.evolution ?? [],
           localData: {
@@ -215,12 +218,21 @@ function setupHistory(
     },
     useResponseHeader: (name: string) => (name === 'cache-control' ? cacheControl : vue.ref('')),
     createError: (details: object) => Object.assign(new Error('History unavailable'), details),
-    useAsyncData: async (_key: string, fetch: () => Promise<unknown>) => ({
-      data: vue.ref(options.failureStatus ? null : await fetch()),
-      error: vue.ref(options.failureStatus ? { statusCode: options.failureStatus } : null),
-      pending: vue.ref(false),
-      refresh: vi.fn(),
-    }),
+    useAsyncData: async (_key: string, fetch: () => Promise<unknown>) => {
+      const failure = options.failureStatus ? { statusCode: options.failureStatus } : null
+      const { data, error } = failure
+        ? { data: null, error: failure }
+        : await fetch().then(
+            data => ({ data, error: null }),
+            error => ({ data: null, error })
+          )
+      return {
+        data: vue.ref(data),
+        error: vue.ref(error),
+        pending: vue.ref(false),
+        refresh: vi.fn(),
+      }
+    },
     onMounted: () => {},
     // The chart zoom (Chart.js plugin): nothing to zoom without a canvas.
     useChartZoom: () => ({
@@ -296,6 +308,22 @@ describe('historical detail failures', () => {
       }
     }
   )
+
+  // /historico/brou/usd/zzz answered 503 for good: Search Console counts it as a server error.
+  // A 404 without the API's own answer is Express before its routes exist (a restart): Google must come back.
+  it.each([
+    [{ status: 400 }, 404],
+    [{ status: 404, data: { error: 'No historical data found', origin: 'brou' } }, 404],
+    [{ status: 404 }, 503],
+    [{ status: 500 }, 503],
+  ])('turns the API’s %o into a %s', async (apiFailure, status) => {
+    const { setup, event } = setupHistory('ZZZ', true, false, { apiFailure })
+    await setup.then(
+      () => null,
+      () => null
+    )
+    expect(event.statusCode).toBe(status)
+  })
 
   it('keeps the refresh action on the page during a temporary outage', async () => {
     const { setup, event } = setupHistory(undefined, true, false, { failureStatus: 503 })
