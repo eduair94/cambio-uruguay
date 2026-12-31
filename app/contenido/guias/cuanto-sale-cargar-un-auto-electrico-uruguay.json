@@ -166,6 +166,13 @@
               "image": "/img/grabados/paso-casa.webp",
               "alt": "Grabado de una casa",
               "note": "Simple, Doble o Triple Horario con tu consumo."
+            },
+            {
+              "title": "Costos de tener un auto",
+              "to": "/guias/costos-de-tener-auto-uruguay",
+              "image": "/img/grabados/ficha-costos.webp",
+              "alt": "Grabado de un bidón de combustible, una llave y monedas",
+              "note": "Patente, seguro, nafta o electricidad y service."
             }
           ]
         }
