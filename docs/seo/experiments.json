@@ -6792,6 +6792,21 @@
         "web casa de temporada"
       ],
       "hypothesis": "Página de un servicio propio, sin demanda de búsqueda medida: se espera poca impresión y algún pedido desde la banda de las guías para dueños. Se mira a los 28 días si aparece por las consultas declaradas."
+    },
+    {
+      "id": "emprendimiento-de-ropa-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-30",
+      "routes": [
+        "/emprendimiento-de-ropa-uruguay"
+      ],
+      "queries": [
+        "emprendimiento de ropa uruguay",
+        "vender ropa uruguay",
+        "ropa por mayor uruguay",
+        "mayoristas de ropa montevideo",
+        "como traer ropa de argentina para vender en uruguay"
+      ],
+      "hypothesis": "Pagina nueva. Responde la pregunta de r/uruguay del 30/12/2026: como empezar a vender ropa con poca plata, donde comprar pocas prendas y que se puede traer de Argentina. El sitio tenia la ropa usada por kilo y el regimen general para importar, no el arranque de un emprendimiento de ropa nueva. A los 28 dias se espera que aparezca con impresiones en 'ropa por mayor uruguay' y en 'vender ropa uruguay'."
     }
   ]
 }
