@@ -316,15 +316,16 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
   // Casas de cambio que publican otra forma de operar además del mostrador
   // ---------------------------------------------------------------------------------------------
 
+  // Releída el 31/12/2026: la web nueva ya no toma pedidos ni muestra la cotización.
   fortex: {
     facts: [
       {
         topic: 'canales',
-        text: 'Además del mostrador, se puede pedir el cambio desde el celular, la tablet o la computadora y recibir el dinero donde elijas.',
+        text: 'La cotización se pide por WhatsApp: en la portada de su web elegís la moneda que entregás y la que querés recibir, y se abre el mensaje.',
       },
       {
         topic: 'canales',
-        text: 'Si pedís que te lo lleven a tu casa, agendás día y hora a partir del siguiente día hábil.',
+        text: 'La entrega o el retiro se coordinan con Atención al Usuario.',
       },
       {
         topic: 'requisitos',
@@ -332,19 +333,11 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
       },
       {
         topic: 'requisitos',
-        text: 'Sólo vos podés recibir o retirar tu pedido, y tenés que presentar tu documento de identidad.',
-      },
-      {
-        topic: 'horario',
-        text: 'El canal digital opera las 24 horas, todos los días del año.',
+        text: 'Si vas a retirar en persona, llevá tu documento de identidad.',
       },
       {
         topic: 'medios_de_pago',
-        text: 'Si lo que entregás son dólares, euros o pesos, pagás transfiriendo o depositando en una de sus cuentas bancarias locales. Otras monedas se llevan a una sucursal.',
-      },
-      {
-        topic: 'otros',
-        text: 'Un pedido vale hasta el próximo día hábil: si en ese plazo no enviás el comprobante de pago, se cancela solo.',
+        text: 'Antes de transferir o depositar, consultales los montos, los medios de pago y la documentación de tu operación.',
       },
     ],
     costs: [],
@@ -354,10 +347,9 @@ export const CASA_ACCESS: Readonly<Record<string, CasaAccessProfile>> = {
         label: 'Fortex — preguntas frecuentes',
         url: 'https://www.fortex.com.uy/preguntas-frecuentes',
       },
-      { label: 'Fortex Digital', url: 'https://www.fortex.com.uy/fortex-digital' },
       { label: 'Fortex — sitio oficial', url: 'https://www.fortex.com.uy/' },
     ],
-    checkedOn: CHECKED,
+    checkedOn: '2026-12-31',
   },
 
   cambio18: {
