@@ -2549,6 +2549,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'tier list garantias de alquiler',
         ],
       },
+      {
+        to: '/cuanto-vale-mi-propiedad-uruguay',
+        labelKey: 'nav.propertyEstimatePage',
+        icon: 'mdi-home-search-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'cuanto vale mi casa',
+          'tasar casa online uruguay',
+          'tasador de propiedades',
+          'cuanto cobrar de alquiler',
+          'estimar precio alquiler',
+          'valor de mi apartamento',
+          'cuanto pedir por mi casa en temporada',
+          'tiempo para alquilar',
+        ],
+      },
     ],
   },
   {

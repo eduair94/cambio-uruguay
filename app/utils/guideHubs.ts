@@ -935,6 +935,11 @@ const hubs: readonly GuideHub[] = [
         description: 'El valor del que salen los dos impuestos de arriba: la cédula es gratis.',
         to: '/valor-catastral-uruguay',
       },
+      {
+        label: '¿Cuánto vale mi propiedad?',
+        description: 'Cuánto pedir por tu casa o apartamento, en alquiler, temporada o venta.',
+        to: '/cuanto-vale-mi-propiedad-uruguay',
+      },
     ],
     terms: [
       'ui',

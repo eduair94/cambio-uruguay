@@ -105,8 +105,7 @@ export const rentalAnalysisMessages = {
       'La mediana deja la mitad de los precios por debajo y la mitad por encima. La franja entre los percentiles 25 y 75 muestra la mitad central de la oferta; no es un intervalo de confianza ni un precio mínimo y máximo.',
     methodCosts:
       'No convertimos monedas en este análisis. El costo total se calcula por aviso, sólo cuando el alquiler y los gastos conocidos están en la misma moneda. Por eso su muestra puede ser menor y no se obtiene sumando las dos medianas.',
-    methodArea:
-      'El precio por m² del tablero usa superficie construida declarada. La estimación permite elegir construida o total y compara siempre la misma clase de superficie.',
+    methodArea: 'El precio por m² del tablero usa superficie construida declarada.',
     methodLimits:
       'Son precios publicados, no precios de cierre. El número de avisos no mide demanda, vacancia ni tiempo necesario para alquilar. Esta vista describe el catálogo actual: no permite afirmar que el mercado subió o bajó.',
     officialTitle: 'Otra mirada: los contratos registrados',
@@ -224,8 +223,7 @@ export const rentalAnalysisMessages = {
       'Half the asking rents fall below the median and half above. The 25th–75th percentile band shows the middle half of supply; it is not a confidence interval or a minimum-to-maximum range.',
     methodCosts:
       'Currencies are not converted in this analysis. Total cost is calculated per listing only when rent and known expenses share a currency. Its sample may be smaller; it is not the sum of two medians.',
-    methodArea:
-      'Dashboard rent per m² uses declared built area. The estimator lets you select built or total area and always compares the same area basis.',
+    methodArea: 'Dashboard rent per m² uses declared built area.',
     methodLimits:
       'These are advertised prices, not agreed rents. Listing counts do not measure demand, vacancy or time to let. This view describes the current catalogue and cannot establish whether the market rose or fell.',
     officialTitle: 'Another perspective: registered contracts',
@@ -343,8 +341,7 @@ export const rentalAnalysisMessages = {
       'Metade dos preços fica abaixo da mediana e metade acima. A faixa entre os percentis 25 e 75 mostra a metade central da oferta; não é um intervalo de confiança nem de mínimo e máximo.',
     methodCosts:
       'Não convertemos moedas nesta análise. O custo total é calculado por anúncio, apenas quando aluguel e condomínio conhecido estão na mesma moeda. A amostra pode ser menor e não equivale à soma de duas medianas.',
-    methodArea:
-      'O preço por m² do painel usa área construída declarada. O estimador permite escolher área construída ou total e compara sempre a mesma categoria.',
+    methodArea: 'O preço por m² do painel usa área construída declarada.',
     methodLimits:
       'São preços anunciados, não preços de contratos. O número de anúncios não mede demanda, vacância nem tempo para alugar. Esta visão descreve o catálogo atual e não permite afirmar que o mercado subiu ou caiu.',
     officialTitle: 'Outro olhar: os contratos registrados',

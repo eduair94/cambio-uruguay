@@ -115,6 +115,10 @@ de todo el año, temporada o venta. `GET /property-estimate/zones` da las zonas 
 - En alquiler dice además las semanas de cada portal si se pide 10 % menos, lo estimado, 10 % y 20 % más.
 - Con pocos parecidos contesta `too_few`, y con datos de más de 4 días no contesta: nunca una cifra vieja.
 
+La página es `/cuanto-vale-mi-propiedad-uruguay` (`components/propertyEstimate/`). La pregunta vive en la
+dirección, así un resultado se guarda y se manda; con pregunta va `noindex, follow`. `/api/property-estimate`
+le pone foto, precio y enlace a los comparables desde la base del app y saca los que ya no están.
+
 Medido el 30/12/2026 (`npm run panel_estimator_check`, sólo lee): 40.334 avisos, 346 zonas, entre 1 y 21 ms de
 cálculo por pregunta (Cordón, la zona más grande, lee 1.540 avisos).
 

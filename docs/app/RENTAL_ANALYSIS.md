@@ -1,5 +1,10 @@
 # Análisis de alquileres de Uruguay
 
+> **30/12/2026.** El formulario del estimador salió de esta página: ahora es
+> `/cuanto-vale-mi-propiedad-uruguay` (alquiler, temporada y venta; `PROPERTY_PANEL.md`, «Estimador»), y
+> acá queda un botón que lo abre con la zona elegida. `POST /api/rentals/estimate` sigue vivo porque lo
+> usa la herramienta `estimate_fair_rent` del MCP; lo que sigue sobre «el estimador» describe esa ruta.
+
 Implementación del 2026-09-07. Página pública: `/analisis-alquileres-uruguay`.
 Lee el catálogo actual de alquileres en APP DB; no cosecha portales, no modifica avisos,
 no publica mensajes y no crea un trabajo programado. El frontend conserva su propio

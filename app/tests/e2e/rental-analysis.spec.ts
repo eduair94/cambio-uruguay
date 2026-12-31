@@ -3,8 +3,6 @@ import { readFile } from 'node:fs/promises'
 import { pickOption } from './support/vuetifySelect'
 import {
   analyzeRentalMarket,
-  estimateRentalPrice,
-  normalizeRentalEstimateQuery,
   type RentalAnalysisCatalogue,
   type RentalAnalysisListing,
 } from '../../utils/rentalAnalysis'
@@ -144,11 +142,8 @@ async function prepare(
   path = '/analisis-alquileres-uruguay',
   options: {
     contextFails?: () => boolean
-    analysisFails?: () => boolean
-    analysisGate?: Promise<void>
     onAnalysisRequest?: (url: URL) => void
     sample?: RentalAnalysisCatalogue
-    expectLoaded?: boolean
   } = {}
 ) {
   const sample = options.sample ?? catalogue()
@@ -162,22 +157,8 @@ async function prepare(
   await page.route('**/api/rentals/analysis?**', async route => {
     const url = new URL(route.request().url())
     options.onAnalysisRequest?.(url)
-    if (options.analysisGate) await options.analysisGate
-    if (options.analysisFails?.()) {
-      await route.fulfill({ status: 503, json: { statusMessage: 'Fixture analysis unavailable' } })
-      return
-    }
     const query = Object.fromEntries(url.searchParams)
     await route.fulfill({ json: analyzeRentalMarket(sample, query) })
-  })
-  await page.route('**/api/rentals/estimate', async route => {
-    const query = normalizeRentalEstimateQuery(route.request().postDataJSON())!
-    if (query.askingPrice === 999) {
-      await route.fulfill({ status: 503, json: { statusMessage: 'Fixture unavailable' } })
-      return
-    }
-    if (query.askingPrice === 31000) await new Promise(resolve => setTimeout(resolve, 1200))
-    await route.fulfill({ json: estimateRentalPrice(sample, query) })
   })
   await page.goto(path, { waitUntil: 'domcontentloaded' })
   await page.waitForFunction(
@@ -185,8 +166,7 @@ async function prepare(
     undefined,
     { timeout: 90000 }
   )
-  if (options.expectLoaded !== false)
-    await expect(page.locator('.rental-analysis__provenance')).toContainText('36')
+  await expect(page.locator('.rental-analysis__provenance')).toContainText('36')
 }
 
 test('filters, chart drilldown, currency and local income comparison stay consistent', async ({
@@ -228,163 +208,11 @@ test('filters, chart drilldown, currency and local income comparison stay consis
     page.getByRole('heading', { name: 'Todavía no hay una muestra con estos filtros' })
   ).toBeVisible()
   await expect(page.locator('.rental-analysis__measures')).toHaveCount(0)
-  const estimator = page.getByTestId('rental-price-estimator')
-  await expect(
-    estimator.getByRole('combobox', { name: 'Barrio o zona', exact: true })
-  ).toBeDisabled()
-  await expect(estimator.locator('.rent-estimator__field-error')).toHaveCount(0)
   expect(analysisRequests.every(url => url.searchParams.get('type') === 'apartamento')).toBe(true)
   await expect(page.locator('link[rel="canonical"]')).toHaveAttribute(
     'href',
     'https://cambio-uruguay.com/analisis-alquileres-uruguay'
   )
-})
-
-test('estimator shares pending parent facets and fetches only a separately selected department', async ({
-  page,
-}) => {
-  const sample = catalogue()
-  sample.listings.push({
-    ...sample.listings[0]!,
-    propertyKey: 'analysis-fixture-canelones',
-    advertId: 'infocasas:fixture-canelones',
-    department: 'Canelones',
-    neighborhood: 'El Pinar',
-  })
-  sample.catalogueProperties = sample.listings.length
-  const requests: URL[] = []
-  let release!: () => void
-  const analysisGate = new Promise<void>(resolve => {
-    release = resolve
-  })
-  const estimator = page.getByTestId('rental-price-estimator')
-  const neighborhood = estimator.getByRole('combobox', { name: 'Barrio o zona', exact: true })
-  const options = page.locator('.v-overlay--active [role="option"]')
-  try {
-    await prepare(page, undefined, {
-      sample,
-      analysisGate,
-      expectLoaded: false,
-      onAnalysisRequest: url => requests.push(url),
-    })
-    await expect(neighborhood).toBeDisabled()
-    await expect(neighborhood).toHaveAttribute('placeholder', 'Cargando zonas…')
-    expect(requests).toHaveLength(1)
-  } finally {
-    release()
-  }
-  await expect(page.locator('.rental-analysis__provenance')).toContainText('36 viviendas')
-  await expect(neighborhood).toBeEnabled()
-  await choose(estimator, 'Barrio o zona', 'Cordón')
-  expect(requests).toHaveLength(1)
-  await choose(estimator, 'Departamento', 'Canelones')
-  await expect(neighborhood).toBeEnabled()
-  await openSelect(selectOf(estimator, 'Barrio o zona'))
-  await expect(options).toHaveCount(1)
-  await pickOption(page, 'El Pinar')
-  expect(requests).toHaveLength(2)
-  expect(requests[1]!.searchParams.get('department')).toBe('Canelones')
-  expect(requests[1]!.searchParams.has('type')).toBe(false)
-  await choose(estimator, 'Departamento', 'Montevideo')
-  await expect(neighborhood).toHaveValue('')
-  await openSelect(selectOf(estimator, 'Barrio o zona'))
-  await expect(options).toHaveCount(3)
-  await page.keyboard.press('Escape')
-  expect(requests).toHaveLength(2)
-})
-
-test('estimator surfaces and retries a parent facet failure without a duplicate analysis', async ({
-  page,
-}) => {
-  let fail = true
-  const requests: URL[] = []
-  await prepare(page, undefined, {
-    expectLoaded: false,
-    analysisFails: () => fail,
-    onAnalysisRequest: url => requests.push(url),
-  })
-  const estimator = page.getByTestId('rental-price-estimator')
-  const neighborhood = estimator.getByRole('combobox', { name: 'Barrio o zona', exact: true })
-  await expect(estimator.locator('.rent-estimator__field-error')).toContainText(
-    'No pudimos cargar las zonas'
-  )
-  await expect(neighborhood).toBeDisabled()
-  await expect(
-    estimator.getByRole('button', { name: 'Comparar con avisos similares' })
-  ).toBeDisabled()
-  fail = false
-  await estimator.getByRole('button', { name: 'Reintentar', exact: true }).click()
-  await expect(page.locator('.rental-analysis__provenance')).toContainText('36 viviendas')
-  await expect(estimator.locator('.rent-estimator__field-error')).toHaveCount(0)
-  await expect(neighborhood).toBeEnabled()
-  expect(requests.every(url => url.searchParams.get('type') === 'apartamento')).toBe(true)
-})
-
-test('mobile estimator handles supported, insufficient, stale and failed responses', async ({
-  page,
-}) => {
-  await page.setViewportSize({ width: 390, height: 844 })
-  await prepare(page)
-  await page.locator('.rental-analysis__zones').scrollIntoViewIfNeeded()
-  await page.screenshot({ path: test.info().outputPath('rental-analysis-mobile-market.png') })
-  const estimator = page.getByTestId('rental-price-estimator')
-  await choose(estimator, 'Barrio o zona', 'Cordón')
-  await estimator.locator('input[name="estimator-area"]').fill('50')
-  await estimator.locator('input[name="estimator-asking"]').fill('30000')
-  await estimator.getByRole('button', { name: 'Comparar con avisos similares' }).click()
-  const result = page.getByTestId('rental-estimate-result')
-  await expect(result).toContainText('12')
-  await expect(result).toContainText('4 anunciantes')
-  await expect(result.locator('tbody tr')).toHaveCount(6)
-  await expect(result).toContainText('42,5–57,5 m²')
-  await expect(result).toContainText('12 piden menos que vos, 0 piden lo mismo y 0 piden más')
-  await result.getByRole('button', { name: 'Ver los 12 comparables', exact: true }).click()
-  await expect(result.locator('tbody tr')).toHaveCount(12)
-  await choose(result, 'Ordenar comparables', 'Menor alquiler primero')
-  await expect(result.locator('tbody tr').first()).toContainText('24.000')
-  await choose(result, 'Ordenar comparables', 'Mayor alquiler primero')
-  await expect(result.locator('tbody tr').first()).toContainText('29.500')
-  await result.getByText('Cómo se eligieron los comparables', { exact: true }).click()
-  await expect(result.locator('.rent-estimator__selection-steps li')).toHaveCount(5)
-  await expect(result.locator('.rent-estimator__selection-steps li').first()).toContainText('12')
-  await expect(result).toContainText('por encima')
-  await expect(
-    estimator
-      .getByRole('button', { name: 'Comparar con avisos similares' })
-      .locator('.v-btn__content')
-  ).toHaveCSS('opacity', '1')
-  await result.scrollIntoViewIfNeeded()
-  await page.screenshot({ path: test.info().outputPath('rental-analysis-mobile-estimate.png') })
-  await expect
-    .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
-    .toBe(true)
-  await page.screenshot({
-    path: test.info().outputPath('rental-analysis-mobile.png'),
-    fullPage: true,
-  })
-  await estimator.locator('input[name="estimator-area"]').fill('21')
-  await expect(result).toHaveCount(0)
-  await estimator.getByRole('button', { name: 'Comparar con avisos similares' }).click()
-  await expect(result.locator('.rent-estimator__abstention')).toBeVisible()
-  await expect(result.locator('.rent-estimator__range')).toHaveCount(0)
-  await expect(result.locator('.rent-estimator__selection .v-expansion-panel')).toHaveClass(
-    /v-expansion-panel--active/
-  )
-  await expect(result.locator('.rent-estimator__selection-steps li').nth(2)).toContainText('0')
-  await estimator.locator('input[name="estimator-area"]').fill('50')
-  await estimator.locator('input[name="estimator-asking"]').fill('31000')
-  await estimator.getByRole('button', { name: 'Comparar con avisos similares' }).click()
-  await estimator.locator('input[name="estimator-area"]').fill('21')
-  await expect(result).toHaveCount(0)
-  await expect(
-    estimator.getByRole('button', { name: 'Comparar con avisos similares' })
-  ).toBeEnabled()
-  await estimator.locator('input[name="estimator-area"]').fill('50')
-  await estimator.locator('input[name="estimator-asking"]').fill('999')
-  await estimator.getByRole('button', { name: 'Comparar con avisos similares' }).click()
-  await expect(estimator.locator('.rent-estimator__error')).toBeVisible()
-  await expect(result).toHaveCount(0)
-  await expect(estimator.getByRole('button', { name: /intentar/ })).toBeVisible()
 })
 
 test('detailed charts, household scenarios and three-area context use their own evidence', async ({

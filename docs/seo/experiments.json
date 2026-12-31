@@ -6780,6 +6780,20 @@
         "que negocio poner en uruguay"
       ],
       "hypothesis": "Pagina nueva con un dato que nadie publica en Uruguay: por barrio y ciudad, cuantos negocios de cada rubro hay contra los que sostienen zonas parecidas. Se espera entrar por 'que negocio poner en Uruguay' y 'negocios rentables en Uruguay', hoy contestadas con listas de ideas sin datos. Se mide a los 28 dias por clics de la pagina."
+    },
+    {
+      "id": "cuanto-vale-mi-propiedad-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-30",
+      "routes": [
+        "/cuanto-vale-mi-propiedad-uruguay"
+      ],
+      "queries": [
+        "cuanto vale mi casa uruguay",
+        "tasar casa online uruguay",
+        "tasador de propiedades uruguay",
+        "cuanto cobrar de alquiler uruguay"
+      ],
+      "hypothesis": "Pagina nueva para la duda del dueño, que el sitio no contestaba: cuanto pedir por una casa o apartamento, en alquiler anual, temporada o venta, con comparables enlazados y las semanas que tardan en irse los avisos parecidos segun el precio. El estimador anterior estaba dentro de /analisis-alquileres-uruguay, solo para alquiler y con ocho avisos casi iguales. Se espera que junte impresiones por tasar o valuar una casa, donde hoy contestan inmobiliarias que piden el telefono. Se mide en clics a la ruta a los 28 dias."
     }
   ]
 }

@@ -29,7 +29,6 @@ const KEEP: Record<string, number> = {
   'components/movilidad/MovilidadBicicletaAsesor.vue': 1, // ranking
   'components/movilidad/MovilidadMonopatinAsesor.vue': 1, // ranking
   'components/property-opportunities/OpportunityCard.vue': 1, // comparables
-  'components/rentals/PriceEstimator.vue': 1, // etapas de filtro con su conteo
   'pages/acerca.vue': 1, // archivo histórico
   'pages/adelanto-de-efectivo-tarjeta-de-credito.vue': 1, // fuentes
   'pages/apps-utiles-uruguay.vue': 1, // consejos sin orden
