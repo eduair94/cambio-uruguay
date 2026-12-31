@@ -1,7 +1,10 @@
 // Dónde falta cada rubro. Junta el directorio de negocios, dónde vive la gente y los locales en alquiler, y publica por
 // zona cuántos hay, cuántos sostienen las zonas parecidas y cuántos vecinos quedan lejos. Por qué así:
 // docs/app/NICHOS_DE_NEGOCIOS.md.
+import { buildShopMarket, type ShopRent } from "../../locales/offers";
+import type { ShopSale } from "../../locales/types";
 import type { NegocioEntry } from "../types";
+import { incomeOf } from "./income";
 import { expectations } from "./model";
 import { kmBetween, nearby } from "./near";
 import type { PopulationCell, PopulationUnit } from "./population";
@@ -17,9 +20,6 @@ export const AROUND_KM = 1.5;
 /** Con menos comercio que esto alrededor, el punto es un descampado o un barrio sólo de casas. */
 const SPOT_COMMERCE = 3;
 const SPOTS_PER_RUBRO = 12;
-/** Un local chico, el que busca un negocio de barrio. */
-const PREMISES_M2 = [15, 100] as const;
-const PREMISES_MIN = 5;
 const NAME_SHARE = 0.2;
 const RATING_REVIEWS = 30;
 /**
@@ -34,22 +34,8 @@ export interface NicheDirectory {
   sweptAt: string;
   entries: readonly NicheBusiness[];
 }
-export interface NichePremisesRow {
-  lat: number | null;
-  lng: number | null;
-  /** `mvd:<barrio INE>`, si ya se le puso. */
-  zone: string | null;
-  /** El barrio o la localidad, como lo escribe el aviso. */
-  name: string | null;
-  priceUyu: number;
-  area: number | null;
-}
 
 const round = (value: number, digits = 0): number => Math.round(value * 10 ** digits) / 10 ** digits;
-export function median(values: readonly number[]): number {
-  const sorted = [...values].sort((a, b) => a - b);
-  return (sorted[(sorted.length - 1) >> 1] + sorted[sorted.length >> 1]) / 2;
-}
 const sum = <T>(items: readonly T[], of: (item: T) => number): number => items.reduce((total, item) => total + of(item), 0);
 
 /** `around` cuenta los negocios de todas las zonas; `own`, sólo los de ésta. null es que no hay ninguno. */
@@ -71,7 +57,7 @@ function ratingOf(entries: readonly NicheBusiness[]): number | null {
 }
 
 /** Los que usa al menos uno de cada cinco: los demás son del barrio de al lado. Uno con coma no entra: en la dirección de la búsqueda la coma separa. */
-function commonNames(rows: readonly NichePremisesRow[]): string[] {
+function commonNames(rows: readonly ShopRent[]): string[] {
   const times = new Map<string, number>();
   for (const { name } of rows) if (name && !name.includes(",")) times.set(name, (times.get(name) ?? 0) + 1);
   return [...times]
@@ -91,11 +77,17 @@ export function buildNiches({
   directories,
   population,
   premises,
+  sales,
+  usdUyu,
   now,
 }: {
   directories: readonly NicheDirectory[];
   population: { units: readonly PopulationUnit[]; cells: readonly PopulationCell[] };
-  premises: readonly NichePremisesRow[];
+  /** Locales en alquiler. */
+  premises: readonly ShopRent[];
+  /** Locales en venta. */
+  sales: readonly ShopSale[];
+  usdUyu: number;
   now: Date;
 }): NichesSnapshot {
   const { units, cells } = population;
@@ -116,7 +108,7 @@ export function buildNiches({
   const cellsOf = new Map<number, { cell: PopulationCell; index: number }[]>(zoneUnits.map(unit => [unit, []]));
   cells.forEach((cell, index) => cellsOf.get(cell.unit)?.push({ cell, index }));
 
-  const premisesOf = new Map<number, NichePremisesRow[]>();
+  const premisesOf = new Map<number, ShopRent[]>();
   for (const row of premises) {
     const barrio = /^mvd:(\d+)$/.exec(row.zone ?? "")?.[1];
     const unit = barrio
@@ -130,11 +122,10 @@ export function buildNiches({
   }
 
   const total = units.map((_, unit) => sum(rubros, rubro => rubro.unit.filter(one => one === unit).length));
-  const zones = zoneUnits.map((unit): NicheZone => {
+  const places = zoneUnits.map((unit): Omit<NicheZone, "rent" | "sale"> => {
     const homes = cellsOf.get(unit)!;
     const people = sum(homes, ({ cell }) => cell.people);
     const offered = premisesOf.get(unit) ?? [];
-    const small = offered.filter(({ area }) => area !== null && area >= PREMISES_M2[0] && area <= PREMISES_M2[1]);
     const { id, name, department, kind } = zoneByUnit[unit]!;
     return {
       id,
@@ -146,9 +137,12 @@ export function buildNiches({
       lat: round(sum(homes, ({ cell }) => cell.lat * cell.people) / people, 5),
       lng: round(sum(homes, ({ cell }) => cell.lng * cell.people) / people, 5),
       commerce: total[unit],
-      premises: { count: offered.length, medianUyu: small.length >= PREMISES_MIN ? Math.round(median(small.map(row => row.priceUyu))) : null, sample: small.length, names: commonNames(offered) },
+      premises: { count: offered.length, names: commonNames(offered) },
+      income: incomeOf(id),
     };
   });
+  const market = buildShopMarket({ rents: premises, sales, population, zones: places });
+  const zones = places.map((zone): NicheZone => ({ ...zone, ...market.zones.get(zone.id)! }));
 
   // Los vecinos a 1,5 km de cada celda: es igual para todos los rubros.
   const peopleAround = new Float64Array(cells.length);
@@ -263,5 +257,5 @@ export function buildNiches({
     return found;
   }
 
-  return { key: "uy", generatedAt: now.toISOString(), rubros: published, zones, cells: results, spots };
+  return { key: "uy", generatedAt: now.toISOString(), usdUyu, prices: { rent: market.rent, sale: market.sale }, offers: market.offers, rubros: published, zones, cells: results, spots };
 }

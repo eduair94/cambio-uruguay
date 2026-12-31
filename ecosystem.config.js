@@ -1741,13 +1741,16 @@ module.exports = {
     },
     {
       // Dónde falta cada rubro (/donde-abrir-un-negocio-uruguay): compara lo que dejó currency-negocios con la
-      // gente que vive en cada zona. Sólo lee la base (medio minuto), así que lanzarlo de más no molesta. Va después
-      // de los 45 min de currency-negocios. Needs APP_MONGO_URI.
+      // gente que vive en cada zona, y con lo que piden por un local. Lee una vez por día los locales en VENTA de
+      // InfoCasas, Casasweb y Mercado Libre; del puente de este último, sólo si arranca entre :13 y :19, el hueco
+      // que dejan los jobs de cada hora. Va a las 11, después de currency-negocios (05:22) y lejos de los barridos
+      // largos de esos mismos portales: alquileres (04:52), oportunidades (06:21), autos (07:43 a ~10:15), sillas
+      // (11:41), depósitos (19:13). Needs APP_MONGO_URI.
       name: "currency-negocios-nichos",
       autorestart: false,
       exec_mode: "fork",
       script: "dist/sync_negocios_nichos.js",
-      cron_restart: "24 6 * * *",
+      cron_restart: "13 11 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
@@ -1955,6 +1958,26 @@ module.exports = {
       exec_mode: "fork",
       script: "dist/sync_market_trends.js",
       cron_restart: "33 13 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // El panel de dueños e inmobiliarias: estimación, semanas e inmobiliaria de cada aviso de casa o
+      // apartamento. Sólo lee lo que cosecharon los demás. 14:51 UTC, después de las series (13:03).
+      name: "currency-property-panel",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_property_panel.js",
+      cron_restart: "51 14 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // Qué negocio de Google Maps es cada inmobiliaria del panel: web, puntaje, reseñas, teléfono y
+      // sucursales. Pregunta por todas, todos los días. 15:21 UTC, media hora después del panel.
+      name: "currency-agency-business",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_agency_business.js",
+      cron_restart: "21 15 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
   ],

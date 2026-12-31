@@ -93,6 +93,11 @@
             </p>
             <BulletList>
               <li><NegocioNichosGapLine :cell="chosen" /></li>
+              <li v-if="chosen.money && !chosen.blocked">
+                Te quedarían cerca de
+                <strong>{{ roughPesos(chosen.money.takesUyu) }}</strong> por mes, y abrir cuesta
+                {{ roughDollars(chosen.money.totalUsd) }}.
+              </li>
               <li v-if="chosen.far >= 5">
                 {{ formatCount(chosen.far) }} de cada 100 vecinos viven a más de 1 km de donde hay.
               </li>
@@ -142,18 +147,29 @@
               {{ formatCount(selected.premises.count) }} locales publicados en alquiler.
             </li>
             <li v-else>No encontramos locales publicados en alquiler.</li>
-            <li v-if="selected.premises.medianUyu !== null">
-              Un local de 15 a 100 m² pide
-              <strong>$ {{ formatCount(selected.premises.medianUyu) }}</strong> por mes, el del
-              medio de {{ formatCount(selected.premises.sample) }} avisos.
+            <li v-if="selected.rent">
+              Un local de {{ formatCount(MODEL_M2) }} m² pide cerca de
+              <strong>{{ roughPesos(selected.rent.perM2 * MODEL_M2) }}</strong> por mes<template
+                v-if="selected.sale"
+              >
+                y {{ roughDollars(selected.sale.perM2 * MODEL_M2) }} para comprarlo</template
+              >.
             </li>
           </BulletList>
           <div class="niches__actions">
             <VBtn
+              v-if="chosen?.money && !chosen.blocked"
+              href="#cuentas"
+              color="primary"
+              variant="flat"
+            >
+              Ver las cuentas
+            </VBtn>
+            <VBtn
               v-if="rent"
               :to="{ ...rent.to, path: localePath(rent.to.path) }"
               color="primary"
-              variant="flat"
+              :variant="chosen?.money ? 'tonal' : 'flat'"
             >
               <span>Ver locales en</span>&nbsp;<span translate="no">{{ rent.place }}</span>
             </VBtn>
@@ -200,6 +216,8 @@ import {
   nichesQueryParams,
   type NichesView,
   premisesLink,
+  roughDollars,
+  roughPesos,
   rubroOfKey,
   sundayOf,
   topGaps,
@@ -211,6 +229,9 @@ import {
 } from '~/utils/negocioNichos'
 import { negocioRubro } from '~/utils/negociosRubros'
 import type { RentalZoneBoundaryCollection } from '~/utils/rentalZoneTypes'
+
+/** El tamaño para el que se publica el precio por m² de cada zona. */
+const MODEL_M2 = 50
 
 const ZoneMap = defineAsyncComponent(() => import('~/components/rentals/zones/Map.client.vue'))
 

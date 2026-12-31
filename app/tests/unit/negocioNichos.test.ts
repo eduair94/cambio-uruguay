@@ -8,15 +8,21 @@ import {
   type NicheZone,
   nichesQuery,
   nichesQueryParams,
+  type NichesQuery,
   type NichesSnapshot,
-  nichesView,
+  nichesView as viewOf,
   premisesLink,
+  monthsText,
+  roughDollars,
+  roughPesos,
+  type ShopOffer,
   sundayOf,
   topGaps,
   verdictLabel,
   verdictLegend,
   zoneFrame,
 } from '../../utils/negocioNichos'
+import { nicheMoney } from '../../server/utils/negocioCasos'
 import { NEGOCIO_RUBROS } from '../../utils/negociosRubros'
 import { numberedPins } from '../../utils/zoneMap'
 
@@ -43,7 +49,10 @@ const zone = (id: string, over: Partial<NicheZone> = {}): NicheZone => ({
   lat: -31,
   lng: -57,
   commerce: 20,
-  premises: { count: 0, medianUyu: null, sample: 0, names: [] },
+  premises: { count: 0, names: [] },
+  rent: { perM2: 500, sample: 4 },
+  sale: { perM2: 1500, sample: 4 },
+  income: 100,
   ...over,
 })
 const spot = (rubro: string, zoneId: string, people: number) => ({
@@ -56,10 +65,43 @@ const spot = (rubro: string, zoneId: string, people: number) => ({
   commerce: 9,
   street: null,
 })
+const prices: NichesSnapshot['prices']['rent'] = {
+  curve: [-0.25, 0],
+  error: { sample: 900, typical: 31, low: 0.6, high: 1.8 },
+}
+const offer = (over: Partial<ShopOffer>): ShopOffer => ({
+  zone: 'salto',
+  op: 'alquiler',
+  title: 'Local',
+  m2: 40,
+  price: 20_000,
+  against: 0,
+  image: 'https://x.uy/a.jpg',
+  key: 'local',
+  ...over,
+})
 const snapshot: NichesSnapshot = {
   key: 'uy',
   generatedAt: '2026-12-30T06:24:00Z',
-  rubros: [],
+  usdUyu: 40,
+  prices: { rent: prices, sale: prices },
+  offers: [
+    offer({ m2: 45, against: 10, title: 'Sin foto, más barato', image: null }),
+    offer({ m2: 50, against: 20 }),
+    offer({ m2: 60, against: -20, title: 'El más conveniente' }),
+    offer({ m2: 400 }),
+    offer({ zone: 'rivera' }),
+    offer({ op: 'venta', price: 90_000, key: undefined, url: 'https://x.uy/1' }),
+  ],
+  rubros: ['farmacias', 'opticas'].map(rubro => ({
+    rubro,
+    count: 1,
+    perBusiness: 1,
+    around: 1,
+    sundayShare: null,
+    rating: null,
+    sweptAt: '2026-12-30',
+  })),
   zones: [zone('salto'), zone('pocitos'), zone('rivera')],
   cells: [
     cell('farmacias', 'salto', { blocked: true, score: -3 }),
@@ -71,6 +113,8 @@ const snapshot: NichesSnapshot = {
   ],
   spots: [spot('farmacias', 'rivera', 4000), spot('opticas', 'rivera', 7000)],
 }
+const nichesView = (from: NichesSnapshot, query: NichesQuery) =>
+  viewOf(from, query, nicheMoney(from))
 const keys = (rows: readonly { rubro: string; zone: string }[]) =>
   rows.map(row => `${row.rubro} ${row.zone}`)
 
@@ -111,12 +155,57 @@ describe('nichesView', () => {
       zona: 'salto',
     })
     expect(nichesView(snapshot, { rubro: 'opticas', zona: 'atlantis' }).query.zona).toBe('')
+    // Un rubro del directorio que todavía no está en la foto.
+    expect(nichesView(snapshot, { rubro: 'gimnasios', zona: '' }).query.rubro).toBe('')
   })
   it('con sólo una zona, todos los rubros de ahí', () => {
     const view = nichesView(snapshot, { rubro: '', zona: 'rivera' })
     expect(keys(view.rows)).toEqual(['opticas rivera', 'farmacias rivera'])
     expect(keys(view.spots)).toEqual(['opticas rivera', 'farmacias rivera'])
     expect(verdictLegend(view.rows)).toHaveLength(5)
+  })
+})
+
+describe('la plata', () => {
+  it('cada fila lleva la suya, y la portada el resumen de cada rubro', () => {
+    const view = nichesView(snapshot, { rubro: '', zona: '' })
+    expect(view.rows.every(({ money }) => money && money.totalUsd > 0)).toBe(true)
+    expect(view.rubroMoney.map(one => one.rubro)).toEqual(['farmacias', 'opticas'])
+    // En Salto la ley no deja abrir otra farmacia: no puede ser la mejor zona.
+    expect(view.rubroMoney[0]!.best?.zone).not.toBe('salto')
+    expect(view.offers).toEqual([])
+    expect(view.economia).toBeNull()
+  })
+  it('con un rubro y una zona da con qué rehacer la cuenta y los locales del tamaño que usa', () => {
+    const view = nichesView(snapshot, { rubro: 'opticas', zona: 'salto' })
+    expect(view.economia?.rubro).toBe('opticas')
+    expect(view.casePrices).toEqual({ usdUyu: 40, prices: snapshot.prices })
+    expect(view.offers.map(({ op, title, m2 }) => `${op} ${title} ${m2}`)).toEqual([
+      'alquiler El más conveniente 60',
+      'alquiler Local 50',
+      'alquiler Sin foto, más barato 45',
+      'venta Local 40',
+    ])
+  })
+  it('una foto anterior a los precios se lee igual, sin plata', () => {
+    const old = { ...snapshot, prices: undefined, offers: undefined } as unknown as NichesSnapshot
+    const view = nichesView(old, { rubro: 'opticas', zona: 'salto' })
+    expect(view.rows.map(({ money }) => money)).toEqual([null, null, null])
+    expect(view.casePrices).toBeNull()
+    expect(nichesView(old, { rubro: '', zona: '' }).rubroMoney).toEqual([])
+  })
+  it('redondea a lo que sabe', () => {
+    expect(roughPesos(45_400)).toBe('$\u00A045.000')
+    expect(roughPesos(-2_600)).toBe('−$\u00A03.000')
+    expect(roughPesos(-300)).toBe('$\u00A00')
+    expect(roughDollars(4_644)).toBe('US$\u00A04.600')
+    expect(roughDollars(98_243)).toBe('US$\u00A098.000')
+    expect([0.2, 23.4, 40, 300].map(monthsText)).toEqual([
+      '1 mes',
+      '23 meses',
+      '3,5 años',
+      'Más de 20 años',
+    ])
   })
 })
 
@@ -139,8 +228,7 @@ describe('lo que se escribe', () => {
     expect(closedOnSunday(view.rows, zones).map(one => one.id)).toEqual(['rivera', 'salto'])
   })
   it('abre los locales en alquiler con el nombre que usan los avisos', () => {
-    const offered = (names: string[]) =>
-      zone('salto', { premises: { count: 5, medianUyu: 1, sample: 5, names } })
+    const offered = (names: string[]) => zone('salto', { premises: { count: 5, names } })
     expect(premisesLink(offered(['Centro', 'Salto']))?.to.query).toEqual({
       department: 'Salto',
       neighborhoods: 'Centro,Salto',
@@ -174,11 +262,14 @@ it('los tipos son los del job', () => {
       .match(/\w+\??(?=:)/g)
   const job = '../../../classes/negocios/nichos/types.ts'
   const app = '../../utils/negocioNichos.ts'
+  expect(shape(app, 'ShopOffer')).toEqual(shape('../../../classes/locales/offers.ts', 'ShopOffer'))
   for (const name of ['NicheCell', 'NicheZone', 'NicheSpot', 'NicheRubro', 'NichesSnapshot'])
     expect(shape(app, name), name).toEqual(
       name === 'NicheZone'
         ? // `NichePremises` va escrito adentro.
-          [...shape(job, name)!, ...shape(job, 'NichePremises')!]
+          shape(job, name)!.flatMap(field =>
+            field === 'premises' ? [field, ...shape(job, 'NichePremises')!] : field
+          )
         : shape(job, name)
     )
 })
