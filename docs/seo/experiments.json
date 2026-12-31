@@ -6780,6 +6780,18 @@
         "que negocio poner en uruguay"
       ],
       "hypothesis": "Pagina nueva con un dato que nadie publica en Uruguay: por barrio y ciudad, cuantos negocios de cada rubro hay contra los que sostienen zonas parecidas. Se espera entrar por 'que negocio poner en Uruguay' y 'negocios rentables en Uruguay', hoy contestadas con listas de ideas sin datos. Se mide a los 28 dias por clics de la pagina."
+    },
+    {
+      "id": "web-para-tu-casa-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-30",
+      "routes": [
+        "/web-para-tu-casa-uruguay"
+      ],
+      "queries": [
+        "pagina web para alquilar casa",
+        "web casa de temporada"
+      ],
+      "hypothesis": "Página de un servicio propio, sin demanda de búsqueda medida: se espera poca impresión y algún pedido desde la banda de las guías para dueños. Se mira a los 28 días si aparece por las consultas declaradas."
     }
   ]
 }

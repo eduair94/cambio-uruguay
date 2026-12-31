@@ -72,6 +72,10 @@ const services = ref(
 const shortStay = ref(true)
 const alreadyHosting = ref(true)
 
+// Only the host answers this: the page is read by guests too.
+const { mark } = useHomeOwner()
+watch([services, shortStay, alreadyHosting], mark, { once: true })
+
 const verdict = computed(
   () =>
     REGISTRY_VERDICTS[
