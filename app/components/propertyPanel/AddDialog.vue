@@ -109,9 +109,9 @@
         >
           {{ error }}
           <template v-if="full" #append>
-            <VBtn variant="text" :to="localePath('/cuenta/sin-publicidad?plan=completo')"
-              >Ver planes</VBtn
-            >
+            <VBtn variant="text" :to="localePath('/cuenta/sin-publicidad?plan=completo')">
+              Ver planes
+            </VBtn>
           </template>
         </VAlert>
       </VCardText>

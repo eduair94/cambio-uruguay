@@ -14,11 +14,13 @@ export function usePageSeo(input: MaybeRefOrGetter<PageSeo>) {
   const page = computed(() => toValue(input))
   const meta = computed(() => pageMeta(page.value))
 
-  defineOgImageComponent('Cambio', {
-    title: () => page.value.card?.title ?? page.value.title,
-    subtitle: () => page.value.card?.subtitle ?? page.value.description,
-    tag: () => page.value.card?.tag ?? '',
-  })
+  if (page.value.fixedImage) defineOgImage({ url: '/img/og.png', width: 1536, height: 1024 })
+  else
+    defineOgImageComponent('Cambio', {
+      title: () => page.value.card?.title ?? page.value.title,
+      subtitle: () => page.value.card?.subtitle ?? page.value.description,
+      tag: () => page.value.card?.tag ?? '',
+    })
 
   useSeoMeta({
     title: () => meta.value.title,

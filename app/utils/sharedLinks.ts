@@ -43,6 +43,8 @@ const SHAREABLE_EXCLUDED: ReadonlySet<string> = new Set([
   '/bicicletas-electricas-uruguay/comparar',
   // Public and read by link; out of the index because it is mostly quoted text from Reddit.
   '/oportunidades-reddit',
+  // The panel is of its account, but the report of one home is made to be sent to its owner.
+  '/panel-inmobiliario',
   // Con pocas visitas para un buscador, pero con su botón de compartir.
   ...MOST_VIEWED_PAGES.filter(page => !page.indexed).map(page => page.path),
 ])

@@ -193,7 +193,7 @@ precio y la frase «pide N % menos que las parecidas».
 
 `/apartamentos-en-pozo-uruguay` es el directorio con `presale=1` y `type=apartamento` puestos. El mismo filtro
 está en el directorio («En pozo o en construcción») y tiene tres órdenes: `presale_gap` (contra una
-terminada), `presale_net` (neto con la espera) y `presale_soon` (se entrega antes). Se excluye con
+terminada; los que piden 25 % menos o todavía menos van al final), `presale_net` (neto con la espera) y `presale_soon` (se entrega antes). Se excluye con
 `rentDeal`, `rent` y `minYield`, que miden viviendas terminadas.
 
 **Qué cuenta como pozo**: el riesgo `project` del análisis de oportunidades. Desde el 31/12/2026 suma los
@@ -202,8 +202,8 @@ avisos que antes contaban como viviendas terminadas y entraban en los comparable
 
 **La cuenta** (`PRESALE_POLICY`), en `propertysalecatalog.presale`:
 
-- **Precio con gastos**: el precio más los gastos de ocupación que dice el aviso. Si no los dice, 4 %, lo más
-  común entre los que sí; la página lo aclara (`costPct: null`).
+- **Precio con gastos**: el precio más los gastos de ocupación que dice el aviso. Si no los dice, 4 %, la
+  mediana de los que sí; la página lo aclara (`costPct: null`).
 - **Contra una terminada**: lo que pide hoy una terminada parecida según `askingModel.ts`, a estrenar. Nunca
   entra otra en pozo entre las parecidas. Más de 45 % de diferencia no se publica: es un error del aviso.
 - **Alquiler**: el que pediría hoy si estuviera terminada, con la cuenta neta de `net.ts`. `decadePct` reparte

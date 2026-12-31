@@ -7,17 +7,17 @@
 -->
 <template>
   <section aria-labelledby="sale-presale-title" data-testid="sale-presale-detail">
-    <h2 id="sale-presale-title" class="cu-block-title">Comprar en pozo: la cuenta</h2>
+    <h2 id="sale-presale-title" class="cu-block-title mb-3">Comprar en pozo: la cuenta</h2>
     <FactsGrid :facts="facts" class="mb-3" />
-    <p v-if="!presale.finished && !presale.rent">
+    <p v-if="!presale.finished && !presale.rent" class="mb-3">
       No la comparamos con una terminada: falta la fecha de entrega o la superficie, o hay pocas
       parecidas en la zona.
     </p>
-    <p v-else-if="same">
+    <p v-else-if="same" class="mb-3">
       La diferencia con una terminada es menor que el error habitual de la estimación: tomala como
       un precio parecido.
     </p>
-    <p v-else-if="far">
+    <p v-else-if="far" class="mb-3">
       Pide mucho menos que las terminadas. Averiguá el motivo antes de señar: metros comunes
       contados como propios, otra unidad o un error en el aviso.
     </p>
@@ -43,7 +43,7 @@ import {
   presaleMonths,
   type PublicPresale,
 } from '~/utils/presale'
-import { signedPct } from '~/utils/propertyEstimate'
+import { propertyEstimateMoney, signedPct } from '~/utils/propertyEstimate'
 import { rentPercent } from '~/utils/propertySaleRentText'
 import { propertySaleMoney } from '~/utils/propertySales'
 
@@ -53,8 +53,10 @@ const localePath = useLocalePath()
 
 const usd = (value: number) => propertySaleMoney(value, 'USD', locale.value)
 const pct = (value: number) => rentPercent(value, locale.value)
-const range = ({ lowUsd, highUsd }: { lowUsd: number; highUsd: number }) =>
-  `${usd(lowUsd)} – ${usd(highUsd)}`
+const range = (
+  { lowUsd, highUsd }: { lowUsd: number; highUsd: number },
+  operation: 'rent' | 'sale'
+) => [lowUsd, highUsd].map(value => propertyEstimateMoney(value, operation, 'USD', 0)).join(' – ')
 const same = computed(
   () => !!props.presale.finished && Math.abs(props.presale.finished.gapPct) < PRESALE_SAME_PCT
 )
@@ -74,13 +76,13 @@ const facts = computed(() => {
       : []),
     ...(finished
       ? [
-          { label: 'Una terminada parecida pide', value: range(finished) },
+          { label: 'Una terminada parecida pide', value: range(finished, 'sale') },
           { label: 'Diferencia con una terminada', value: signedPct(finished.gapPct) },
         ]
       : []),
     ...(rent
       ? [
-          { label: 'Alquiler que pediría hoy, por mes', value: range(rent) },
+          { label: 'Alquiler que pediría hoy, por mes', value: range(rent, 'rent') },
           { label: 'Alquilada deja, neto al año', value: pct(rent.netPct) },
           { label: 'Neto al año, contando la espera', value: pct(rent.decadePct) },
         ]
@@ -90,7 +92,7 @@ const facts = computed(() => {
 const notes = computed(() =>
   [
     props.presale.costPct === null
-      ? 'El aviso no dice los gastos de ocupación. Sumamos 4 %, lo más común entre los que sí lo dicen: preguntalos.'
+      ? 'El aviso no dice los gastos de ocupación. Sumamos 4 %, lo habitual entre los que sí lo dicen: preguntalos.'
       : '',
     props.presale.rent
       ? 'El neto resta un mes vacía por año, arreglos, IRPF y gastos de compra. Con la espera, reparte la renta en los diez años que empiezan hoy.'

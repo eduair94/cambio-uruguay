@@ -38,7 +38,7 @@
     </template>
     <template #[`item.price`]="{ item }">
       <strong>{{ panelPrice(item.price) }}</strong>
-      <span v-if="item.lastPct" class="panel-homes__meta">
+      <span v-if="item.lastPct && Math.abs(item.lastPct) >= 0.5" class="panel-homes__meta">
         <span>{{ item.lastPct < 0 ? 'Bajó' : 'Subió' }}</span>
         {{ formatNumber(Math.abs(item.lastPct), 0) }} %
         <template v-if="item.changedOn">({{ shortDay(item.changedOn) }})</template>

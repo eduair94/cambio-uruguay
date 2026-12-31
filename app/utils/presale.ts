@@ -128,6 +128,7 @@ export function presaleMonths(deliveryOn: string, now = new Date()): number {
 export const presaleMessages = {
   es: {
     presale: 'En pozo o en construcción',
+    presaleShort: 'En pozo',
     presaleGapSort: 'En pozo: menos que una terminada',
     presaleNetSort: 'En pozo: más alquiler por lo que cuesta',
     presaleSoonSort: 'En pozo: se entrega antes',
@@ -149,6 +150,7 @@ export const presaleMessages = {
   },
   en: {
     presale: 'Off-plan or under construction',
+    presaleShort: 'Off-plan',
     presaleGapSort: 'Off-plan: less than a finished one',
     presaleNetSort: 'Off-plan: more rent for its cost',
     presaleSoonSort: 'Off-plan: handed over sooner',
@@ -170,6 +172,7 @@ export const presaleMessages = {
   },
   pt: {
     presale: 'Na planta ou em construção',
+    presaleShort: 'Na planta',
     presaleGapSort: 'Na planta: menos que um pronto',
     presaleNetSort: 'Na planta: mais aluguel pelo que custa',
     presaleSoonSort: 'Na planta: entrega antes',

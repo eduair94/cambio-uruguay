@@ -15,8 +15,10 @@ export interface PropertyPanelDoc {
   weeklyEmail?: string | null
   /** The way out of the email. It never changes, so the link of an old one keeps working. */
   weeklyToken?: string | null
-  /** The day of the last one, `2027-01-04`: what stops the other worker from sending it again. */
+  /** The day of the last one, `2027-01-04`. */
   weeklySentOn?: string | null
+  /** When a worker took it to send it: the other one leaves it alone. */
+  weeklyClaimedAt?: Date | null
 }
 
 const PropertyPanelSchema = new Schema<PropertyPanelDoc>(
@@ -47,6 +49,7 @@ const PropertyPanelSchema = new Schema<PropertyPanelDoc>(
     weeklyEmail: { type: String, default: null },
     weeklyToken: { type: String, default: null },
     weeklySentOn: { type: String, default: null },
+    weeklyClaimedAt: { type: Date, default: null },
   },
   { timestamps: true, versionKey: false }
 )

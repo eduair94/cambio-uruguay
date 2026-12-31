@@ -311,7 +311,7 @@ const propertySaleFirstSort = ({
       ? PROPERTY_SALE_RENT_DEAL_SORT
       : PROPERTY_SALE_DEFAULT_SORT
 const isPresaleSort = (sort: PropertySaleSort | undefined): boolean =>
-  PROPERTY_SALE_PRESALE_SORTS.some(value => value === sort)
+  (PROPERTY_SALE_PRESALE_SORTS as readonly unknown[]).includes(sort)
 export function normalizePropertySalesQuery(input: Record<string, unknown>): PropertySalesQuery {
   const beds = number(input.bedrooms, 8)
   const baths = number(input.bathrooms, 8)

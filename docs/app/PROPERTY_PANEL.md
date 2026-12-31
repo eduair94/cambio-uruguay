@@ -196,9 +196,11 @@ real de Pocitos, sin nombrar inmobiliarias. Una sesión de invitado no tiene pan
 - Los cambios de precio son de la vivienda: si dos inmobiliarias la publican, el que bajó puede ser el aviso de la otra.
   Por eso el texto dice «Bajó» y nunca «bajaste».
 - **El resumen de los lunes** (planes pagos, apagado hasta que la persona lo activa) lo manda la tarea del app
-  `panel:weekly` a las 15:22 UTC, y lo reintenta a las 17:22 si falló. Va a la dirección verificada de la cuenta
+  `panel:weekly` a las 15:22 UTC, y lo reintenta a las 17:22 si falló. Cada envío se reserva 10 minutos
+  (`weeklyClaimedAt`) y se marca recién cuando salió; un corte después de que el servidor de correo lo aceptó puede
+  repetirlo una vez. Va a la dirección verificada de la cuenta
   (`weeklyEmail`), mira otra vez el plan antes de cada envío y no sale con datos de más de 36 horas. La baja es
   `/api/property-panel/baja?token=…`: el enlace pregunta y sólo el botón actúa.
-- **En cada ficha** de alquiler y de venta, «Cuánto tarda en irse» sale de `/api/property-panel/aviso/<operación>/<clave>`:
+- **En cada ficha** de alquiler y de venta, «Cuánto tarda en irse» (en venta, «Cuánto lleva publicada», sin semanas hasta irse) sale de `/api/property-panel/aviso/<operación>/<clave>`:
   las filas de una misma página son la misma vivienda en varios portales, y las semanas las trae el que las tenga.
 - `/api/property-panel/inmobiliarias` guarda los nombres en memoria 10 minutos y nunca guarda una lista vacía.

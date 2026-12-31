@@ -13,15 +13,18 @@
     :aria-busy="!data"
     data-testid="listing-time"
   >
-    <h2 :id="titleId" class="cu-block-title">Cuánto tarda en irse</h2>
+    <h2 :id="titleId" class="cu-block-title mb-3">
+      <template v-if="operation === 'alquiler'">Cuánto tarda en irse</template>
+      <template v-else>Cuánto lleva publicada</template>
+    </h2>
     <FactsGrid :facts="facts" class="mb-3" />
-    <p v-if="data?.time" class="text-body-2">
+    <p v-if="data?.time" class="text-body-2 mb-3">
       Las semanas hasta irse cuentan desde hoy y salen de lo que tardaron los avisos parecidos del
       mismo portal. Que un aviso se vaya no prueba que se cerró el trato: puede vencer o bajarlo el
       dueño.
     </p>
-    <p v-else-if="data" class="text-body-2">
-      Todavía no tenemos historia suficiente de este portal para decir cuánto le falta.
+    <p v-else-if="data && operation === 'alquiler'" class="text-body-2 mb-3">
+      Con lo que dice este aviso no podemos estimar cuánto le falta para irse.
     </p>
     <div v-if="data" class="cu-actions">
       <VBtn
@@ -59,7 +62,10 @@ const weeksOf = (days: number | null | undefined): string =>
 const facts = computed(() => [
   { label: 'Semanas publicada', value: weeksOf(data.value?.days) },
   { label: 'Las de su zona', value: weeksOf(data.value?.zoneDays) },
-  { label: 'Semanas hasta irse', value: panelWeeksRange(data.value?.time ?? null) ?? '–' },
+  // Of sales there is no record yet of how long they take.
+  ...(props.operation === 'alquiler'
+    ? [{ label: 'Semanas hasta irse', value: panelWeeksRange(data.value?.time ?? null) ?? '–' }]
+    : []),
 ])
 
 async function load(seen: boolean) {

@@ -86,7 +86,9 @@ describe('the search', () => {
     const query = search({ presale: '1' })
     const stages = JSON.stringify(propertySalesStages(query, 40))
     expect(stages).toContain('"presale.totalUsd":{"$type":"number"}')
-    expect(stages).toContain('"_presaleGap":{"$ifNull":["$presale.finished.gapPct",1000]}')
+    expect(stages).toContain('{"$ifNull":["$presale.finished.gapPct",1000]}')
+    // What asks far too little does not lead the list.
+    expect(stages).toContain(`["$presale.finished.gapPct",${-PRESALE_FAR_BELOW_PCT}]}]},500,`)
     expect(propertySalesSort(query)).toEqual({ _presaleGap: 1, key: 1 })
     expect(JSON.stringify(propertySalesStages(search({}), 40))).not.toContain('resale')
   })

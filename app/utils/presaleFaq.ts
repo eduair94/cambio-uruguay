@@ -8,9 +8,10 @@ import { PROPERTY_SALES_PATH, RENT_DEALS_PATH } from './propertySales'
 export const PRESALE_VERIFIED = '2026-12-31'
 
 export const PRESALE_STEPS: readonly string[] = [
-  '**Leemos la entrega y los gastos de ocupación en el aviso.** Si no dice los gastos, sumamos 4 %, lo más común entre los que sí los dicen.',
+  '**Leemos la entrega y los gastos de ocupación en el aviso.** Si no dice los gastos, sumamos 4 %, lo habitual entre los que sí los dicen.',
   '**Buscamos terminados parecidos** en el barrio y las cuadras cercanas, y los corregimos por superficie, dormitorios, baños, cochera y si están a estrenar.',
   '**Comparamos el precio con gastos** contra lo que piden hoy esos terminados.',
+  '**Ordenamos por esa diferencia.** Los que piden 25 % menos o todavía menos van al final: casi siempre hay un error o un motivo que averiguar.',
   '**Estimamos el alquiler** que pediría hoy si ya estuviera terminado, y restamos un mes vacío por año, arreglos, IRPF y gastos de compra.',
   '**Contamos la espera:** repartimos esa renta en los diez años que empiezan hoy, con los meses de obra sin cobrar nada.',
 ]
@@ -23,7 +24,7 @@ export const PRESALE_LEFT_OUT: readonly string[] = [
 ]
 
 export const PRESALE_CHECKS: readonly string[] = [
-  '**Inscribí la promesa de compraventa.** Inscripta en el Registro, te da un derecho real frente a quien compre o embargue después. Sin inscribir, sólo podés reclamarle a quien te vendió.',
+  '**Inscribí la promesa de compraventa.** Inscripta en el Registro, tenés un derecho real frente a cualquier venta o gravamen posterior. Sin inscribir, sólo podés reclamarle a quien te vendió.',
   '**Preguntá si hay una hipoteca sobre la obra** y qué pasa con tu unidad si el banco la ejecuta.',
   '**Pedí por escrito la fecha de entrega,** cuánto puede atrasarse y qué te pagan si se atrasa.',
   '**Averiguá cómo se ajusta lo que falta pagar:** en dólares fijos, por el costo de la construcción o por otro índice.',

@@ -1,4 +1,5 @@
 import { advertiserExpression } from './propertyAdvertiser'
+import { PRESALE_FAR_BELOW_PCT } from './presale'
 import { propertyDealRank } from './propertyDealRank'
 import { propertyMacroZone } from './propertyMacroZones'
 import {
@@ -140,7 +141,19 @@ export function propertySalesStages(
         _freshAt: { $ifNull: ['$publishedAt', { $ifNull: ['$firstSeen', ''] }] },
         // Missing sorts first going up: what has no figure goes last.
         ...(query.presale && {
-          _presaleGap: { $ifNull: ['$presale.finished.gapPct', 1_000] },
+          // Far below is most often a mistake of the advert: after the rest, before those without one.
+          _presaleGap: {
+            $cond: [
+              {
+                $and: [
+                  { $isNumber: '$presale.finished.gapPct' },
+                  { $lte: ['$presale.finished.gapPct', -PRESALE_FAR_BELOW_PCT] },
+                ],
+              },
+              500,
+              { $ifNull: ['$presale.finished.gapPct', 1_000] },
+            ],
+          },
           _presaleOn: { $ifNull: ['$presale.deliveryOn', '9999'] },
         }),
       },

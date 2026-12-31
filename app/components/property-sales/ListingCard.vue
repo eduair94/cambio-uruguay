@@ -234,14 +234,14 @@ const presale = computed(() =>
  */
 const marks = computed<PropertyCardMark[]>(() => {
   const position = roi.value && props.property.rentability?.pricePosition
+  const said = props.property.conditions.map(id => ({ id, tone: 'warn' as const, text: t(id) }))
+  // En la lista de pozo todas lo son: el bloque de cifras ya lo dice.
+  const conditions = props.presaleShown ? said.filter(({ id }) => id !== 'project') : said
   return [
     ...propertyDealCardMark(props.property.deal, t, locale.value),
     ...rentalDealMarks(rentalDeal.value, props.dealShown, (key, values) => t(key, values ?? {})),
     ...presaleMarks(presale.value, (key, values) => t(key, values ?? {})),
-    // En la lista de pozo todas lo son: el bloque de cifras ya lo dice.
-    ...props.property.conditions
-      .filter(id => !(props.presaleShown && id === 'project'))
-      .map(id => ({ id, tone: 'warn' as const, text: t(id) })),
+    ...conditions,
     ...(position === 'below'
       ? [{ id: 'roi-below', tone: 'warn' as const, text: t('roiBelow'), note: t('roiBelowNote') }]
       : position === 'premium'

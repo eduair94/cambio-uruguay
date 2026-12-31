@@ -127,8 +127,13 @@ const EMAIL_ZONES = 5
 /** The last seven days of what an account follows. Null when none of it is published. */
 export async function panelWeek(uid: string, plan: PanelPlan): Promise<PanelWeek | null> {
   const own = await followed(uid, plan)
-  const since = new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10)
-  const changedNow = { homeChangedOn: { $gte: since }, homeLastPct: { $ne: null } }
+  // The same day of last week was in the email before.
+  const since = { $gt: new Date(Date.now() - 7 * 86_400_000).toISOString().slice(0, 10) }
+  const changedNow = {
+    homeChangedOn: since,
+    // Less than this reads «0 %».
+    $or: [{ homeLastPct: { $gte: 0.5 } }, { homeLastPct: { $lte: -0.5 } }],
+  }
   const changed = { $and: [own.shown, changedNow] }
   const stuck = {
     $and: [own.shown, { late: true, 'estimate.gapPct': { $gte: PANEL_GAP_PCT } }],
@@ -150,10 +155,11 @@ export async function panelWeek(uid: string, plan: PanelPlan): Promise<PanelWeek
     stuckTotal,
     zones: await Promise.all(
       zones.slice(0, EMAIL_ZONES).map(async zone => {
-        const there = { ...zoneFilter(zone.id), lead: true }
+        // A home of two agencies has a leading advert in each: here it counts once.
+        const there = { ...zoneFilter(zone.id), $expr: { $eq: ['$id', '$home'] } }
         const [entered, lowered] = await Promise.all([
-          panelCount({ ...there, homeSince: { $gte: since } }),
-          panelCount({ ...there, homeChangedOn: { $gte: since }, homeLastPct: { $lt: 0 } }),
+          panelCount({ ...there, homeSince: since }),
+          panelCount({ ...there, homeChangedOn: since, homeLastPct: { $lt: 0 } }),
         ])
         return { zone, entered, lowered }
       })

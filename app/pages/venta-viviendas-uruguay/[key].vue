@@ -412,6 +412,13 @@ const sections = computed(() => {
       icon: 'mdi-scale-balance',
       note: t('compareNote'),
     },
+    !sale.closed &&
+      sale.presale && {
+        href: '#sale-presale-title',
+        label: t('presaleShort'),
+        icon: 'mdi-crane',
+        note: t('presale'),
+      },
     sale.rentability && {
       href: '#sale-yield-title',
       label: t('rentShort'),

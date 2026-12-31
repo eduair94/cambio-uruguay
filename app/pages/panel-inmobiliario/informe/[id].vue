@@ -115,7 +115,6 @@
 <script setup lang="ts">
 import { closedDay } from '~/utils/closedListings'
 import { formatNumber } from '~/utils/format'
-import { pageUrl } from '~/utils/pageSeo'
 import {
   askingGapLabel,
   propertyEstimateMoney,
@@ -159,18 +158,17 @@ const home = computed(() => report.value!.home)
 const place = computed(() =>
   [home.value.neighborhood, home.value.department].filter(Boolean).join(', ')
 )
-const canonicalUrl = computed(() => pageUrl(propertyPanelReportPath(id.value)))
-// One fixed card: a bot that opens every report would draw one per advert.
-defineOgImage({ url: '/img/og.png', width: 1536, height: 1024 })
-useSeoMeta({
-  title: 'Informe de precio de una propiedad',
+const { canonicalUrl } = usePageSeo(() => ({
+  path: propertyPanelReportPath(id.value),
+  title: `Informe de precio: ${home.value.title}`,
   description:
     'Cuánto pide esta propiedad contra las parecidas de su zona, cuánto llevan publicadas y cuánto suelen tardar en irse los avisos.',
+  crumb: 'Informe de precio',
+  parents: [{ label: 'Panel para dueños', path: PROPERTY_PANEL_PATH }],
+  type: 'website',
   robots: 'noindex, nofollow',
-  ogTitle: () => `Informe de precio: ${home.value.title}`,
-  ogUrl: canonicalUrl,
-})
-useHead({ link: [{ rel: 'canonical', href: canonicalUrl }] })
+  fixedImage: true,
+}))
 
 const VERDICT = {
   above: 'Pide más que las parecidas',
