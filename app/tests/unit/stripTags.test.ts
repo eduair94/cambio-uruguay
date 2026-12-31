@@ -3,18 +3,18 @@ import { stripTags } from '../../utils/stripTags'
 
 describe('stripTags', () => {
   it.each([
-    '',
-    'Pocitos',
-    '<b>Pocitos</b>',
-    'a < b y b > a',
-    'a <',
-    '> <b',
-    '<<b>>',
-    '<>x<br/>y',
-    '<a href="x">Punta\n<i>Carretas</i>',
-    '<b\nclass="x">y</b',
-  ])('gives what removing every <…> gives: %j', text => {
-    expect(stripTags(text)).toBe(text.replace(/<[^>]*>/g, ''))
-    expect(stripTags(text, ' ')).toBe(text.replace(/<[^>]*>/g, ' '))
+    ['', '', ''],
+    ['Pocitos', 'Pocitos', 'Pocitos'],
+    ['<b>Pocitos</b>', 'Pocitos', ' Pocitos '],
+    ['a < b y b > a', 'a  a', 'a   a'],
+    ['a <', 'a <', 'a <'],
+    ['> <b', '> <b', '> <b'],
+    ['<<b>>', '>', ' >'],
+    ['<>x<br/>y', 'xy', ' x y'],
+    ['<a href="x">Punta\n<i>Carretas</i>', 'Punta\nCarretas', ' Punta\n Carretas '],
+    ['<b\nclass="x">y</b', 'y</b', ' y</b'],
+  ])('takes every <…> out of %j', (text, plain, spaced) => {
+    expect(stripTags(text)).toBe(plain)
+    expect(stripTags(text, ' ')).toBe(spaced)
   })
 })

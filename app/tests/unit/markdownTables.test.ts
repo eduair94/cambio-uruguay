@@ -19,6 +19,21 @@ describe('labelTableCells', () => {
     )
   })
 
+  // Browsers before 2025 write the attributes of a sanitised table without `&lt;` and `&gt;`.
+  it.each(['a>b', '<td>', '<td><td>', '</tr><td>', '<table>'])(
+    'adds nothing but the label when a quoted value holds %s',
+    value => {
+      const row = (label = '') =>
+        `<tr class="${value}"><td class="${value}"${label && ' data-label=""'}>BROU<p class="${value}">x</p></td>` +
+        `<td class="${value}"${label}>42</td></tr></table>`
+      const head = `<table class="${value}"><tr class="${value}"><th>Casa</th><th class="${value}">onmouseover=alert(1) x=</th></tr>`
+      const escaped = value.replace(/</g, '&lt;').replace(/>/g, '&gt;')
+      expect(labelTableCells(head + row())).toBe(
+        (head + row(' data-label="onmouseover=alert(1) x="')).replaceAll(value, escaped)
+      )
+    }
+  )
+
   it('reaches the tables of the assistant', () => {
     const html = renderChatMarkdown('| Casa | Venta |\n|---|---:|\n| BROU | 42 |')
     expect(html).toContain('data-label="Venta"')

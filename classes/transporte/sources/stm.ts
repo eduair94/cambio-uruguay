@@ -29,8 +29,8 @@ import { readZipEntry } from "./zip";
 import { utm21sToWgs84, type LatLon } from "./utm";
 
 const STOPS_GENERATOR_URL =
-  "http://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_uptu_paradas&tipo=gis";
-const STOPS_FILE_URL = "http://intgis.montevideo.gub.uy/sit/tmp/v_uptu_paradas.zip";
+  "https://intgis.montevideo.gub.uy/sit/php/common/datos/generar_zip2.php?nom_tab=v_uptu_paradas&tipo=gis";
+const STOPS_FILE_URL = "https://intgis.montevideo.gub.uy/sit/tmp/v_uptu_paradas.zip";
 const SCHEDULE_URL = "https://datos-abiertos.montevideo.gub.uy/uptu_pasada_variante.zip";
 const LINE_NAMES_URL = "https://datos-abiertos.montevideo.gub.uy/HORARIOS_OMNIBUS%20datos.zip";
 

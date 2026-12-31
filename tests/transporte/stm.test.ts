@@ -6,8 +6,8 @@
 import { mkdtempSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { afterAll, beforeAll, describe, expect, it } from "vitest";
-import { parseLineNames, parseSchedule, parseStops, stmMinutesFromHmm } from "../../classes/transporte/sources/stm";
+import { afterAll, beforeAll, describe, expect, it, vi } from "vitest";
+import { downloadStops, parseLineNames, parseSchedule, parseStops, stmMinutesFromHmm } from "../../classes/transporte/sources/stm";
 import { buildDbf, buildScheduleCsv, buildZip } from "./fixtures";
 
 let directory: string;
@@ -25,6 +25,25 @@ function writeZip(name: string, entries: Parameters<typeof buildZip>[0]): string
   writeFileSync(file, buildZip(entries));
   return file;
 }
+
+describe("downloadStops", () => {
+  it("pide las paradas por https: por http cualquiera en el camino puede cambiar el archivo", async () => {
+    const asked: string[] = [];
+    vi.spyOn(process, "cwd").mockReturnValue(directory);
+    vi.stubGlobal("fetch", async (url: string) => {
+      asked.push(url);
+      return new Response("zip");
+    });
+    try {
+      await downloadStops();
+    } finally {
+      vi.unstubAllGlobals();
+      vi.restoreAllMocks();
+    }
+    expect(asked.map(url => new URL(url).pathname.split("/").pop())).toEqual(["generar_zip2.php", "v_uptu_paradas.zip"]);
+    expect(asked.filter(url => !url.startsWith("https://"))).toEqual([]);
+  });
+});
 
 describe("stmMinutesFromHmm", () => {
   it("lee el entero `hmm` como hora y minuto, no como un número de minutos", () => {

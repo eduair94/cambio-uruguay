@@ -59,3 +59,15 @@ describe("GET /position_stack", () => {
     expect(handler).not.toMatch(/console\.(log|info|debug)/);
   });
 });
+
+describe("GET /exchanges/:origin", () => {
+  const source = readFileSync(resolve(__dirname, "../../index.ts"), "utf8");
+  const start = source.indexOf('server.getJson("exchanges/:origin');
+  const handler = source.slice(start, source.indexOf("server.", start + 10));
+
+  it("does not write the visitor's position to the log", () => {
+    expect(start).toBeGreaterThan(-1);
+    expect(handler).toContain("req.query.latitude");
+    expect(handler).not.toMatch(/console\./);
+  });
+});
