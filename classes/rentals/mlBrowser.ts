@@ -12,10 +12,16 @@
 // devuelve null como cualquier otra falla (net.ts).
 import puppeteer, { type Browser, type Page } from "puppeteer-core";
 
-/** `RENTALS_ML_CDP=http://127.0.0.1:9333`; sin esto la ficha se pide con fetchText, como antes. */
+/**
+ * El Chrome del túnel. `RENTALS_ML_CDP` lo cambia y `off` vuelve a pedir con fetchText, como antes;
+ * por defecto va el puerto del túnel (`tools/ml-bridge`), que el deploy no tiene forma de inyectar
+ * en un job de pm2 ya registrado.
+ */
+const DEFAULT_CDP = "http://127.0.0.1:9333";
 export function mlBrowserConfigured(): boolean {
-  return Boolean(process.env.RENTALS_ML_CDP?.trim());
+  return process.env.RENTALS_ML_CDP?.trim() !== "off";
 }
+const cdpUrl = (): string => process.env.RENTALS_ML_CDP?.trim() || DEFAULT_CDP;
 
 const GOTO_MS = Number(process.env.RENTALS_ML_GOTO_MS) || 40_000;
 const UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/159.0.0.0 Safari/537.36";
@@ -114,7 +120,7 @@ async function clickChallenge(tab: Page): Promise<void> {
 }
 
 async function open(): Promise<Page> {
-  const url = process.env.RENTALS_ML_CDP!.trim();
+  const url = cdpUrl();
   browser = await puppeteer.connect({ browserURL: url, defaultViewport: { width: 1280, height: 900 } });
   browser.on("disconnected", () => {
     browser = null;
