@@ -109,9 +109,11 @@ export function questionOf(query: Record<string, unknown>): EstimatorQuestion | 
   if (!["rent", "sale", "season"].includes(operation) || !["apartamento", "casa"].includes(propertyType) || !["USD", "UYU"].includes(currency)) return null;
   if (!text("department") || !text("zone") || bedrooms === null || !Number.isInteger(bedrooms) || [bathrooms, areaM2, asking].includes(undefined)) return null;
   const said = (key: string): boolean => text(key) === "1";
+  const place = { department: text("department"), zone: text("zone"), propertyType: propertyType as "apartamento" | "casa", bedrooms: bedrooms! };
+  // What does not change an answer is not kept: the same question is asked, and cached, once.
+  if (operation === "season") return { operation, ...place, bathrooms: null, areaM2: null, garage: false, furnished: false, brandNew: false, asking: null };
   return {
-    operation: operation as EstimatorQuestion["operation"], department: text("department"), zone: text("zone"), propertyType: propertyType as "apartamento" | "casa",
-    bedrooms: bedrooms!, bathrooms: bathrooms || null, areaM2: areaM2!, garage: said("garage"), furnished: said("furnished"), brandNew: said("new"),
+    operation: operation as "rent" | "sale", ...place, bathrooms: bathrooms || null, areaM2: areaM2 && Math.round(areaM2), garage: said("garage"), furnished: operation === "rent" && said("furnished"), brandNew: said("new"),
     asking: asking ? { amount: asking, currency: currency as "USD" | "UYU" } : null,
   };
 }
@@ -173,24 +175,45 @@ export function answerWith(model: EstimatorModel, question: EstimatorQuestion & 
 
 export interface SeasonAnswer {
   scope: YieldScope;
-  /** What owners ask for the whole period, in dollars. */
-  periods: { key: "enero" | "febrero" | "reveillon"; lowUsd: number; usd: number; highUsd: number; n: number }[];
+  /** Day of the newest reading behind it: the summer is read once a week, apart from the rest. */
+  readAt: string;
+  /** What owners ask for the whole period, in dollars. `year` is the one it begins in. */
+  periods: { key: "enero" | "febrero" | "reveillon"; year: number; lowUsd: number; usd: number; highUsd: number; n: number }[];
 }
 
-/** PURE. What the owners of homes with the same type and bedrooms ask for each period of the summer. */
-export function seasonOf(question: EstimatorQuestion, zone: EstimatorZone, listings: readonly SeasonalRentalListing[]): SeasonAnswer | null {
+export type SeasonRow = Pick<SeasonalRentalListing, "department" | "locality" | "neighborhood" | "propertyType" | "bedrooms" | "seasons" | "sellerName" | "lastSeen">;
+type Seasons = SeasonalRentalListing["seasons"];
+
+const SEASON_PERIODS: readonly [SeasonAnswer["periods"][number]["key"], (seasons: Seasons) => number | null, readonly string[]][] = [
+  ["enero", januaryOf, ["enero", "pqenero", "sqenero"]], ["febrero", februaryOf, ["febrero", "pqfebrero", "sqfebrero"]],
+  ["reveillon", seasons => seasons.find(season => season.key === "reveillon")?.usd ?? null, ["reveillon"]],
+];
+
+/** PURE. What the owners of homes with the same type and bedrooms ask for each period of the summer. Two
+ *  summers never share a figure: it is the next one that enough of them priced, else the last one gone. */
+export function seasonOf(question: EstimatorQuestion, zone: EstimatorZone, listings: readonly SeasonRow[], today: string): SeasonAnswer | null {
   const bedrooms = bedroomsKey(question.bedrooms), alike = listings.filter(row => row.propertyType === question.propertyType && bedroomsKey(row.bedrooms) === bedrooms);
   for (const [scope, key] of stepsOf(zone)) {
-    const here = alike.filter(row => zoneKeys(row.department, row.locality, row.neighborhood)[scope] === key);
-    const periods = ([
-      ["enero", januaryOf], ["febrero", februaryOf], ["reveillon", (seasons: SeasonalRentalListing["seasons"]) => seasons.find(season => season.key === "reveillon")?.usd ?? null],
-    ] as const).flatMap(([period, priceOf]) => {
-      const asked = here.flatMap(row => { const usd = priceOf(row.seasons); return usd === null ? [] : [{ usd, seller: flatten(row.sellerName) }]; });
-      const values = banded(asked.map(row => row.usd));
-      if (values.length < YIELD_POLICY.minimumSeason[scope] || new Set(asked.map(row => row.seller)).size < YIELD_POLICY.minimumSeasonSellers) return [];
-      return [{ key: period, lowUsd: Math.round(quantile(values, 0.25)), usd: Math.round(quantile(values, 0.5)), highUsd: Math.round(quantile(values, 0.75)), n: values.length }];
+    const here = alike.filter(row => zoneKeys(row.department, row.locality, row.neighborhood)[scope] === key), used = new Set<string>();
+    const periods = SEASON_PERIODS.flatMap(([period, priceOf, keys]) => {
+      const own = here.map(row => ({ row, seasons: row.seasons.filter(season => keys.includes(season.key)) }));
+      const ends = new Map<number, string>();
+      for (const { begins, days } of own.flatMap(({ seasons }) => seasons)) {
+        const year = Number(begins.slice(0, 4)), end = new Date(Date.parse(begins) + days * 86_400_000).toISOString().slice(0, 10);
+        if (end > (ends.get(year) ?? "")) ends.set(year, end);
+      }
+      const ahead = [...ends].filter(([, end]) => end > today).map(([year]) => year).sort((a, b) => a - b);
+      const gone = [...ends].filter(([, end]) => end <= today).map(([year]) => year).sort((a, b) => b - a);
+      for (const year of [...ahead, ...gone]) {
+        const asked = own.flatMap(({ row, seasons }) => { const usd = priceOf(seasons.filter(season => season.begins.startsWith(`${year}-`))); return usd === null ? [] : [{ usd, seller: flatten(row.sellerName), seen: row.lastSeen }]; });
+        const values = banded(asked.map(row => row.usd));
+        if (values.length < YIELD_POLICY.minimumSeason[scope] || new Set(asked.map(row => row.seller)).size < YIELD_POLICY.minimumSeasonSellers) continue;
+        asked.forEach(({ seen }) => used.add(seen));
+        return [{ key: period, year, lowUsd: Math.round(quantile(values, 0.25)), usd: Math.round(quantile(values, 0.5)), highUsd: Math.round(quantile(values, 0.75)), n: values.length }];
+      }
+      return [];
     });
-    if (periods.length) return { scope, periods };
+    if (periods.length) return { scope, readAt: [...used].sort().at(-1)!.slice(0, 10), periods };
   }
   return null;
 }

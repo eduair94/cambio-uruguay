@@ -111,9 +111,11 @@ de todo el año, temporada o venta. `GET /property-estimate/zones` da las zonas 
   (`propertypanelmetas`, `key: "estimator"`). Una pregunta lee sólo su zona y da **la misma cifra que el modelo
   entero**: lo comprueba `tests/propertypanel/estimator.test.ts`.
 - Temporada es lo que piden los dueños por enero, febrero y Réveillon en InfoCasas, con el mismo tipo y
-  dormitorios. No usa el modelo.
+  dormitorios. No usa el modelo. Dos veranos nunca van en la misma cifra: contesta el próximo que tenga
+  avisos suficientes y, si no, el último que pasó, siempre con su año. `readAt` dice cuándo se leyó (una vez
+  por semana, hasta 45 días).
 - En alquiler dice además las semanas de cada portal si se pide 10 % menos, lo estimado, 10 % y 20 % más.
-- Con pocos parecidos contesta `too_few`, y con datos de más de 4 días no contesta: nunca una cifra vieja.
+- Con pocos parecidos contesta `too_few`. Si el modelo tiene más de 4 días no contesta: nunca una cifra vieja.
 
 La página es `/cuanto-vale-mi-propiedad-uruguay` (`components/propertyEstimate/`). La pregunta vive en la
 dirección, así un resultado se guarda y se manda; con pregunta va `noindex, follow`. `/api/property-estimate`

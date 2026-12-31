@@ -3149,7 +3149,7 @@ const main = async () => {
   server.getJson("property-estimate", async (req): Promise<any> => {
     const question = questionOf(req.query);
     if (!question) throw new ValidationError("Invalid property", { error: "Check operation, department, zone, type and bedrooms" });
-    return await redisCache.getOrSet(`property-estimate:v1:${JSON.stringify(question).toLowerCase()}`, () => estimateProperty(question), 1800);
+    return await redisCache.getOrSet(`property-estimate:v2:${JSON.stringify(question).toLowerCase()}`, () => estimateProperty(question), 1800);
   });
 
   /**
