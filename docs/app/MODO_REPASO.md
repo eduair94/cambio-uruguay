@@ -46,8 +46,8 @@ Lo que salió de mirar a los que ya lo hacen:
 - **La lista sigue mandando.** Ocultar saca el aviso de ESTA lista (la grilla y la vista rápida); el
   orden, los filtros y la paginación no cambian. Arriba de la grilla queda «Ocultaste N avisos · Ver
   ocultos» (`components/directory/HiddenNotice.vue`) para devolverlos uno por uno o todos.
-- **Guardar no le avisa a nadie**: ni al anunciante ni a nosotros. Todo vive en este navegador. Lo
-  único que sale es una pregunta anónima por los avisos de Facebook guardados (`/api/facebook/estado`,
+- **Guardar no le avisa a nadie.** Lo oculto vive sólo en este navegador. Lo guardado, además, en la
+  cuenta de quien entró (`docs/app/LISTAS_EN_LA_CUENTA.md`). Sin cuenta, lo único que sale es una pregunta anónima por los avisos de Facebook guardados (`/api/facebook/estado`,
   sin cuenta, ids sin registrar) para marcar lo que se vendió. «Avisarme si se vende», que sí crea una
   suscripción en el servidor (con cuenta), es otro botón y otro circuito: `docs/app/RENTAL_ALERTS.md`.
 

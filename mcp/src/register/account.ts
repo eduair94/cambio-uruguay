@@ -21,13 +21,16 @@ import {
   unfollowProperty,
   updateAlert,
 } from "../account/tools.js";
+import { mySavedListings } from "../account/saved.js";
 import { safe } from "../output.js";
+import type { SiteApi } from "../site.js";
 import { ADDS, CHANGES, READ_ONLY, REMOVES } from "./annotations.js";
 
-export const ACCOUNT_READ_TOOLS = ["my_account", "my_followed_properties", "my_alerts"] as const;
+export const ACCOUNT_READ_TOOLS = ["my_account", "my_followed_properties", "my_saved_listings", "my_alerts"] as const;
 export const ACCOUNT_TOOLS = [
   "my_account",
   "my_followed_properties",
+  "my_saved_listings",
   "my_alerts",
   "follow_property",
   "unfollow_property",
@@ -45,7 +48,7 @@ const alertType = () => z.enum(["rate", "search", "advert"]).describe("El tipo q
 const alertId = () => z.string().max(40).describe("El id que muestra my_alerts.");
 const cards = (what: string) => z.array(z.enum(CARD_IDS)).max(16).optional().describe(what);
 
-export function registerAccount(server: McpServer, account: AccountApi): void {
+export function registerAccount(server: McpServer, account: AccountApi, site: SiteApi): void {
   server.registerTool(
     "my_account",
     {
@@ -73,6 +76,18 @@ export function registerAccount(server: McpServer, account: AccountApi): void {
       annotations: READ_ONLY,
     },
     safe((input) => myFollowedProperties(account, input))
+  );
+
+  server.registerTool(
+    "my_saved_listings",
+    {
+      title: "Avisos que guardé",
+      description:
+        "Los avisos que la persona guardó con el corazón en cualquiera de sus dispositivos: alquileres, viviendas en venta, autos, motos, computadoras, terrenos y los demás directorios, y su lista para equipar la casa. Trae el precio del día en que los guardó y, en alquileres y ventas, el de hoy o si ya no aparecen. No es lo mismo que las propiedades que sigue en su panel (my_followed_properties).",
+      inputSchema: { list: z.string().max(40).optional().describe('Una sola lista, completa: "alquileres", "ventas", "autos"… Sin esto, las primeras 10 de cada una.') },
+      annotations: READ_ONLY,
+    },
+    safe((input) => mySavedListings(account, site, input))
   );
 
   server.registerTool(

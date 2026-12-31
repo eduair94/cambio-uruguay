@@ -31,10 +31,10 @@ export function buildServer(api: CambioApi, options: BuildOptions = {}): McpServ
   const asked: readonly Toolset[] = options.toolsets?.length ? options.toolsets : TOOLSETS;
   const toolsets = asked.filter((t) => t !== "cuenta" || options.account);
   const server = new McpServer({ name: "cambio-uruguay", version: VERSION }, { instructions: serverInstructions(toolsets) });
-  const needsSite = toolsets.some((t) => t !== "cambio" && t !== "ine" && t !== "cuenta");
+  const needsSite = toolsets.some((t) => t !== "cambio" && t !== "ine");
   const site = needsSite ? options.site ?? httpSiteApi() : undefined;
 
-  if (options.account && toolsets.includes("cuenta")) registerAccount(server, options.account);
+  if (site && options.account && toolsets.includes("cuenta")) registerAccount(server, options.account, site);
   if (toolsets.includes("cambio")) registerExchange(server, api);
   if (site && toolsets.includes("alquileres")) {
     registerRentals(server, site);

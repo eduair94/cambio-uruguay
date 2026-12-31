@@ -13,8 +13,8 @@
       <h1 class="cu-page-title mb-2">Mi lista para equipar la casa</h1>
       <p class="text-body-1 mb-0">
         Los avisos que fuiste guardando, en el orden en que una casa los necesita, con el total en
-        pesos y lo imprescindible que todavía falta. Vive en este navegador: no la vemos nosotros ni
-        nadie más.
+        pesos y lo imprescindible que todavía falta. Vive en este navegador y, si entraste con tu
+        cuenta, también en ella.
       </p>
     </header>
 
@@ -205,8 +205,8 @@
       <h2 id="como-title" class="cu-section-title mb-3">Cómo funciona</h2>
       <BulletList class="text-body-1">
         <li>
-          La lista se guarda en tu navegador (hasta {{ EQUIPAR_LISTA_MAX }} avisos). Si borrás los
-          datos del sitio o cambiás de dispositivo, empieza vacía.
+          La lista se guarda en tu navegador (hasta {{ EQUIPAR_LISTA_MAX }} avisos). Con tu cuenta,
+          la ves igual en todos tus dispositivos. Sin cuenta, empieza vacía en cada uno.
         </li>
         <li>
           Cada línea es una foto del aviso al momento de guardarlo. «Actualizar precios» pregunta

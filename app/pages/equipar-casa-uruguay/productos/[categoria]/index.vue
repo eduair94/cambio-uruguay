@@ -102,8 +102,8 @@
         </li>
         <li v-if="page.usedNote">{{ page.usedNote }}</li>
         <li>
-          «Agregar a mi lista» guarda el aviso en tu navegador, nada más; la lista suma en pesos y
-          te dice qué imprescindible te falta.
+          «Agregar a mi lista» guarda el aviso en tu navegador y, si entraste, en tu cuenta. La
+          lista suma en pesos y te dice qué imprescindible te falta.
         </li>
       </BulletList>
     </section>

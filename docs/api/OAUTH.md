@@ -24,10 +24,10 @@ Una renovación no cambia la puerta. El MCP usa el mismo token contra `/api/me`:
 
 ## Permisos
 
-| permiso         | qué permite                                                                              |
-| --------------- | ---------------------------------------------------------------------------------------- |
-| `account:read`  | ver el panel de propiedades, avisos, favoritos, tarjetas, carrito, nombre y correo       |
-| `account:write` | además, crear, cambiar y borrar avisos, seguir propiedades, cambiar favoritos y tarjetas |
+| permiso         | qué permite                                                                                              |
+| --------------- | -------------------------------------------------------------------------------------------------------- |
+| `account:read`  | ver el panel de propiedades, avisos guardados y de precio, favoritos, tarjetas, carrito, nombre y correo |
+| `account:write` | además, crear, cambiar y borrar avisos, seguir propiedades, cambiar favoritos y tarjetas                 |
 
 La persona puede dar sólo el primero. `OAUTH_ROUTES` (`app/utils/oauth.ts`) dice qué ruta acepta un token y con qué
 permiso. **Una ruta que no está ahí contesta 403.** Los pagos, las claves de la API, las conversaciones y la

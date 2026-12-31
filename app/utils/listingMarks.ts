@@ -2,9 +2,9 @@
  * Avisos marcados en este navegador: los que alguien ocultó al repasar una lista y, en autos, los
  * que guardó para ver después o comparar (alquileres tiene su propia lista, `utils/rentalSaved.ts`).
  *
- * Nació con el modo repaso de la vista rápida (docs/app/MODO_REPASO.md, 5/12/2026). Todo vive en
- * `localStorage`, sin cuenta y sin servidor: marcar un aviso no le avisa a nadie, ni al anunciante
- * ni a nosotros. Cada marca lleva lo justo para mostrarla en una lista sin volver a pedir el aviso
+ * Nació con el modo repaso de la vista rápida (docs/app/MODO_REPASO.md, 5/12/2026). Vive en
+ * `localStorage`; los guardados, con cuenta, también en ella (docs/app/LISTAS_EN_LA_CUENTA.md).
+ * Marcar un aviso no le avisa a nadie. Cada marca lleva lo justo para mostrarla en una lista sin volver a pedir el aviso
  * (título, precio, foto, una línea de datos), nunca nada de quien la hizo.
  */
 

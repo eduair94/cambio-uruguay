@@ -1,5 +1,5 @@
 // What a Firebase auth-state change does to the rest of the app: push-device consent, the
-// account profile and the account copies of favorites, cart, watchlist and Bankos cards.
+// account profile and the account copies of favorites, cart, watchlist, Bankos cards and saved adverts.
 //
 // Loaded together with the Firebase SDK (plugins/firebase.client.ts), never on page load: the
 // stores it hydrates pull in catalogues (the watchlist board alone brings utils/debitCards.ts),
@@ -27,8 +27,21 @@ export function createAuthStateSync(nuxtApp: NuxtApp): (fbUser: any | null) => P
     const bankosCards = useBankosCardsStore()
     const bankosFavorites = useBankosFavoritesStore()
 
+    let savedLists: { stop: () => void } | null = null
+    async function startSavedLists(uid: string) {
+      const { startAccountListSync } = await import('~/services/accountListSync')
+      // The session can change while this loads.
+      if (store.user?.uid !== uid) return
+      savedLists?.stop()
+      savedLists = startAccountListSync(uid, authFetch)
+    }
+
     return async (fbUser: any | null) => {
       store.setUser(fbUser)
+      savedLists?.stop()
+      savedLists = null
+      // First of all: what is saved from now on belongs to this account. A guest has none to go back to.
+      if (fbUser && !fbUser.isAnonymous) startSavedLists(fbUser.uid).catch(() => {})
       // The conversations with the assistant live in the account: they leave this browser with it,
       // from whichever page the session ended.
       void openChatStore()

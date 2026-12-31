@@ -236,6 +236,10 @@ export const useAuthStore = defineStore('auth', {
           throw new Error('push/revocation-failed')
         }
       }
+      // The last adverts saved go to the account while there is still a session.
+      await import('~/services/accountListSync')
+        .then(({ flushAccountLists }) => flushAccountLists())
+        .catch(() => {})
       const fb = await loadFirebaseAuth()
       await fb.signOut(fb.fbAuth())
       this.user = null
