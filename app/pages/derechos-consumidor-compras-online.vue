@@ -531,10 +531,11 @@ async function copyReply() {
 // --- SEO ---
 // La respuesta en el título: las consultas citan el art. 16 de la Ley 17.250 y el «derecho de
 // arrepentimiento», y la respuesta es el plazo. La Ley 20.531 (art. 108) lo cambió
-// de 5 días hábiles a 10 días corridos desde el 1/1/2027.
-const title = 'Compra online: 10 días de retracto en 2027'
+// de 5 días hábiles a 10 días corridos desde el 1/1/2027. El título no lleva el año: la traducción
+// automática convirtió «en 2027» en «hasta 2027» en los otros idiomas.
+const title = 'Compra online: el plazo para arrepentirse'
 const description =
-  'Compras a distancia: 10 días corridos para arrepentirte desde el 1/1/2027 (antes, 5 hábiles). Si no cumplen, el art. 33 de la Ley 17.250 te deja elegir.'
+  'Tenés 10 días corridos para arrepentirte si compraste a distancia desde el 1/1/2027, o 5 días hábiles si compraste antes (Ley 17.250, art. 16).'
 
 defineOgImageComponent('Cambio', {
   title: 'Tu compra online salió mal',
