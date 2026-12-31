@@ -20,14 +20,17 @@
 //     filtrado por ese precio máximo, que es lo que la URL pide.
 //  6. `/descuentos-con-tarjeta-uruguay/rubro/<casi un rubro>` («farmacia», «librería»,
 //     «combustible») va al rubro, y `/descuentos-con-tarjeta-uruguay/<banco sin guiones>`
-//     («mercadopago», «clubelpais») a la página del banco: daban 404 (21/12/2026).
+//     («mercadopago», «clubelpais») a la página del banco: daban 404 (21/12/2026). El rubro sin
+//     `/rubro/` delante («/descuentos-con-tarjeta-uruguay/librerias») también va al rubro.
+//  7. Una tilde en el primer tramo (`/tarjetas-de-débito-uruguay`, enlazada así en Reddit) se saca:
+//     ninguna página del sitio la lleva ahí.
 // Y antes de todo, `/es/...` pierde el prefijo: el español es el idioma sin prefijo, así que
 // `/es/<lo que sea>` era un 404 seguro (GA4, 28 días al 2026-12-10:
 // `/es/equipar-casa-uruguay/productos/cocina`; el mismo destino responde 200 sin el prefijo).
 // Con prefijo de idioma, el destino conserva el prefijo. Rutas técnicas (`/api`, `/_nuxt`, `/__…`)
 // no se tocan nunca.
 
-import { bankPageSlugs, nearCategoryPageSlug } from './bankosPages'
+import { bankPageSlugs, categoryPageSlugs, nearCategoryPageSlug } from './bankosPages'
 import { carBudgetPath, parseCarBudget } from './carBudget'
 import { CARS_PATH } from './cars'
 import { slugifyDepartment } from './departments'
@@ -173,6 +176,16 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/celulares': '/celulares-uruguay',
   '/cedula': '/renovar-cedula-de-identidad-uruguay',
   '/ui': '/indicadores/unidad-indexada',
+  // 2026-12-31: 404 con visitas desde Uruguay (GA4, 28 días).
+  '/alquiler-turistico-uruguay': '/registro-alquiler-turistico-uruguay',
+  '/registro-de-alquiler-turistico-uruguay': '/registro-alquiler-turistico-uruguay',
+  '/precios-supermercado-uruguay': '/precios-de-supermercado-uruguay',
+  '/calculadora-sueldo-liquido-uruguay': '/herramientas/calculadora-sueldo-liquido',
+  '/conviene-pagar-en-cuotas-uruguay': '/conviene-comprar-en-cuotas',
+  '/cuanto-me-tienen-que-pagar': '/cuanto-me-tienen-que-pagar-uruguay',
+  '/descuentos-en-freddo-con-itau': '/descuentos-con-tarjeta-uruguay/marca/freddo',
+  '/jubilaciones-uruguay': '/cuando-me-puedo-jubilar-uruguay',
+  '/patrimonio-uruguay': '/guias/impuesto-al-patrimonio-uruguay',
 })
 
 const DEPARTMENT_BY_SLUG = new Map(RENTAL_DEPARTMENTS.map(name => [slugifyDepartment(name), name]))
@@ -200,6 +213,9 @@ function stripTrailingJunk(path: string): string {
 
 const DISCOUNTS = '/descuentos-con-tarjeta-uruguay'
 
+/** Las páginas de ese directorio que no son un banco. */
+const DISCOUNT_PAGES: ReadonlySet<string> = new Set(['cerca-de-mi', 'local', 'marca', 'rubro'])
+
 /** Regla 6: el rubro o el banco que la URL casi nombra, o null. */
 function discountsPageGuess(key: string, encoded: string): string | null {
   let segment: string
@@ -216,7 +232,26 @@ function discountsPageGuess(key: string, encoded: string): string | null {
   const bank = bankPageSlugs().find(
     slug => slug !== segment && slug.includes('-') && slug.replace(/-/g, '') === compact
   )
-  return bank ? `${DISCOUNTS}/${bank}` : null
+  if (bank) return `${DISCOUNTS}/${bank}`
+  if (DISCOUNT_PAGES.has(segment) || bankPageSlugs().includes(segment)) return null
+  const category = categoryPageSlugs().includes(segment) ? segment : nearCategoryPageSlug(segment)
+  return category ? `${DISCOUNTS}/rubro/${category}` : null
+}
+
+/** La ruta sin tildes en su primer tramo, o null si no tenía. */
+function withoutAccents(path: string): string | null {
+  const first = path.split('/')[1] ?? ''
+  if (!/%c3/i.test(first)) return null
+  try {
+    const plain = decodeURIComponent(first)
+      .normalize('NFD')
+      .replace(/\p{Diacritic}/gu, '')
+    return /^[a-z0-9-]+$/i.test(plain)
+      ? `/${plain.toLowerCase()}${path.slice(first.length + 1)}`
+      : null
+  } catch {
+    return null
+  }
 }
 
 /**
@@ -224,18 +259,27 @@ function discountsPageGuess(key: string, encoded: string): string | null {
  * `query` es la query original con su `?`, o '' — se conserva.
  */
 export function guessedUrlRedirect(path: string, query = ''): string | null {
+  const target = resolveGuess(path, query)
+  // «/es//otro-sitio.com» daría «//otro-sitio.com», que el navegador lee como otro dominio.
+  return target && /^\/[/\\]/.test(target) ? null : target
+}
+
+function resolveGuess(path: string, query: string): string | null {
   if (!path.startsWith('/') || TECHNICAL.test(path)) return null
 
   if (SPANISH_PREFIX.test(path)) {
     const unprefixed = path.replace(SPANISH_PREFIX, '') || '/'
     if (TECHNICAL.test(unprefixed)) return null
-    return guessedUrlRedirect(unprefixed, query) ?? `${unprefixed}${query}`
+    return resolveGuess(unprefixed, query) ?? `${unprefixed}${query}`
   }
 
   const prefixMatch = path.match(LOCALE_PREFIX_RE)
   const prefix = prefixMatch ? prefixMatch[0] : ''
   const rest = path.slice(prefix.length) || '/'
   if (TECHNICAL.test(rest)) return null
+
+  const plain = withoutAccents(rest)
+  if (plain) return resolveGuess(`${prefix}${plain}`, query) ?? `${prefix}${plain}${query}`
 
   const cleaned = stripTrailingJunk(rest)
   const key = cleaned.toLowerCase().replace(/\/+$/, '') || '/'
