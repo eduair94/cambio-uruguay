@@ -45,7 +45,9 @@ const server = (uid: string) =>
     accounts.set(uid, lists)
     known[list] = (known[list] ?? 0) + 1
     revs.set(uid, known)
-    return structuredClone({ entries: lists[list], rev: known[list] })
+    const answer = structuredClone({ entries: lists[list], rev: known[list] })
+    await held
+    return answer
   }) as any
 
 class FakeStorage {
@@ -271,5 +273,78 @@ describe('the saved adverts of an account', () => {
     save([A, B])
     await settle()
     expect(live('ana').sort()).toEqual([A, B, 'nuevoportal-9'])
+  })
+
+  it('do not come back after being taken out without an answer', async () => {
+    // Offline, and the page is closed.
+    const first = await signIn()
+    save([A, B])
+    await settle()
+    online = false
+    save([B])
+    await settle()
+    first.sync.stop()
+    online = true
+    const second = await signIn()
+    expect(sales()).toEqual([B])
+    expect(live('ana')).toEqual([B])
+
+    // Closed before it was sent.
+    save([])
+    second.sync.stop()
+    await signIn()
+    expect(sales()).toEqual([])
+    expect(live('ana')).toEqual([])
+  })
+
+  it('do not come back when taken out while the account is answering', async () => {
+    // During the first read of a visit.
+    const first = await signIn()
+    save([A, B])
+    await settle()
+    first.sync.stop()
+    let answer = () => {}
+    const hold = () => {
+      held = new Promise(resolve => {
+        answer = resolve
+      })
+    }
+    hold()
+    running.push(startAccountListSync('ana', server('ana')))
+    await vi.advanceTimersByTimeAsync(1)
+    save([B])
+    answer()
+    held = null
+    await settle()
+    expect(sales()).toEqual([B])
+    expect(live('ana')).toEqual([B])
+
+    // While it is being saved.
+    save([B, C])
+    hold()
+    await vi.advanceTimersByTimeAsync(900)
+    save([B])
+    answer()
+    held = null
+    await settle()
+    expect(sales()).toEqual([B])
+    expect(live('ana')).toEqual([B])
+  })
+
+  it('go to the account when signing out during the first read', async () => {
+    let answer = () => {}
+    held = new Promise(resolve => {
+      answer = resolve
+    })
+    const sync = startAccountListSync('ana', server('ana'))
+    running.push(sync)
+    save([C])
+    await vi.advanceTimersByTimeAsync(900)
+    const flushed = flushAccountLists()
+    answer()
+    held = null
+    await flushed
+    sync.stop()
+    expect(live('ana')).toEqual([C])
   })
 })

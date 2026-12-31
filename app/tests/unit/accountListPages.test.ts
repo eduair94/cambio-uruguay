@@ -78,4 +78,21 @@ describe('a page that comes back to a list the account changed', () => {
     expect(stored(HOME)).toEqual([])
     leave()
   })
+
+  it('keeps on the screen what the browser could not store', () => {
+    const full = vi.spyOn(Storage.prototype, 'setItem').mockImplementation(() => {
+      throw new Error('QuotaExceededError')
+    })
+    const cards = [open(usePropertySaleFavorites), open(usePropertySaleFavorites)]
+    cards[0]!.list.toggle(A)
+    cards[1]!.list.toggle(B)
+    const third = open(usePropertySaleFavorites)
+    expect(third.list.keys.value).toEqual([A, B])
+    expect(third.list.storageFailed.value).toBe(true)
+    const home = [open(useEquiparLista), open(useEquiparLista)]
+    home[0]!.list.add(line('a'))
+    home[1]!.list.add(line('b'))
+    expect(open(useEquiparLista).list.lines.value.map(one => one.listingId)).toEqual(['a', 'b'])
+    full.mockRestore()
+  })
 })

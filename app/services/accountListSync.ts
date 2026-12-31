@@ -108,13 +108,17 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
       live.every(({ key }) => mine.items.some(item => item.key === key))
     // Without the list in the browser, remembering it would read as the reader taking everything out.
     if (!same && !store(kind.storage, kind.write(live, mine.raw))) return
-    // For the same reason, only what this browser can read back is remembered.
-    const readable = new Set(kind.read(localStorage.getItem(kind.storage))?.map(({ key }) => key))
+    // For the same reason, only what this browser can read back is remembered. And what is still to be
+    // sent: an advert taken out that is forgotten here would come back from the account.
+    const known = new Set([
+      ...(kind.read(localStorage.getItem(kind.storage)) ?? []).map(({ key }) => key),
+      ...push.map(({ key }) => key),
+    ])
     const memory = memoryOf()
     memory.lists[list] = {
       rev: answer.rev,
       ack: Object.fromEntries(
-        Object.entries(answered).filter(([key, at]) => at < 0 || readable.has(key))
+        Object.entries(answered).filter(([key, at]) => at < 0 || known.has(key))
       ),
     }
     memory.unsent[list] = (memory.unsent[list] ?? []).filter(key => answered[key] === undefined)
@@ -240,6 +244,7 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
     ready: start(),
     async flush() {
       const all = async () => {
+        await loading
         // Twice: joining the first answer can find something else to send.
         for (let i = 0; i < 2; i++)
           await Promise.all([...[...timers.keys()].map(send), ...turns.values()])

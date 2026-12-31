@@ -20,22 +20,28 @@ export function useEquiparLista() {
   const lines = useState<EquiparListaLine[]>('equipar-lista', () => [])
   const ready = useState('equipar-lista-ready', () => false)
   const limited = ref(false)
-  const storageFailed = ref(false)
+  // Shared like the list: without storage, what is on the screen is the only copy.
+  const storageFailed = useState('equipar-lista-failed', () => false)
 
   function read() {
     try {
       const stored: unknown = JSON.parse(localStorage.getItem(STORAGE_KEY) || '[]')
       if (Array.isArray(stored)) {
         const seen = new Set<string>()
-        lines.value = stored
+        const next = stored
           .filter(equiparListaValida)
           .filter(line => (seen.has(line.listingId) ? false : (seen.add(line.listingId), true)))
           .slice(0, EQUIPAR_LISTA_MAX)
+        // The same list is not a change: every card on the screen would be drawn again.
+        if (JSON.stringify(next) !== JSON.stringify(lines.value)) lines.value = next
       }
     } catch {
       /* Private browsing and malformed local data must not block the directory. */
     }
     ready.value = true
+  }
+  const refresh = () => {
+    if (!storageFailed.value) read()
   }
   // Another tab, or another device of the same account, changed the list. It can happen while no page
   // listens, so what is stored is read again on each mount and before each change: writing an old copy
@@ -44,7 +50,7 @@ export function useEquiparLista() {
     if (event.key === STORAGE_KEY || event.key === null) read()
   }
   onMounted(() => {
-    read()
+    refresh()
     window.addEventListener('storage', onStorage)
   })
   onBeforeUnmount(() => window.removeEventListener('storage', onStorage))
@@ -61,10 +67,6 @@ export function useEquiparLista() {
   }
 
   const has = (listingId: string) => lines.value.some(line => line.listingId === listingId)
-
-  const refresh = () => {
-    if (!storageFailed.value) read()
-  }
 
   function add(line: EquiparListaLine) {
     refresh()
