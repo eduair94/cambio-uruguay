@@ -37,7 +37,7 @@ class FakeStorage {
     ;(this as any)[key] = value
   }
   removeItem(key: string) {
-    delete (this as any)[key]
+    Reflect.deleteProperty(this, key)
   }
 }
 let storage: FakeStorage

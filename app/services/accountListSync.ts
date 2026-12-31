@@ -149,7 +149,9 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
       // The account answers with every list it ever had, also an empty one. One that is missing there is
       // sent again: to read it as «everything was taken out» would empty this browser.
       const { memory } = readMemory(uid)
-      for (const list of Object.keys(memory.lists)) if (!lists[list]) delete memory.lists[list]
+      memory.lists = Object.fromEntries(
+        Object.entries(memory.lists).filter(([list]) => lists[list])
+      )
       localStorage.setItem(ACCOUNT_LISTS_STORAGE, JSON.stringify(memory))
       window.addEventListener(ACCOUNT_LIST_EVENT, onChange)
       for (const list of new Set([...Object.keys(lists), ...here])) join(list, lists[list] ?? [])
