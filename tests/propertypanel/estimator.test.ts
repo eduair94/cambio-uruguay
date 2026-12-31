@@ -1,3 +1,4 @@
+import mongoose from "mongoose";
 import { describe, expect, it } from "vitest";
 import { answerWith, estimatorOf, placeLabel, questionOf, seasonOf, stepsOf, zoneOf, type EstimatorHome, type EstimatorQuestion } from "../../classes/propertypanel/estimator";
 import { buildTimeModel, type Spell } from "../../classes/propertypanel/time";
@@ -24,7 +25,8 @@ const { check, learned, model: weeks } = buildTimeModel(spells, { from: TODAY - 
 const models = { rent: buildAskingModel(homes(1)), sale: buildAskingModel(homes(150)) };
 const accuracy = { rent: models.rent.measure(800), sale: models.sale.measure(800) };
 const { homes: stored, model } = estimatorOf(models, { generatedAt: "2026-12-30T15:00:00.000Z", usdUyu: 40, accuracy, time: { learned, check } });
-const kept = JSON.parse(JSON.stringify(model).replace(/"upTo":null/g, '"upTo":1e999')) as typeof model;
+/** What the database gives back. */
+const { BSON } = mongoose.mongo, kept = BSON.deserialize(BSON.serialize(model)) as typeof model;
 
 const question = (over: Partial<EstimatorQuestion> = {}) => ({
   operation: "rent" as "rent" | "sale", department: "Montevideo", zone: "Pocitos", propertyType: "apartamento" as const, bedrooms: 2, bathrooms: 1, areaM2: 60, garage: false, furnished: false, brandNew: false, asking: null, ...over,
@@ -78,6 +80,11 @@ describe("the question", () => {
     for (const wrong of [{ operation: "buy" }, { type: "terreno" }, { bedrooms: "" }, { bedrooms: "1.5" }, { bedrooms: "x" }, { area: "3" }, { asking: "-1" }, { currency: "EUR" }, { zone: "" }, { department: ["Montevideo"] }])
       expect(questionOf({ ...query, ...wrong }), JSON.stringify(wrong)).toBeNull();
   });
+  it("is the same one when it differs only in what does not change the answer", () => {
+    const asked = { ...query, operation: "season" };
+    expect(questionOf({ ...asked, area: "61", bathrooms: "2" })).toEqual(questionOf({ ...asked, garage: "", asking: "" }));
+    expect(questionOf({ ...query, area: "60.02" })).toEqual(questionOf(query));
+  });
   it("offers the town where a department has no barrio", () => expect(model.zones.map(zone => zone.name)).toEqual(["Península", "Pocitos", "Unión", "Salto", "Salto Nuevo"]));
   it("writes a place as a person does", () => {
     for (const [name, label] of [["PUNTA CARRETAS", "Punta Carretas"], ["solymar", "Solymar"], ["Punta Del Este", "Punta del Este"], ["La Barra", "La Barra"], ["club del lago", "Club del Lago"], ["P. Coloradas", "P. Coloradas"], ["Brava | Lobos", "Brava | Lobos"]])
@@ -95,13 +102,27 @@ describe("the summer", () => {
     id: `s${i}`, source: "infocasas", listingId: `${i}`, url: "", sellerName: `Dueño ${i}`, department: "Maldonado", locality: "Punta del Este", neighborhood: "Península", propertyType: "apartamento", bedrooms: 2, bathrooms: 1, area: null, guests: 4,
     seasons: [{ key: "enero", days: 31, usd: 5_000 + 100 * i, begins: "2027-01-01" }], lastSeen: "2026-12-29T00:00:00.000Z", ...over,
   });
+  const TODAY_ISO = "2026-12-30";
   const zone = { department: "Maldonado", name: "Península", neighborhood: "Península", locality: "Punta del Este", rent: 9, sale: 9 };
   it("tells what owners ask for the whole period, only with enough of them", () => {
     const eight = Array.from({ length: 9 }, (_, i) => listing(i));
-    expect(seasonOf(question({ zone: "Península" }), zone, eight)).toEqual({ scope: "barrio", periods: [{ key: "enero", lowUsd: 5_200, usd: 5_400, highUsd: 5_600, n: 9 }] });
-    expect(seasonOf(question(), zone, eight.slice(0, 4))).toBeNull();
-    expect(seasonOf(question({ bedrooms: 3 }), zone, eight)).toBeNull();
-    expect(seasonOf(question(), zone, eight.map(row => ({ ...row, neighborhood: "Aidy Grill" })))).toMatchObject({ scope: "localidad" });
-    expect(seasonOf(question(), zone, eight.map(row => ({ ...row, sellerName: "Una sola" })))).toBeNull();
+    expect(seasonOf(question({ zone: "Península" }), zone, eight, TODAY_ISO)).toEqual({ scope: "barrio", readAt: "2026-12-29", periods: [{ key: "enero", year: 2027, lowUsd: 5_200, usd: 5_400, highUsd: 5_600, n: 9 }] });
+    expect(seasonOf(question(), zone, eight.slice(0, 4), TODAY_ISO)).toBeNull();
+    expect(seasonOf(question({ bedrooms: 3 }), zone, eight, TODAY_ISO)).toBeNull();
+    expect(seasonOf(question(), zone, eight.map(row => ({ ...row, neighborhood: "Aidy Grill" })), TODAY_ISO)).toMatchObject({ scope: "localidad" });
+    expect(seasonOf(question(), zone, eight.map(row => ({ ...row, sellerName: "Una sola" })), TODAY_ISO)).toBeNull();
+  });
+  const january = (year: number, usd: number, count: number, from: number) => Array.from({ length: count }, (_, i) => listing(from + i, { seasons: [{ key: "enero", days: 31, usd, begins: `${year}-01-01` }] }));
+  it("never mixes two summers, and prefers the one ahead as soon as enough owners priced it", () => {
+    const at = (rows: SeasonalRentalListing[], today: string) => seasonOf(question(), zone, rows, today)!.periods.map(({ key, year, usd, n }) => ({ key, year, usd, n }));
+    const last = january(2027, 5_000, 6, 0);
+    expect(at([...last, ...january(2028, 9_000, 2, 10)], "2027-11-15")).toEqual([{ key: "enero", year: 2027, usd: 5_000, n: 6 }]);
+    expect(at([...last, ...january(2028, 9_000, 5, 10)], "2027-11-15")).toEqual([{ key: "enero", year: 2028, usd: 9_000, n: 5 }]);
+    expect(at([...last, ...january(2028, 9_000, 7, 10)], "2027-01-20")).toEqual([{ key: "enero", year: 2027, usd: 5_000, n: 6 }]);
+  });
+  it("adds the two fortnights of one summer, never of two", () => {
+    const halves = (first: number, second: number) => Array.from({ length: 6 }, (_, i) => listing(i, { seasons: [{ key: "pqenero", days: 15, usd: 3_000, begins: `${first}-01-01` }, { key: "sqenero", days: 16, usd: 2_000, begins: `${second}-01-16` }] }));
+    expect(seasonOf(question(), zone, halves(2027, 2027), TODAY_ISO)!.periods[0]).toMatchObject({ usd: 5_000, year: 2027 });
+    expect(seasonOf(question(), zone, halves(2027, 2028), TODAY_ISO)).toBeNull();
   });
 });

@@ -33,6 +33,27 @@ export function appConnection(): mongoose.Connection {
   return conn;
 }
 
+let api: Promise<mongoose.Connection> | null = null;
+
+/**
+ * The app's database for the API, which lives for days where a job lives for minutes. Mongoose keeps the
+ * first failed connection for ever: here a failure is dropped and the next request opens another. The
+ * limits are those of a request somebody waits for (`API_CONNECT_OPTIONS`, classes/database.ts).
+ */
+export function apiAppConnection(): Promise<mongoose.Connection> {
+  if (api) return api;
+  const uri = process.env.APP_MONGO_URI;
+  if (!uri) return Promise.reject(new Error("APP_MONGO_URI is not set"));
+  const opened = mongoose.createConnection(uri, { maxPoolSize: 3, serverSelectionTimeoutMS: 5_000, socketTimeoutMS: 30_000 });
+  const opening = opened.asPromise();
+  api = opening;
+  opening.catch(() => {
+    if (api === opening) api = null;
+    opened.close().catch(() => undefined);
+  });
+  return opening;
+}
+
 /**
  * A mongoose Model bound to {@link appConnection}, but resolved LAZILY — importing a
  * classes/models/*.ts file (and reading `.schema` / `.collection.name` off the result, as

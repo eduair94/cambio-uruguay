@@ -44,7 +44,7 @@ async function main(): Promise<void> {
   }
   for (const [zone, type, bedrooms] of [["Punta del Este", "apartamento", 2], ["Punta del Este", "casa", 3], ["Piriápolis", "casa", 2], ["La Barra", "casa", 4]] as const) {
     const place = model.zones.find(row => row.department === "Maldonado" && row.name === zone);
-    console.log("season", zone, type, bedrooms, place ? JSON.stringify(seasonOf({ propertyType: type, bedrooms } as EstimatorQuestion, place, seasonal)) : "unknown zone");
+    console.log("season", zone, type, bedrooms, place ? JSON.stringify(seasonOf({ propertyType: type, bedrooms } as EstimatorQuestion, place, seasonal, now.toISOString().slice(0, 10))) : "unknown zone");
   }
 }
 main().then(() => process.exit(0), error => { console.error(error); process.exit(1); });
