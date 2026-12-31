@@ -1,0 +1,97 @@
+{
+  "slug": "cargaya",
+  "status": "published",
+  "name": "CargaYa",
+  "url": "https://cargaya.finzapp.site/",
+  "platforms": [
+    "web",
+    "android"
+  ],
+  "android": {
+    "id": "uy.cargaya.app"
+  },
+  "category": "transporte",
+  "summary": "Reúne en un mapa los cargadores para autos eléctricos de varios operadores de Uruguay. Suma un catálogo de eléctricos e híbridos y una calculadora de carga.",
+  "tagline": "para encontrar dónde cargar un auto eléctrico",
+  "howItWorks": [
+    {
+      "title": "Buscás un cargador",
+      "text": "En el mapa escribís una localidad, un lugar o un operador y elegís entre los resultados, con su dirección y su red."
+    },
+    {
+      "title": "Filtrás",
+      "text": "Podés ver sólo un operador, como UTE, eOne o Evergo, o sólo un conector: CCS2, Type 2, CHAdeMO o GB/T."
+    },
+    {
+      "title": "Calculás la carga",
+      "text": "La calculadora estima el tiempo, el costo y los kilómetros que recuperás, según el auto, el cargador y la tarifa."
+    },
+    {
+      "title": "Comparás autos",
+      "text": "El catálogo ordena eléctricos e híbridos por marca y versión. Un cuestionario de ocho pasos te sugiere cuál mirar."
+    }
+  ],
+  "features": [
+    "Mapa con cargadores de varios operadores",
+    "Filtros por operador y por conector",
+    "Planificación de rutas con paradas de carga",
+    "Catálogo de autos eléctricos e híbridos por versión",
+    "Calculadora de tiempo y costo de carga",
+    "Guías sobre conectores, autonomía y carga en casa"
+  ],
+  "audience": "Quien ya maneja un auto eléctrico en Uruguay o está pensando en comprar uno.",
+  "price": "Gratis. La app de Android tiene anuncios.",
+  "priceKind": "gratis",
+  "publisher": "FinzApp, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su ficha de Google Play ubica al desarrollador en Uruguay.",
+  "originSource": "https://play.google.com/store/apps/details?id=uy.cargaya.app&hl=es&gl=UY",
+  "note": "No es de UTE ni de ningún operador. Sus términos piden confirmar con el operador que el cargador funcione, y su tarifa, antes de salir.",
+  "faq": [
+    {
+      "q": "¿Hace falta crear una cuenta?",
+      "a": "No para usar las secciones públicas, según su política de privacidad. La cuenta es para funciones personalizadas, como guardar tu vehículo o publicar."
+    },
+    {
+      "q": "¿Por qué el mapa arranca sin cargadores?",
+      "a": "En la web, sin permiso de ubicación, lo vimos abrir sobre una zona del interior sin ningún punto. Al escribir una localidad en el buscador aparecen los cargadores."
+    },
+    {
+      "q": "¿Los precios de los autos son definitivos?",
+      "a": "No. El sitio aclara que precios, disponibilidad y especificaciones están sujetos a verificación, y el catálogo marca qué versiones todavía no verificó."
+    }
+  ],
+  "sources": [
+    {
+      "label": "CargaYa: mapa de cargadores",
+      "url": "https://cargaya.finzapp.site/map-v3",
+      "readAt": "2026-12-31"
+    },
+    {
+      "label": "CargaYa: catálogo de autos",
+      "url": "https://cargaya.finzapp.site/comparador/catalogo",
+      "readAt": "2026-12-31"
+    },
+    {
+      "label": "CargaYa: calculadora de carga",
+      "url": "https://cargaya.finzapp.site/guia/calculadora",
+      "readAt": "2026-12-31"
+    },
+    {
+      "label": "CargaYa: términos y condiciones",
+      "url": "https://cargaya.finzapp.site/terminos-y-condiciones",
+      "readAt": "2026-12-31"
+    },
+    {
+      "label": "CargaYa: política de privacidad",
+      "url": "https://cargaya.finzapp.site/politica-de-privacidad",
+      "readAt": "2026-12-31"
+    },
+    {
+      "label": "CargaYa en Google Play",
+      "url": "https://play.google.com/store/apps/details?id=uy.cargaya.app&hl=es&gl=UY",
+      "readAt": "2026-12-31"
+    }
+  ],
+  "verifiedAt": "2026-12-31"
+}

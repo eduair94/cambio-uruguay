@@ -55,6 +55,7 @@ export const APPS_UY_PUBLISHERS_ALLOWED: Readonly<Record<string, string>> = Obje
   tulicencia: "ELEM, según su web",
   chorizo: "Lunarkoi, según sus términos",
   "host-factura": "Host Admin SAS, según sus términos",
+  cargaya: "FinzApp, según su web",
   jobit: "WeFaber, según su web",
   winterotools: "Teroware, según su web",
   "cmd-licita": "CMD Tech, según sus términos",
