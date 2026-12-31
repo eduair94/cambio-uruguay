@@ -377,7 +377,8 @@ corrida siguiente, así que un modelo nuevo tiene precio unas 4 horas después. 
 como usado, porque la fuente no dice el estado. El sitio muestra un precio de 14 días como máximo.
 `credibleAbroad` saca lo que cuesta allá menos del 30 % de lo más barato de acá (un ventilador titulado
 «With… RTX 5060» publicaba la placa a US$ 41), y el cuadro del análisis salta una pieza que acá se pide
-«nueva» a más de 2,5 veces su usado: placas discontinuadas que nadie paga a ese precio.
+«nueva» a más de 2,5 veces su usado: placas discontinuadas que nadie paga a ese precio. Un precio guardado
+se vuelve a leer por su título en cada corrida (`mergeAbroad`): si con las reglas de hoy es otra pieza, sale.
 
 **Usados y reacondicionados de otras tiendas** (24/12/2026): por los procesadores y placas de la grilla se
 hace una segunda pregunta a Google Shopping («refurbished …»), porque la que nombra a eBay casi no trae
@@ -744,7 +745,8 @@ rendimiento. Reglas, todas por un caso real:
 
 El consejo depende de leer bien la pieza: en una placa suelta la memoria vale en cualquier lugar del título
 (`withTitleVram`, sólo una con la que ese modelo salió de fábrica), un disco suelto es NVMe si el título lo dice en
-cualquier lado y SATA si dice «M.2 SATA» (`looseDrive`), y una placa externa Thunderbolt no es una placa de video.
+cualquier lado y SATA si dice «M.2 SATA» o niega el NVMe («NOT for NVMe Slots») (`looseDrive`), una memoria es de
+notebook si lo dice el título o, cuando éste calla, la descripción (`readSodimm`; lo que pide a cambio no cuenta), y una placa externa Thunderbolt no es una placa de video.
 Un «SSD M.2» a secas puede ser SATA: figura como NVMe en la lista y no se recomienda. En discos, memorias y fuentes
 una página junta varios modelos, así que «sin uso» se dice «del mismo tipo y capacidad» y entre dos NVMe se avisa que
 puede ser más lento. «4 TB o más» se compara con el tamaño del aviso que tiene ese precio.

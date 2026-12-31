@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { banded, buildYieldModel, quantile, rentalTerm, saleFeatures, validationRows, YIELD_POLICY } from "../../classes/propertyyield/estimate";
+import { banded, buildYieldModel, quantile, validationRows, YIELD_POLICY } from "../../classes/propertyyield/estimate";
+import { rentalTerm, saleFeatures } from "../../classes/propertyyield/observations";
 import { seasonalHarvestRefusal, yieldSnapshotRefusal } from "../../classes/propertyyield/store";
 import type { OpportunityListing } from "../../classes/propertyopportunities/types";
 import type { PublicSaleListing } from "../../classes/propertysales/types";

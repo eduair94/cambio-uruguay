@@ -101,7 +101,7 @@ export const saysFurnished = (text: string): boolean => FURNISHED.test(text) && 
 export const saysBrandNew = (text: string): boolean => BRAND_NEW.test(text);
 
 /** Same home under another portal or another agency: same place, rooms, surface and price. */
-const copyKey = (row: AskingObservation): string =>
+export const copyKey = (row: AskingObservation): string =>
   [flatten(row.department), row.propertyType, row.bedrooms, Math.round(row.askUsd), row.areaM2 === null ? `?${flatten(row.neighborhood)}` : Math.round(row.areaM2)].join("|");
 
 const usableArea = (value: number | null): number | null => value !== null && value >= 15 && value <= 2000 ? value : null;

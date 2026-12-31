@@ -1960,5 +1960,15 @@ module.exports = {
       cron_restart: "33 13 * * *",
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
+    {
+      // El panel de dueños e inmobiliarias: estimación, semanas e inmobiliaria de cada aviso de casa o
+      // apartamento. Sólo lee lo que cosecharon los demás. 14:51 UTC, después de las series (13:03).
+      name: "currency-property-panel",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_property_panel.js",
+      cron_restart: "51 14 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
   ],
 };

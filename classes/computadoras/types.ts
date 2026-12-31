@@ -96,6 +96,8 @@ export interface ComputerSpecs {
   ramType: RamType | null;
   /** El tipo de RAM no lo dice el aviso: se deduce del procesador. */
   ramTypeInferred: boolean;
+  /** Memoria suelta de notebook (SO-DIMM): no entra en una mother de escritorio. */
+  ramSodimm: boolean;
   storage: Drive[];
   psuWatts: number | null;
   chipset: string | null;
