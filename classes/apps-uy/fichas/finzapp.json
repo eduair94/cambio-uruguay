@@ -1,0 +1,90 @@
+{
+  "slug": "finzapp",
+  "status": "published",
+  "name": "FinzApp Uruguay",
+  "url": "https://finzapp.site/",
+  "platforms": [
+    "web"
+  ],
+  "category": "plata",
+  "summary": "Anotás a mano tus ingresos, gastos y vencimientos y te muestra cómo quedaría tu plata en los próximos doce meses, sin conectarse a tu banco.",
+  "tagline": "para saber cómo llegás a fin de mes",
+  "howItWorks": [
+    {
+      "title": "Probás la demo",
+      "text": "Sin registrarte, ponés ingresos, gastos fijos, cuotas y gasto diario, y te estima con cuánto terminás el mes."
+    },
+    {
+      "title": "Creás la cuenta",
+      "text": "Para guardar tus datos te registrás. Se puede entrar con correo y contraseña o con Google."
+    },
+    {
+      "title": "Cargás tus movimientos",
+      "text": "Los ingresos, los gastos, las compras y las tarjetas se anotan a mano."
+    },
+    {
+      "title": "Mirás los meses que vienen",
+      "text": "Con lo que cargaste, proyecta hasta doce meses y muestra los vencimientos."
+    }
+  ],
+  "features": [
+    "Demo sin registro",
+    "Registro de ingresos, gastos y compras",
+    "Vencimientos y tarjetas en un solo lugar",
+    "Proyección a doce meses",
+    "Simulación de escenarios en el plan pago"
+  ],
+  "audience": "Quien quiere ordenar los gastos de la casa y no le molesta anotarlos a mano.",
+  "price": "Tiene un plan gratis. Su portada publica el Premium a US$ 4,99 por mes; su página de planes muestra otros precios, que llama de referencia.",
+  "priceKind": "freemium",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos se rigen por las leyes de Uruguay y dan Punta del Este como ubicación.",
+  "originSource": "https://finzapp.site/Footer/Terminos/index.html",
+  "note": "La demo la probamos; lo que está detrás del registro lo contamos según su web. Antes de pagar, confirmá el precio: sus páginas no coinciden.",
+  "faq": [
+    {
+      "q": "¿La proyección a doce meses es gratis?",
+      "a": "Su web no lo deja claro: la portada no la nombra entre lo que suma el Premium, y la página de planes la incluye recién desde el segundo plan pago."
+    },
+    {
+      "q": "¿Pide la clave del banco?",
+      "a": "No. Su política de privacidad dice que no accede a cuentas bancarias ni solicita credenciales: los datos los cargás vos."
+    },
+    {
+      "q": "¿Qué guarda la demo?",
+      "a": "Según su web, la demo no guarda datos personales y no requiere cuenta. El resultado es una orientación con los números que pusiste."
+    },
+    {
+      "q": "¿Se pueden borrar los datos?",
+      "a": "Su política de privacidad dice que podés pedir acceso, cambios o la eliminación de tus datos en cualquier momento."
+    }
+  ],
+  "sources": [
+    {
+      "label": "FinzApp Uruguay: portada",
+      "url": "https://finzapp.site/",
+      "readAt": "2026-12-31"
+    },
+    {
+      "label": "FinzApp Uruguay: demo sin registro",
+      "url": "https://finzapp.site/inicio/demo.html",
+      "readAt": "2026-12-31"
+    },
+    {
+      "label": "FinzApp Uruguay: planes",
+      "url": "https://finzapp.site/Frontend/planes.html",
+      "readAt": "2026-12-31"
+    },
+    {
+      "label": "FinzApp Uruguay: términos de uso",
+      "url": "https://finzapp.site/Footer/Terminos/index.html",
+      "readAt": "2026-12-31"
+    },
+    {
+      "label": "FinzApp Uruguay: política de privacidad",
+      "url": "https://finzapp.site/Footer/privacidad/index.html",
+      "readAt": "2026-12-31"
+    }
+  ],
+  "verifiedAt": "2026-12-31"
+}
