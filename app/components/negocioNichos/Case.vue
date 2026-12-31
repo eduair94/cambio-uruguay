@@ -1,6 +1,7 @@
 <!--
   Las cuentas de abrir un rubro en una zona: qué dejaría por mes, cuánto hay que poner, en cuánto se recupera y si conviene
   comprar el local. Los números que estima la página se pueden cambiar y todo se vuelve a calcular en el navegador.
+  Con `start` son las de un local publicado: arrancan con su precio, su tamaño y lo que vendería en esa cuadra.
   La cuenta: utils/negocioRentabilidad.ts.
 -->
 <template>
@@ -27,6 +28,7 @@
           Aguanta un alquiler de hasta <strong>{{ roughPesos(limits.maxRentUyu) }}</strong
           >.
           <template v-if="typeof typed.rentUyu === 'number'">Pusiste</template>
+          <template v-else-if="rentIsKnown">Por este piden</template>
           <template v-else>Un local así pide</template> {{ roughPesos(setup.rentUyu) }}.
         </li>
         <li v-else>Ni sin pagar alquiler llegaría a cubrirlos.</li>
@@ -104,8 +106,14 @@
           unos US$ 37.000 (la mitad de 40 avisos pide menos).
         </p>
         <p class="text-body-2 text-medium-emphasis mt-3">
-          Vienen con lo que estimamos para esta zona. Si tenés un presupuesto o un local visto, poné
-          esos números.
+          <template v-if="start">
+            Vienen con lo que pide el aviso y lo que estimamos para esa cuadra. Si tenés un
+            presupuesto, poné esos números.
+          </template>
+          <template v-else>
+            Vienen con lo que estimamos para esta zona. Si tenés un presupuesto o un local visto,
+            poné esos números.
+          </template>
         </p>
         <VBtn v-if="touched" variant="tonal" color="primary" class="mt-3" @click="typed = {}">
           Volver a los nuestros
@@ -150,6 +158,7 @@
       <BulletList>
         <li>{{ economia.caveat }}</li>
         <li v-if="typeof typed.rentUyu === 'number'">Alquiler: el que escribiste.</li>
+        <li v-else-if="rentIsKnown">Alquiler: el que pide el aviso.</li>
         <li v-else-if="zone.rent.sample">
           Alquiler: con {{ formatCount(zone.rent.sample) }} avisos de la zona. La mitad de los
           locales pide hasta {{ percent(prices.prices.rent.error.typical) }} más o menos que lo que
@@ -200,6 +209,9 @@ const props = defineProps<{
   zone: NicheZone
   cell: NicheCell
   prices: CasePrices
+  start?: Partial<CaseSetup>
+  /** Lo que piden por el local, si está en venta. */
+  askedUsd?: number
 }>()
 
 type Field = Exclude<keyof CaseSetup, 'ownerIsProfessional' | 'equipped'>
@@ -208,7 +220,7 @@ const typed = ref<
   { [key in Field]?: number | null } & { ownerIsProfessional?: boolean; equipped?: boolean }
 >({})
 watch(
-  () => `${props.economia.rubro} ${props.zone.id}`,
+  () => [props.economia.rubro, props.zone.id, props.start],
   () => (typed.value = {})
 )
 const type = (key: Field, value: number | null) => {
@@ -225,19 +237,23 @@ const context = computed(() => ({
   ...props.prices,
 }))
 const setup = computed(() =>
-  setupOf(
-    context.value,
-    Object.fromEntries(
+  setupOf(context.value, {
+    ...props.start,
+    ...Object.fromEntries(
       Object.entries(typed.value).filter(([, value]) => value !== null && value !== undefined)
-    )
-  )
+    ),
+  })
+)
+/** El que escribió el lector o el que pide el aviso. */
+const rentIsKnown = computed(
+  () => typeof typed.value.rentUyu === 'number' || props.start?.rentUyu !== undefined
 )
 const result = computed(() =>
-  evaluateCase(context.value, setup.value, typeof typed.value.rentUyu === 'number')
+  evaluateCase(context.value, setup.value, rentIsKnown.value)
 )
 const month = computed(() => result.value.month)
 const limits = computed(() => limitsOf(props.economia, setup.value))
-const buy = computed(() => buyCase(context.value, setup.value, result.value))
+const buy = computed(() => buyCase(context.value, setup.value, result.value, props.askedUsd))
 
 const SAFE = COSTOS.safeReturnPct
 const percent = (value: number) =>
@@ -356,7 +372,7 @@ const buyRows = computed((): AmountRow[] => {
   if (!buy.value) return []
   const { priceUsd, closingUsd, yearlyUsd, yieldPct, roiPct } = buy.value
   return [
-    { what: 'Un local así en la zona', amount: roughDollars(priceUsd) },
+    { what: props.askedUsd ? 'Este local' : 'Un local así en la zona', amount: roughDollars(priceUsd) },
     { what: 'Escribano, impuestos y comisión', amount: roughDollars(closingUsd) },
     { what: 'Impuestos, seguro y arreglos por año', amount: roughDollars(yearlyUsd) },
     { what: 'Rinde el ahorro de alquiler, por año', amount: percent(yieldPct) },

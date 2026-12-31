@@ -2,8 +2,9 @@
 // Lee el directorio de negocios que dejó `currency-negocios`, los locales en alquiler y la población del Censo 2023
 // (versionada). De afuera trae una sola cosa, los locales en venta (classes/locales/harvest.ts): si un portal no contesta,
 // siguen los leídos en los últimos días. El cálculo está en classes/negocios/nichos/build.ts.
+// Con los mismos datos arma los locales para /donde-abrir-un-restaurante-uruguay (classes/negocios/nichos/comida.ts).
 //
-// `--dry-run` lee la base y no escribe; `--json=<archivo>` guarda lo que se publicaría; `--no-harvest` no lee portales.
+// `--dry-run` lee la base y no escribe; `--json=<archivo>` y `--food-json=<archivo>` guardan lo que se publicaría; `--no-harvest` no lee portales.
 import "./sentry_job";
 import "dotenv/config";
 
@@ -13,8 +14,10 @@ import { loadKnownShopSales, loadShopSaleMeta, loadShopSales, saveShopSales, sho
 import type { ShopSale } from "./classes/locales/types";
 import { BusinessDirectoryModel, BusinessMetaModel } from "./classes/models/BusinessDirectory";
 import { BusinessNichesModel } from "./classes/models/BusinessNiches";
+import { FoodPremisesModel } from "./classes/models/FoodPremises";
 import { RentalListingModel } from "./classes/models/RentalListing";
 import { buildNiches, type NicheDirectory } from "./classes/negocios/nichos/build";
+import { buildFoodPremises } from "./classes/negocios/nichos/comida";
 import { loadPopulation } from "./classes/negocios/nichos/population";
 import type { NichesSnapshot } from "./classes/negocios/nichos/types";
 import type { BusinessMeta } from "./classes/negocios/types";
@@ -44,6 +47,11 @@ async function shopSales(usdUyu: number, now: Date, dryRun: boolean): Promise<Sh
   return loadShopSales(at);
 }
 
+const argument = (name: string): string | undefined => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
+async function keep(file: string | undefined, content: unknown): Promise<void> {
+  if (file) (await import("fs")).writeFileSync(file, JSON.stringify(content));
+}
+
 /** Las fotos de Facebook vencen a los pocos días. */
 const imageOf = (offers: readonly { source: string; image?: string | null }[]): string | null => offers.find(({ source, image }) => source !== "facebook" && image)?.image ?? null;
 
@@ -65,8 +73,8 @@ async function main(): Promise<void> {
       .lean<Pick<BusinessMeta, "rubros">>()
       .exec(),
     RentalListingModel.find({ propertyType: "local", lastSeen: { $gte: since } })
-      .select({ _id: 0, key: 1, title: 1, department: 1, latitude: 1, longitude: 1, "officialZone.zone": 1, neighborhood: 1, priceUyu: 1, area: 1, "offers.source": 1, "offers.image": 1 })
-      .lean<{ key: string; title: string; department: string; offers?: { source: string; image?: string | null }[]; latitude?: number | null; longitude?: number | null; officialZone?: { zone?: string }; neighborhood?: string | null; priceUyu: number; area?: number | null }[]>()
+      .select({ _id: 0, key: 1, title: 1, department: 1, latitude: 1, longitude: 1, "officialZone.zone": 1, neighborhood: 1, priceUyu: 1, area: 1, "offers.source": 1, "offers.image": 1, "offers.details.description": 1 })
+      .lean<{ key: string; title: string; department: string; offers?: { source: string; image?: string | null; details?: { description?: string | null } }[]; latitude?: number | null; longitude?: number | null; officialZone?: { zone?: string }; neighborhood?: string | null; priceUyu: number; area?: number | null }[]>()
       .exec(),
     BusinessNichesModel.findOne().select({ _id: 0, rubros: 1 }).lean<Pick<NichesSnapshot, "rubros">>().exec(),
   ]);
@@ -77,22 +85,27 @@ async function main(): Promise<void> {
 
   if (!premises.length) throw new Error("ningún local en alquiler: el directorio de alquileres no contestó como siempre");
 
-  const snapshot = buildNiches({
-    directories,
-    population: loadPopulation(),
-    premises: premises.map(row => ({ key: row.key, title: row.title, department: row.department, image: imageOf(row.offers ?? []), lat: row.latitude ?? null, lng: row.longitude ?? null, zone: row.officialZone?.zone ?? null, name: row.neighborhood || null, priceUyu: row.priceUyu, area: row.area ?? null })),
-    sales,
-    usdUyu,
-    now,
-  });
+  const population = loadPopulation();
+  const rents = premises.map(row => ({ key: row.key, title: row.title, department: row.department, image: imageOf(row.offers ?? []), lat: row.latitude ?? null, lng: row.longitude ?? null, zone: row.officialZone?.zone ?? null, name: row.neighborhood || null, priceUyu: row.priceUyu, area: row.area ?? null, description: (row.offers ?? []).map(({ details }) => details?.description ?? "").join(" . ") }));
+  const snapshot = buildNiches({ directories, population, premises: rents, sales, usdUyu, now });
   const tally = (verdict: string): number => snapshot.cells.filter(cell => cell.verdict === verdict).length;
   console.log(
     `[nichos] ${new Set(directories.flatMap(({ entries }) => entries.map(({ placeId }) => placeId))).size} negocios, ${premises.length} locales en alquiler, ${sales.length} en venta, ${snapshot.zones.length} zonas: ` +
       `${tally("hueco")} huecos, ${tally("posible")} posibles, ${snapshot.spots.length} puntos, ${((Date.now() - now.getTime()) / 1000).toFixed(1)} s`
   );
-  const json = process.argv.find(arg => arg.startsWith("--json="))?.slice("--json=".length);
-  if (json) (await import("fs")).writeFileSync(json, JSON.stringify(snapshot));
+  await keep(argument("json"), snapshot);
   if (!dryRun) await BusinessNichesModel.updateOne({ key: snapshot.key }, { $set: snapshot }, { upsert: true });
+
+  const started = Date.now();
+  const food = buildFoodPremises({ directories, population, rents, sales, zones: snapshot.zones, now });
+  if (!food) console.log("[nichos] locales para comida: todavía no se leyeron bastantes negocios de comida");
+  else if (!food.premises.length) throw new Error("ningún local sirve para comida: se conserva la lista anterior");
+  else {
+    const { premises: shops, excluded, check } = food;
+    console.log(`[nichos] ${shops.length} locales para comida (${excluded.forbidden} no la aceptan, ${excluded.indoors} adentro o arriba); aprendido de ${check.metro.places} y ${check.interior.places}, r² ${check.metro.r2} y ${check.interior.r2}, ${((Date.now() - started) / 1000).toFixed(1)} s`);
+    await keep(argument("food-json"), food);
+    if (!dryRun) await FoodPremisesModel.updateOne({ key: food.key }, { $set: food }, { upsert: true });
+  }
   process.exit(0);
 }
 

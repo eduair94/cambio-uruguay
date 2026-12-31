@@ -102,6 +102,21 @@ export const volumeOf = ({ count, expected }: Pick<NicheCell, 'count' | 'expecte
 export const incomeEffect = (income: number, elasticity: number): number =>
   clamp((income / 100) ** elasticity, ...INCOME_EFFECT)
 
+/** De la mitad al que está peor (o mejor) que nueve de cada diez, en una campana. */
+const TENTH = 1.2816
+/** Cuánto varían las ventas entre locales del mismo rubro, en logaritmo. */
+export const salesSpread = ({ sales }: Pick<RubroEconomia, 'sales'>): number =>
+  Math.log(sales.high / sales.low) / (2 * TENTH)
+/**
+ * Lo que vendería contra el local típico, juntando lo que se sabe del lugar. Lo que no se sabe (quién atiende, qué tan bueno
+ * es) pesa más: en el mejor lugar, lo esperable no pasa de lo que venden 84 de cada 100. Se frena de a poco, así un lugar
+ * mejor sigue dando más que uno bueno.
+ */
+export function salesShare(economia: Pick<RubroEconomia, 'sales'>, ...effects: number[]): number {
+  const spread = salesSpread(economia)
+  return Math.exp(spread * Math.tanh(sum(effects, effect => Math.log(effect)) / spread))
+}
+
 /** Lo que piden por un local de ese tamaño en la zona. */
 export function shopPrice(
   perM2: number,
@@ -146,7 +161,11 @@ export function setupOf(
   { economia, zone, cell, prices }: CaseContext,
   changed: Partial<CaseSetup> = {}
 ): CaseSetup {
-  const usual = volumeOf(cell) * incomeEffect(zone.income, economia.elasticity)
+  const usual = salesShare(
+    economia,
+    volumeOf(cell),
+    incomeEffect(zone.income, economia.elasticity)
+  )
   const { low, mid, high } = economia.m2
   const m2 = changed.m2 ?? Math.round(clamp(mid * Math.sqrt(usual), low, high))
   const salesUyu = changed.salesUyu ?? near(economia.sales.mid * usual, 1000)
@@ -293,6 +312,8 @@ export interface CaseLimits {
 export interface BuyResult {
   priceUsd: number
   closingUsd: number
+  /** El local, la escritura, dejarlo listo y los primeros meses. */
+  totalUsd: number
   /** Impuestos, seguro y arreglos del edificio, por año. */
   yearlyUsd: number
   /** Lo que se ahorra de alquiler, menos esos gastos, sobre lo que cuesta comprar. En % por año. */
@@ -323,8 +344,6 @@ function below(z: number): number {
     (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274))))
   return z > 0 ? 1 - tail : tail
 }
-/** De la mitad al que está peor (o mejor) que nueve de cada diez, en una campana. */
-const TENTH = 1.2816
 
 /** Nadie vende más que esto en un local así: si no alcanza, el margen no da. */
 const MOST_SALES = 2e7
@@ -424,14 +443,17 @@ export const limitsOf = (economia: RubroEconomia, setup: CaseSetup): CaseLimits 
   maxRentUyu: maxRent(economia, setup),
 })
 
-/** Comprar el local en vez de alquilarlo. null mientras no se sepa cuánto piden en la zona. */
+/** Comprar el local en vez de alquilarlo. `askedUsd`: lo que piden por uno publicado. null si no se sabe el precio. */
 export function buyCase(
   { zone, prices, economia, usdUyu }: CaseContext,
   setup: CaseSetup,
-  { month, entry }: CaseResult
+  { month, entry }: CaseResult,
+  askedUsd?: number
 ): BuyResult | null {
-  if (!zone.sale || !prices.sale) return null
-  const priceUsd = shopPrice(zone.sale.perM2, prices.sale, setup.m2)
+  const priceUsd =
+    askedUsd ??
+    (zone.sale && prices.sale ? shopPrice(zone.sale.perM2, prices.sale, setup.m2) : null)
+  if (priceUsd === null) return null
   const closingUsd = (priceUsd * C.purchasePct) / 100
   const yearlyUsd = (priceUsd * C.ownershipPct) / 100
   const savedUsd = (month.costs.rent * 12) / usdUyu - yearlyUsd
@@ -439,11 +461,13 @@ export function buyCase(
   const ownUsd = priceUsd + closingUsd
   // El dueño del local tampoco paga alquiler en los primeros meses.
   const rampUsd = rampLoss(economia, { ...setup, rentUyu: 0 }) / usdUyu
+  const totalUsd = entry.setupUsd + rampUsd + ownUsd
   return {
     priceUsd,
     closingUsd,
+    totalUsd,
     yearlyUsd,
     yieldPct: (100 * savedUsd) / ownUsd,
-    roiPct: (100 * (profitUsd + savedUsd)) / (entry.setupUsd + rampUsd + ownUsd),
+    roiPct: (100 * (profitUsd + savedUsd)) / totalUsd,
   }
 }
