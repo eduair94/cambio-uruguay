@@ -216,6 +216,7 @@ import { useI18n } from 'vue-i18n'
 import { useRoute, useRouter } from 'vue-router'
 import { useDisplay } from 'vuetify'
 import CurrencyFlag from '~/components/CurrencyFlag.vue'
+import { filterHistorical, historicalFacetValues } from '~/utils/historicalFacets'
 import { BCU_ORIGIN } from '~/utils/rateSource'
 
 interface CambioItem {
@@ -478,9 +479,14 @@ const headers = computed(() => [
   },
 ])
 
+const selection = computed(() => ({
+  origin: selectedOrigin.value,
+  code: selectedCurrency.value,
+  type: selectedType.value,
+}))
+
 const originOptions = computed(() => {
-  const origins = [...new Set(items.value.map(item => item.origin).filter(Boolean))]
-  return origins.sort().map(origin => {
+  return historicalFacetValues(items.value, selection.value, 'origin').map(origin => {
     const item = items.value.find(i => i.origin === origin)
     return {
       title: item?.localData?.name || formatOriginName(origin),
@@ -490,16 +496,14 @@ const originOptions = computed(() => {
 })
 
 const currencyOptions = computed(() => {
-  const currencies = [...new Set(items.value.map(item => item.code).filter(Boolean))]
-  return currencies.sort().map(currency => ({
+  return historicalFacetValues(items.value, selection.value, 'code').map(currency => ({
     title: `${currency} - ${getCurrencyName(currency)}`,
     value: currency,
   }))
 })
 
 const typeOptions = computed(() => {
-  const types = [...new Set(items.value.map(item => item.type).filter(Boolean))]
-  return types.sort().map(type => ({
+  return historicalFacetValues(items.value, selection.value, 'type').map(type => ({
     title: type,
     value: type,
   }))
@@ -509,23 +513,7 @@ const singleSelectedCurrency = computed(() =>
   selectedCurrency.value.length === 1 ? selectedCurrency.value[0] : null
 )
 
-const filteredItems = computed(() => {
-  let filtered = items.value
-
-  if (selectedOrigin.value.length > 0) {
-    filtered = filtered.filter(item => selectedOrigin.value.includes(item.origin))
-  }
-
-  if (selectedCurrency.value.length > 0) {
-    filtered = filtered.filter(item => selectedCurrency.value.includes(item.code))
-  }
-
-  if (selectedType.value.length > 0) {
-    filtered = filtered.filter(item => selectedType.value.includes(item.type))
-  }
-
-  return filtered
-})
+const filteredItems = computed(() => filterHistorical(items.value, selection.value))
 
 // Functions
 const resetFilters = () => {
