@@ -34,6 +34,8 @@ export interface IssuerIncident {
   issuerId: string
   issuerName: string
   status: IncidentStatus
+  /** Controles de la tabla de seguridad que el emisor aún no confirmó. */
+  unconfirmedControls?: readonly string[]
   /** Primer día con fallas, AAAA-MM-DD. */
   startedAt: string
   /** Última vez que se releyeron las fuentes, AAAA-MM-DD. */
@@ -71,6 +73,7 @@ export const ISSUER_INCIDENTS: readonly IssuerIncident[] = Object.freeze([
   {
     issuerId: 'midinero',
     issuerName: 'MiDinero',
+    unconfirmedControls: ['aviso', 'bloqueoApp', 'limites'],
     status: 'open',
     startedAt: '2026-12-20',
     updatedAt: '2026-12-31',
@@ -87,7 +90,7 @@ export const ISSUER_INCIDENTS: readonly IssuerIncident[] = Object.freeze([
       'Pagar servicios en Redpagos con la tarjeta',
       'Recibir transferencias comunes, en hasta 24 horas hábiles',
       'Cobrar pagos del BPS',
-      'Pedir el desbloqueo de una tarjeta bloqueada, llamando al 2705 55 55',
+      'Pedir el desbloqueo al 2705 55 55 si desactivaste la tarjeta desde la app',
     ],
     down: [
       'Enviar transferencias: no figura entre lo disponible',
