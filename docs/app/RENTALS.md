@@ -495,7 +495,7 @@ el box vuelven al muro (medido; el TLS no es el de Chrome). Por eso la lectura n
   las cinco fallas seguidas, como siempre.
 - El Chrome vive en el PC de la casa (`~/.claude/tools/ml-bridge`), con perfil propio, y llega al box
   por `ssh -R 127.0.0.1:9333`. La IP doméstica es la que ML deja pasar.
-- El `env` de `currency-rentals-ml-detail` lleva `RENTALS_ML_CDP` en `ecosystem.config.js`. Sin el
+- El puerto del túnel es el de `mlBrowser.ts` por defecto; `RENTALS_ML_CDP=off` vuelve al fetch. Sin el
   túnel, la corrida falla con "muro de captcha sin pasar" y no escribe: no hay guardado a medias.
 
 **Gastos comunes que dice la descripción** (`classes/rentals/textFacts.ts`, `RENTALS_GC_FROM_TEXT=1`).
