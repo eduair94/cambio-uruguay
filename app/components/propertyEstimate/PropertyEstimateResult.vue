@@ -62,11 +62,11 @@
             <span>{{ askingVerdict(figure.asking) }}</span>
           </p>
           <p class="text-body-2 text-medium-emphasis mt-4">
-            <span>Comparada con {{ formatNumber(figure.n, 0) }} avisos parecidos.</span>&#32;
-            <span v-if="scopeNote(figure.scope)">{{ scopeNote(figure.scope) }}&#32;</span>
+            <span>Comparada con {{ formatNumber(figure.n, 0) }} avisos parecidos.</span>{{ ' ' }}
+            <span v-if="scopeNote(figure.scope)">{{ scopeNote(figure.scope) }}{{ ' ' }}</span>
             <span v-if="figure.errorPct !== null">
               Cuando probamos con avisos de precio conocido, la mitad de las veces el error fue
-              menor a {{ formatNumber(figure.errorPct, 0) }} %.&#32;
+              menor a {{ formatNumber(figure.errorPct, 0) }} %.{{ ' ' }}
             </span>
             <span v-if="query.area === null">Con la superficie, el número es más fino.</span>
           </p>
