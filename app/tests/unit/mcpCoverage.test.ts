@@ -34,7 +34,7 @@ const filesOf = (path: string) =>
 /** Every route that reads, with `*` for its dynamic parts. */
 const FILES = new Map(
   filesOf('app/server/api')
-    .filter(file => !/\.(post|put|patch|delete)\.ts$/.test(file))
+    .filter(file => !/\.(?:post|put|patch|delete)\.ts$/.test(file))
     .map(file => [
       `/api/${file
         .replace(/(\.get)?\.ts$/, '')
@@ -61,7 +61,7 @@ const covers = (rule: string, route: string) =>
     : route === rule
 /** `/api/scenarios/usd` reads `/api/scenarios/*`. */
 const reads = (path: string, route: string) =>
-  new RegExp(`^${route.replace(/[.]/g, '\\.').replaceAll('*', '[^/]+')}$`).test(path)
+  new RegExp(`^${route.replace(/\./g, '\\.').replaceAll('*', '[^/]+')}$`).test(path)
 /** The route that answers a path: as in the site, the one with fewer dynamic parts wins. */
 const routeOf = (path: string) =>
   [...FILES.keys()]
@@ -216,7 +216,7 @@ describe('the data registry', () => {
           expect(source, `${key}: ${name}`).toMatch(new RegExp(`\\b${name}\\b`))
           continue
         }
-        const options = /^[\w-]+( \| [\w-]+)+$/.test(hint) ? hint.split(' | ') : null
+        const options = /^[\w-]+(?: \| [\w-]+)+$/.test(hint) ? hint.split(' | ') : null
         // Both ends of "número 1 a 9" are read: past them the site drops the number.
         const ends = /^número (\d+) a (\d+)/.exec(hint)?.slice(1)
         const values = options ?? ends ?? [SAMPLES[name] ?? '20000']
