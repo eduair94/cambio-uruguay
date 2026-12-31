@@ -28,7 +28,10 @@ export async function estimateComparables(
   const valid = operation === 'rent' ? rentalValidKey : propertySaleValidKey
   const asked = stored.filter(item => valid(item.key) && item.usd > 0)
   if (!asked.length) return []
-  const found = await (operation === 'rent' ? rentals : sales)(asked.map(item => item.key))
+  const found = await propertyCards(
+    operation,
+    asked.map(item => item.key)
+  )
   return asked
     .flatMap(({ key, usd }) => {
       const card = found.get(key)
@@ -38,6 +41,13 @@ export async function estimateComparables(
 }
 
 type Card = Omit<PropertyEstimateComparable, 'key' | 'usd'>
+
+/** Homes that are still published, by the key of their page. */
+export const propertyCards = (
+  operation: 'rent' | 'sale',
+  keys: string[]
+): Promise<Map<string, Card>> =>
+  keys.length ? (operation === 'rent' ? rentals : sales)(keys) : Promise.resolve(new Map())
 
 /** The photo belongs to the adverts of a home, not to the home. */
 const firstPhoto = (offers: readonly { image?: unknown }[] | undefined): string | null =>

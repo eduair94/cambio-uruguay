@@ -1,0 +1,347 @@
+// The queries of the panel of owners and agencies. What an account follows becomes ONE filter over
+// the rows the job left (`panelFilter`), and the table, the tiles, the zones and the download read
+// the same filter: they can never count different homes.
+import type { PipelineStage, QueryFilter } from 'mongoose'
+import {
+  EMPTY_PANEL_SUMMARY,
+  PANEL_GAP_PCT,
+  PANEL_LIMITS,
+  PANEL_PAGE_SIZE,
+  type PanelAgencyFollow,
+  type PanelBusiness,
+  type PanelHome,
+  type PanelLimits,
+  type PanelQuery,
+  type PanelSort,
+  type PanelSummary,
+  type PanelZone,
+  type PanelZoneOption,
+  zoneList,
+} from '../../utils/propertyPanel'
+import { propertySalePath } from '../../utils/propertySales'
+import { rentalPropertyPath } from '../../utils/rentalPresentation'
+import type { PropertyPanelDoc } from '../models/PropertyPanel'
+import {
+  PanelAgencyModel,
+  PanelBusinessModel,
+  PanelMetaModel,
+  PanelRowModel,
+  type StoredPanelAgency,
+  type StoredPanelBusiness,
+  type StoredPanelMeta,
+  type StoredPanelRow,
+  type StoredPanelZone,
+} from '../models/PropertyPanelData'
+import { propertyCards } from './propertyEstimateComparables'
+
+const MAX_TIME_MS = 8_000
+type RowFilter = QueryFilter<StoredPanelRow>
+/** A home published on several portals by one agency is one home: only its first advert counts. */
+const LEAD: RowFilter = { lead: { $ne: false } }
+
+export const panelMeta = (): Promise<StoredPanelMeta | null> =>
+  PanelMetaModel.findOne({ key: 'uy' })
+    .select({ _id: 0, key: 1, generatedAt: 1, usdUyu: 1 })
+    .maxTimeMS(MAX_TIME_MS)
+    .lean<StoredPanelMeta>()
+    .exec()
+
+/** The follows a plan opens. The ones past its limit wait: an old plan never deletes them. */
+export function openFollows(
+  panel: Pick<PropertyPanelDoc, 'properties' | 'agencies' | 'drafts'> | null,
+  limits: PanelLimits
+) {
+  const properties = panel?.properties ?? []
+  const agencies = panel?.agencies ?? []
+  const drafts = panel?.drafts ?? []
+  // Published or not, a home is a home: both share the limit.
+  const open = {
+    properties: properties.slice(0, limits.properties),
+    drafts: drafts.slice(0, Math.max(0, limits.properties - properties.length)),
+    agencies: agencies.slice(0, limits.agencies),
+  }
+  const paused =
+    properties.length +
+    drafts.length +
+    agencies.length -
+    open.properties.length -
+    open.drafts.length -
+    open.agencies.length
+  return { ...open, paused }
+}
+
+export const agenciesByNode = async (
+  nodes: readonly string[]
+): Promise<Map<string, StoredPanelAgency>> => {
+  if (!nodes.length) return new Map()
+  const found = await PanelAgencyModel.find({ 'names.node': { $in: nodes } })
+    .select({ _id: 0 })
+    .maxTimeMS(MAX_TIME_MS)
+    .lean<StoredPanelAgency[]>()
+    .exec()
+  return new Map(found.flatMap(agency => agency.names.map(({ node }) => [node, agency] as const)))
+}
+
+export function agencyFilter(
+  agencyId: string,
+  scope: Pick<PanelAgencyFollow, 'operation' | 'department' | 'neighborhood'>
+): RowFilter {
+  return {
+    agencyId,
+    ...LEAD,
+    ...(scope.operation ? { operation: scope.operation } : {}),
+    ...(scope.department ? { department: scope.department } : {}),
+    ...(scope.neighborhood ? { neighborhood: scope.neighborhood } : {}),
+  }
+}
+const anyOf = (filters: RowFilter[]): RowFilter =>
+  filters.length ? { $or: filters } : { id: { $in: [] } }
+
+/** Everything followed, and what of it the plan shows one by one. */
+export async function panelFilters(
+  ids: readonly string[],
+  portfolios: readonly RowFilter[],
+  limit: number | null
+): Promise<{ all: RowFilter; shown: RowFilter }> {
+  const own: RowFilter[] = ids.length ? [{ id: { $in: [...ids] } }] : []
+  const all = anyOf([...own, ...portfolios])
+  if (limit === null || !portfolios.length) return { all, shown: all }
+  // The furthest from their estimate: what the free plan shows of an agency.
+  const furthest = await PanelRowModel.aggregate<{ id: string }>([
+    { $match: anyOf([...portfolios]) },
+    { $project: { _id: 0, id: 1, away: { $abs: '$estimate.gapPct' } } },
+    { $sort: { away: -1, id: 1 } },
+    { $limit: limit },
+  ]).option({ maxTimeMS: MAX_TIME_MS })
+  return { all, shown: anyOf([...own, { id: { $in: furthest.map(row => row.id) } }]) }
+}
+
+const STATE_FILTER: Record<string, RowFilter> = {
+  above: { 'estimate.gapPct': { $gte: PANEL_GAP_PCT } },
+  price: { 'estimate.gapPct': { $gt: -PANEL_GAP_PCT, $lt: PANEL_GAP_PCT } },
+  below: { 'estimate.gapPct': { $lte: -PANEL_GAP_PCT } },
+  late: { late: true },
+}
+/** The filters of the table. `agencyIds`: the followed agencies picked, by their id of today. */
+export function viewFilter(query: PanelQuery, agencyIds: readonly string[]): RowFilter {
+  const list = (value: string) => value.split(',').filter(Boolean)
+  const filters: RowFilter[] = []
+  if (query.operation) filters.push({ operation: { $in: list(query.operation) as ['rent'] } })
+  if (query.agency) filters.push({ agencyId: { $in: [...agencyIds] } })
+  if (query.state) filters.push(anyOf(list(query.state).map(state => STATE_FILTER[state]!)))
+  const zones = zoneList(query.zone).map(id => {
+    const cut = id.lastIndexOf('|')
+    return { zone: id.slice(0, cut), propertyType: id.slice(cut + 1) }
+  })
+  if (zones.length) filters.push(anyOf(zones))
+  return filters.length ? { $and: filters } : {}
+}
+
+const SORTS: Record<PanelSort, [field: string, order: 1 | -1]> = {
+  gap: ['estimate.gapPct', -1],
+  gap_asc: ['estimate.gapPct', 1],
+  late: ['since', 1],
+  price: ['priceUsd', 1],
+  price_desc: ['priceUsd', -1],
+}
+export async function panelRows(
+  filter: RowFilter,
+  sort: PanelSort,
+  page = 1,
+  size = PANEL_PAGE_SIZE
+): Promise<StoredPanelRow[]> {
+  const [field, order] = SORTS[sort]
+  const pipeline: PipelineStage[] = [
+    { $match: filter },
+    // A row without the figure goes last whichever way it is sorted.
+    { $addFields: { unknown: { $cond: [{ $gt: [`$${field}`, null] }, 0, 1] } } },
+    { $sort: { unknown: 1, [field]: order, id: 1 } },
+    { $skip: (page - 1) * size },
+    { $limit: size },
+    { $project: { _id: 0, unknown: 0 } },
+  ]
+  return PanelRowModel.aggregate<StoredPanelRow>(pipeline).option({
+    maxTimeMS: MAX_TIME_MS,
+    allowDiskUse: true,
+  })
+}
+
+export async function panelTotals(
+  filter: RowFilter
+): Promise<{ summary: PanelSummary; zones: PanelZoneOption[] }> {
+  const when = (test: object) => ({ $sum: { $cond: [test, 1, 0] } })
+  const gap = '$estimate.gapPct'
+  // `null` compares lower than any number: it would count as «below».
+  const known = { $isNumber: gap }
+  const [found] = await PanelRowModel.aggregate<{
+    summary: PanelSummary[]
+    zones: { _id: string; homes: number }[]
+  }>([
+    { $match: filter },
+    { $project: { zone: 1, propertyType: 1, late: 1, 'estimate.gapPct': 1 } },
+    {
+      $facet: {
+        summary: [
+          {
+            $group: {
+              _id: null,
+              homes: { $sum: 1 },
+              estimated: when(known),
+              above: when({ $gte: [gap, PANEL_GAP_PCT] }),
+              price: when({
+                $and: [known, { $gt: [gap, -PANEL_GAP_PCT] }, { $lt: [gap, PANEL_GAP_PCT] }],
+              }),
+              below: when({ $and: [known, { $lte: [gap, -PANEL_GAP_PCT] }] }),
+              late: when({ $eq: ['$late', true] }),
+            },
+          },
+          { $project: { _id: 0 } },
+        ],
+        zones: [
+          { $group: { _id: { $concat: ['$zone', '|', '$propertyType'] }, homes: { $sum: 1 } } },
+          { $sort: { homes: -1, _id: 1 } },
+          { $limit: 200 },
+        ],
+      },
+    },
+  ]).option({ maxTimeMS: MAX_TIME_MS })
+  return {
+    summary: found?.summary[0] ?? { ...EMPTY_PANEL_SUMMARY },
+    zones: (found?.zones ?? []).map(({ _id, homes }) => ({ id: _id, homes })),
+  }
+}
+
+export const panelCount = (filter: RowFilter): Promise<number> =>
+  PanelRowModel.countDocuments(filter).maxTimeMS(MAX_TIME_MS).exec()
+
+export interface HomeContext {
+  /** Day of today, `2026-12-31`. */
+  today: string
+  own?: ReadonlySet<string>
+  agencies?: ReadonlyMap<string, string>
+  photos?: ReadonlyMap<string, string | null>
+}
+/** A stored row as the page gets it: field by field, so nothing internal leaves with it. */
+export function panelHome(row: StoredPanelRow, context: HomeContext): PanelHome {
+  const { estimate, time } = row
+  const days = row.since
+    ? Math.round((Date.parse(context.today) - Date.parse(row.since.slice(0, 10))) / 86_400_000)
+    : null
+  const agency = row.agencyId ? context.agencies?.get(row.agencyId) : undefined
+  return {
+    id: row.id,
+    operation: row.operation,
+    path: row.operation === 'rent' ? rentalPropertyPath(row.page) : propertySalePath(row.page),
+    url: /^https:\/\//.test(row.url) ? row.url : '',
+    title: String(row.title ?? '').slice(0, 200),
+    department: row.department,
+    neighborhood: row.neighborhood,
+    propertyType: row.propertyType,
+    bedrooms: row.bedrooms,
+    areaM2: row.areaM2,
+    photo: context.photos?.get(row.id) ?? null,
+    price: { amount: row.price.amount, currency: row.price.currency },
+    priceUsd: row.priceUsd,
+    estimate: estimate && {
+      usd: estimate.usd,
+      lowUsd: estimate.lowUsd,
+      highUsd: estimate.highUsd,
+      n: estimate.n,
+      gapPct: estimate.gapPct,
+    },
+    time: time && {
+      fromWeeks: time.fromWeeks,
+      halfWeeks: time.halfWeeks,
+      toWeeks: time.toWeeks,
+    },
+    days: days !== null && days >= 0 ? days : null,
+    zoneDays: row.zoneAgeDays ?? null,
+    late: row.late === true,
+    changes: row.changes,
+    changedPct: row.changedPct ?? null,
+    changedOn: row.changedOn ?? null,
+    portals: [...new Set([row.id, ...(row.copies ?? [])].map(id => id.split(':')[1]!))],
+    agency: agency ? { name: agency, deduced: row.agencyBasis === 'matched' } : null,
+    own: context.own?.has(row.id) ?? false,
+  }
+}
+
+/** The photo of each row, from the page of its home. Without it the row is still a row. */
+export async function panelPhotos(
+  rows: readonly StoredPanelRow[]
+): Promise<Map<string, string | null>> {
+  const keys = (operation: 'rent' | 'sale') =>
+    rows.filter(row => row.operation === operation).map(row => row.page)
+  try {
+    const [rent, sale] = await Promise.all([
+      propertyCards('rent', keys('rent')),
+      propertyCards('sale', keys('sale')),
+    ])
+    return new Map(
+      rows.map(row => [
+        row.id,
+        (row.operation === 'rent' ? rent : sale).get(row.page)?.photo ?? null,
+      ])
+    )
+  } catch (error) {
+    console.error('[property-panel] photos failed', error)
+    return new Map()
+  }
+}
+
+/** The businesses of the followed agencies on Google Maps, by any of their names on the portals. */
+export async function panelBusinesses(
+  nodes: readonly string[]
+): Promise<Map<string, PanelBusiness>> {
+  if (!nodes.length) return new Map()
+  const found = await PanelBusinessModel.find({ nodes: { $in: nodes }, status: 'linked' })
+    .select({ _id: 0 })
+    .maxTimeMS(MAX_TIME_MS)
+    .lean<StoredPanelBusiness[]>()
+    .exec()
+  const link = (url: string | null): string | null =>
+    url && /^https?:\/\//i.test(url) ? url : null
+  return new Map(
+    found.flatMap(({ nodes: names, business }) => {
+      if (!business || business.main.status === 'CLOSED_PERMANENTLY') return []
+      const { name, address, rating, reviews, website, mapsUrl, hours } = business.main
+      const shown: PanelBusiness = {
+        name,
+        address,
+        rating,
+        reviews,
+        website: link(website),
+        mapsUrl: link(mapsUrl),
+        hours: hours ?? [],
+        proof: business.proof,
+      }
+      return names.map(node => [node, shown] as const)
+    })
+  )
+}
+
+export function publicZone(zone: StoredPanelZone, full: boolean): PanelZone {
+  return {
+    id: zone.id,
+    operation: zone.operation,
+    department: zone.department,
+    neighborhood: zone.neighborhood,
+    propertyType: zone.propertyType,
+    homes: zone.homes,
+    entered: zone.entered,
+    lowered: zone.lowered,
+    raised: zone.raised,
+    left: zone.left,
+    ageDays: zone.ageDays,
+    byBedrooms: zone.byBedrooms.map(({ bedrooms, n, lowUsd, usd, highUsd }) => ({
+      bedrooms,
+      n,
+      lowUsd,
+      usd,
+      highUsd,
+    })),
+    agencies: full ? zone.agencies.map(({ name, homes, gapPct }) => ({ name, homes, gapPct })) : [],
+  }
+}
+
+export const limitsOf = (plan: keyof typeof PANEL_LIMITS): PanelLimits => PANEL_LIMITS[plan]
