@@ -40,6 +40,7 @@ administración quedan afuera a propósito.
 | código | 2 minutos, un solo uso |
 | token de acceso (`cuat_…`) | 1 hora |
 | token para renovar (`curt_…`) | 90 días, cambia en cada uso |
+| aplicación registrada | 7 días. Pasa a 180 días cada vez que recibe un token. Hay lugar para 20.000 |
 
 - La base guarda el hash de cada código y token, nunca el valor.
 - Un token para renovar usado dos veces, fuera de 60 segundos de gracia, termina ese acceso.

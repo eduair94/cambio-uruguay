@@ -483,6 +483,8 @@ export function rentalAlertOfUrl(
   if (!/^(?:www\.)?cambio-uruguay\.com$/.test(url.hostname)) return null
   const path = url.pathname.replace(LOCALE_PREFIX_RE, '').replace(/\/$/, '')
   const asked = Object.fromEntries(url.searchParams)
+  // The same filter twice: keeping one of them would follow another search.
+  if (Object.keys(asked).length !== [...url.searchParams].length) return null
   if (path === '/alquileres-uruguay') return { kind: 'rental-search', filters: asked }
   if (path === '/oportunidades-inmobiliarias-uruguay')
     return asked.operation === 'sale' ? null : { kind: 'rental-opportunity', filters: asked }

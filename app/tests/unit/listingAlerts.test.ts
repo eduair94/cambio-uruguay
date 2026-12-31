@@ -357,6 +357,8 @@ describe('an alert from the address of a page', () => {
       'https://evil.com/alquileres-uruguay',
       'https://cambio-uruguay.com/oportunidades-inmobiliarias-uruguay?operation=sale',
       'https://cambio-uruguay.com/contactos-autos-uruguay',
+      // The same filter twice: following only one of them would be another search.
+      'https://cambio-uruguay.com/alquileres-uruguay?department=Montevideo&department=Salto',
       '',
       null,
     ])

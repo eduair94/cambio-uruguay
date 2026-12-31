@@ -19,9 +19,11 @@ export function memoryModel() {
   }
   const change = (doc: Doc | undefined, update: Filter) => {
     const before = doc && structuredClone(doc)
-    if (doc) Object.assign(doc, update.$set)
+    if (doc) Object.assign(doc, update.$set, larger(doc, update.$max))
     return before
   }
+  const larger = (doc: Filter, max: Filter = {}) =>
+    Object.fromEntries(Object.entries(max).filter(([key, value]) => !(doc[key] >= value)))
   return {
     rows,
     findById: (id: string) => answer(() => rows.get(id) ?? null),
@@ -36,9 +38,15 @@ export function memoryModel() {
         const doc = all(filter)[0]
         if (doc) change(doc, update)
         else if (options.upsert)
-          rows.set(filter._id, { ...filter, ...update.$setOnInsert, ...update.$set } as Doc)
+          rows.set(filter._id, {
+            ...filter,
+            ...update.$setOnInsert,
+            ...update.$set,
+            ...update.$max,
+          } as Doc)
         return { matchedCount: doc ? 1 : 0 }
       }),
+    estimatedDocumentCount: () => answer(() => rows.size),
     create: async (doc: Doc) => void rows.set(doc._id, structuredClone(doc)),
     insertMany: async (docs: Doc[]) => docs.forEach(doc => rows.set(doc._id, structuredClone(doc))),
     deleteOne: (filter: Filter) =>

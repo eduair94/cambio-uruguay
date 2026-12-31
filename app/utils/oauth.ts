@@ -182,6 +182,13 @@ export interface OAuthRequestView {
   scopes: OAuthScope[]
 }
 
+/** A request with a fault of the application: where the error goes, and whether the page leaves alone. */
+export interface OAuthRequestFault {
+  destination: OAuthDestination
+  leaves: boolean
+  redirectTo: string
+}
+
 /** An application with access, as `/cuenta` lists it. */
 export interface OAuthConnectedApp {
   id: string

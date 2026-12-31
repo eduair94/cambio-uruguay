@@ -387,8 +387,8 @@ export async function deleteRentalAlertSubscription(user: RentalAlertUser, id: s
   const key = requireId(id)
   return withRentalAlertLease(`uid:${user.uid}`, async assertOwned => {
     await assertOwned()
-    await RentalAlertModel.deleteOne({ _id: key, uid: user.uid })
+    const { deletedCount } = await RentalAlertModel.deleteOne({ _id: key, uid: user.uid })
     await RentalAlertOutboxModel.deleteMany({ alertId: key, uid: user.uid })
-    return { ok: true }
+    return { ok: true, deleted: deletedCount }
   })
 }

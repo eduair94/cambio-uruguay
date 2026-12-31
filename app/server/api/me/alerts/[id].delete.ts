@@ -7,6 +7,6 @@ export default defineEventHandler(async event => {
   const id = getRouterParam(event, 'id')
   if (!id) throw createError({ statusCode: 400, statusMessage: 'id required' })
   await connectDb()
-  await AlertModel.deleteOne({ _id: id, uid })
-  return { ok: true }
+  const { deletedCount } = await AlertModel.deleteOne({ _id: id, uid })
+  return { ok: true, deleted: deletedCount }
 })

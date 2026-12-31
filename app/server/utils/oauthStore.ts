@@ -32,6 +32,10 @@ const MINUTE = 60_000
 const DAY = 24 * 60 * MINUTE
 /** An application nobody uses is forgotten; it registers again by itself. */
 const CLIENT_MS = 180 * DAY
+/** Anyone can register: until a person says yes, the application is kept only this long. */
+const UNUSED_CLIENT_MS = 7 * DAY
+/** Registering stops adding rows here. The applications already known keep working. */
+export const MAX_CLIENTS = 20_000
 const CODE_MS = 2 * MINUTE
 /** A used code is remembered a while, to notice a second use. */
 const CODE_MEMORY_MS = DAY
@@ -75,18 +79,22 @@ export async function registerClient(body: unknown): Promise<OAuthClientDoc> {
   const name = oauthClientName(input.client_name)
   const redirectUris = [...new Set((uris as string[]).map(oauthRedirectShape))].sort()
   const _id = `cuc_${oauthHash(JSON.stringify([name, redirectUris])).slice(0, 32)}`
+  const expiresAt = after(UNUSED_CLIENT_MS)
   await connectDb()
-  await retryUpsertRace(() =>
-    OAuthClientModel.updateOne(
-      { _id },
-      {
-        $set: { expiresAt: after(CLIENT_MS) },
-        $setOnInsert: { name, redirectUris, createdAt: new Date() },
-      },
-      { upsert: true }
-    ).exec()
-  )
-  return { _id, name, redirectUris, createdAt: new Date(), expiresAt: after(CLIENT_MS) }
+  // Never shortens the life of one that is in use.
+  const known = await OAuthClientModel.updateOne({ _id }, { $max: { expiresAt } }).exec()
+  if (!known.matchedCount) {
+    if ((await OAuthClientModel.estimatedDocumentCount().exec()) >= MAX_CLIENTS)
+      throw new OAuthError('temporarily_unavailable', 'Too many applications, try later', 503)
+    await retryUpsertRace(() =>
+      OAuthClientModel.updateOne(
+        { _id },
+        { $max: { expiresAt }, $setOnInsert: { name, redirectUris, createdAt: new Date() } },
+        { upsert: true }
+      ).exec()
+    )
+  }
+  return { _id, name, redirectUris, createdAt: new Date(), expiresAt }
 }
 
 export interface AuthorizationRequest {
@@ -153,6 +161,7 @@ export async function issueCode(
     scopes,
     resource: request.resource,
     grantId: null,
+    reusedAt: null,
     validUntil: after(CODE_MS),
     expiresAt: after(CODE_MEMORY_MS),
   })
@@ -184,6 +193,11 @@ async function issueTokens(
     },
     { ...common, _id: oauthHash(refresh), kind: 'refresh', expiresAt: after(REFRESH_MS) },
   ])
+  // Only a real exchange keeps the application: asking with an invented code does not.
+  await OAuthClientModel.updateOne(
+    { _id: clientId },
+    { $max: { expiresAt: after(CLIENT_MS) } }
+  ).exec()
   return {
     access_token: access,
     token_type: 'Bearer',
@@ -205,11 +219,7 @@ const isSame = (sent: unknown, kept: string) => sent === undefined || oauthResou
 async function requireClient(clientId: unknown): Promise<OAuthClientDoc> {
   const client =
     typeof clientId === 'string'
-      ? await OAuthClientModel.findByIdAndUpdate(clientId, {
-          $set: { expiresAt: after(CLIENT_MS) },
-        })
-          .lean<OAuthClientDoc>()
-          .exec()
+      ? await OAuthClientModel.findById(clientId).lean<OAuthClientDoc>().exec()
       : null
   if (!client) throw new OAuthError('invalid_client', 'Unknown application', 401)
   return client
@@ -228,7 +238,11 @@ async function exchangeCode(body: Record<string, unknown>): Promise<IssuedTokens
     .lean<OAuthCodeDoc>()
     .exec()
   if (!code) {
-    const used = await OAuthCodeModel.findOne({ _id, clientId: client._id })
+    // Marked before ending: the first exchange may not have written its grant yet, and looks at this.
+    const used = await OAuthCodeModel.findOneAndUpdate(
+      { _id, clientId: client._id },
+      { $set: { reusedAt: new Date() } }
+    )
       .lean<OAuthCodeDoc>()
       .exec()
     if (used?.grantId) await endGrant(used.grantId)
@@ -265,7 +279,13 @@ async function exchangeCode(body: Record<string, unknown>): Promise<IssuedTokens
     .lean<{ _id: string }[]>()
     .exec()
   await Promise.all(extra.map(grant => endGrant(grant._id)))
-  return issueTokens(grantId, client._id, code.scopes)
+  const tokens = await issueTokens(grantId, client._id, code.scopes)
+  const claimed = await OAuthCodeModel.findById(_id).lean<OAuthCodeDoc>().exec()
+  if (claimed?.reusedAt) {
+    await endGrant(grantId)
+    throw invalidGrant('The code was used twice')
+  }
+  return tokens
 }
 
 async function refreshTokens(body: Record<string, unknown>): Promise<IssuedTokens> {

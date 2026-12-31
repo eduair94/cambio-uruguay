@@ -92,6 +92,38 @@ test('permitir sólo la lectura manda eso y vuelve a la aplicación', async ({ p
   expect(decisions[0]!.request).toMatchObject({ client_id: 'cuc_prueba', state: 'abc' })
 })
 
+test('un pedido con fallas no sale solo hacia un sitio que no conocemos', async ({ page }) => {
+  await open(page)
+  const fault = (leaves: boolean) => ({
+    destination: { kind: 'web', label: 'asistente.example', known: null },
+    leaves,
+    redirectTo: 'https://asistente.example/vuelta?error=invalid_request',
+  })
+  let leaves = false
+  await page.route('**/api/oauth/request**', route => route.fulfill({ json: fault(leaves) }))
+  const go = (state: string) =>
+    page.evaluate(
+      path =>
+        (document.getElementById('__nuxt') as any).__vue_app__.config.globalProperties.$router.push(
+          path
+        ),
+      REQUEST.replace('state=abc', `state=${state}`)
+    )
+  // Another request in the same tab: the screen must not keep the first one.
+  await go('dos')
+  await expect(page.getByText('Este enlace no sirve')).toBeVisible()
+  await expect(page.getByText('Asistente de prueba')).toHaveCount(0)
+  await expect(page.getByRole('link', { name: /Volver a/ })).toHaveAttribute(
+    'href',
+    'https://asistente.example/vuelta?error=invalid_request'
+  )
+  expect(page.url()).toContain('/cuenta/autorizar')
+  await page.screenshot({ path: 'test-results/oauth/enlace-invalido.png', fullPage: true })
+  leaves = true
+  await go('tres')
+  await page.waitForURL('https://asistente.example/vuelta?error=invalid_request')
+})
+
 test('no permitir también se lo dice a la aplicación', async ({ page }) => {
   const decisions = await open(page)
   await page.getByRole('button', { name: 'No permitir' }).click()

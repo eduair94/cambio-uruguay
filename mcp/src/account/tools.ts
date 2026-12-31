@@ -275,7 +275,8 @@ export async function updateAlert(account: AccountApi, { type, id, ...changes }:
 }
 
 export async function deleteAlert(account: AccountApi, { type, id }: Pick<UpdateAlertInput, "type" | "id">): Promise<ToolOutput> {
-  await account.request("DELETE", alertPath(type, id));
+  const { deleted } = await account.request<{ deleted?: number }>("DELETE", alertPath(type, id));
+  if (deleted === 0) throw new UserInputError(`No hay un aviso de tipo ${type} con ese id: no se borró nada. Mirá el tipo y el id en my_alerts.`);
   return { text: `Listo: borramos el aviso ${id}.`, data: { ok: true, id } };
 }
 

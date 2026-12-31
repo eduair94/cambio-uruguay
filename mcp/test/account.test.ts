@@ -287,7 +287,9 @@ describe("alerts", () => {
 
   it("changes only what each type has, and never leaves its own route", async () => {
     const id = "a".repeat(24);
-    const { account, calls } = fakeAccount({ [`PATCH /api/me/alerts/${id}`]: { ...rate, active: false }, [`DELETE /api/me/rental-alerts/${id}`]: { ok: true } });
+    const { account, calls } = fakeAccount({ [`PATCH /api/me/alerts/${id}`]: { ...rate, active: false }, [`DELETE /api/me/rental-alerts/${id}`]: { ok: true, deleted: 1 }, [`DELETE /api/me/alerts/${id}`]: { ok: true, deleted: 0 } });
+    await expect(tools.deleteAlert(account, { type: "rate", id })).rejects.toThrow("no se borró nada");
+    calls.length = 0;
     expect((await tools.updateAlert(account, { type: "rate", id, active: false })).text).toContain("en pausa");
     await expect(tools.updateAlert(account, { type: "rate", id, name: "x" })).rejects.toThrow("se cambia");
     await expect(tools.updateAlert(account, { type: "search", id })).rejects.toThrow("se cambia");

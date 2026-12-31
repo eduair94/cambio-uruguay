@@ -15,6 +15,9 @@
         La aplicación mandó un pedido incompleto o viejo. Volvé a la aplicación y conectala de
         nuevo.
       </p>
+      <VBtn v-if="fault" :href="fault.redirectTo" rel="noreferrer" variant="outlined" class="mt-3">
+        <span>Volver a</span>&nbsp;<b class="notranslate">{{ fault.destination.label }}</b>
+      </VBtn>
     </VAlert>
     <VAlert v-else-if="state === 'done'" type="success" variant="tonal" role="status">
       <p class="font-weight-bold mb-1">Listo: volvé a la aplicación</p>
@@ -94,9 +97,18 @@
 
 <script setup lang="ts">
 import { signInToReach } from '~/composables/useAdFreeOffer'
-import type { OAuthDestination, OAuthRequestView } from '~/utils/oauth'
+import type { OAuthDestination, OAuthRequestFault, OAuthRequestView } from '~/utils/oauth'
 
-useSeoMeta({ title: 'Conectar una aplicación', robots: 'noindex, nofollow' })
+// Another request is another page: what the screen says and what «Permitir» sends are always the same.
+definePageMeta({ key: route => route.fullPath })
+usePageSeo({
+  path: '/cuenta/autorizar',
+  title: 'Conectar una aplicación con tu cuenta',
+  description: 'Elegí si una aplicación puede ver tu cuenta de Cambio Uruguay y qué puede cambiar.',
+  type: 'website',
+  fixedImage: true,
+  robots: 'noindex, nofollow',
+})
 
 const DESTINATION: Record<OAuthDestination['kind'], string> = {
   web: 'La respuesta va al sitio',
@@ -105,6 +117,8 @@ const DESTINATION: Record<OAuthDestination['kind'], string> = {
 }
 
 const route = useRoute()
+const request = { ...route.query }
+const here = route.fullPath
 const router = useRouter()
 const store = useAuthStore()
 const { authFetch } = useAuthFetch()
@@ -112,6 +126,7 @@ const signedIn = computed(() => Boolean(store.user && !store.user.isAnonymous))
 
 const state = ref<'loading' | 'ask' | 'invalid' | 'error' | 'done'>('loading')
 const view = ref<OAuthRequestView | null>(null)
+const fault = ref<OAuthRequestFault | null>(null)
 const allowChanges = ref(true)
 const canChange = computed(() => view.value?.scopes.includes('account:write') === true)
 const busy = ref(false)
@@ -126,10 +141,15 @@ function leave(redirectTo: string) {
 async function load() {
   state.value = 'loading'
   try {
-    const answer = await $fetch<OAuthRequestView | { redirectTo: string }>('/api/oauth/request', {
-      query: route.query,
+    const answer = await $fetch<OAuthRequestView | OAuthRequestFault>('/api/oauth/request', {
+      query: request,
     })
-    if ('redirectTo' in answer) return leave(answer.redirectTo)
+    if ('redirectTo' in answer) {
+      if (answer.leaves) return leave(answer.redirectTo)
+      fault.value = answer
+      state.value = 'invalid'
+      return
+    }
     view.value = answer
     state.value = 'ask'
   } catch (error) {
@@ -137,7 +157,7 @@ async function load() {
   }
 }
 
-const signIn = () => signInToReach(store, router, route.fullPath, 'account')
+const signIn = () => signInToReach(store, router, here, 'account')
 async function changeAccount() {
   // It refuses while it cannot take this device off the notices of the account: then nothing changes.
   if (
@@ -155,7 +175,7 @@ async function decide(approve: boolean) {
   try {
     const { redirectTo } = await authFetch<{ redirectTo: string }>('/api/oauth/decision', {
       method: 'POST',
-      body: { request: route.query, approve, allowChanges: allowChanges.value },
+      body: { request, approve, allowChanges: allowChanges.value },
     })
     leave(redirectTo)
   } catch {

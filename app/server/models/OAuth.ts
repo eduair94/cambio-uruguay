@@ -23,6 +23,8 @@ export interface OAuthCodeDoc {
   resource: string
   /** The grant it became. A second use of the code ends that grant. */
   grantId: string | null
+  /** When a second use was seen. */
+  reusedAt: Date | null
   validUntil: Date
   expiresAt: Date
 }
@@ -71,6 +73,7 @@ const OAuthCodeSchema = new Schema<OAuthCodeDoc>(
     scopes: [String],
     resource: text,
     grantId: { type: String, default: null },
+    reusedAt: { type: Date, default: null },
     validUntil: { type: Date, required: true },
     expiresAt: expires,
   },

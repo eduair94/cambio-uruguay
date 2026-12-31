@@ -3,8 +3,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { memoryModel } from './helpers/memoryModel'
 import { installNitroGlobals } from './helpers/nitro'
 
-const { readBody } = installNitroGlobals()
+const { readBody, getQuery } = installNitroGlobals()
 vi.stubGlobal('setResponseHeader', vi.fn())
+vi.stubGlobal('setResponseStatus', vi.fn())
 const db = vi.hoisted(() => ({
   models: {} as Record<string, any>,
   getUser: vi.fn(),
@@ -24,6 +25,7 @@ vi.mock('../../server/utils/firebaseAdmin', () => ({
 const store = await import('../../server/utils/oauthStore')
 const { requireUser } = await import('../../server/utils/auth')
 const { requireAdmin } = await import('../../server/utils/requireAdmin')
+const { default: request } = await import('../../server/api/oauth/request.get')
 const { default: decision } = await import('../../server/api/oauth/decision.post')
 
 const VERIFIER = 'v'.repeat(50)
@@ -102,9 +104,53 @@ describe('registering', () => {
         code: 'invalid_redirect_uri',
       })
   })
+
+  it('is kept a week until somebody connects it, and registering again never shortens it', async () => {
+    const days = (id: string) =>
+      Math.round((models().OAuthClientModel!.rows.get(id)!.expiresAt - Date.now()) / 86_400_000)
+    const id = await register()
+    await expect(exchange(id, 'invented')).rejects.toMatchObject({ code: 'invalid_grant' })
+    expect(days(id)).toBe(7)
+    await exchange(id, await codeFor(id))
+    expect(days(id)).toBe(180)
+    await register()
+    expect(days(id)).toBe(180)
+  })
+
+  it('stops adding applications at the limit, and the known ones keep working', async () => {
+    const id = await register()
+    const rows = models().OAuthClientModel!.rows
+    for (let i = rows.size; i < store.MAX_CLIENTS; i++) rows.set(`x${i}`, { _id: `x${i}` })
+    await expect(
+      store.registerClient({ client_name: 'New', redirect_uris: [REDIRECT] })
+    ).rejects.toMatchObject({ code: 'temporarily_unavailable', status: 503 })
+    expect(await register()).toBe(id)
+  })
 })
 
 describe('reading the request', () => {
+  it('leaves by itself with an error only for an address the site knows', async () => {
+    const answer = async (redirect: string) => {
+      const { _id } = await store.registerClient({ client_name: 'A', redirect_uris: [redirect] })
+      getQuery.mockReturnValue(query(_id, { redirect_uri: redirect, response_type: 'token' }))
+      return (await (request as any)({
+        node: { req: { headers: {}, socket: {} } },
+        context: {},
+      })) as {
+        leaves: boolean
+        redirectTo: string
+        destination: { label: string }
+      }
+    }
+    expect((await answer(REDIRECT)).leaves).toBe(true)
+    expect((await answer('http://localhost:5000/cb')).leaves).toBe(true)
+    for (const unknown of ['https://evil.example/x', 'com.evil.app:/cb']) {
+      const fault = await answer(unknown)
+      expect(fault.leaves, unknown).toBe(false)
+      expect(fault.redirectTo).toContain('error=unsupported_response_type')
+    }
+  })
+
   it('stays here when the application or the address is unknown', async () => {
     const id = await register()
     await expect(store.readAuthorization(query('cuc_x'))).rejects.toMatchObject({
@@ -154,6 +200,15 @@ describe('the code', () => {
     await expect(exchange(id, code)).rejects.toMatchObject({ code: 'invalid_grant' })
     await expect(ask(tokens.access_token)).rejects.toMatchObject({ statusCode: 401 })
     await expect(refresh(id, tokens.refresh_token)).rejects.toMatchObject({ code: 'invalid_grant' })
+  })
+
+  it('ends the access when the second use arrives before the first one finished', async () => {
+    const id = await register()
+    const code = await codeFor(id)
+    const both = await Promise.allSettled([exchange(id, code), exchange(id, code)])
+    expect(both.map(result => result.status)).toEqual(['rejected', 'rejected'])
+    expect(models().OAuthGrantModel!.rows.size).toBe(0)
+    expect(models().OAuthTokenModel!.rows.size).toBe(0)
   })
 
   it('needs the verifier, the address, the resource and the application it was made for', async () => {
