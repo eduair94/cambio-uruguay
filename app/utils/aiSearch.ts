@@ -124,6 +124,10 @@ export const AI_TOOLSETS: readonly AiToolset[] = Object.freeze([
         name: 'search_directory',
         what: 'motos, terrenos, repuestos, descuentos y los demás directorios',
       },
+      {
+        name: 'get_site_data',
+        what: 'los datos de cada página: nafta, tasas, cuánto vale tu auto o tu casa, dónde vivir…',
+      },
     ],
   },
   {

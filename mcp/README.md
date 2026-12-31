@@ -86,7 +86,7 @@ choose whether it may also make changes. End the access at any time in your acco
 
 ## Toolsets
 
-41 read-only tools in seven toolsets. The hosted endpoint serves all of them at `/mcp`, or one
+42 read-only tools in seven toolsets. The hosted endpoint serves all of them at `/mcp`, or one
 toolset per path so a client only loads what it needs:
 
 | Path | Toolset | What it covers |
@@ -96,7 +96,7 @@ toolset per path so a client only loads what it needs:
 | `/mcp/autos` | used cars | ~19,000 used cars from 10 sources, opportunities, declared risks, model prices, market report |
 | `/mcp/computadoras` | used computers | ~4,400 used computers and loose parts, recommendation by purpose and budget, opportunities, part prices |
 | `/mcp/productos` | products | phones, desk chairs, 38 home categories, e-mobility, online-store signals, supermarket prices |
-| `/mcp/sitio` | the whole site | search any of its directories, search every page of cambio-uruguay.com (guides, tools, glossary, data pages), read a page, the site menu |
+| `/mcp/sitio` | the whole site | search any of its directories, the data behind its other pages, search every page of cambio-uruguay.com (guides, tools, glossary, data pages), read a page, the site menu |
 | `/mcp/cambio` | exchange rates | the original 7 tools |
 | `/mcp/ine` | official INE statistics | the five tools of [ine-uruguay-mcp](https://github.com/eduair94/ine-uruguay-mcp): CPI, wages, employment, income, poverty, rents, UI/UR, population, read from INE's spreadsheets in an enforced five-step order, every figure with its source |
 
@@ -152,6 +152,7 @@ For stdio set `MCP_TOOLSETS=alquileres,autos` (default: all).
 | Tool | Description |
 |---|---|
 | `search_directory` | One search for the 35 directories without a tool of their own (motorcycles, consoles, tablets, monitors, land, spare parts, care homes, public job calls, card discounts…), each with its own filters. Returns the rows, the total and the shareable link with the filters set. |
+| `get_site_data` | Today's data behind the other pages and calculators: fuel, real wages, interest caps, what a car, a motorcycle or a home is worth, where to live, which car to buy, where to open a business, a PC by parts. Without a dataset it lists them all with their parameters. |
 | `search_site` | Search every page: guides, tools, glossary, data pages. |
 | `read_page` | The text of one page of the site. |
 | `site_sections` | The site menu. |

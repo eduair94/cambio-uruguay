@@ -53,6 +53,7 @@ tiendas online y precios oficiales de supermercado. Además, el texto de las ~3.
 | "¿Qué súper es más barato en mi zona?" | `supermarket_prices` |
 | "¿Cuánto puedo traer por courier?" / "¿Cómo se calcula el aguinaldo?" | `search_site` → `read_page` |
 | Motos, monopatines, terrenos, repuestos, residenciales, emprendimientos, llamados, sucursales de cambio, descuentos con tarjeta y los demás directorios | `search_directory` (la lista, con `list_directories`) |
+| Una cifra de hoy de una página o calculadora: nafta, tasas, cuánto vale un auto o una casa, dónde vivir, dónde abrir un negocio | `get_site_data` (sin `dataset` da la lista) |
 | "¿Dónde está en el sitio…?" / "¿Qué tiene el sitio?" | `search_site` / `site_sections` |
 
 Detalle por vertical: `references/alquileres.md`, `references/autos.md`, `references/computadoras.md`, `references/productos.md`.
