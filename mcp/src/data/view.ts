@@ -24,6 +24,10 @@ export interface Cut {
 export interface View {
   value: Json;
   cuts: Cut[];
+  /** Section of the first text that ends in "…" because it did not fit. */
+  clipped?: string;
+  /** Character where a text asked for by its section goes on. */
+  next?: number;
 }
 
 /** What fits in one answer, in characters. */
@@ -71,39 +75,42 @@ function growsWithTime(rows: readonly Json[]): boolean {
   });
 }
 
-/** Keeps the rows with every word, in the first list found on each branch. */
-function filterRows(value: Json, words: readonly string[], named = ""): Json {
-  const has = (row: Json, name = "") => {
-    const text = fold(`${name} ${JSON.stringify(row)}`);
-    return words.every((word) => text.includes(word));
-  };
-  if (Array.isArray(value)) return value.filter((row) => has(row, named));
-  if (!isRecord(value)) return value;
-  const entries = Object.entries(value);
-  if (entries.length > MAX_KEYS) return Object.fromEntries(entries.filter(([key, row]) => has(row, key)));
-  return Object.fromEntries(entries.map(([key, row]) => [key, filterRows(row, words)]));
-}
+const hasWords = (row: Json, name: string, words: readonly string[]): boolean => {
+  const text = fold(`${name} ${JSON.stringify(row)}`);
+  return words.every((word) => text.includes(word));
+};
 
 export function viewOf(answer: Json, input: ViewInput = {}): View {
   const words = fold(input.find ?? "").split(/\s+/).filter(Boolean);
-  const source = words.length ? filterRows(answer, words) : answer;
+  // A text that was asked for by its section is read on from a character, as a list is from a row.
+  if (typeof answer === "string") {
+    const from = input.offset ?? 0;
+    const end = from + MAX_CHARS - 1_000;
+    return { value: answer.slice(from, end), cuts: [], ...(end < answer.length && { clipped: input.section ?? "", next: end }) };
+  }
   let view: View = { value: null, cuts: [] };
   for (const [turn, { rows, text, depth }] of STEPS.entries()) {
     const cuts: Cut[] = [];
+    let clipped: string | undefined;
     // Rows of the lists that were asked for; the ones inside each row keep the step's own size.
     const wanted = input.limit ? Math.max(1, Math.floor(input.limit / 2 ** turn)) : rows;
 
+    // `outer`: not inside a list yet. The words, the offset and the limit are for that first list. Its rows
+    // keep the number they have in the whole answer, which is how `section` names them.
     const shorten = (value: Json, path: string, left: number, outer: boolean): Json => {
       if (typeof value === "string") {
         const max = outer ? MAX_TEXT : text;
-        return value.length > max ? `${value.slice(0, max - 1).trimEnd()}…` : value;
+        if (value.length <= max) return value;
+        clipped ??= path;
+        return `${value.slice(0, max - 1).trimEnd()}…`;
       }
       // 0.15002818822831498 says no more than 0.150028.
       if (typeof value === "number") return Number.isInteger(value) ? value : Number(value.toPrecision(6));
       if (value === null || typeof value === "boolean") return value;
       const list = Array.isArray(value);
-      const entries = Object.entries(value).filter(([key, item]) => list || (item !== null && !NOISE.test(key)));
+      let entries = Object.entries(value).filter(([key, item]) => list || (item !== null && !NOISE.test(key)));
       const isList = list || entries.length > MAX_KEYS;
+      if (isList && outer && words.length) entries = entries.filter(([key, row]) => hasWords(row, list ? "" : key, words));
       if (!left) {
         if (!entries.length) return list ? [] : {};
         cuts.push({ section: path, total: entries.length, shown: 0 });
@@ -111,10 +118,9 @@ export function viewOf(answer: Json, input: ViewInput = {}): View {
       }
       let shown = entries;
       if (isList) {
-        // The offset belongs to the list that was asked for, not to the ones inside each row.
         const from = outer ? input.offset : undefined;
         const size = outer ? wanted : rows;
-        const newest = from === undefined && list && entries.length > size && growsWithTime(value);
+        const newest = from === undefined && list && entries.length > size && growsWithTime(entries.map(([, row]) => row));
         shown = newest ? entries.slice(-size) : entries.slice(from ?? 0, (from ?? 0) + size);
         if (shown.length < entries.length) cuts.push({ section: path, total: entries.length, shown: shown.length, ...(newest && { newest }) });
       }
@@ -122,7 +128,8 @@ export function viewOf(answer: Json, input: ViewInput = {}): View {
       return list ? result.map(([, item]) => item) : Object.fromEntries(result);
     };
 
-    view = { value: shorten(source, input.section ?? "", depth, true), cuts };
+    const value = shorten(answer, input.section ?? "", depth, true);
+    view = { value, cuts, ...(clipped !== undefined && { clipped }) };
     if (JSON.stringify(view.value).length <= MAX_CHARS) break;
   }
   return view;

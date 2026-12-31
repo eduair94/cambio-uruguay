@@ -2,23 +2,29 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { fileURLToPath } from 'node:url'
 import { describe, expect, it } from 'vitest'
 import { NOT_IN_MCP } from '../../../mcp/src/data/coverage'
+import { unreadParams } from '../../../mcp/src/data/echo'
 import { SITE_DATA, SITE_DATA_KEYS } from '../../../mcp/src/data/registry'
 import { normalizeCarAdvisorQuery } from '~/utils/carAdvisor'
 import { normalizeCarAppraisalQuery } from '~/utils/carAppraisal'
 import { normalizeCarCompareQuery } from '~/utils/carCompare'
+import { normalizeCarsQuery } from '~/utils/cars'
+import { computerNormalizeQuery } from '~/utils/computadoras'
 import { normalizeHousingAdvisorQuery } from '~/utils/housingAdvisor'
 import { normalizeMinimumWageQuery } from '~/utils/minimumWage'
 import { normalizeMotoAppraisalQuery } from '~/utils/motoValuation'
+import { motoNormalizeQuery } from '~/utils/motos'
 import { premisesQuery } from '~/utils/negocioLocales'
 import { nichesQuery } from '~/utils/negocioNichos'
 import { marketKeyFromQuery, marketSnapshotPrefix } from '~/utils/openData'
 import { pcBuilderQuery } from '~/utils/pcBuilder'
 import { propertyEstimateQueryOf } from '~/utils/propertyEstimate'
+import { normalizePropertySalesQuery } from '~/utils/propertySales'
 import { normalizeRentalBudgetQuery } from '~/utils/rentalBudget'
+import { normalizeRentalQuery } from '~/utils/rentals'
 
 // RULE OF THE OWNER (2026-12-31): every service of the site is also in the MCP. A new route of
 // `server/api` goes in a tool, in mcp/src/data/registry.ts (one line, `get_site_data` does the rest) or
-// in mcp/src/data/coverage.ts with the reason it stays out.
+// in mcp/src/data/coverage.ts with the reason it stays out. Routes that write are not looked at here.
 const root = (path: string) => fileURLToPath(new URL(`../../../${path}`, import.meta.url))
 const filesOf = (path: string) =>
   (readdirSync(root(path), { recursive: true }) as string[])
@@ -38,14 +44,16 @@ const FILES = new Map(
     ])
 )
 /** What the tools ask for: any "/api/…" in the source of the MCP. */
-const asked = new Set(
-  filesOf('mcp/src')
-    .filter(file => file !== 'data/coverage.ts')
-    .flatMap(file => [
-      ...readFileSync(root(`mcp/src/${file}`), 'utf8').matchAll(/["'`](\/api\/[^"'`?]+)["'`?]/g),
-    ])
-    .map(([, path]) => path!.replace(/\$?\{[^}]*\}/g, '*'))
-)
+const asked = [
+  ...new Set(
+    filesOf('mcp/src')
+      .filter(file => file !== 'data/coverage.ts')
+      .flatMap(file => [
+        ...readFileSync(root(`mcp/src/${file}`), 'utf8').matchAll(/["'`](\/api\/[^"'`?]+)["'`?]/g),
+      ])
+      .map(([, path]) => path!.replace(/\$?\{[^}]*\}/g, '*'))
+  ),
+]
 const excluded = Object.values(NOT_IN_MCP).flat()
 const covers = (rule: string, route: string) =>
   rule.endsWith('/**')
@@ -54,12 +62,17 @@ const covers = (rule: string, route: string) =>
 /** `/api/scenarios/usd` reads `/api/scenarios/*`. */
 const reads = (path: string, route: string) =>
   new RegExp(`^${route.replace(/[.]/g, '\\.').replaceAll('*', '[^/]+')}$`).test(path)
+/** The route that answers a path: as in the site, the one with fewer dynamic parts wins. */
+const routeOf = (path: string) =>
+  [...FILES.keys()]
+    .filter(route => reads(path, route))
+    .sort((a, b) => a.split('*').length - b.split('*').length)[0]
+const read = new Set(asked.map(routeOf))
 
 describe('the MCP reaches the whole site', () => {
   it('has every route in a tool, in the data registry or in the list of exceptions', () => {
     const missing = [...FILES.keys()].filter(
-      route =>
-        ![...asked].some(path => reads(path, route)) && !excluded.some(rule => covers(rule, route))
+      route => !read.has(route) && !excluded.some(rule => covers(rule, route))
     )
     expect(
       missing,
@@ -69,7 +82,7 @@ describe('the MCP reaches the whole site', () => {
 
   it('has no exception that a tool reads, nor one without a route', () => {
     const exact = excluded.filter(rule => !rule.endsWith('/**'))
-    expect(exact.filter(rule => asked.has(rule))).toEqual([])
+    expect(exact.filter(rule => read.has(rule))).toEqual([])
     expect(excluded.filter(rule => ![...FILES.keys()].some(route => covers(rule, route)))).toEqual(
       []
     )
@@ -88,21 +101,23 @@ describe('the data registry', () => {
             .replace(/(^|\/)index$/, '')}`
       )
   )
-  const routeOf = (api: string) =>
-    [...FILES].find(([route]) => reads(api.replace(/\{\w+\}/g, 'x'), route))
+  const fileOf = (api: string) => FILES.get(routeOf(api.replace(/\{\w+\}/g, 'x')) ?? '')
 
   it('links to pages and routes that exist', () => {
     for (const key of SITE_DATA_KEYS) {
-      const { page, api } = SITE_DATA[key]
-      expect(routeOf(api)?.[1], `${key}: ${api}`).toBeTruthy()
-      expect(
-        [...pages].some(route =>
-          new RegExp(
-            `^${route.replace(/\/\[\[[^\]]+\]\]/g, '(/[^/]+)?').replace(/\[[^\]^]+\]/g, '[^/]+')}$`
-          ).test(page)
-        ),
-        `${key}: ${page}`
-      ).toBe(true)
+      const { page, api, pageOf = {}, needs = [] } = SITE_DATA[key]
+      expect(fileOf(api), `${key}: ${api}`).toBeTruthy()
+      for (const address of [page, ...Object.values(pageOf)]) {
+        for (const [, name] of address.matchAll(/\{(\w+)\}/g)) expect(needs, key).toContain(name)
+        expect(
+          [...pages].some(route =>
+            new RegExp(
+              `^${route.replace(/\/\[\[[^\]]+\]\]/g, '(/[^/]+)?').replace(/\[[^\]^]+\]/g, '[^/]+')}$`
+            ).test(address.replace(/\{\w+\}/g, 'x'))
+          ),
+          `${key}: ${address}`
+        ).toBe(true)
+      }
     }
   })
 
@@ -130,7 +145,21 @@ describe('the data registry', () => {
     'comparar-autos': normalizeCarCompareQuery,
     'tasar-moto': normalizeMotoAppraisalQuery,
     'armar-pc': pcBuilderQuery,
+    'viviendas-alquiladas': normalizeRentalQuery,
+    'viviendas-vendidas': normalizePropertySalesQuery,
+    'autos-vendidos': normalizeCarsQuery,
+    'motos-vendidas': motoNormalizeQuery,
+    'computadoras-vendidas': computerNormalizeQuery,
   }
+  /** Those whose route answers with the `query` it understood. */
+  const ECHO = new Set<string>([
+    'donde-vivir',
+    'alquileres-baratos',
+    'vivir-con-minimo',
+    'donde-abrir-negocio',
+    'que-auto-comprar',
+    'viviendas-vendidas',
+  ])
   /** A value for the hints that are written in words. */
   const SAMPLES: Record<string, string> = {
     departamento: 'Salto',
@@ -158,14 +187,20 @@ describe('the data registry', () => {
     modelo: 'toyota-corolla',
     modelos: 'toyota-corolla',
     anio: '2015',
-    version: 'xei',
     cc: '125',
     q: 'esquina',
     area: '60',
     asking: '30000',
     presupuesto: '15000',
+    brand: 'toyota',
+    model: 'toyota-corolla',
+    marcaEquipo: 'lenovo',
+    yearMin: '2015',
+    yearMax: '2015',
+    anioDesde: '2015',
+    anioHasta: '2015',
   }
-  const read = (key: keyof typeof SITE_DATA, query: Record<string, string>) =>
+  const ask = (key: keyof typeof SITE_DATA, query: Record<string, string>) =>
     JSON.stringify(READERS[key]!(query))
 
   it('offers only parameters and values the site reads', () => {
@@ -174,7 +209,7 @@ describe('the data registry', () => {
       for (const name of needs) expect(params, `${key}: ${name}`).toHaveProperty(name)
       const inPath = [...api.matchAll(/\{(\w+)\}/g)].map(match => match[1]!)
       for (const name of inPath) expect(needs, `${key}: ${name}`).toContain(name)
-      const source = readFileSync(root(`app/server/api/${routeOf(api)![1]}`), 'utf8')
+      const source = readFileSync(root(`app/server/api/${fileOf(api)}`), 'utf8')
       for (const [name, hint] of Object.entries(params)) {
         if (inPath.includes(name)) continue
         if (!READERS[key]) {
@@ -182,12 +217,18 @@ describe('the data registry', () => {
           continue
         }
         const options = /^[\w-]+( \| [\w-]+)+$/.test(hint) ? hint.split(' | ') : null
-        const answers = new Set(
-          (options ?? [SAMPLES[name] ?? '20000']).map(value => read(key, { [name]: value }))
-        )
+        const values = options ?? [SAMPLES[name] ?? '20000']
+        const answers = new Set(values.map(value => ask(key, { [name]: value })))
+        // The tool warns about a value that is not in the answer: never about one the site took.
+        if (ECHO.has(key))
+          for (const value of values)
+            expect(
+              unreadParams({ [name]: value }, READERS[key]!({ [name]: value })),
+              `${key}: ${value}`
+            ).toEqual([])
         // All the options but one (the one the site assumes) change the question, and each its own way.
         if (options) expect(answers.size, `${key}: ${name}`).toBe(options.length)
-        else expect(answers.has(read(key, {})), `${key}: ${name}`).toBe(false)
+        else expect(answers.has(ask(key, {})), `${key}: ${name}`).toBe(false)
       }
     }
   })
