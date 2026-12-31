@@ -6,12 +6,14 @@ import { describe, expect, it } from 'vitest'
 import * as bankosTerms from '../../utils/bankosTerms'
 import * as dentalPrices from '../../utils/dentalPrices'
 import * as format from '../../utils/format'
+import * as ogCardText from '../../utils/ogCardText'
 import { compileComponent, evaluateComponent } from './helpers/sfc'
 
 const modules = {
   '~/utils/bankosTerms': bankosTerms,
   '~/utils/dentalPrices': dentalPrices,
   '~/utils/format': format,
+  '~/utils/ogCardText': ogCardText,
 }
 const load = (path: string, globals = {}) =>
   evaluateComponent(compileComponent(path, path), globals, modules)

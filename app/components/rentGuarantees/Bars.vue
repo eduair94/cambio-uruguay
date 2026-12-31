@@ -7,9 +7,9 @@
     <ul class="guarantee-bars cu-list-reset">
       <li v-for="row in rows" :key="row.label" class="guarantee-bars__row">
         <span class="guarantee-bars__label">
-          <NuxtLink v-if="row.to" :to="localePath(row.to)">{{ row.label }}</NuxtLink>
-          <span v-else>{{ row.label }}</span>
-          <small v-if="row.note">{{ row.note }}</small>
+          <NuxtLink v-if="row.to" :to="localePath(row.to)">{{ glueFigures(row.label) }}</NuxtLink>
+          <span v-else>{{ glueFigures(row.label) }}</span>
+          <small v-if="row.note">{{ glueFigures(row.note) }}</small>
         </span>
         <PcBar :value="row.value" :max="max" :label="row.text" wide />
       </li>
@@ -18,6 +18,8 @@
 </template>
 
 <script setup lang="ts">
+import { glueFigures } from '~/utils/ogCardText'
+
 defineProps<{
   rows: readonly { label: string; value: number; text: string; note?: string; to?: string }[]
   max: number

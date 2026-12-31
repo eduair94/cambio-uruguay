@@ -3,7 +3,7 @@
     <template #lead>
       Comprá pocas prendas a un mayorista de Montevideo, con boleta. Algunos venden desde
       <b>4 o 6 prendas</b>, y varios envían a tu casa. Traer ropa de Argentina para revender suma un
-      impuesto de <b>60 %</b> y puede pedir una licencia.
+      impuesto de <b>60&nbsp;%</b> y puede pedir una licencia.
     </template>
     <template #after>
       <StatRow :stats="STATS" />
@@ -36,8 +36,9 @@
     >
       <ClothingStartMarginCalculator />
       <template #note>
-        En Mercado Libre la cuenta usa la comisión más alta, {{ ML_COMMISSION_MAX_PCT }} %, y el
-        cargo fijo por venta. Si vendés a comisión, poné 0 en «Comprás a» y tu parte en «Vendés a».
+        En Mercado Libre la cuenta usa la comisión más alta, {{ ML_COMMISSION_MAX_PCT }}&nbsp;%, y
+        el cargo fijo por venta. Si vendés a comisión, poné 0 en «Comprás a» y tu parte en «Vendés
+        a».
       </template>
     </PageSection>
 
@@ -79,10 +80,10 @@
     >
       <PhotoTiles :items="ARGENTINA_WAYS" icon="mdi-package-variant" />
       <KeyNote icon="mdi-email-outline" title="Preguntá por escrito antes de comprar">
-        La Aduana acepta envíos para vender con el 60 %, mínimo US$&nbsp;20, hasta US$&nbsp;800 y
-        20&nbsp;kg cada uno. Los textiles piden una licencia, y un envío sin la autorización que
+        La Aduana acepta envíos para vender con el 60&nbsp;%, mínimo US$&nbsp;20, hasta US$&nbsp;800
+        y 20&nbsp;kg cada uno. Los textiles piden una licencia, y un envío sin la autorización que
         necesita queda afuera. No pudimos confirmar cómo lo aplican a la ropa. Consultá a la Aduana
-        y a la Dirección Nacional de Industrias, teléfono 2840 1234.
+        y a la Dirección Nacional de Industrias, teléfono 2840&nbsp;1234.
       </KeyNote>
       <KeyNote icon="mdi-alert-outline" tone="warning" title="Pedí siempre la boleta">
         Quien compra contrabando para revender también responde ante la ley. La boleta es tu
@@ -120,7 +121,7 @@
       <FactTable :headers="COMPANY_HEADERS" :items="COMPANY_OPTIONS" caption="Cuotas por mes" />
       <KeyNote icon="mdi-phone-outline" title="El MIDES pide una visita con cédula">
         Empezás con un formulario en la web y después vas a una oficina. Si no podés ir, llamá al
-        2400 0302 y pedí una alternativa.
+        2400&nbsp;0302 y pedí una alternativa.
       </KeyNote>
       <template #note>
         Las cuotas de monotributo son sin FONASA. Compará todas en
