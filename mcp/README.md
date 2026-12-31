@@ -62,7 +62,27 @@ https://mcp.cambio-uruguay.com/mcp
 }
 ```
 
-It is stateless and read-only.
+It is stateless and read-only, and asks for no account.
+
+### With your own account
+
+```
+https://mcp.cambio-uruguay.com/mcp/cuenta
+```
+
+The same tools plus your cambio-uruguay.com account: the properties and agencies you follow, your price and search
+alerts, favourites and discount cards. Your client opens a sign-in page of the site (OAuth 2.1 with PKCE), where you
+choose whether it may also make changes. End the access at any time in your account. It never sees payments, keys or chats.
+
+| Tool | Description |
+|---|---|
+| `my_account` | Favourites, discount cards, exchange list, saved results, import cart, competitor monitor. |
+| `my_followed_properties` | Every home you follow against what similar ones ask, how long it has been listed, last price change. |
+| `my_alerts` | Rate alerts, saved searches and followed adverts, with their ids. |
+| `follow_property` / `unfollow_property` | Follow an advert by its link; stop following it or an agency. |
+| `create_rate_alert` / `create_search_alert` | Get told when a currency reaches your price, or when something new matches a search. |
+| `update_alert` / `delete_alert` | Pause, change or delete an alert. |
+| `set_favorite` / `set_my_cards` | Favourites and the cards you have. |
 
 ## Toolsets
 

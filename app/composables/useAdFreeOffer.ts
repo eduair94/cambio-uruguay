@@ -9,6 +9,7 @@
 // /cuenta) keeps the step in sessionStorage and plugins/ad-free.client.ts resumes it on the way back
 // (`resumeAdFreeAfterSignIn`).
 import { effectScope, watch } from 'vue'
+import type { AuthDialogReason } from '~/stores/auth'
 import { formatAdFreeAmount, type AdFreeCurrency, type AdFreePlan } from '~/utils/adFree'
 import {
   adFreeOffered,
@@ -112,6 +113,21 @@ export function resumeAdFreeAfterSignIn(store: Store, router: Router) {
   if (hasAdFreeAccount(store)) go(store, router)
 }
 
+/**
+ * Signs in and ends up at `path`, also when the sign-in leaves the page. For any step that needs an
+ * account (the ad-free offer, the permission of an application).
+ */
+export function signInToReach(
+  store: Store,
+  router: Router,
+  path: string,
+  reason: AuthDialogReason
+) {
+  setPending(path)
+  watchSignIn(store, router)
+  store.openDialog(reason)
+}
+
 export function useAdFreeOffer() {
   const store = useAuthStore()
   const router = useRouter()
@@ -157,10 +173,8 @@ export function useAdFreeOffer() {
       void router.push(path)
       return
     }
-    setPending(path)
-    watchSignIn(store, router)
     track('ad_free_sign_in_prompt', { creative_slot: step })
-    store.openDialog('ad-free')
+    signInToReach(store, router, path, 'ad-free')
   }
 
   return { offered, priceText, offerPath, offerUrl, start, founderUrl, startFounder, signInThen }

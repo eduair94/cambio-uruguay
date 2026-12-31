@@ -68,8 +68,8 @@
     <h2 id="conectar" class="cu-block-title mb-2">Cómo conectarlo</h2>
     <p class="text-body-2 mb-3">
       Es un servidor <strong>MCP</strong> (Model Context Protocol), el estándar con el que los
-      asistentes de IA usan herramientas externas. Es gratis, no pide cuenta ni clave y sólo lee
-      datos públicos. La dirección es:
+      asistentes de IA usan herramientas externas. Es gratis. Esta dirección no pide cuenta ni clave
+      y sólo lee datos públicos:
     </p>
     <div class="snippet-row mb-4">
       <code class="snippet-inline">{{ MCP_ENDPOINT }}</code>
@@ -104,6 +104,45 @@
         </VExpansionPanelText>
       </VExpansionPanel>
     </VExpansionPanels>
+
+    <section id="tu-cuenta" class="mb-8">
+      <h2 class="cu-block-title mb-2">Con tu cuenta: lo que seguís y tus avisos</h2>
+      <p class="text-body-2 mb-3">
+        Hay otra dirección, que trae todo lo anterior y además tu cuenta de este sitio:
+      </p>
+      <div class="snippet-row mb-4">
+        <code class="snippet-inline">{{ AI_ACCOUNT.url }}</code>
+        <VBtn
+          size="small"
+          variant="tonal"
+          :prepend-icon="copied === 'account' ? 'mdi-check' : 'mdi-content-copy'"
+          @click="copy(AI_ACCOUNT.url, 'account')"
+        >
+          {{ copied === 'account' ? 'Copiado' : 'Copiar' }}
+        </VBtn>
+      </div>
+      <VRow>
+        <VCol cols="12" md="6">
+          <VCard variant="flat" class="ai-card pa-4 h-100">
+            <h3 class="text-subtitle-1 font-weight-bold mb-2">Cómo se conecta</h3>
+            <StepList :steps="AI_ACCOUNT.steps" class="text-body-2" />
+          </VCard>
+        </VCol>
+        <VCol cols="12" md="6">
+          <VCard variant="flat" class="ai-card pa-4 h-100">
+            <h3 class="text-subtitle-1 font-weight-bold mb-2">Qué le podés pedir</h3>
+            <BulletList class="text-body-2">
+              <li v-for="example in AI_ACCOUNT.examples" :key="example">«{{ example }}»</li>
+            </BulletList>
+          </VCard>
+        </VCol>
+      </VRow>
+      <p class="text-body-2 mt-4 mb-0">
+        El asistente nunca ve tus pagos, tus claves ni tus conversaciones. Lo que lee de tu cuenta
+        llega a la empresa que lo hace. Le quitás el acceso cuando quieras, en
+        <NuxtLink :to="connectedApps" class="cu-link">tu cuenta</NuxtLink>.
+      </p>
+    </section>
 
     <h2 class="cu-block-title mb-2">Sólo lo que usás</h2>
     <p class="text-body-2 mb-3">
@@ -186,13 +225,26 @@
           </ul>
         </VCard>
       </VCol>
+      <VCol cols="12" sm="6">
+        <VCard variant="flat" class="ai-card pa-4 h-100">
+          <div class="d-flex align-center ga-2 mb-2">
+            <VIcon icon="mdi-account-key-outline" color="primary" size="small" />
+            <span class="text-subtitle-2 font-weight-bold">Tu cuenta (con tu permiso)</span>
+          </div>
+          <ul class="tools">
+            <li v-for="tool in AI_ACCOUNT.tools" :key="tool.name" class="text-body-2">
+              <code>{{ tool.name }}</code> — {{ tool.what }}
+            </li>
+          </ul>
+        </VCard>
+      </VCol>
     </VRow>
 
     <h2 class="cu-block-title mb-2">Qué hace con tus datos y qué no puede hacer</h2>
     <ul class="limits mb-6">
       <li class="text-body-2">
-        Sólo lee datos públicos del sitio. No crea cuentas, no guarda búsquedas y no contacta a
-        nadie en tu nombre.
+        Sin tu cuenta, sólo lee datos públicos del sitio. Con tu cuenta, ve lo que le permitiste y
+        cambia sólo lo que le pidas. Nunca contacta a nadie en tu nombre.
       </li>
       <li class="text-body-2">
         Ingresos y direcciones se usan únicamente para calcular el ranking de esa consulta; no se
@@ -222,6 +274,7 @@
 
 <script setup lang="ts">
 import {
+  AI_ACCOUNT,
   AI_CONNECTORS,
   AI_PROMPT_EXAMPLES,
   AI_TOOL_COUNT,
@@ -232,6 +285,7 @@ import {
 } from '~/utils/aiSearch'
 
 const localePath = useLocalePath()
+const connectedApps = computed(() => `${localePath('/cuenta')}?tab=api#aplicaciones`)
 
 const exampleGroups = AI_TOOLSETS.filter(set => set.id !== 'cambio').map(set => ({
   id: set.id,

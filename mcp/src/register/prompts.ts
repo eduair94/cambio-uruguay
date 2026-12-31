@@ -8,7 +8,7 @@ import type { Toolset } from "../toolsets.js";
 const user = (text: string) => ({ messages: [{ role: "user" as const, content: { type: "text" as const, text } }] });
 const extra = (label: string, value?: string) => (value ? `\n\n${label}: ${value}` : "");
 
-export const PROMPTS: Record<Exclude<Toolset, "cambio">, string[]> = {
+export const PROMPTS: Record<Exclude<Toolset, "cambio" | "cuenta">, string[]> = {
   alquileres: ["buscar-alquiler", "evaluar-aviso-alquiler", "comparar-barrios"],
   autos: ["buscar-auto-usado", "evaluar-auto"],
   computadoras: ["buscar-computadora"],

@@ -13,6 +13,7 @@ import {
   normalizeRentalAlertFilters,
   rentalAlertFiltersCurrent,
   rentalAlertLimit,
+  rentalAlertOfUrl,
   rentalAlertRecord,
   rentalAlertSearchUrl,
   rentalAlertSignature,
@@ -226,6 +227,17 @@ export async function listRentalAlertSubscriptions(user: RentalAlertUser) {
   }
 }
 
+/** What to follow: a kind with its filters, or the address of the page with its filters on. */
+function askedAlert(body: Record<string, unknown>): { kind: RentalAlertKind; filters: unknown } {
+  const byUrl = body.searchUrl !== undefined
+  if (byUrl && (body.kind !== undefined || body.filters !== undefined))
+    throw rentalAlertError('invalid_alert')
+  const asked = byUrl ? rentalAlertOfUrl(body.searchUrl) : body
+  const kind = asked?.kind as RentalAlertKind
+  if (!asked || !RENTAL_ALERT_KINDS.includes(kind)) throw rentalAlertError('invalid_alert')
+  return { kind, filters: asked.filters }
+}
+
 export async function createRentalAlertSubscription(user: RentalAlertUser, input: unknown) {
   const body = bodyRecord(input, [
     'kind',
@@ -235,12 +247,11 @@ export async function createRentalAlertSubscription(user: RentalAlertUser, input
     'frequency',
     'locale',
     'priceDrops',
+    'searchUrl',
   ])
-  if (!RENTAL_ALERT_KINDS.includes(body.kind as RentalAlertKind))
-    throw rentalAlertError('invalid_alert')
-  const kind = body.kind as RentalAlertKind
+  const { kind, filters: asked } = askedAlert(body)
   const priceDrops = priceDropsValue(kind, body.priceDrops, false)
-  const filters = normalizeRentalAlertFilters(kind, body.filters)
+  const filters = normalizeRentalAlertFilters(kind, asked)
   const channels = channelsValue(body.channels)
   requireChannels(user, channels)
   const frequency = kindFrequency(kind, body.frequency)

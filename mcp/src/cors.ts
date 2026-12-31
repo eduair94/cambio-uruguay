@@ -22,8 +22,8 @@ export function corsHeaders(origin: string | undefined, allowed: readonly string
   return {
     "access-control-allow-origin": origin,
     "access-control-allow-methods": "POST, GET, OPTIONS",
-    "access-control-allow-headers": "content-type, accept, mcp-protocol-version, mcp-session-id, last-event-id, x-mcp-client-session",
-    "access-control-expose-headers": "mcp-session-id",
+    "access-control-allow-headers": "authorization, content-type, accept, mcp-protocol-version, mcp-session-id, last-event-id, x-mcp-client-session",
+    "access-control-expose-headers": "mcp-session-id, www-authenticate",
     "access-control-max-age": "86400",
     vary: "Origin",
   };

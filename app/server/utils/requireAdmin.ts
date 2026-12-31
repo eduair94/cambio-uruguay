@@ -12,6 +12,10 @@ import { requireUser, type AuthedUser } from './auth'
  */
 export async function requireAdmin(event: H3Event): Promise<AuthedUser> {
   const user = await requireUser(event)
+  // An application the owner connected is never the owner (its token opens only OAUTH_ROUTES anyway).
+  if (user.signInProvider === 'oauth') {
+    throw createError({ statusCode: 403, statusMessage: 'Forbidden' })
+  }
   const raw = String(useRuntimeConfig().adminEmails || '')
   const allow = raw
     .split(/[\s,;]+/)

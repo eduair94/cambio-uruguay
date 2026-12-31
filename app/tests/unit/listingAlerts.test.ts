@@ -12,6 +12,7 @@ import {
   RENTAL_ALERT_KINDS,
   RENTAL_ALERT_LIMIT,
   normalizeRentalAlertFilters,
+  rentalAlertOfUrl,
   rentalAlertSearchUrl,
   rentalAlertSignature,
 } from '../../utils/rentalAlerts'
@@ -317,5 +318,48 @@ describe('listing alert summaries', () => {
   })
   it('returns nothing for an unfiltered search', () => {
     expect(listingAlertChips('car-search', {}, 'es')).toEqual([])
+  })
+})
+
+describe('an alert from the address of a page', () => {
+  it('reads back the address of every kind that is a search', () => {
+    const samples: [string, Record<string, string>][] = [
+      ['rental-search', { department: 'Montevideo', bedrooms: '2' }],
+      ['rental-opportunity', { department: 'Montevideo' }],
+      ['car-search', { brand: 'fiat' }],
+      ['moto-search', {}],
+      ['sale-search', { department: 'Maldonado' }],
+      ['part-search', {}],
+      ['computer-search', {}],
+      ['pcpart-search', {}],
+      ['home-search', {}],
+      ['mobility-search', { categoria: 'bicicleta-electrica' }],
+      ['mower-search', {}],
+      ['solar-search', {}],
+      ['container-search', { ambito: 'casas' }],
+      ['tech-search', { categoria: 'tablet' }],
+    ]
+    expect(samples.map(([kind]) => kind)).toEqual(
+      RENTAL_ALERT_KINDS.filter(kind => kind !== 'listing-watch' && kind !== 'lead-search')
+    )
+    for (const [kind, asked] of samples) {
+      const filters = normalizeRentalAlertFilters(kind as ListingAlertKind, asked)
+      const path = rentalAlertSearchUrl({ kind: kind as ListingAlertKind, filters, locale: 'en' })
+      const read = rentalAlertOfUrl(`https://cambio-uruguay.com${path}`)
+      expect(read?.kind, kind).toBe(kind)
+      expect(normalizeRentalAlertFilters(read!.kind, read!.filters), kind).toEqual(filters)
+    }
+  })
+
+  it('takes nothing from other pages or other sites', () => {
+    for (const url of [
+      'https://cambio-uruguay.com/guias',
+      'https://evil.com/alquileres-uruguay',
+      'https://cambio-uruguay.com/oportunidades-inmobiliarias-uruguay?operation=sale',
+      'https://cambio-uruguay.com/contactos-autos-uruguay',
+      '',
+      null,
+    ])
+      expect(rentalAlertOfUrl(url), String(url)).toBeNull()
   })
 })

@@ -14,6 +14,9 @@ tiendas online y precios oficiales de supermercado. Además, el texto de las ~3.
 
 1. **Con el MCP conectado** (tools `search_rentals`, `rank_rentals_for_household`, …): usalas directamente.
    URL: `https://mcp.cambio-uruguay.com/mcp` (o `/mcp/alquileres`, `/mcp/autos`, `/mcp/computadoras`, `/mcp/productos`, `/mcp/sitio`).
+   Para lo propio de la persona (propiedades que sigue, avisos, tarjetas) hace falta
+   `https://mcp.cambio-uruguay.com/mcp/cuenta`, que le pide permiso: `my_followed_properties`, `my_alerts`,
+   `create_search_alert`… Sólo creá, cambiá o borrá algo si la persona lo pidió.
 2. **Sin MCP pero con acceso web/HTTP** (Claude Code, agentes con fetch): llamá la API pública.
    Endpoints, parámetros y ejemplos en `references/api-http.md`.
 3. **Sin ninguna de las dos**: explicá cómo conectar el MCP (https://cambio-uruguay.com/buscar-con-ia)

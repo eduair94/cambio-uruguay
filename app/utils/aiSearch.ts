@@ -166,6 +166,36 @@ export const AI_TOOLSETS: readonly AiToolset[] = Object.freeze([
   },
 ])
 
+/** The same server with the reader's own account (docs/api/OAUTH.md). It is not one of AI_TOOLSETS: those
+ * are open, and this one asks the reader for access. */
+export const AI_ACCOUNT = Object.freeze({
+  url: `${MCP_ENDPOINT}/cuenta`,
+  steps: [
+    'En tu asistente, agregá un conector nuevo con la dirección de abajo.',
+    'Tocá «Conectar». Se abre una página de este sitio: entrá con tu cuenta.',
+    'Leé qué va a poder ver y tocá «Permitir». Si querés que sólo lea, desmarcá los cambios.',
+  ],
+  examples: [
+    '¿Cómo vienen de precio las propiedades que sigo?',
+    'Avisame cuando aparezca un 2 dormitorios en Pocitos hasta $ 35.000.',
+    'Avisame cuando pueda comprar el dólar a 39 pesos.',
+    '¿Qué descuentos tengo hoy con mis tarjetas?',
+  ],
+  tools: [
+    { name: 'my_account', what: 'tus favoritos, tarjetas, lista y carrito' },
+    { name: 'my_followed_properties', what: 'lo que seguís, contra lo que piden las parecidas' },
+    { name: 'my_alerts', what: 'todos tus avisos' },
+    { name: 'follow_property', what: 'seguir una propiedad por su enlace' },
+    { name: 'unfollow_property', what: 'dejar de seguirla' },
+    { name: 'create_rate_alert', what: 'aviso cuando una moneda llega a tu precio' },
+    { name: 'create_search_alert', what: 'aviso cuando aparece algo nuevo en una búsqueda' },
+    { name: 'update_alert', what: 'pausar, encender o cambiar un aviso' },
+    { name: 'delete_alert', what: 'borrar un aviso' },
+    { name: 'set_favorite', what: 'agregar o sacar un favorito' },
+    { name: 'set_my_cards', what: 'decir qué tarjetas tenés' },
+  ],
+})
+
 /** How many tools the endpoint with everything serves. */
 export const AI_TOOL_COUNT = AI_TOOLSETS.reduce((sum, set) => sum + set.tools.length, 0)
 

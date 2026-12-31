@@ -10,9 +10,11 @@ import { normalizeOpportunityQuery } from './propertyOpportunityQuery'
 import { MUTUALISTA_SEDES } from './mutualistaSedes'
 import { isRentalAmenity } from './rentalAmenities'
 import { RentalAlertValidationError } from './alertErrors'
+import { LOCALE_PREFIX_RE } from './locales'
 import {
   isListingAlertKind,
   LISTING_ALERT_KINDS,
+  listingAlertOfPath,
   listingAlertPath,
   listingAlertUrlFilters,
   normalizeListingAlertFilters,
@@ -465,6 +467,27 @@ export function rentalAlertSearchUrl(alert: {
   if (alert.kind === 'rental-opportunity') params.set('operation', 'rent')
   const query = params.toString()
   return `${prefix}${path}${query ? `?${query}` : ''}`
+}
+
+/** What an alert would follow, from the address of a page with its filters on: the way back of the above. */
+export function rentalAlertOfUrl(
+  raw: unknown
+): { kind: RentalAlertKind; filters: RentalAlertFilters } | null {
+  if (typeof raw !== 'string' || raw.length > 4_000) return null
+  let url: URL
+  try {
+    url = new URL(raw, 'https://cambio-uruguay.com')
+  } catch {
+    return null
+  }
+  if (!/^(?:www\.)?cambio-uruguay\.com$/.test(url.hostname)) return null
+  const path = url.pathname.replace(LOCALE_PREFIX_RE, '').replace(/\/$/, '')
+  const asked = Object.fromEntries(url.searchParams)
+  if (path === '/alquileres-uruguay') return { kind: 'rental-search', filters: asked }
+  if (path === '/oportunidades-inmobiliarias-uruguay')
+    return asked.operation === 'sale' ? null : { kind: 'rental-opportunity', filters: asked }
+  const listing = listingAlertOfPath(path)
+  return listing && { kind: listing.kind, filters: { ...asked, ...listing.filters } }
 }
 
 /**

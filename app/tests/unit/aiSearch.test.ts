@@ -3,12 +3,14 @@ import { resolve } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { NAV_SECTIONS } from '../../utils/siteNav'
 import {
+  AI_ACCOUNT,
   AI_CONNECTORS,
   AI_PROMPT_EXAMPLES,
   AI_TOOLSETS,
   MCP_ENDPOINT,
   SKILL_ZIP_PATH,
 } from '../../utils/aiSearch'
+import { OAUTH_MCP_RESOURCE } from '../../utils/oauth'
 
 const appRoot = resolve(__dirname, '../..')
 const registerDir = resolve(appRoot, '../mcp/src/register')
@@ -39,6 +41,16 @@ describe('/buscar-con-ia', () => {
       )
       expect(set.url).toBe(`${MCP_ENDPOINT}/${set.id}`)
     }
+  })
+
+  it('lists the tools of the account apart, at the address that asks for access', () => {
+    expect(AI_ACCOUNT.tools.map(tool => tool.name).sort()).toEqual(
+      registeredTools('account.ts', 'ACCOUNT_TOOLS').sort()
+    )
+    expect(AI_ACCOUNT.url).toBe(OAUTH_MCP_RESOURCE)
+    expect(readFileSync(resolve(registerDir, '../account/http.ts'), 'utf8')).toContain(
+      `ACCOUNT_PATH = "${new URL(OAUTH_MCP_RESOURCE).pathname}"`
+    )
   })
 
   it('ships the downloadable skill zip', () => {

@@ -1,11 +1,12 @@
 #!/usr/bin/env node
 // Entry point. Selects the transport from MCP_TRANSPORT:
 //   stdio (default) — for local clients (Claude Desktop, Cursor, Cline) via npx.
-//   http            — public Streamable-HTTP endpoint (stateless, read-only).
+//   http            — public Streamable-HTTP endpoint (stateless); /mcp/cuenta asks for an account.
 
 import { StdioServerTransport } from "@modelcontextprotocol/sdk/server/stdio.js";
 import { StreamableHTTPServerTransport } from "@modelcontextprotocol/sdk/server/streamableHttp.js";
 import { createServer, type IncomingMessage, type ServerResponse } from "node:http";
+import { accountDoor } from "./account/http.js";
 import { httpCambioApi } from "./api.js";
 import { buildServer } from "./server.js";
 import { DEFAULT_SITE_BASE_URL, httpSiteApi } from "./site.js";
@@ -20,7 +21,10 @@ const ORIGINS = allowedOrigins();
 
 const SITE_BASE_URL = process.env.SITE_BASE_URL || DEFAULT_SITE_BASE_URL;
 
+const PUBLIC_URL = process.env.MCP_PUBLIC_URL || "https://mcp.cambio-uruguay.com";
+
 const api = httpCambioApi(API_BASE_URL);
+const door = accountDoor({ publicUrl: PUBLIC_URL, siteBaseUrl: SITE_BASE_URL });
 // One site client per process: its small TTL cache is shared by every request.
 const site = httpSiteApi(SITE_BASE_URL);
 
@@ -35,7 +39,7 @@ async function runStdio(): Promise<void> {
 
 async function runHttp(): Promise<void> {
   // Stateless: a fresh server + transport per request, per the SDK's
-  // stateless Streamable-HTTP recipe. Read-only, so no session affinity needed.
+  // stateless Streamable-HTTP recipe. Nothing is kept between requests, so no session affinity needed.
   const httpServer = createServer(async (req: IncomingMessage, res: ServerResponse) => {
     const url = req.url || "/";
     const cors = corsHeaders(req.headers.origin, ORIGINS);
@@ -45,7 +49,8 @@ async function runHttp(): Promise<void> {
       res.end(JSON.stringify({ status: "ok", api: API_BASE_URL, site: SITE_BASE_URL, toolsets: parseToolsets("") }));
       return;
     }
-    // /mcp = every toolset; /mcp/alquileres, /mcp/autos, /mcp/computadoras, /mcp/productos, /mcp/cambio = one.
+    if (door.metadata(req, res)) return;
+    // /mcp = every toolset; /mcp/cuenta = all of them and the person's account; /mcp/alquileres, /mcp/autos, /mcp/computadoras, /mcp/productos, /mcp/cambio = one.
     const toolsets = toolsetsFromUrl(url);
     if (!toolsets) {
       res.writeHead(404).end("Not found");
@@ -57,6 +62,9 @@ async function runHttp(): Promise<void> {
       return;
     }
 
+    const account = door.isAccountPath(url) ? await door.admit(req, res) : undefined;
+    if (account === null) return;
+
     // Cap the body before anything is built for it (1 MB; a JSON-RPC call is a few KB).
     const read = await readJsonBody(req);
     if (!read.ok) {
@@ -65,7 +73,7 @@ async function runHttp(): Promise<void> {
     }
 
     try {
-      const server = buildServer(api, { site, toolsets });
+      const server = buildServer(api, { site, toolsets, account });
       const transport = new StreamableHTTPServerTransport({ sessionIdGenerator: undefined });
       res.on("close", () => {
         transport.close();
