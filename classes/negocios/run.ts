@@ -47,6 +47,11 @@ export interface RunOptions {
   day: string;
   /** Hora límite para empezar otro cuadrado, otra ficha, otro sitio u otra lectura. */
   until: number;
+  /**
+   * Lo que tiene como mínimo cada etapa después del barrido: las fichas, los sitios y Claude. Con un solo reloj, un barrido
+   * de rubros nuevos se lo llevaba entero y las demás no leían nada (30 y 31/12/2026).
+   */
+  stageMs?: number;
   /** Sólo este rubro (`--rubro=`), aunque no le toque. */
   only?: string;
   /** Sin pedidos a Google: sólo sitios, lecturas y publicación. */
@@ -359,6 +364,9 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
   const { store, day, now } = options;
   const log = options.log ?? ((line: string) => console.log(`[negocios] ${line}`));
   let ok = true;
+  /** Las opciones de la etapa que empieza ahora, con su propia hora límite. */
+  const stage = (): RunOptions =>
+    options.stageMs ? { ...options, until: Math.max(options.until, Date.now() + options.stageMs) } : options;
 
   const swept = new Set<string>();
   let due = options.noGoogle ? null : await dueRubro(store, day, options.only);
@@ -398,7 +406,7 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
   if (!options.noGoogle) {
     const queue = detailsQueue(places, states, day);
     const known = new Set(places.map(place => `${place.rubro} ${place.placeId}`));
-    const { read, down } = await lookUpDetails(queue, known, options);
+    const { read, down } = await lookUpDetails(queue, known, stage());
     log(`${read} fichas de Google leídas, ${queue.length - read} en cola`);
     if (down) log("Google no contesta las fichas: se sigue en la próxima corrida");
     ok &&= !down;
@@ -411,7 +419,8 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
   }
   // Los perfiles van de a uno y con pausa: no esperan a los sitios ni a Claude, ni ellos a los perfiles.
   // Guardan los mismos documentos: en fila, para que uno no pise lo que acaba de guardar el otro.
-  const lined = { ...options, store: savingInOrder(store) };
+  const inOrder = savingInOrder(store);
+  const lined = { ...stage(), store: inOrder };
   const profiles =
     options.whatsapp &&
     readProfiles(places, options.whatsapp, lined).catch((error: Error) => {
@@ -422,8 +431,9 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
   const sites = await readSites(groups, lined);
   await dropContacts(places, lined);
   if (options.whatsapp) log(await checkSiteNumbers(places, options.whatsapp, lined));
-  const claude = await readWithClaude(groups, lined);
-  const opinions = await readOpinions(places, lined);
+  const reading = { ...stage(), store: inOrder };
+  const claude = await readWithClaude(groups, reading);
+  const opinions = await readOpinions(places, reading);
   log(`${sites} sitios web leídos; opiniones de ${opinions} negocios; Claude leyó ${claude.read} de ${claude.asked}`);
   if (profiles) log(await profiles);
 
