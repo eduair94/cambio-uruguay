@@ -57,9 +57,13 @@ export function glueAmounts(text: string): string {
   return text.replace(AMOUNT_GAP, '$1\u00A0')
 }
 
-/** Prose with its figures whole: "$ 270" and "33 %" never split between two lines. */
-export function glueFigures(text: string): string {
-  return glueAmounts(text).replace(/(\d) %/g, '$1\u00A0%')
+/**
+ * Prose with its figures whole: "$ 270" and "33 %" never split between two lines. The shared pieces
+ * of a page (`StatTile`, `FactTable`, `ProseText`…) pass it whatever their record holds, so an empty
+ * field prints nothing, as {{ }} would.
+ */
+export function glueFigures(text: string | number | null | undefined): string {
+  return glueAmounts(String(text ?? '')).replace(/(\d) %/g, '$1\u00A0%')
 }
 
 /**

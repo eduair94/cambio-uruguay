@@ -8,6 +8,7 @@ import { createChallenge, powKey } from '../../server/utils/proofOfWork'
 import * as decimalInput from '../../utils/decimalInput'
 import * as dentalPrices from '../../utils/dentalPrices'
 import * as emprendimientos from '../../utils/emprendimientos'
+import * as ogCardText from '../../utils/ogCardText'
 import * as pow from '../../utils/proofOfWork'
 import { compileComponent, evaluateComponent } from './helpers/sfc'
 
@@ -54,6 +55,7 @@ const modules = {
   '~/utils/dentalPrices': dentalPrices,
   '~/utils/decimalInput': decimalInput,
   '~/utils/emprendimientos': emprendimientos,
+  '~/utils/ogCardText': ogCardText,
   '~/utils/proofOfWork': pow,
 }
 const load = (path: string) => evaluateComponent(compileComponent(path, path), globals, modules)

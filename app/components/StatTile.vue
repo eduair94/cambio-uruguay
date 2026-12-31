@@ -1,4 +1,6 @@
 <script setup lang="ts">
+import { glueFigures } from '~/utils/ogCardText'
+
 /**
  * StatTile — etiqueta, número y nota al pie, con el ritmo de DESIGN.md ya resuelto.
  *
@@ -31,7 +33,7 @@ withDefaults(
       <slot name="value">{{ value }}</slot>
     </div>
     <div v-if="note || $slots.note" class="stat-tile__note">
-      <slot name="note">{{ note }}</slot>
+      <slot name="note">{{ glueFigures(note) }}</slot>
     </div>
   </div>
 </template>
