@@ -102,6 +102,7 @@ export const usuarioBpsGuide: Guide = {
       links: [
         { label: 'Cómo ver tu historia laboral', to: '/guias/historia-laboral-bps-uruguay' },
         { label: 'Devolución de FONASA', to: '/devolucion-fonasa-uruguay' },
+        { label: 'Pedir los lentes por BPS', to: '/guias/lentes-bps-uruguay' },
       ],
     },
     {
