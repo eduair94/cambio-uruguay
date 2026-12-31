@@ -1383,6 +1383,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/apartamentos-en-pozo-uruguay',
+        labelKey: 'nav.presaleHomes',
+        icon: 'mdi-crane',
+        priority: 0.8,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'apartamentos en pozo',
+          'comprar en pozo uruguay',
+          'apartamentos en construccion montevideo',
+          'invertir en pozo',
+          'proyectos inmobiliarios uruguay',
+          'gastos de ocupacion',
+          'vivienda promovida',
+        ],
+      },
+      {
         // La deuda del BCU en pesos: el sitio la nombraba en prosa en cinco páginas y ninguna
         // decía a qué tasa cortó la última licitación ni cuándo es la próxima. La tasa la lee
         // `currency-lrm` de la planilla oficial del BCU dos veces por día.

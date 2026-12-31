@@ -91,7 +91,7 @@ const rentalFilters = keys(
   radio radioKm sort page perPage view`
 )
 const propertyFilters = keys(
-  'q department locality neighborhood zone type source bedrooms bathrooms minPrice maxPrice currency minArea maxArea areaBasis parking furnished amenity seller agency dueno owner photos recent rent minYield rentDeal sort page perPage view keys'
+  'q department locality neighborhood zone type source bedrooms bathrooms minPrice maxPrice currency minArea maxArea areaBasis parking furnished amenity seller agency dueno owner photos recent rent minYield rentDeal presale sort page perPage view keys'
 )
 const retailFilters = keys(
   'categoria variante condicion fuente vendedor marca precioMin precioMax precio q orden page capacidad carga pulgadas resolucion tipo rasgos autonomia velocidad potencia potenciaMin peso rueda rodado ficha'

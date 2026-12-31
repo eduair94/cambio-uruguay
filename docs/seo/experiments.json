@@ -6821,6 +6821,19 @@
         "como traer ropa de argentina para vender en uruguay"
       ],
       "hypothesis": "Pagina nueva. Responde la pregunta de r/uruguay del 30/12/2026: como empezar a vender ropa con poca plata, donde comprar pocas prendas y que se puede traer de Argentina. El sitio tenia la ropa usada por kilo y el regimen general para importar, no el arranque de un emprendimiento de ropa nueva. A los 28 dias se espera que aparezca con impresiones en 'ropa por mayor uruguay' y en 'vender ropa uruguay'."
+    },
+    {
+      "id": "apartamentos-en-pozo-uruguay-pagina-nueva",
+      "shippedOn": "2026-12-31",
+      "routes": [
+        "/apartamentos-en-pozo-uruguay"
+      ],
+      "queries": [
+        "apartamentos en pozo",
+        "apartamentos en pozo montevideo",
+        "comprar en pozo uruguay"
+      ],
+      "hypothesis": "Pagina nueva: el directorio de ventas con solo los apartamentos en pozo, cada uno comparado con uno terminado parecido, y la diferencia por barrio, que ningun portal publica. Se espera que aparezca por 'apartamentos en pozo' y 'comprar en pozo', donde hoy contestan listas de desarrolladoras. Se mide en clics a la ruta a los 28 dias."
     }
   ]
 }

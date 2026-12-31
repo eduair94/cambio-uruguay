@@ -123,6 +123,7 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
         to: '/oportunidades-compra-para-alquilar-uruguay',
         label: 'Oportunidades para alquilar',
       },
+      { to: '/apartamentos-en-pozo-uruguay', label: 'Apartamentos en pozo' },
     ]),
     analisis: Object.freeze(['/evolucion-precio-viviendas-uruguay']),
   },

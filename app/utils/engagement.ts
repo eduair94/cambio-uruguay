@@ -91,6 +91,7 @@ const SHARE_AUDIENCES: ReadonlyArray<readonly [ShareAudience, readonly string[]]
       '/campos-en-venta',
       '/oportunidades-terrenos',
       '/oportunidades-compra-para-alquilar',
+      '/apartamentos-en-pozo',
       '/cooperativas-de-vivienda',
     ],
   ],

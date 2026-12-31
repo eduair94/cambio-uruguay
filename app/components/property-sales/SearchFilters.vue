@@ -42,6 +42,14 @@
           />
           <p id="sale-filter-rental-deals-hint">{{ t('rentalDealsHint') }}</p>
         </fieldset>
+        <VCheckbox
+          v-if="!closed"
+          v-model="draft.presale"
+          :label="t('presale')"
+          density="compact"
+          hide-details
+          data-testid="sale-filter-presale"
+        />
         <VTextField
           v-model="draft.q"
           :label="t('keywords')"
@@ -271,6 +279,7 @@ import {
   normalizePropertySalesQuery,
   PROPERTY_SALES_AMENITIES,
   propertySaleNumber,
+  propertySalesWithPresale,
   propertySalesWithRentDeal,
   type PropertySalesQuery,
   type PropertySalesResponse,
@@ -400,11 +409,16 @@ function submit(event?: Event) {
     }
   }
   if (invalid.value) return
-  const { rentDeal, ...rest } = draft.value
-  const normalized = propertySalesWithRentDeal(
-    normalizePropertySalesQuery({ ...rest, rentDeal: props.query.rentDeal }),
-    rentDeal
-  )
+  // Each one changes the order with it, and turning one on turns the other off.
+  const { rentDeal, presale, ...rest } = draft.value
+  const { query } = props
+  let normalized = normalizePropertySalesQuery({
+    ...rest,
+    rentDeal: query.rentDeal,
+    presale: query.presale,
+  })
+  if (rentDeal !== query.rentDeal) normalized = propertySalesWithRentDeal(normalized, rentDeal)
+  if (presale !== query.presale) normalized = propertySalesWithPresale(normalized, presale)
   emit('search', { ...normalized, page: 1 })
 }
 watch(

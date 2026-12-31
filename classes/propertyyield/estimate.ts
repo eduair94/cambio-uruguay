@@ -19,7 +19,7 @@
 import { flatten } from "../rentals/normalize";
 import type { OpportunityListing } from "../propertyopportunities/types";
 import type { PublicSaleListing } from "../propertysales/types";
-import { buildAskingModel, type AskingModel, type KnownAsk } from "./askingModel";
+import { buildAskingModel, type AskingModel, type HomeFeatures, type KnownAsk } from "./askingModel";
 import {
   bedroomsKey, fresh, isFinishedHome, OBSERVATION_POLICY, rentObservations, saleArea, saleFeatures, saleObservations, saleUsd,
   summerZones as summerZonesOf, zoneKeys,
@@ -27,9 +27,10 @@ import {
 import { declaredRentUsd } from "./advertText";
 import { rentalDeals, type RentEvidence } from "./deals";
 import { netYieldPct } from "./net";
+import { presaleOf, presaleSummary } from "./presale";
 import { februaryOf, januaryOf } from "./seasonalSource";
 import type {
-  AnnualRentEstimate, AnnualZoneRow, HousingType, PropertyYieldSnapshot, SaleRentability, SeasonRentEstimate,
+  AnnualRentEstimate, AnnualZoneRow, HousingType, Presale, PropertyYieldSnapshot, SaleRentability, SeasonRentEstimate,
   SeasonZoneRow, SeasonalRentalListing, YieldAccuracy, YieldAccuracyRow, YieldScope, YieldValidationRow,
 } from "./types";
 
@@ -122,6 +123,8 @@ export interface YieldModel {
   rentabilityOf(sale: PublicSaleListing): SaleRentability | null;
   /** The estimate of every advert of `sales`, by key, with the opportunities to buy and rent out. */
   estimates(): Map<string, SaleRentability>;
+  /** The adverts of homes not built yet, by key. */
+  presales(): Map<string, Presale>;
   /** Homes of that exact neighbourhood, type and bedrooms; `null` without enough homes on sale. */
   homesIn(department: string, neighborhood: string, propertyType: HousingType, bedrooms: number): HomeMarket | null;
   snapshot(seasonalReadAt: string | null): PropertyYieldSnapshot;
@@ -273,6 +276,30 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
     return { version: 2, priceUsd: round(priceUsd), usdUyu: input.usdUyu, annual, season: seasonEstimate, pricePosition, deal: null };
   };
 
+  const prices = (): AskingModel => priceModel ??= buildAskingModel(saleObservations(input.sales, input.usdUyu));
+  /** What the finished homes most like it ask. */
+  const askingPrice = (row: PublicSaleListing, home?: HomeFeatures) => {
+    const bedrooms = bedroomsKey(row.bedrooms), priceUsd = saleUsd(row.price, input.usdUyu);
+    if (bedrooms === null || priceUsd === null) return null;
+    return prices().estimate(home ?? saleFeatures(row, bedrooms), zoneKeys(row.department, row.locality, row.neighborhood),
+      { hidden: other => other.id === row.key || other.askUsd === priceUsd });
+  };
+  let homes: Map<string, Presale> | null = null, priceErrorPct: number | null = null;
+  const readPresales = (): Map<string, Presale> => {
+    // Sets the published range, and says how far it falls from finished homes whose price is known.
+    priceErrorPct = prices().measure(YIELD_POLICY.accuracySample, { hideSeller: true }).medianErrorPct;
+    return new Map(input.sales.flatMap(row => {
+      const bedrooms = bedroomsKey(row.bedrooms), priceUsd = saleUsd(row.price, input.usdUyu);
+      if (bedrooms === null || priceUsd === null || !row.conditions.includes("project")) return [];
+      // Whoever moves in finds it new, whether or not the advert has the words.
+      const home = { ...saleFeatures(row, bedrooms), brandNew: true }, zones = zoneKeys(row.department, row.locality, row.neighborhood);
+      return [[row.key, presaleOf(row, input.now,
+        { priceUsd, areaM2: home.areaM2, expensesUsd: saleExpensesUsd(row, input.usdUyu), summerMarket: isSummerMarket(zones) },
+        { finished: () => askingPrice(row, home), rent: () => rents().estimate(home, zones) })] as const];
+    }));
+  };
+  const presales: YieldModel["presales"] = () => homes ??= readPresales();
+
   let published: Map<string, SaleRentability> | null = null;
   const estimates: YieldModel["estimates"] = () => {
     if (published) return published;
@@ -281,13 +308,6 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
       const estimate = rentabilityOf(row);
       if (estimate) published.set(row.key, estimate);
     }
-    const askingPrice = (row: PublicSaleListing) => {
-      const bedrooms = bedroomsKey(row.bedrooms), priceUsd = saleUsd(row.price, input.usdUyu);
-      if (bedrooms === null || priceUsd === null) return null;
-      priceModel ??= buildAskingModel(saleObservations(input.sales, input.usdUyu));
-      return priceModel.estimate(saleFeatures(row, bedrooms), zoneKeys(row.department, row.locality, row.neighborhood),
-        { hidden: other => other.id === row.key || other.askUsd === priceUsd });
-    };
     if (accuracy && rented.length >= 40) {
       const ratios = [...rented].sort((a, b) => a - b), errors = ratios.map(ratio => Math.abs(ratio - 1)).sort((a, b) => a - b);
       accuracy = { ...accuracy, rented: { n: rented.length, medianErrorPct: round(100 * quantile(errors, 0.5), 1), biasPct: round(100 * (quantile(ratios, 0.5) - 1), 1) } };
@@ -356,11 +376,11 @@ export function buildYieldModel(input: YieldModelInput): YieldModel {
       key: "uy", version: 1, generatedAt: new Date(now).toISOString(), usdUyu: input.usdUyu, seasonalReadAt,
       inputs: { sales: input.sales.length, annualRentals, seasonalRentals },
       annualZones: annualZones.slice(0, 600), seasonZones: seasonZones.slice(0, 400),
-      validation: validationRows(annualZones, seasonZones), coverage: { withAnnual, withSeason, deals }, accuracy,
+      validation: validationRows(annualZones, seasonZones), coverage: { withAnnual, withSeason, deals }, accuracy, presale: presaleSummary(input.sales, presales(), priceErrorPct),
     };
   };
 
-  return { rentabilityOf, estimates, homesIn, snapshot };
+  return { rentabilityOf, estimates, presales, homesIn, snapshot };
 }
 
 const LARGE_DEPARTMENTS = ["Montevideo", "Canelones", "Maldonado"];

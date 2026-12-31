@@ -119,6 +119,42 @@ export interface SaleRentability {
   deal: RentalDeal | null;
 }
 
+/** PUBLIC: attached to a home sold before it is built (presale.ts). */
+export interface Presale {
+  version: 1;
+  /** The month its advert gives, "2028-03". */
+  deliveryOn: string | null;
+  /** Paid on handover over the price, in percent; null when the advert does not say. */
+  costPct: number | null;
+  /** The advert says it is under the promoted-housing law. */
+  promoted: boolean;
+  /** The price with that cost, or with the usual one. */
+  totalUsd: number;
+  /** What a finished home like it asks today. `gapPct`: how much more (or less) `totalUsd` is. */
+  finished: { usd: number; lowUsd: number; highUsd: number; n: number; scope: YieldScope; gapPct: number } | null;
+  /** What it would rent for if it were finished today. `decadePct`: a year, over the next ten, wait included. */
+  rent: { usd: number; lowUsd: number; highUsd: number; n: number; scope: YieldScope; summerMarket: boolean; grossPct: number; netPct: number; decadePct: number } | null;
+}
+
+interface PresaleFigures {
+  /** Adverts compared with a finished home. */
+  homes: number;
+  /** Median, in percent: under zero they ask less than a finished one. */
+  gapPct: number;
+  netPct: number | null;
+  /** Dollars per square metre, closing cost included. */
+  m2Usd: number | null;
+}
+/** PUBLIC: what the homes not built yet ask against the finished ones. */
+export interface PresaleSummary extends PresaleFigures {
+  /** Every advert of a home not built yet, compared or not. */
+  adverts: number;
+  /** Median error of the price estimate, on finished homes whose price is known. */
+  priceErrorPct: number | null;
+  /** Flats, by neighbourhood. */
+  zones: (PresaleFigures & { department: string; neighborhood: string })[];
+}
+
 export interface YieldZoneRow {
   department: string;
   locality: string;
@@ -188,4 +224,5 @@ export interface PropertyYieldSnapshot {
   /** Sale adverts with each estimate: coverage, not a market total. */
   coverage: { withAnnual: number; withSeason: number; deals: number };
   accuracy: YieldAccuracy | null;
+  presale: PresaleSummary | null;
 }

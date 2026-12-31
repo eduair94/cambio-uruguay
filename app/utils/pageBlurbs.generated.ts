@@ -463,6 +463,8 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
     'Encontrá precios publicados por debajo de avisos comparables. Revisá la evidencia antes de decidir.',
   '/oportunidades-compra-para-alquilar-uruguay':
     'Viviendas en venta que alquiladas dejan más que lo usual en su zona, ordenadas por lo que queda al año después de gastos, con el alquiler estimado y qué revisar.',
+  '/apartamentos-en-pozo-uruguay':
+    'Apartamentos en pozo en Uruguay, con la fecha de entrega, los gastos de ocupación y la diferencia con uno terminado parecido. Avisos de InfoCasas y Casasweb.',
   '/oportunidades-terrenos-uruguay':
     'Terrenos que piden menos que otros parecidos de la zona o que dan para construir y alquilar, cada uno con la cuenta a la vista y lo que falta saber.',
   '/origen-del-trafico':

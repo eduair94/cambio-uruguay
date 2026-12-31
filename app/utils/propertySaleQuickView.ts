@@ -7,6 +7,7 @@ import {
   type PropertySaleSummary,
 } from '~/utils/propertySales'
 import { propertySaleRentSummaries } from '~/utils/propertySaleRentText'
+import { presaleTexts } from '~/utils/presale'
 import { rentalDealTexts } from '~/utils/rentalDealText'
 import { propertySaleSourceName } from '~/utils/propertySalesMessages'
 
@@ -45,6 +46,7 @@ export function propertySaleQuickView(
   const area = property.areas[areaBasis]
   const { bedrooms, bathrooms } = property
   const rentalDeal = rentalDealTexts(property.rentability, property, t, locale)
+  const presale = presaleTexts(property.presale, t, locale)
   return {
     title: property.title,
     subtitle: propertyCardPlace(property.neighborhood, property.locality || property.department),
@@ -61,6 +63,23 @@ export function propertySaleQuickView(
     notices: [
       ...(rentalDeal ? [{ type: 'info' as const, text: rentalDeal.line }] : []),
       ...property.conditions.map(id => ({ type: 'warning' as const, text: t(id) })),
+      ...(presale
+        ? [
+            {
+              type: 'info' as const,
+              text: [
+                presale.gapLabel && `${presale.gap} ${presale.gapLabel}.`,
+                presale.total,
+                presale.rent,
+              ]
+                .filter(Boolean)
+                .join(' '),
+            },
+          ]
+        : []),
+      ...(presale?.far
+        ? [{ type: 'warning' as const, text: `${t('presaleFar')}. ${t('presaleFarNote')}` }]
+        : []),
       ...(rentalDeal?.warnings ?? [])
         .filter(({ id }) => !(property.conditions as readonly string[]).includes(id))
         .map(({ text, note }) => ({ type: 'warning' as const, text: `${text}. ${note}` })),

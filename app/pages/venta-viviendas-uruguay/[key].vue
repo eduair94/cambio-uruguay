@@ -254,6 +254,11 @@
         :property-key="data.property.key"
         @ready="insightReady = true"
       />
+      <PropertySalesPresale
+        v-if="!property.closed && data.property.presale"
+        :presale="data.property.presale"
+        class="sale-detail__section"
+      />
       <PropertySalesRentability
         v-if="!property.closed"
         :property="data.property"

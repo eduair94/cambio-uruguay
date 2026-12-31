@@ -45,6 +45,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2026-12-31',
+    kind: 'nuevo',
+    title: 'Apartamentos en pozo, contra uno terminado',
+    body: 'Cada aviso en pozo dice cuánto más o menos pide que un terminado parecido, cuándo se entrega y qué dejaría alquilado contando los meses de espera. Abajo, la diferencia por barrio y qué revisar antes de firmar.',
+    to: '/apartamentos-en-pozo-uruguay',
+  },
+  {
     date: '2026-12-30',
     kind: 'nuevo',
     title: 'Dónde abrir un negocio, por barrio y ciudad',

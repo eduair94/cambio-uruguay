@@ -10,6 +10,7 @@ import { PROPERTY_SALES_SEO_PILOT_KEYS } from './propertySalesSeo'
 import { agencyKey, type AdvertiserMetadata } from './propertyAdvertiser'
 import type { PropertyDealMark } from './propertyDealRank'
 import type { PropertySaleRentability, RentBasis, RentComparable } from './propertyRentability'
+import type { PublicPresale } from './presale'
 export type PropertySaleCurrency = 'USD' | 'UYU'
 export type PropertySaleSource = 'infocasas' | 'casasweb'
 export type PropertySaleAreaBasis = 'built' | 'total' | 'land' | 'reported'
@@ -55,6 +56,8 @@ export interface PropertySaleListing extends AdvertiserMetadata {
   firstSeen: string | null
   /** Estimated rent and gross yield from comparable asking rents; null when no cohort describes it. */
   rentability?: PropertySaleRentability | null
+  /** Only a home sold before it is built. */
+  presale?: PublicPresale | null
   /** How far below comparable adverts it asks; absent without a current verdict. */
   deal?: PropertyDealMark
 }
@@ -110,6 +113,9 @@ export const PROPERTY_SALE_RENT_SORTS = {
   annual: { pct: 'yield_desc', income: 'rent_desc' },
   season: { pct: 'season_desc', income: 'january_desc' },
 } as const
+/** The orders of the homes sold before they are built; each one asks for them. */
+export const PROPERTY_SALE_PRESALE_SORTS = ['presale_gap', 'presale_net', 'presale_soon'] as const
+export type PropertySalePresaleSort = (typeof PROPERTY_SALE_PRESALE_SORTS)[number]
 export type PropertySaleSort =
   | 'opportunity'
   | 'recent'
@@ -117,6 +123,7 @@ export type PropertySaleSort =
   | 'price_desc'
   | 'area_desc'
   | 'rent_deal'
+  | PropertySalePresaleSort
   | (typeof PROPERTY_SALE_RENT_SORTS)[RentBasis]['pct' | 'income']
 /**
  * The order the directory opens with (owner, 2026-12-23): the adverts with an opportunity verdict,
@@ -135,6 +142,7 @@ export const PROPERTY_SALES_TRACKED_SORTS: readonly PropertySaleSort[] = [
   'price_desc',
   'area_desc',
   'rent_deal',
+  ...PROPERTY_SALE_PRESALE_SORTS,
   ...Object.values(PROPERTY_SALE_RENT_SORTS).flatMap(sorts => Object.values(sorts)),
 ]
 /**
@@ -196,6 +204,8 @@ export interface PropertySalesQuery {
   minYield: number | null
   /** Only the opportunities to buy and rent out (classes/propertyyield/deals.ts). */
   rentDeal: boolean
+  /** Only homes sold before they are built (classes/propertyyield/presale.ts). */
+  presale: boolean
   sort: PropertySaleSort
   page: number
   perPage: number
@@ -291,8 +301,17 @@ export function propertySaleValidKey(value: unknown): value is string {
   return typeof value === 'string' && /^(?:infocasas|casasweb)-\d{1,20}$/.test(value)
 }
 /** The order a search opens with, and the one its address does not write. */
-const propertySaleFirstSort = (rentDeal: boolean): PropertySaleSort =>
-  rentDeal ? PROPERTY_SALE_RENT_DEAL_SORT : PROPERTY_SALE_DEFAULT_SORT
+const propertySaleFirstSort = ({
+  rentDeal,
+  presale,
+}: Pick<PropertySalesQuery, 'rentDeal' | 'presale'>): PropertySaleSort =>
+  presale
+    ? PROPERTY_SALE_PRESALE_SORTS[0]
+    : rentDeal
+      ? PROPERTY_SALE_RENT_DEAL_SORT
+      : PROPERTY_SALE_DEFAULT_SORT
+const isPresaleSort = (sort: PropertySaleSort | undefined): boolean =>
+  PROPERTY_SALE_PRESALE_SORTS.some(value => value === sort)
 export function normalizePropertySalesQuery(input: Record<string, unknown>): PropertySalesQuery {
   const beds = number(input.bedrooms, 8)
   const baths = number(input.bathrooms, 8)
@@ -304,13 +323,18 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
   const minYield = number(input.minYield, 20) || null
   const chosen = PROPERTY_SALES_TRACKED_SORTS.find(value => value === input.sort)
   // The order only ranks opportunities, so choosing it asks for them, like a yield order and its lens.
-  const rentDeal = checked(input.rentDeal) || chosen === PROPERTY_SALE_RENT_DEAL_SORT
-  let sort = chosen || propertySaleFirstSort(rentDeal)
+  const presale = checked(input.presale) || isPresaleSort(chosen)
+  // No home that does not exist yet is an opportunity to rent out: together they would list nothing.
+  const rentDeal = !presale && (checked(input.rentDeal) || chosen === PROPERTY_SALE_RENT_DEAL_SORT)
+  let sort =
+    (presale && chosen === PROPERTY_SALE_RENT_DEAL_SORT ? undefined : chosen) ||
+    propertySaleFirstSort({ rentDeal, presale })
   // An order or a floor on the estimate only means something through one of the two rents. Links
   // from before the lens (`sort=yield_desc`, `minYield=6`) carry no `rent` and keep their meaning.
   const ranked = propertySaleRentSort(sort)
-  const rent: PropertySalesQuery['rent'] =
-    input.rent === 'annual' || input.rent === 'season'
+  const rent: PropertySalesQuery['rent'] = presale
+    ? ''
+    : input.rent === 'annual' || input.rent === 'season'
       ? input.rent
       : ranked?.basis || (minYield !== null ? 'annual' : '')
   if (rent && ranked && ranked.basis !== rent) sort = PROPERTY_SALE_RENT_SORTS[rent][ranked.kind]
@@ -360,8 +384,9 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
       ? (String(input.recent) as PropertySalesQuery['recent'])
       : 'all',
     rent,
-    minYield,
+    minYield: presale ? null : minYield,
     rentDeal,
+    presale,
     sort,
     page: directoryPage(input.page),
     perPage: integer(input.perPage, 24, 48),
@@ -372,7 +397,7 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
 export function propertySalesQueryToParams(query: PropertySalesQuery): Record<string, string> {
   const defaults = {
     ...normalizePropertySalesQuery({}),
-    sort: propertySaleFirstSort(query.rentDeal),
+    sort: propertySaleFirstSort(query),
   }
   const params: Record<string, string> = {}
   for (const key of Object.keys(defaults) as Array<keyof PropertySalesQuery>) {
@@ -397,6 +422,8 @@ export function propertySalesWithRent(
   rent: PropertySalesQuery['rent']
 ): PropertySalesQuery {
   if (rent === query.rent) return query
+  if (rent && query.presale)
+    return propertySalesWithRent(propertySalesWithPresale(query, false), rent)
   const ranked = propertySaleRentSort(query.sort)
   const sort: PropertySaleSort = rent
     ? ranked
@@ -415,12 +442,28 @@ export function propertySalesWithRentDeal(
   rentDeal: boolean
 ): PropertySalesQuery {
   if (rentDeal === query.rentDeal) return query
+  if (rentDeal && query.presale)
+    return propertySalesWithRentDeal(propertySalesWithPresale(query, false), true)
   const sort = rentDeal
     ? PROPERTY_SALE_RENT_DEAL_SORT
     : query.sort === PROPERTY_SALE_RENT_DEAL_SORT
       ? PROPERTY_SALE_DEFAULT_SORT
       : query.sort
   return { ...query, rentDeal, sort, page: 1 }
+}
+/** The same search with only the homes sold before they are built, or without that filter. */
+export function propertySalesWithPresale(
+  query: PropertySalesQuery,
+  presale: boolean
+): PropertySalesQuery {
+  if (presale === query.presale) return query
+  const sort = presale
+    ? PROPERTY_SALE_PRESALE_SORTS[0]
+    : isPresaleSort(query.sort)
+      ? PROPERTY_SALE_DEFAULT_SORT
+      : query.sort
+  // The rent lens reads finished homes only.
+  return { ...query, presale, rentDeal: false, rent: '', minYield: null, sort, page: 1 }
 }
 export function propertySalePath(key: string): string {
   return `${PROPERTY_SALES_PATH}/${encodeURIComponent(key)}`

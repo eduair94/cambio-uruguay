@@ -37,6 +37,7 @@ const IN_TOOLBAR = new Set([
   '/casas-en-venta',
   '/apartamentos-en-venta',
   '/oportunidades-compra-para-alquilar-uruguay',
+  '/apartamentos-en-pozo-uruguay',
 ])
 /** On a wide screen `/alquileres-uruguay` shares from its toolbar, with a labelled button that copies
  *  the search. */

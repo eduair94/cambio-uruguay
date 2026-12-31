@@ -319,8 +319,17 @@ const SALE_LABELS: Record<string, string> = {
   owner: 'owner',
   source: 'source',
   rentDeal: 'rentalDeals',
+  presale: 'presale',
 }
-const SALE_FLAGS = new Set(['rentDeal', 'agency', 'owner', 'parking', 'furnished', 'photos'])
+const SALE_FLAGS = new Set([
+  'rentDeal',
+  'presale',
+  'agency',
+  'owner',
+  'parking',
+  'furnished',
+  'photos',
+])
 
 /** Facet names we do not store, from their slugs: «sur-solar» → «Sur Solar». */
 const named = (value: string) =>

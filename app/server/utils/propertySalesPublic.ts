@@ -10,6 +10,7 @@ import {
   publicAdvertiserMetadata,
   publicAdvertiserProjection,
 } from '../../utils/propertyAdvertiser'
+import { PRESALE_PROJECTION, publicPresale } from '../../utils/presale'
 import { publicRentability, RENTABILITY_PROJECTION } from '../../utils/propertyRentability'
 
 export const propertySaleSummaryProjection = {
@@ -50,6 +51,7 @@ export const propertySaleSummaryProjection = {
   publishedAt: 1,
   firstSeen: 1,
   ...RENTABILITY_PROJECTION,
+  ...PRESALE_PROJECTION,
 } as const
 export const propertySaleDetailProjection = {
   ...propertySaleSummaryProjection,
@@ -191,6 +193,7 @@ export function publicPropertySaleSummary(row: PropertySaleSummary): PropertySal
     publishedAt: row.publishedAt ? string(row.publishedAt, 40) : null,
     firstSeen: row.firstSeen ? string(row.firstSeen, 40) : null,
     rentability: publicRentability(row.rentability),
+    presale: publicPresale(row.presale),
   }
 }
 export function publicPropertySaleListing(row: PropertySaleListing): PropertySaleListing {
