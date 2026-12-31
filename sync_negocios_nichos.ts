@@ -57,7 +57,7 @@ async function main(): Promise<void> {
   const since = new Date(now.getTime() - PREMISES_DAYS * 86_400_000).toISOString();
   const [found, meta, premises, before] = await Promise.all([
     BusinessDirectoryModel.find({ key: { $in: RUBROS.map(({ key }) => key) } })
-      .select({ _id: 0, key: 1, sweptAt: 1, ...Object.fromEntries(["lat", "lng", "barrio", "department", "address", "rating", "reviews", "hours"].map(field => [`entries.${field}`, 1])) })
+      .select({ _id: 0, key: 1, sweptAt: 1, ...Object.fromEntries(["placeId", "lat", "lng", "barrio", "department", "address", "rating", "reviews", "hours"].map(field => [`entries.${field}`, 1])) })
       .lean<NicheDirectory[]>()
       .exec(),
     BusinessMetaModel.findOne()
@@ -87,7 +87,7 @@ async function main(): Promise<void> {
   });
   const tally = (verdict: string): number => snapshot.cells.filter(cell => cell.verdict === verdict).length;
   console.log(
-    `[nichos] ${directories.reduce((sum, one) => sum + one.entries.length, 0)} negocios, ${premises.length} locales en alquiler, ${sales.length} en venta, ${snapshot.zones.length} zonas: ` +
+    `[nichos] ${new Set(directories.flatMap(({ entries }) => entries.map(({ placeId }) => placeId))).size} negocios, ${premises.length} locales en alquiler, ${sales.length} en venta, ${snapshot.zones.length} zonas: ` +
       `${tally("hueco")} huecos, ${tally("posible")} posibles, ${snapshot.spots.length} puntos, ${((Date.now() - now.getTime()) / 1000).toFixed(1)} s`
   );
   const json = process.argv.find(arg => arg.startsWith("--json="))?.slice("--json=".length);
