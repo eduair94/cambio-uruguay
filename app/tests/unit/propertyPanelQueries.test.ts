@@ -6,7 +6,7 @@ const everywhere = { operation: null, department: null, neighborhood: null }
 describe('the filter of everything an account follows', () => {
   it('an advert followed by itself is not counted again with its agency', async () => {
     const { all, shown } = await panelFilters(
-      [{ id: 'rent:elpais:2', home: 'rent:infocasas:1' }],
+      [{ id: 'rent:elpais:2', home: 'rent:infocasas:1', agencyId: 'infocasas:91' }],
       [agencyFilter('infocasas:91', { ...everywhere, operation: 'rent' })],
       null
     )
@@ -22,6 +22,16 @@ describe('the filter of everything an account follows', () => {
       ],
     })
     expect(shown).toEqual(all)
+  })
+
+  it('keeps the same home offered by another agency: it is the competition', async () => {
+    const other = agencyFilter('infocasas:7', everywhere)
+    const { all } = await panelFilters(
+      [{ id: 'sale:infocasas:1', home: 'sale:infocasas:1', agencyId: 'infocasas:91' }],
+      [other],
+      null
+    )
+    expect(all).toEqual({ $or: [{ id: { $in: ['sale:infocasas:1'] } }, other] })
   })
 
   it('matches nothing when nothing is followed', async () => {

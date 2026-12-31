@@ -8,7 +8,7 @@ import {
   type PanelReply,
   type PanelWeek,
 } from '../../utils/propertyPanel'
-import { PanelRowModel } from '../models/PropertyPanelData'
+import { PanelRowModel, type StoredPanelRow } from '../models/PropertyPanelData'
 import {
   agenciesByNode,
   agencyFilter,
@@ -39,9 +39,9 @@ async function followed(uid: string, plan: PanelPlan) {
   })
   // The ones still published.
   const live = await PanelRowModel.find({ id: { $in: properties.map(({ id }) => id) } })
-    .select({ _id: 0, id: 1, home: 1 })
+    .select({ _id: 0, id: 1, home: 1, agencyId: 1 })
     .maxTimeMS(8_000)
-    .lean<{ id: string; home: string }[]>()
+    .lean<Pick<StoredPanelRow, 'id' | 'home' | 'agencyId'>[]>()
     .exec()
   const ids = new Set(live.map(({ id }) => id))
   const { all, shown } = await panelFilters(live, portfolios, limits.portfolio)
