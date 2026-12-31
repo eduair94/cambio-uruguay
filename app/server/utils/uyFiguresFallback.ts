@@ -26,27 +26,47 @@ const publishedFigures = (now: Date) => ({
   boletoStm: precioBoleto(boletoEn(now).vigente.conTarjeta, 'una-hora'),
 })
 
-export function datedFigures(now: Date, live: { salarioMinimo?: number; boletoStm?: number } = {}) {
+type DatedInput = { salarioMinimo?: unknown; boletoStm?: unknown }
+
+// Los documentos viejos pueden traer el importe como texto.
+function amount(value: unknown): number {
+  const n = typeof value === 'string' ? Number(value) : value
+  return typeof n === 'number' && Number.isFinite(n) ? n : 0
+}
+
+export function datedFigures(now: Date, live: DatedInput = {}) {
   const day = diaUruguay(now)
   const { salarioMinimo: salary, boletoStm: fare } = publishedFigures(now)
-  const smn = live.salarioMinimo ?? 0
-  const stm = live.boletoStm ?? 0
-  // Las fuentes también anuncian escalones futuros. Ninguno rige antes de su fecha.
+  const smn = amount(live.salarioMinimo)
+  const stm = amount(live.boletoStm)
+  // Igual que classes/figures/bands.ts: una tarifa futura también puede llegar redondeada.
   return {
     salarioMinimo:
-      smn > salary && !SMN_ESCALONES.some(s => s.desde > day && s.mensual === smn) ? smn : salary,
+      smn > salary && !SMN_ESCALONES.some(s => s.desde > day && Math.abs(s.mensual - smn) < 1)
+        ? smn
+        : salary,
     boletoStm:
       stm > fare &&
-      !BOLETO_TABLAS.some(t => t.desde > day && precioBoleto(t.conTarjeta, 'una-hora') === stm)
+      !BOLETO_TABLAS.some(
+        t => t.desde > day && Math.abs(precioBoleto(t.conTarjeta, 'una-hora') - stm) < 1
+      )
         ? stm
         : fare,
   }
 }
 
-/** La caché del servidor sólo cambia de clave al entrar en vigencia otro escalón. */
-export function figuresCacheKey(now = new Date()): string {
-  const { salarioMinimo, boletoStm } = publishedFigures(now)
-  return 'live-' + salarioMinimo + '-' + boletoStm
+/** El monitor de desvíos sólo debe comparar cifras que de verdad vinieron del relevamiento. */
+export function datedUpdates(
+  updated: unknown,
+  live: DatedInput,
+  result: ReturnType<typeof datedFigures>
+): string[] {
+  if (!Array.isArray(updated)) return []
+  return updated.filter(
+    key =>
+      typeof key === 'string' &&
+      ((key !== 'salarioMinimo' && key !== 'boletoStm') || amount(live[key]) === result[key])
+  )
 }
 
 export const uyFiguresFallback = (now = new Date()): UyFigures => ({
@@ -63,5 +83,6 @@ export const uyFiguresFallback = (now = new Date()): UyFigures => ({
  * día: sin esto, el día que cambia una de las dos la API sirve la de ayer hasta la corrida siguiente.
  */
 export function withDatedFigures(figures: UyFigures, now = new Date()): UyFigures {
-  return { ...figures, ...datedFigures(now, figures) }
+  const dated = datedFigures(now, figures)
+  return { ...figures, ...dated, updated: datedUpdates(figures.updated, figures, dated) }
 }

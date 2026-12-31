@@ -22,7 +22,7 @@
 // other prices by department — MGAP-DIEA prices farmland per department — so
 // "the only price the State publishes by department" would simply be false).
 
-import { boletoEn, precioBoleto } from './boletoMontevideo'
+import { boletoEn, costoMensual, precioBoleto } from './boletoMontevideo'
 import { smnEn } from './salarioMinimoVigente'
 
 export type City = 'montevideo' | 'interior'
@@ -93,13 +93,13 @@ interface CostModel {
   savingsRate: number
 }
 
-// Typical 2026 references, verified against INE / MTSS / UTE / OSE / Antel / STM /
-// InfoCasas (see SALARY_REFERENCE + COST_SOURCES). Ballparks with real spread.
 /** Dos viajes por día, 22 días, redondeado a centenas como el resto del presupuesto. */
 export function monthlyTransitCost(fare: number): number {
-  return Math.round((fare * 2 * 22) / 100) * 100
+  return Math.round(costoMensual(fare) / 100) * 100
 }
 
+// Typical 2026 references, verified against INE / MTSS / UTE / OSE / Antel / STM /
+// InfoCasas (see SALARY_REFERENCE + COST_SOURCES). Ballparks with real spread.
 export const COST_MODEL: CostModel = {
   rentMontevideo: {
     monoambiente: 22000, // ~$15k Centro/Cordón → ~$28k costa/amoblado

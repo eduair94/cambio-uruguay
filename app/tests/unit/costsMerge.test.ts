@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { applyCostOverrides, baselineCosts } from '../../server/utils/costsMerge'
 import { COST_MODEL, INE_PER_CAPITA_LINES, SALARY_REFERENCE } from '../../utils/costOfLiving'
 
@@ -7,6 +7,10 @@ import { COST_MODEL, INE_PER_CAPITA_LINES, SALARY_REFERENCE } from '../../utils/
 // (transporte = boleto x 2 tramos x 22 días, rents rounded to the nearest 500); anything null,
 // absent, or from an empty/never-synced backend leaves the baseline untouched.
 describe('applyCostOverrides', () => {
+  afterEach(() => {
+    vi.useRealTimers()
+  })
+
   it('returns the pure baseline when live is null', () => {
     const out = applyCostOverrides(null)
     expect(out.model).toEqual(COST_MODEL)
@@ -45,6 +49,7 @@ describe('applyCostOverrides', () => {
   })
 
   it('applies salarioMinimo to salary.minimoNacional verbatim (no rounding)', () => {
+    vi.useFakeTimers({ now: new Date('2027-01-01T03:00:00Z') })
     const out = applyCostOverrides(
       {
         figures: { salarioMinimo: 26500 },
@@ -55,7 +60,10 @@ describe('applyCostOverrides', () => {
       new Date('2026-07-13T12:00:00Z')
     )
     expect(out.salary.minimoNacional).toBe(26500)
-    // Untouched fields keep the baseline.
+    // La consulta es de julio de 2026 aunque el proceso ya esté en enero de 2027.
+    expect(out.model.transportPerAdult).toBe(2300)
+    expect(COST_MODEL.transportPerAdult).toBe(2400)
+    vi.setSystemTime(new Date('2026-07-13T12:00:00Z'))
     expect(out.model.transportPerAdult).toBe(COST_MODEL.transportPerAdult)
   })
 
@@ -83,6 +91,7 @@ describe('applyCostOverrides', () => {
   })
 
   it('carries through asOf, updated and sources', () => {
+    vi.useFakeTimers({ now: new Date('2027-01-02T12:00:00Z') })
     const out = applyCostOverrides({
       figures: { boletoStm: 55 },
       asOf: '2026-07-13T00:00:00.000Z',

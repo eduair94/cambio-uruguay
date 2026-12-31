@@ -5,7 +5,7 @@
 // nearest 500). It stays here because COST_MODEL stays here — the page imports it, and copying that
 // table into the root repo would create a second source of truth for numbers we have already shipped
 // wrong once elsewhere.
-import { datedFigures } from './uyFiguresFallback'
+import { datedFigures, datedUpdates } from './uyFiguresFallback'
 import {
   COST_MODEL,
   monthlyTransitCost,
@@ -81,14 +81,14 @@ export function applyCostOverrides(live: LiveCostsResponse | null, now = new Dat
     if (typeof v === 'number') out.model.rentMontevideo[dwelling] = Math.round(v / 500) * 500
   }
 
-  out.updated = [...live.updated]
+  out.updated = datedUpdates(live.updated, f, vigente)
 
   // La comida. No se reemplaza por una cifra medida a propósito: el catálogo del
   // SIPC no tiene leche fluida, ni pan fresco, ni legumbres, así que de ahí no
   // sale un presupuesto alimentario (lo medido da $3.865 por adulto, por debajo
   // de la propia línea de indigencia del INE). Lo que sí se corrige es que la
   // cifra derivada de la CBA de diciembre se servía como presupuesto de hoy.
-  const today = (live.asOf ?? new Date().toISOString()).slice(0, 10)
+  const today = (live.asOf ?? now.toISOString()).slice(0, 10)
   const food = restateFood(COST_MODEL.foodPerAdult, f.inflacionAnual, today)
   out.food = food
   if (food.adjusted) {

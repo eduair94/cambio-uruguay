@@ -16,21 +16,16 @@
 //     legumbres) sino que la acompaña para que sea auditable
 //
 // Cada uno falla por su cuenta: si el de precios se cae, el modelo sale igual.
-import { figuresCacheKey } from '../utils/uyFiguresFallback'
+import { defineDatedHandler } from '../utils/datedResponse'
 import { projectBasket, type MeasuredBasket } from '../utils/basketProjection'
-import {
-  applyCostOverrides,
-  baselineCosts,
-  type LiveCosts,
-  type LiveCostsResponse,
-} from '../utils/costsMerge'
+import { applyCostOverrides, type LiveCosts, type LiveCostsResponse } from '../utils/costsMerge'
 
 export interface CostOfLivingPayload extends LiveCosts {
   basket: MeasuredBasket | null
 }
 
-export default defineCachedEventHandler(
-  async (): Promise<CostOfLivingPayload> => {
+export default defineDatedHandler(
+  async () => {
     const base = useRuntimeConfig().apiBaseServer
 
     const [costs, figures, basket] = await Promise.all([
@@ -51,6 +46,7 @@ export default defineCachedEventHandler(
     // comida sólo necesita el IPC, y si la caída de un endpoint la devolviera al
     // nivel de precios de diciembre, la página empeoraría en silencio.
     const hasInflation = typeof figures?.inflacionAnual === 'number'
+    const updated = Array.isArray(costs?.updated) ? costs.updated : []
     const merged: LiveCostsResponse | null =
       costs || hasInflation
         ? {
@@ -59,21 +55,20 @@ export default defineCachedEventHandler(
               ...(hasInflation ? { inflacionAnual: figures!.inflacionAnual } : {}),
             },
             asOf: costs?.asOf ?? new Date().toISOString(),
-            updated: [...(costs?.updated ?? []), ...(hasInflation ? ['inflacionAnual'] : [])],
+            updated: hasInflation ? [...updated, 'inflacionAnual'] : updated,
             sources: costs?.sources ?? [],
           }
         : null
 
-    const model = merged ? applyCostOverrides(merged) : baselineCosts()
-
-    return { ...model, basket: projectBasket(basket) }
+    return { merged, basket: projectBasket(basket) }
   },
+  ({ merged, basket }, now): CostOfLivingPayload => ({
+    ...applyCostOverrides(merged, now),
+    basket,
+  }),
   {
     maxAge: 60 * 60, // 1h
     staleMaxAge: 60 * 60 * 24 * 7,
-    // Bumped from cost-of-living-v3: el payload ahora trae `food` y `basket`, y no conviene
-    // servir entradas viejas con la forma anterior.
-    name: 'cost-of-living-v4',
-    getKey: () => figuresCacheKey(),
+    name: 'cost-of-living-v5',
   }
 )

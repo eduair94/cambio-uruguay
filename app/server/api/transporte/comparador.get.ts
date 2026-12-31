@@ -5,19 +5,20 @@
 // en el navegador, porque el visitante mueve controles y espera que los números cambien en el acto;
 // mandar cada cambio al servidor sería un round-trip por tecla.
 //
-// DOS CAPAS, Y LA DE AFUERA EXISTE POR UN MOTIVO CONCRETO: adentro va un `defineCachedEventHandler`
+// DOS CAPAS, Y LA DE AFUERA EXISTE POR UN MOTIVO CONCRETO: adentro se guarda la proyección del par
 // —el snapshot cambia una vez por día y la página lo pide en SSR en cada visita— y afuera un
 // `defineEventHandler` que atrapa el fallo. Sin esa segunda capa, una caída de Mongo dejaría la
 // forma vacía metida en la caché de Nitro durante media hora y la página seguiría diciendo "todavía
 // no relevamos rutas" un buen rato después de que la base volvió. Es la misma regla que ya está
 // escrita en `/api/movilidad/<categoria>`: un fallo de base devuelve la forma vacía con `no-store`,
 // nunca un 404 y nunca un error cacheado.
-import { figuresCacheKey } from '../../utils/uyFiguresFallback'
+import { defineDatedHandler } from '../../utils/datedResponse'
 import { TransportSnapshotModel } from '../../models/TransportSnapshot'
 import { connectDb } from '../../utils/db'
 import {
   transportEmptyComparador,
   transportProjectComparador,
+  withDatedTransport,
   type TransportComparadorResponse,
   type TransportSnapshotRaw,
 } from '../../utils/transportSnapshot'
@@ -31,7 +32,7 @@ function zoneParam(value: unknown): string {
   return ZONE_SLUG.test(slug) ? slug : ''
 }
 
-const cached = defineCachedEventHandler(
+const cached = defineDatedHandler(
   async (event): Promise<TransportComparadorResponse> => {
     await connectDb()
     const query = getQuery(event)
@@ -53,21 +54,22 @@ const cached = defineCachedEventHandler(
 
     return transportProjectComparador(doc, from && to ? { from, to } : null)
   },
+  withDatedTransport,
   {
     // El job corre una vez por día y la matriz de rutas se rehace cada varios días: media hora de
     // caché no le hace perder nada a la página y le ahorra una lectura de decenas de miles de filas
     // por visita. La ventana stale cubre un reinicio del backend sin volver al baseline.
     maxAge: 60 * 30,
     staleMaxAge: 60 * 60 * 12,
-    name: 'transporte-comparador-v1',
+    name: 'transporte-comparador-v2',
     getKey: event => {
       const query = getQuery(event)
-      return `${figuresCacheKey()}:${zoneParam(query.desde) || '-'}:${zoneParam(query.hasta) || '-'}`
+      return `${zoneParam(query.desde) || '-'}:${zoneParam(query.hasta) || '-'}`
     },
   }
 )
 
-export default defineEventHandler(async (event): Promise<TransportComparadorResponse> => {
+export default defineEventHandler(async event => {
   try {
     return await cached(event)
   } catch {
