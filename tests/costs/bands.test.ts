@@ -26,4 +26,8 @@ describe("applyCostBands", () => {
     const out = applyCostBands({ rent2: 45999.6 });
     expect(out.figures.rent2).toBe(46000);
   });
+
+  it("keeps the cents of the bus fare", () => {
+    expect(applyCostBands({ boletoStm: 54.5 }).figures.boletoStm).toBe(54.5);
+  });
 });

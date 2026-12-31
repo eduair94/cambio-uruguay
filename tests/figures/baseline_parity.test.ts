@@ -9,9 +9,10 @@
 import fs from "fs";
 import path from "path";
 import { describe, expect, it } from "vitest";
-import { BASELINE_FIGURES, MINIMUM_WAGE_STEPS } from "../../classes/figures/bands";
+import { BASELINE_FIGURES, BOLETO_STEPS, MINIMUM_WAGE_STEPS } from "../../classes/figures/bands";
 
 const FALLBACK_PATH = path.join(__dirname, "..", "..", "app", "server", "utils", "uyFiguresFallback.ts");
+const BOLETO_PATH = path.join(__dirname, "..", "..", "app", "utils", "boletoMontevideo.ts");
 const SMN_PATH = path.join(__dirname, "..", "..", "app", "utils", "salarioMinimoVigente.ts");
 
 /** Read a `key: 123,` numeric field straight out of the app's unreachable-backend fallback copy. */
@@ -28,13 +29,24 @@ function appMinimumWageSteps(): Array<{ from: string; amount: number }> {
   return [...src.matchAll(/desde: '(\d{4}-\d{2}-\d{2})',[^}]*?mensual: (\d+)/g)].map((m) => ({ from: m[1], amount: Number(m[2]) }));
 }
 
+/** El boleto de 1 hora con tarjeta de cada tarifa del app, leído de su fuente. */
+function appBoletoSteps(): Array<{ from: string; amount: number }> {
+  const src = fs.readFileSync(BOLETO_PATH, "utf8");
+  return [...src.matchAll(/desde: '(\d{4}-\d{2}-\d{2})',[^}]*?conTarjeta: conTarjeta\(\{\s*unaHora: ([\d.]+)/g)].map((m) => ({
+    from: m[1],
+    amount: Number(m[2]),
+  }));
+}
+
 describe("figures baseline parity", () => {
   it("never diverges from the app's unreachable-backend fallback copy", () => {
     // El salario mínimo cambia solo por fecha en los dos lados: se compara la escala entera.
     expect(appMinimumWageSteps()).toEqual(MINIMUM_WAGE_STEPS.map(({ from, amount }) => ({ from, amount })));
-    expect(fs.readFileSync(FALLBACK_PATH, "utf8")).toContain("salarioMinimo: SMN_HOY.vigente.mensual");
+    expect(fs.readFileSync(FALLBACK_PATH, "utf8")).toContain("salarioMinimo: smnEn(now).vigente.mensual");
     expect(BASELINE_FIGURES.bpc).toBe(appFallbackConstant("bpc"));
-    expect(BASELINE_FIGURES.boletoStm).toBe(appFallbackConstant("boletoStm"));
+    // El boleto también cambia solo por fecha.
+    expect(appBoletoSteps()).toEqual(BOLETO_STEPS.map(({ from, amount }) => ({ from, amount })));
+    expect(fs.readFileSync(FALLBACK_PATH, "utf8")).toContain("boletoStm: precioBoleto(boletoEn(now).vigente.conTarjeta, 'una-hora')");
     expect(BASELINE_FIGURES.inflacionAnual).toBe(appFallbackConstant("inflacionAnual"));
   });
 });

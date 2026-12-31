@@ -3,7 +3,7 @@
   "title": "Autos que no pagan patente: hasta 1975",
   "description": "Un auto modelo 1975 o anterior tiene patente $ 0 y uno de 1976 a 1991, un monto fijo. La tabla mira el año, no el motor: qué pasa si lo hacés eléctrico.",
   "tag": "AUTOS",
-  "updatedAt": "2026-12-27",
+  "updatedAt": "2026-12-31",
   "sections": [
     {
       "heading": "La respuesta corta: manda el año del modelo",
@@ -200,7 +200,7 @@
             ],
             [
               "Electricidad, si es eléctrico",
-              "Cada 100 km, unos $ 60 cargando de madrugada con la tarifa triple y unos $ 206 con la simple",
+              "Cada 100 km, unos $ 65 cargando de madrugada con la tarifa triple y unos $ 215 con la simple",
               "Según lo que andes"
             ],
             ["La conversión", "Entre US$ 10.000 y US$ 15.000 en el estudio de 2022", "Una vez"]
@@ -208,7 +208,7 @@
         },
         {
           "type": "text",
-          "text": "La electricidad está calculada con 20 kWh cada 100 km, un supuesto nuestro para un auto viejo convertido, y las tarifas de UTE de 2026 con IVA. Cargar con paneles solares baja esa cuenta, pero los paneles también se pagan."
+          "text": "La electricidad está calculada con 20 kWh cada 100 km, un supuesto nuestro para un auto viejo convertido, y las tarifas de UTE de 2027 con IVA. Cargar con paneles solares baja esa cuenta, pero los paneles también se pagan."
         },
         {
           "type": "note",
@@ -219,6 +219,10 @@
       ],
       "links": [
         { "label": "El seguro obligatorio", "to": "/seguro-obligatorio-de-auto-uruguay" },
+        {
+          "label": "Cuánto sale cargar un auto eléctrico",
+          "to": "/guias/cuanto-sale-cargar-un-auto-electrico-uruguay"
+        },
         { "label": "¿Me convienen los paneles solares?", "to": "/paneles-solares-uruguay" }
       ]
     },
@@ -297,9 +301,9 @@
       "publisher": "IMPO"
     },
     {
-      "label": "Decreto 339/025: tarifas de UTE vigentes en 2026",
-      "url": "https://www.impo.com.uy/bases/decretos/339-2025",
-      "publisher": "IMPO"
+      "label": "Decreto del 24/12/2026: tarifas de energía eléctrica desde el 1/1/2027",
+      "url": "https://medios.presidencia.gub.uy/legal/2026/decretos/12/miem_268.pdf",
+      "publisher": "Presidencia, MIEM y MEF"
     }
   ]
 }

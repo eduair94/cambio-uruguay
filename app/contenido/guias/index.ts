@@ -4,9 +4,14 @@
 // A JSON file has no types: `tests/unit/contentCatalog.test.ts` reads every field of each one.
 import type { Guide } from '../../utils/guides'
 import autosSinPatente from './autos-que-no-pagan-patente-uruguay.json'
+import cargarAutoElectrico from './cuanto-sale-cargar-un-auto-electrico-uruguay.json'
 import lentesBps from './lentes-bps-uruguay.json'
 
 /** A JSON file as the guide it is written to be. */
 export const guideFile = (file: unknown): Guide => file as Guide
 
-export const jsonGuides: readonly Guide[] = [guideFile(autosSinPatente), guideFile(lentesBps)]
+export const jsonGuides: readonly Guide[] = [
+  guideFile(autosSinPatente),
+  guideFile(cargarAutoElectrico),
+  guideFile(lentesBps),
+]

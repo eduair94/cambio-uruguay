@@ -81,6 +81,12 @@ import {
   INE_RENT_PERIOD,
   INTERIOR_FOOD_FACTOR,
 } from './costOfLiving'
+import {
+  BOLETO_AJUSTE_2027_URL,
+  BOLETO_HOY,
+  BOLETO_SOURCE_URL,
+  precioBoleto,
+} from './boletoMontevideo'
 import { SMN_HOY } from './salarioMinimoVigente'
 
 /** Fecha en que las normas, el SMN y el relevamiento se contrastaron. */
@@ -726,15 +732,15 @@ export const ROOM_MARKET = Object.freeze({
 })
 
 /**
- * Boleto urbano de Montevideo (Intendencia de Montevideo, tarifas vigentes desde el 5 de enero de
- * 2026). Está acá porque el transporte es el gasto que más se subestima al contestar «¿alcanza?»:
+ * Boleto urbano de Montevideo, con la tarifa que rige hoy (`boletoMontevideo.ts`). Está acá porque el transporte es el gasto que más se subestima al contestar «¿alcanza?»:
  * dos boletos por día, veintidós días, son más de dos mil pesos por mes, y con la tarjeta STM
  * cuesta un 19 % menos que en efectivo.
  */
 export const BOLETO_STM = Object.freeze({
-  conTarjeta: 52,
-  enEfectivo: 64,
-  vigenteDesde: '2026-01-05',
+  conTarjeta: precioBoleto(BOLETO_HOY.conTarjeta, 'una-hora'),
+  enEfectivo: precioBoleto(BOLETO_HOY.enEfectivo, 'una-hora'),
+  vigenteDesde: BOLETO_HOY.desde,
+  vigenteDesdeTexto: BOLETO_HOY.desdeTexto,
   /** Supuesto declarado del cálculo: ida y vuelta, cinco días por semana. */
   viajesPorDia: 2,
   diasPorMes: 22,
@@ -1140,6 +1146,9 @@ export interface LowWageFaq {
 /** `26300` → `$ 26.300`, igual en el servidor y en el navegador. */
 const smnTexto = (value: number): string =>
   `$ ${String(Math.round(value)).replace(/\B(?=(\d{3})+$)/g, '.')}`
+/** `54.5` → `$ 54,50`; un precio entero va sin decimales. */
+const boletoTexto = (value: number): string =>
+  `$ ${Number.isInteger(value) ? value : value.toFixed(2).replace('.', ',')}`
 const LIQUIDO_DEL_SMN = computePayroll({ nominal: SMN_VIGENTE }).liquido
 
 export const LOWWAGE_FAQ: readonly LowWageFaq[] = Object.freeze([
@@ -1259,7 +1268,7 @@ export const LOWWAGE_FAQ: readonly LowWageFaq[] = Object.freeze([
       'Para la comida hay dos referencias, por persona y por mes:\n' +
       '- Piso alimentario: $ 6.628 en Montevideo y $ 5.685 en el interior, a diciembre de 2025. Es la Canasta Básica Alimentaria per cápita que publica el INE, o sea la línea de indigencia, no lo que gasta comiendo una persona real.\n' +
       '- Presupuesto austero: $ 9.750, que es tres cuartos del gasto típico del modelo del sitio. Es el que usa esta página para comparar arreglos.\n' +
-      'Dicho en cosas: el boleto urbano con tarjeta STM cuesta $ 52 desde el 5 de enero de 2026, así que ir y volver al trabajo veintidós días son $ 2.288, más que un mes de teléfono.\n' +
+      `Dicho en cosas: el boleto urbano con tarjeta STM cuesta ${boletoTexto(BOLETO_STM.conTarjeta)} desde el ${BOLETO_STM.vigenteDesdeTexto}, así que ir y volver al trabajo veintidós días son ${smnTexto(TRANSPORTE_MES)}, más que un mes de teléfono.\n` +
       'Cuando el margen es negativo, lo primero que se recorta no es el ocio: ya estaba recortado.',
   },
   {
@@ -1387,8 +1396,12 @@ export const LOWWAGE_SOURCES: readonly LowWageSource[] = Object.freeze([
   },
   {
     label:
-      'Intendencia de Montevideo — Tarifas del transporte colectivo urbano (boleto de 1 hora con tarjeta STM $ 52, vigente desde el 5 de enero de 2026)',
-    url: 'https://montevideo.gub.uy/areas-tematicas/sistema-de-transporte-metropolitano/tarifas-del-transporte-colectivo-urbano',
+      'Intendencia de Montevideo — Ajuste anual del boleto del sistema urbano (tarifas desde el 1.º de enero de 2027)',
+    url: BOLETO_AJUSTE_2027_URL,
+  },
+  {
+    label: 'Intendencia de Montevideo — Tarifas del transporte colectivo urbano (tarifas de 2026)',
+    url: BOLETO_SOURCE_URL,
   },
 ])
 

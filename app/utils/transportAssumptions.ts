@@ -33,6 +33,7 @@
 //    porque escribir "en Montevideo llueve 80 días" a partir de eso sería falso.
 //  * **No hay tasa de siniestralidad por kilómetro.** Uruguay no publica recorrido vehicular por
 //    modo. Ninguna cifra "por km" tendría respaldo.
+import { BOLETO_HOY, precioBoleto } from './boletoMontevideo'
 import type {
   TransportAssumptions,
   TransportFigure,
@@ -505,11 +506,11 @@ export const TRANSPORT_CONTEXT_FIGURES = {
     'Las motocicletas y ciclomotores están excluidos de la inspección técnica vehicular. El auto particular la paga trienal de 5 a 15 años, bienal de 15 a 25 y anual pasados los 25.'
   ),
   boletoDosHoras: figure(
-    78,
-    '2026-01-05',
+    precioBoleto(BOLETO_HOY.conTarjeta, 'dos-horas'),
+    BOLETO_HOY.desde,
     'Intendencia de Montevideo — tarifas del transporte colectivo',
-    'https://montevideo.gub.uy/tipo/area-tematica/sistema-de-transporte-metropolitano/tarifas-del-transporte-colectivo-urbano',
-    'Con tarjeta STM. El boleto de 1 hora ($ 52) habilita dos ómnibus urbanos, tres en los puntos de intercambio.'
+    BOLETO_HOY.fuenteUrl,
+    'Con tarjeta STM. El boleto de 1 hora habilita dos ómnibus urbanos, tres en los puntos de intercambio.'
   ),
   hurtoVehiculos: figure(
     13071,
