@@ -481,6 +481,23 @@ decía "Todavía no tenemos una descripción", y como el aviso no tenía fecha, 
   escribió en `rentallistings` sólo completó campos vacíos. Mientras dura la relectura conviene mirar
   igual que `withExpensesStored`, `withPinStored` y `withImagesStored` del log no bajen.
 
+**Mercado Libre: el muro antibots de la ficha, y el puente de la casa (30 de diciembre de 2026).**
+Desde esa fecha ML contesta a la IP del box con `/captcha/wall/web-risk-verification` y, si el pase
+sale, con `/gz/account-verification`; la ficha llega recién después. Las dos capas dependen del
+cliente que ganó el pase: con las cookies válidas del Chrome y su mismo UA, `curl` y `undici` desde
+el box vuelven al muro (medido; el TLS no es el de Chrome). Por eso la lectura no se hace con
+`fetch` sino con un Chrome real por CDP, como listaspam:
+
+- `classes/rentals/mlBrowser.ts` conecta a `RENTALS_ML_CDP` (por defecto `http://127.0.0.1:9333`),
+  pasa el muro una vez por corrida y lee cada ficha con `page.content()`. El muro blando
+  (`web-risk-verification`) se pasa solo. El escalado `/captcha/wall` es un clic en la casilla de
+  reCAPTCHA y en "Continuar"; si Google pide imágenes, la lectura devuelve null y la corrida corta a
+  las cinco fallas seguidas, como siempre.
+- El Chrome vive en el PC de la casa (`~/.claude/tools/ml-bridge`), con perfil propio, y llega al box
+  por `ssh -R 127.0.0.1:9333`. La IP doméstica es la que ML deja pasar.
+- El `env` de `currency-rentals-ml-detail` lleva `RENTALS_ML_CDP` en `ecosystem.config.js`. Sin el
+  túnel, la corrida falla con "muro de captcha sin pasar" y no escribe: no hay guardado a medias.
+
 **Gastos comunes que dice la descripción** (`classes/rentals/textFacts.ts`, `RENTALS_GC_FROM_TEXT=1`).
 Entre el 21 % y el 40 % de los avisos de InfoCasas y El País sin gastos comunes del portal los dicen
 en su texto ("Gastos comunes: $U11.000.-"), y sin ellos la tarjeta no tiene total, "Menor total

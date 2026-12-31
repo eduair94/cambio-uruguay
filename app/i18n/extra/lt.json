@@ -2088,7 +2088,9 @@
     "electricCarCompare": "Palyginkite elektrinius automobilius",
     "rentGuaranteeRanking": "Geriausios nuomos garantijos",
     "householdTax": "Montevidėjo namų ūkio mokesčiai",
-    "negocioNichosContent": "Kur atidaryti verslą"
+    "negocioNichosContent": "Kur atidaryti verslą",
+    "holidayHomeSite": "Jūsų atostogų namo svetainė",
+    "clothingStart": "Pradėkite pardavinėti drabužius"
   },
   "sitemapPage": {
     "h1": "Cambio Uruguay svetainės schema",

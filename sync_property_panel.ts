@@ -43,9 +43,9 @@ async function main(): Promise<void> {
   if (!dryRun) await saveVerdicts(spells.verdicts);
   lap("portal answers kept", spells.verdicts.length);
 
-  const time = { ...buildTimeModel(spells.spells, spells.range, previous?.timeCheck), live: spells.live, today: dayOf(today), departures: Math.round(spells.spells.reduce((sum, row) => sum + row.gone, 0)) };
+  const time = { ...buildTimeModel(spells.spells, spells.range, previous?.timeCheck), live: spells.live, spells: spells.spells, range: spells.range, today: dayOf(today), departures: Math.round(spells.spells.reduce((sum, row) => sum + row.gone, 0)) };
   const result = buildPanel({ now: now.toISOString(), usdUyu, ...market, seasonal, places: placesByNode(businesses), time });
-  lap("built", result.meta);
+  lap("built", { ...result.meta, zones: result.zones.length });
 
   const refusal = panelRefusal(result.meta, previous);
   if (refusal) throw new Error(`${refusal}: keeping the last panel`);

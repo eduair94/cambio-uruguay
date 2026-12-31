@@ -68,7 +68,7 @@ export function uruguayPhoneOf(raw: string): string | null {
 }
 
 /** Una dirección con una sola @, sin espacios y con un dominio que termina en .xx: sin regex que retroceda. */
-function looksLikeEmail(value: string): boolean {
+export function looksLikeEmail(value: string): boolean {
   const at = value.indexOf('@')
   if (at < 1 || at !== value.lastIndexOf('@') || /\s/.test(value)) return false
   const domain = value.slice(at + 1)

@@ -160,6 +160,8 @@
           <!-- La unidad intermedia, antes de las preguntas: mismo corte que FaqSection (ver
                docs/seo/adsense-growth-loop.md, 31/10/2026). Sólo dibuja en densidad normal. -->
           <AdSlot placement="in-article" class="mb-6" />
+          <HolidayHomeSiteOffer audience="mixed" />
+
           <!-- 4. FAQ -->
           <section class="mb-8">
             <h2 class="cu-section-title mb-3">Preguntas frecuentes</h2>

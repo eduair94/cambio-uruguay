@@ -55,6 +55,7 @@ import {
   type MlRentalDetail,
 } from "./classes/rentals/mlDetail";
 import { writeDetailPin } from "./classes/rentals/detailPins";
+import { closeMlBrowser, mlBrowserConfigured, readMlPage } from "./classes/rentals/mlBrowser";
 import { fetchText, sleep } from "./classes/rentals/net";
 import { RENTAL_META_KEY } from "./classes/rentals/types";
 
@@ -99,7 +100,15 @@ async function main(): Promise<void> {
     if (Date.now() >= deadline) { summary.note = "presupuesto de tiempo agotado"; break; }
     if (consecutiveFailures >= 5) { summary.note = "cinco fallas seguidas: Mercado Libre no está contestando"; break; }
     let failure = "";
-    const html = await fetchText(target.url, { retries: 1, timeoutMs: 20_000, onFailure: reason => { failure = reason; } });
+    // Con `RENTALS_ML_CDP` la ficha se lee por el Chrome de la casa (`mlBrowser.ts`): pedirla con
+    // fetch desde el box, aunque lleve las cookies del pase, vuelve al muro de captcha.
+    let html: string | null;
+    if (mlBrowserConfigured()) {
+      html = await readMlPage(target.url);
+      if (!html) failure = "muro de captcha sin pasar";
+    } else {
+      html = await fetchText(target.url, { retries: 1, timeoutMs: 20_000, onFailure: reason => { failure = reason; } });
+    }
     const readAt = new Date().toISOString();
     const stated = html ? parseMlRentalExpenses(html) : undefined;
     if (!html || stated === undefined) {
@@ -178,6 +187,7 @@ async function main(): Promise<void> {
   const refusal = mlRereadRefusal(reads);
   if (refusal) summary.note = [`nada guardado, la ficha de Mercado Libre cambió: ${refusal}`, summary.note].filter(Boolean).join("; ");
   if (!dryRun && !refusal) await saveMlDetails(rows);
+  await closeMlBrowser();
   const stored = dryRun ? 0 : await appConnection().collection(ML_DETAIL_COLLECTION).countDocuments({ amount: { $gt: 0 } });
   const pins = dryRun ? 0 : await appConnection().collection(ML_DETAIL_COLLECTION).countDocuments({ latitude: { $type: "number" } });
   const photos = dryRun ? 0 : await appConnection().collection(ML_DETAIL_COLLECTION).countDocuments({ "images.0": { $exists: true } });

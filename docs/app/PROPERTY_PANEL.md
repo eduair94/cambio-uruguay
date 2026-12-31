@@ -102,6 +102,24 @@ Medido el 30/12/2026 (`npm run panel_time_check`, sólo lee), 75.285 avisos y 15
 En InfoCasas, un apartamento de 2 dormitorios a precio de su zona: la mitad sale en unas 9 semanas en
 Pocitos, 12 en Carrasco y 13 en Maldonado. Con el precio 25 % arriba, en Pocitos pasa de 9 a 11.
 
+## Estimador
+
+`GET /property-estimate` (API pública) contesta cuánto se pediría por una vivienda que nadie publicó: alquiler
+de todo el año, temporada o venta. `GET /property-estimate/zones` da las zonas que se pueden elegir.
+
+- El job guarda los avisos con que compara (`propertypanelhomes`) y lo aprendido de todo el país
+  (`propertypanelmetas`, `key: "estimator"`). Una pregunta lee sólo su zona y da **la misma cifra que el modelo
+  entero**: lo comprueba `tests/propertypanel/estimator.test.ts`.
+- Temporada es lo que piden los dueños por enero, febrero y Réveillon en InfoCasas, con el mismo tipo y
+  dormitorios. No usa el modelo. Dos veranos nunca van en la misma cifra: contesta el próximo que tenga
+  avisos suficientes y, si no, el último que pasó, siempre con su año. `readAt` dice cuándo se leyó (una vez
+  por semana, hasta 45 días).
+- En alquiler dice además las semanas de cada portal si se pide 10 % menos, lo estimado, 10 % y 20 % más.
+- Con pocos parecidos contesta `too_few`. Si el modelo tiene más de 4 días no contesta: nunca una cifra vieja.
+
+Medido el 30/12/2026 (`npm run panel_estimator_check`, sólo lee): 40.334 avisos, 346 zonas, entre 1 y 21 ms de
+cálculo por pregunta (Cordón, la zona más grande, lee 1.540 avisos).
+
 ## Las filas del panel
 
 `sync_property_panel.ts` (pm2 `currency-property-panel`, 14:51 UTC) arma una fila por aviso de casa o
@@ -111,11 +129,27 @@ apartamento con `rows.ts` (sin base de datos) y la guarda con `store.ts`. Colecc
 |---|---|
 | `propertypanelrows` | una fila por aviso: estimación, semanas, inmobiliaria, copias, cambios de precio |
 | `propertypanelagencies` | cada inmobiliaria con sus nombres; se busca por `names.node`, porque `id` puede cambiar |
-| `propertypanelmetas` | `key: "uy"`: conteos, error de las estimaciones y prueba del tiempo |
+| `propertypanelzones` | un resumen por operación, barrio y tipo (`zones.ts`): viviendas, qué entró, bajó de precio y se fue en 30 días, lo que se pide por dormitorios y quién publica más |
+| `propertypanelhomes` | los avisos con que compara el estimador |
+| `propertypanelmetas` | `key: "uy"`: conteos, error de las estimaciones y prueba del tiempo. `key: "estimator"`: lo aprendido y las zonas |
 | `propertysaledepartures` | viviendas en venta que su portal dio de baja, sin vencimiento |
 
 - **La estimación no se mira a sí misma**: esconde la propia vivienda, sus copias y todo lo de su
   inmobiliaria, también lo que retiró en el último mes. Usa las mismas observaciones que la rentabilidad (`classes/propertyyield/observations.ts`).
+- **La zona cuenta viviendas, no avisos** (`homes.ts`): son la misma los avisos que el directorio reunió en una
+  ficha y el mismo aviso en dos portales. Un edificio publica unidades iguales: dos viviendas que ya comparten un
+  portal nunca se unen, así que una copia en otro no convierte cinco apartamentos en uno. Primero se juntan las
+  copias de una misma inmobiliaria: dos con el mismo apartamento lo cuentan una vez cada una.
+- `lead` marca el aviso que representa a la vivienda dentro de una inmobiliaria: una cartera se cuenta con esos.
+  `homeSince`, `homeLastPct` y `homeChangedOn` son de la vivienda, estén en el aviso que estén.
+- `entered` son las que salieron en 30 días **y siguen publicadas**. `left` son avisos de alquiler que se fueron, y
+  corre unos once días atrás, porque un aviso se da por ido a los diez de no verlo. `leftDays` dice cuántos días
+  cubre: el registro empezó el 1/12/2026, así que llega a 30 el 10/1/2027. En venta es `null`.
+- `changedPct` compara el precio de hoy con el primero que leímos en la misma moneda; `lastPct`, con el anterior.
+  Bajó o subió se dice con `lastPct`. Un primer cambio posterior al registro del día (13:03 UTC) aparece al día siguiente. Un precio partido en tres o triplicado era un error de tipeo: cuenta como
+  cambio y no da porcentaje.
+- `zoneAgeDays` es cuánto lleva publicada la mitad de lo que hoy se ofrece en la zona, y `late` marca a la otra
+  mitad. No es lo que tarda en alquilarse: eso es `time`.
 - **Sin estimación**: un aviso sin zona o sin dormitorios, por temporada, en pozo, con la moneda deducida, con
   pocos parecidos, o que pide tres veces más o menos que ellos (un error de tipeo u otra clase de vivienda).
 - **Venta no tiene semanas todavía.** El registro de bajas empieza ahora, y no ver un aviso no alcanza: de
