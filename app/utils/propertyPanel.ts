@@ -199,7 +199,9 @@ export interface PanelHome {
   zoneDays: number | null
   late: boolean
   changes: number
+  /** Since we follow it, and the last time it moved. */
   changedPct: number | null
+  lastPct: number | null
   changedOn: string | null
   portals: string[]
   agency: { name: string; deduced: boolean } | null
@@ -299,6 +301,7 @@ export interface PanelZone {
   raised: number
   /** Adverts that left. Null while there is no record of it (sales). */
   left: number | null
+  leftDays: number
   ageDays: number | null
   byBedrooms: { bedrooms: number; n: number; lowUsd: number; usd: number; highUsd: number }[]
   agencies: { name: string; homes: number; gapPct: number | null }[]

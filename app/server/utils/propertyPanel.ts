@@ -5,7 +5,6 @@ import type { PipelineStage, QueryFilter } from 'mongoose'
 import {
   EMPTY_PANEL_SUMMARY,
   PANEL_GAP_PCT,
-  PANEL_LIMITS,
   PANEL_PAGE_SIZE,
   type PanelAgencyFollow,
   type PanelBusiness,
@@ -259,8 +258,9 @@ export function panelHome(row: StoredPanelRow, context: HomeContext): PanelHome 
     late: row.late === true,
     changes: row.changes,
     changedPct: row.changedPct ?? null,
+    lastPct: row.lastPct ?? null,
     changedOn: row.changedOn ?? null,
-    portals: [...new Set([row.id, ...(row.copies ?? [])].map(id => id.split(':')[1]!))],
+    portals: row.portals ?? [row.source],
     agency: agency ? { name: agency, deduced: row.agencyBasis === 'matched' } : null,
     own: context.own?.has(row.id) ?? false,
   }
@@ -332,6 +332,7 @@ export function publicZone(zone: StoredPanelZone, full: boolean): PanelZone {
     lowered: zone.lowered,
     raised: zone.raised,
     left: zone.left,
+    leftDays: zone.leftDays,
     ageDays: zone.ageDays,
     byBedrooms: zone.byBedrooms.map(({ bedrooms, n, lowUsd, usd, highUsd }) => ({
       bedrooms,
@@ -343,5 +344,3 @@ export function publicZone(zone: StoredPanelZone, full: boolean): PanelZone {
     agencies: full ? zone.agencies.map(({ name, homes, gapPct }) => ({ name, homes, gapPct })) : [],
   }
 }
-
-export const limitsOf = (plan: keyof typeof PANEL_LIMITS): PanelLimits => PANEL_LIMITS[plan]

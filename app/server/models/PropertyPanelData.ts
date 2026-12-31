@@ -26,10 +26,11 @@ export interface StoredPanelRow {
   late?: boolean
   changes: number
   changedPct?: number | null
+  lastPct?: number | null
   changedOn?: string | null
   agencyId: string | null
   agencyBasis: 'named' | 'matched' | null
-  copies: string[]
+  portals?: string[]
   /** False on the adverts of a home that another advert of the same agency already stands for. */
   lead?: boolean
 }
