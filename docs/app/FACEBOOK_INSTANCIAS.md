@@ -49,6 +49,8 @@ Todas ya corren en el VPS (las administra el proyecto `trustpilot`, no este repo
   sesiones con salud `valid` están en pausa, se lee igual, primero con la que sale antes de la pausa
   (decisión del dueño, 2026-12-31, con el riesgo de bloqueo aceptado). Los lectores de grupos escriben
   como `backup-1` y respetan siempre su pausa.
+- **Una pausa por login o checkpoint termina cuando la cuenta vuelve a entrar** (salud `valid` con un
+  chequeo posterior a la pausa). Un bloqueo o una cuenta sin Marketplace cumplen las 6 h.
 - Si la principal pierde la sesión y el respaldo la tiene, los lectores siguen por el respaldo.
 - El log dice cuándo un lector va al respaldo: `[facebook] autos: leyendo con la sesión backup-1`.
 

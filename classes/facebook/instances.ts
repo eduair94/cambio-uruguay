@@ -131,6 +131,22 @@ export const FACEBOOK_SESSION_PAUSE_HOURS = 6;
 
 export const facebookPauseFile = (instance: Pick<FacebookInstance, "lockDir">): string => `${instance.lockDir}.paused-until`;
 
+/**
+ * Whether the account signed in again after the login page or checkpoint that paused it: its health
+ * says `valid` with a check later than the pause. Only for those two reasons. A block notice or an
+ * account without Marketplace keeps a `valid` session all along, so `valid` says nothing about them.
+ */
+export function facebookPauseOutlived(instance: Pick<FacebookInstance, "lockDir">, health: unknown): boolean {
+  const { sessionStatus, lastValidAt } = (health ?? {}) as { sessionStatus?: unknown; lastValidAt?: unknown };
+  if (sessionStatus !== "valid" || typeof lastValidAt !== "string") return false;
+  try {
+    const { reason, at } = JSON.parse(fs.readFileSync(facebookPauseFile(instance), "utf8")) as { reason?: unknown; at?: unknown };
+    return (reason === "login" || reason === "checkpoint") && typeof at === "string" && Date.parse(lastValidAt) > Date.parse(at);
+  } catch {
+    return false;
+  }
+}
+
 /** The ISO instant the instance's pause ends, or null when it is not paused (or the file is unreadable). */
 export function facebookInstancePausedUntil(instance: Pick<FacebookInstance, "lockDir">, now: Date = new Date()): string | null {
   try {
@@ -165,14 +181,14 @@ export function pauseFacebookInstance(instance: Pick<FacebookInstance, "lockDir"
  * The instances a reader may take right now, primary first. A pause sends the readers to the other
  * sessions; it does not stop them all: when every usable session is paused, the ones whose health
  * says `valid` are offered anyway, the one whose pause ends first at the front (owner, 2026-12-31:
- * keep reading and take the risk of a block).
+ * keep reading and take the risk of a block). A session that signed in again is not paused any more.
  */
 export async function usableFacebookInstances(options: FacebookInstanceOptions = {}): Promise<FacebookInstance[]> {
   const instances = facebookInstances(options.env);
   const health = options.health ?? (instance => readHealth(instance.healthUrl));
   const reports = await Promise.all(instances.map(instance => health(instance).catch(() => null)));
   const usable = instances
-    .map((instance, index) => ({ instance, report: reports[index], pausedUntil: facebookInstancePausedUntil(instance) }))
+    .map((instance, index) => ({ instance, report: reports[index], pausedUntil: facebookPauseOutlived(instance, reports[index]) ? null : facebookInstancePausedUntil(instance) }))
     .filter(({ instance, report }) => facebookInstanceUsable(instance, report));
   const free = usable.filter(item => !item.pausedUntil);
   if (free.length) return free.map(item => item.instance);
