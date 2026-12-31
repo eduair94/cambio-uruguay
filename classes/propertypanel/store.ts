@@ -25,23 +25,30 @@ const isoDay = (day: number): string | null => (Number.isFinite(day) ? new Date(
 const money = (amount: unknown, currency: unknown): PanelListing["price"] | null =>
   (typeof amount === "number" && amount > 0 && (currency === "USD" || currency === "UYU") ? { amount, currency } : null);
 
-type PriceMove = Pick<PanelListing, "changes" | "changedPct" | "changedOn">;
-const STILL: PriceMove = { changes: 0, changedPct: null, changedOn: null };
+type PriceMove = Pick<PanelListing, "changes" | "changedPct" | "lastPct" | "changedOn">;
+type PricePoint = { d: string; p: number; c: string };
+type PriceLogs = ReadonlyMap<string, readonly PricePoint[]>;
+const STILL: PriceMove = { changes: 0, changedPct: null, lastPct: null, changedOn: null };
+const pctBetween = (from: number, to: number): number | null => (to / from > 1 / 3 && to / from < 3 ? Number((100 * (to / from - 1)).toFixed(1)) : null);
 
 /** PURE. How the price of an advert moved, in the currency it has now: an advert that goes from dollars to
  *  pesos did not change its price a thousand times over. A price cut to a third or tripled was a typo
- *  somebody put right: it counts as a change and says no percentage. */
-export function priceMove(points: readonly { d: string; p: number; c: string }[] | undefined): PriceMove {
-  const last = points?.at(-1);
+ *  somebody put right: it counts as a change and says no percentage. The log is written once a day and the
+ *  catalogue every hour, so the price of today closes it. */
+export function priceMove(logged: readonly PricePoint[] | undefined, now?: PricePoint): PriceMove {
+  const points = [...(logged ?? []), ...(now && logged?.length ? [now] : [])], last = points.at(-1);
   if (!last) return STILL;
-  const own = points!.slice(points!.findLastIndex(point => point.c !== last.c) + 1), moves = own.filter((point, i) => i > 0 && own[i - 1]!.p !== point.p);
-  if (!moves.length) return STILL;
-  const ratio = last.p / own[0]!.p;
-  return { changes: moves.length, changedPct: ratio > 1 / 3 && ratio < 3 ? Number((100 * (ratio - 1)).toFixed(1)) : null, changedOn: moves.at(-1)!.d };
+  let start = points.length - 1;
+  while (start > 0 && points[start - 1]!.c === last.c) start--;
+  const own = points.slice(start), moves = own.flatMap((point, i) => (i > 0 && own[i - 1]!.p !== point.p ? [i] : [])), latest = moves.at(-1);
+  if (latest === undefined) return STILL;
+  return { changes: moves.length, changedPct: pctBetween(own[0]!.p, last.p), lastPct: pctBetween(own[latest - 1]!.p, own[latest]!.p), changedOn: own[latest]!.d };
 }
+const moveOf = (logs: PriceLogs, key: string, price: PanelListing["price"], today: number): PriceMove =>
+  priceMove(logs.get(key), { d: isoDay(today)!, p: price.amount, c: price.currency });
 
 /** PURE. The offers of a rental, one advert each; `live` while we have seen them in the last ten days. */
-export function rentAdverts(home: any, moves: ReadonlyMap<string, PriceMove>, today: number): PanelListing[] {
+export function rentAdverts(home: any, logs: PriceLogs, today: number): PanelListing[] {
   return (home.offers ?? []).flatMap((offer: any): PanelListing[] => {
     const own = offer.identity ?? home, price = money(offer.price, offer.currency);
     if (!price || !HOMES.includes(own.propertyType)) return [];
@@ -52,19 +59,19 @@ export function rentAdverts(home: any, moves: ReadonlyMap<string, PriceMove>, to
       owner: offer.sellerType === "particular" || offer.ownerDirect?.declared === true,
       department: own.department ?? "", neighborhood: own.neighborhood ?? "", propertyType: own.propertyType, bedrooms: own.bedrooms ?? null,
       areaM2: offer.details?.builtArea || offer.details?.totalArea || own.area || null, price,
-      since: isoDay(publishedDay(offer.firstSeen, offer.publishedAt)), ...(moves.get(`alquiler:${listingId}`) ?? STILL),
+      since: isoDay(publishedDay(offer.firstSeen, offer.publishedAt)), ...moveOf(logs, `alquiler:${listingId}`, price, today),
       live: today - dayOf(offer.lastSeen) <= RENTAL_DEPARTURE_DAYS,
     }];
   });
 }
 
-export function saleAdvert(row: PublicSaleListing, moves: ReadonlyMap<string, PriceMove>): PanelListing {
+export function saleAdvert(row: PublicSaleListing, logs: PriceLogs, today: number): PanelListing {
   return {
     id: row.id, operation: "sale", source: row.source, listingId: row.listingId, page: row.key, url: row.url, title: row.title, sellerName: row.sellerName,
     agencyKey: row.agency?.key ?? null, owner: row.sellerType === "particular" || row.ownerDirect?.declared === true,
     department: row.department, neighborhood: row.neighborhood, propertyType: row.propertyType, bedrooms: row.bedrooms,
     areaM2: row.areas.built ?? row.areas.total ?? row.areas.reported ?? null, price: row.price,
-    since: isoDay(publishedDay(row.firstSeen, row.publishedAt)), ...(moves.get(`venta:${row.key}`) ?? STILL),
+    since: isoDay(publishedDay(row.firstSeen, row.publishedAt)), ...moveOf(logs, `venta:${row.key}`, row.price, today),
     live: true,
   };
 }
@@ -84,10 +91,10 @@ export async function loadPanelMarket(now: Date): Promise<{ adverts: PanelListin
       ...options, projection: { _id: 0, key: 1, "points.d": 1, "points.p": 1, "points.c": 1 },
     }).toArray(),
   ]);
-  const moves = new Map(logs.map(log => [String(log.key), priceMove(log.points)]));
+  const moves: PriceLogs = new Map(logs.map(log => [String(log.key), log.points]));
   const listings = sales as unknown as PublicSaleListing[];
   return {
-    adverts: [...homes.flatMap(home => rentAdverts(home, moves, today)), ...listings.map(row => saleAdvert(row, moves))],
+    adverts: [...homes.flatMap(home => rentAdverts(home, moves, today)), ...listings.map(row => saleAdvert(row, moves, today))],
     rentals: rentalOpportunityListings(homes as unknown as Parameters<typeof rentalOpportunityListings>[0]), sales: listings,
   };
 }
