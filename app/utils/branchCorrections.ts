@@ -264,19 +264,95 @@ export const BROU_HOURS_CORRECTIONS: readonly BankHoursCorrection[] = [
   },
 ]
 
+export const GALES_READ = '2026-12-31'
+export const GALES_BRANCHES_URL = 'https://www.gales.com.uy/sucursales'
+
+/**
+ * Sucursales de Cambio Gales donde la casa publica otro horario que el registro del BCU: nueve de
+ * las trece, comparadas el 31/12/2026. En las otras cuatro coinciden.
+ */
+export const GALES_HOURS_CORRECTIONS: readonly BankHoursCorrection[] = [
+  {
+    id: '2566-1',
+    name: 'Centro',
+    observed: 'Lunes a Viernes de 9:30 a 18:30 - Sábados de 9:30 a 13',
+    hours: 'Lunes a Viernes de 9:30 a 18 - Sábados de 9:30 a 13',
+  },
+  {
+    id: '2566-4',
+    name: 'Ciudad Vieja',
+    observed: 'Lunes a Viernes de 10 a 18',
+    hours: 'Lunes a Viernes de 9:30 a 18',
+  },
+  {
+    id: '2566-5',
+    name: 'World Trade Center',
+    observed: 'Lunes a Viernes de 9 a 20 - Sábados de 9 a 15',
+    hours: 'Lunes a Viernes de 9:30 a 18 - Sábados de 9:30 a 13',
+  },
+  {
+    id: '2566-6',
+    name: 'Pocitos',
+    observed: 'Lunes a Viernes de 9:30 a 18:30 - Sábados de 9:30 a 13',
+    hours: 'Lunes a Viernes de 9:30 a 18 - Sábados de 9:30 a 13',
+  },
+  {
+    id: '2566-7',
+    name: 'Carrasco',
+    observed: 'Lunes a Viernes de 9 a 20 - Sábados de 9:30 a 13',
+    hours: 'Lunes a Viernes de 10 a 18:30 - Sábados de 10 a 13:30',
+  },
+  {
+    id: '2566-8',
+    name: 'Reus',
+    observed: 'Lunes a Viernes de 9 a 17 - Sábados de 9:30 a 13',
+    hours: 'Lunes a Viernes de 9 a 17:30 - Sábados de 9:30 a 13',
+  },
+  {
+    id: '2566-10',
+    name: 'Portal Américas',
+    observed: 'Lunes a Viernes de 9 a 20 - Sábados de 10 a 17:30',
+    hours: 'Lunes a Viernes de 10 a 20 - Sábados de 10 a 17',
+  },
+  {
+    id: '2566-17',
+    name: 'Casino Carrasco',
+    observed: 'DOMINGOS A JUEVES: DE 19 A 3 - VIERNES Y SABADOS: DE 20 A 4',
+    hours: 'Lunes a Domingos de 13 a 5 am',
+  },
+  {
+    id: '2566-18',
+    name: 'Chuy',
+    observed: 'Lunes a Viernes: 9:30 - 18:30 // Sábados: 9:30 - 13:30',
+    hours: 'Lunes a Viernes de 9:30 a 18 - Sábados de 9:30 a 13',
+  },
+]
+
+/** Las casas y bancos cuyo sitio se comparó sucursal por sucursal con el registro del BCU. */
+const OWN_HOURS: Readonly<
+  Record<string, { source: Omit<BranchFieldSource, 'note'>; rows: readonly BankHoursCorrection[] }>
+> = {
+  brou: {
+    source: { publisher: 'BROU', url: BROU_BRANCHES_URL, verifiedAt: BROU_HOURS_READ },
+    rows: BROU_HOURS_CORRECTIONS,
+  },
+  gales: {
+    source: { publisher: 'Cambio Gales', url: GALES_BRANCHES_URL, verifiedAt: GALES_READ },
+    rows: GALES_HOURS_CORRECTIONS,
+  },
+}
+
 function correctBankHours<T extends CorrectableBranch>(branch: T): T {
-  if (branch.origin !== 'brou') return branch
-  const fix = BROU_HOURS_CORRECTIONS.find(c => c.id === branch.id)
-  if (!fix || normalize(branch.hours) !== normalize(fix.observed)) return branch
+  const own = Object.hasOwn(OWN_HOURS, branch.origin) ? OWN_HOURS[branch.origin] : undefined
+  const fix = own?.rows.find(c => c.id === branch.id)
+  if (!own || !fix || normalize(branch.hours) !== normalize(fix.observed)) return branch
   return {
     ...branch,
     hours: fix.hours,
     fieldSources: {
       ...branch.fieldSources,
       hours: {
-        publisher: 'BROU',
-        url: BROU_BRANCHES_URL,
-        verifiedAt: BROU_HOURS_READ,
+        ...own.source,
         note: 'bank-hours',
         registry: fix.observed,
       },

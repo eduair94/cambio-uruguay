@@ -1,6 +1,6 @@
 // Fecha y lugar de cobro de las prestaciones del BPS.
 //
-// Verificado el 2026-12-18 contra las páginas y los PDF oficiales del BPS (BPS_COBRO_SOURCES).
+// Verificado el 2026-12-31 contra las páginas y los PDF oficiales del BPS (BPS_COBRO_SOURCES).
 //
 // Las fechas de un mes vencen el 1.º del siguiente: viven sólo en BPS_MONTH_CALENDARS y la página
 // las muestra durante su mes y el anterior. Un mes sin cargar manda al calendario oficial.
@@ -8,9 +8,10 @@
 // Módulo PURO (sin Vue/Nuxt, imports relativos) para que vitest lo cargue en Node.
 
 import type { FaqItem } from './faqAnswers'
+import type { SourceDiscrepancy } from './sourceDiscrepancy'
 
 /** Fecha de la última verificación contra las páginas del BPS. */
-export const BPS_COBRO_VERIFIED_AT = '2026-12-18'
+export const BPS_COBRO_VERIFIED_AT = '2026-12-31'
 
 export interface BpsSourceLink {
   label: string
@@ -20,6 +21,11 @@ export interface BpsSourceLink {
 /** La resolución del Directorio con las fechas de pago de todo 2027 (24/11/2026). */
 const BPS_RD_2027_URL =
   'https://www.bps.gub.uy/24848/rd-40-56-2026----fechas-de-pagos-de-pasividades-periodo-enero---diciembre-2027.html'
+
+const BPS_ENERO_2027_PASIVOS_URL =
+  'https://www.bps.gub.uy/bps/file/22443/26/01-enero-2027-pasivos-calendario-publicacion-web.pdf'
+const BPS_ENERO_2027_ACTIVOS_URL =
+  'https://www.bps.gub.uy/bps/file/22438/27/01-enero-2027-activos-calendario-publicacion-web.pdf'
 
 export const BPS_COBRO_SOURCES: readonly BpsSourceLink[] = Object.freeze([
   {
@@ -33,6 +39,10 @@ export const BPS_COBRO_SOURCES: readonly BpsSourceLink[] = Object.freeze([
   {
     label: 'BPS — Pago de prestaciones en diciembre (30/11/2026)',
     url: 'https://www.bps.gub.uy/24791/pago-de-prestaciones-en-diciembre.html',
+  },
+  {
+    label: 'BPS — Pago de prestaciones en enero (28/12/2026)',
+    url: 'https://www.bps.gub.uy/24958/pago-de-prestaciones-en-enero.html',
   },
   {
     label: 'BPS — R.D. 37-3/2025, fechas de pago de pasividades y activos de 2026 (PDF)',
@@ -64,6 +74,8 @@ export interface BpsMonthCalendar {
   paysFor: string
   rows: readonly BpsPaymentRow[]
   sources: readonly BpsSourceLink[]
+  /** Dos documentos del BPS que dan otra fecha para este mes. */
+  discrepancy?: SourceDiscrepancy
 }
 
 /** Una fila de la R.D. 40-56/2026: día de banco y los tres períodos presenciales, DD de su mes. */
@@ -149,6 +161,41 @@ function bps2027Calendars(): BpsMonthCalendar[] {
   })
 }
 
+/**
+ * El calendario mensual sale días antes del pago y puede cambiar lo que fijó la resolución. En enero
+ * de 2027 las giras terminan un día antes: manda el del mes, y la página da las dos fechas.
+ */
+function withMonthlyCalendar(calendar: BpsMonthCalendar): BpsMonthCalendar {
+  if (calendar.month !== '2027-01') return calendar
+  return {
+    ...calendar,
+    rows: calendar.rows.map(row => (row.id === 'giras' ? { ...row, to: '2027-01-12' } : row)),
+    sources: [
+      { label: 'Pasivos', url: BPS_ENERO_2027_PASIVOS_URL },
+      { label: 'Activos', url: BPS_ENERO_2027_ACTIVOS_URL },
+      ...calendar.sources,
+    ],
+    discrepancy: {
+      summary: 'El último día de las giras de enero no es el mismo en dos documentos del BPS.',
+      versions: [
+        {
+          source: 'El calendario de enero',
+          says: 'que terminan el 12 de enero',
+          url: BPS_ENERO_2027_PASIVOS_URL,
+        },
+        {
+          source: 'La resolución del año',
+          says: 'que terminan el 13 de enero',
+          url: BPS_RD_2027_URL,
+        },
+      ],
+      advice:
+        'Mostramos la del calendario del mes, que es más nuevo. No lo dejes para el último día.',
+      checkedOn: BPS_COBRO_VERIFIED_AT,
+    },
+  }
+}
+
 export const BPS_MONTH_CALENDARS: readonly BpsMonthCalendar[] = Object.freeze([
   {
     month: '2026-12',
@@ -217,7 +264,7 @@ export const BPS_MONTH_CALENDARS: readonly BpsMonthCalendar[] = Object.freeze([
       },
     ],
   },
-  ...bps2027Calendars(),
+  ...bps2027Calendars().map(withMonthlyCalendar),
 ])
 
 /** El mes de `now` en Uruguay, YYYY-MM. */

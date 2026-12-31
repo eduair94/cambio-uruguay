@@ -70,6 +70,12 @@
       </v-col>
     </v-row>
 
+    <v-row v-if="origin === 'gales' && directoryBranches.length">
+      <v-col cols="12">
+        <GalesNetwork :branches="directoryBranches" :usd="usdToday" />
+      </v-col>
+    </v-row>
+
     <!-- Special Messages for Prex and EBROU -->
     <v-row v-if="specialMessage">
       <v-col cols="12">
@@ -172,6 +178,15 @@
                   <template v-else>{{ part.text }}</template>
                 </template>
               </div>
+              <a
+                v-if="branchWhatsapp((item as any).id)"
+                :href="branchWhatsapp((item as any).id)!.href"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="cu-link cu-target text-no-wrap"
+                translate="no"
+                >WhatsApp {{ branchWhatsapp((item as any).id)!.label }}</a
+              >
               <BranchDataSources
                 v-if="(item as any).fieldSources?.phone"
                 :sources="(item as any).fieldSources"
@@ -278,6 +293,7 @@ import { applyBranchCorrections, type BranchFieldSources } from '~/utils/branchC
 import { trustedLocality } from '~/utils/branchLocality'
 import { brouHoursDiscrepancy } from '~/utils/brouNetwork'
 import { casaHubPath } from '~/utils/casaBrandPage'
+import { galesWhatsapp } from '~/utils/galesNetwork'
 
 interface BranchDirectory {
   branches: BranchPage[]
@@ -595,6 +611,8 @@ const hasEmails = computed(() => (branchesData.value ?? []).some(row => row.Corr
 const hoursDiscrepancy = computed(() =>
   origin === 'brou' && location ? brouHoursDiscrepancy(branchesData.value ?? []) : null
 )
+
+const branchWhatsapp = (id: unknown) => (origin === 'gales' ? galesWhatsapp(id) : null)
 
 // Table headers
 const headers = computed(() => [

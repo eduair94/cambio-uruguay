@@ -24,7 +24,7 @@
 import { stampAmount, stampPesos } from './professionalStamp'
 
 /** Fecha en que se cotejó cada dato contra las fichas oficiales de gub.uy. */
-export const CADASTRAL_VERIFIED_AT = '2026-10-12'
+export const CADASTRAL_VERIFIED_AT = '2026-12-31'
 
 /** Ruta de la página; el mismo slug en los tres idiomas (i18n prefija /en y /pt). */
 export const CADASTRAL_PATH = '/valor-catastral-uruguay'
@@ -62,6 +62,12 @@ export const TASA_CATASTRAL_VIGENCIA = Object.freeze({
   from: '2026-07-01',
   to: '2026-12-31',
 })
+
+/** Si la ventana que declara la ficha ya terminó en Uruguay: el costo hay que confirmarlo ahí. */
+export function tasaVigenciaVencida(now: Date): boolean {
+  const today = now.toLocaleDateString('en-CA', { timeZone: 'America/Montevideo' })
+  return today > TASA_CATASTRAL_VIGENCIA.to
+}
 
 /** Cómo se paga un trámite de la DNC. */
 export type CadastralCost =
