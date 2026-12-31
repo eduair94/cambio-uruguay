@@ -342,6 +342,9 @@ describe('lo que resume la página', () => {
       { key: 'ferreterias', total: 0, sweptAt: null, departments: 0 },
     ])
     expect(negociosHub([first!], [null]).unavailable).toBe(true)
+    // El que está en dos rubros cuenta una vez.
+    expect(negociosHub([first!, second!], [doc, doc]).total).toBe(hub.total)
+    expect(hub.total).toBe(5)
   })
 })
 

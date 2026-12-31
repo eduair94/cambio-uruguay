@@ -99,7 +99,7 @@ export const NICHES_PAGE: ContentPageMeta = {
       id: 'rubros',
       question: '¿Van a sumar otros rubros?',
       answer:
-        'Sí, a medida que entren al directorio de negocios. Hoy están en la cuenta dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas, gimnasios, peluquerías, barberías y carnicerías.',
+        'Sí, a medida que entren al directorio de negocios. Los que ya están en la cuenta son los de la lista «Qué querés abrir».',
     },
     {
       id: 'actualiza',

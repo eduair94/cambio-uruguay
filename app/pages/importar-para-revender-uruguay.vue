@@ -306,6 +306,9 @@ FORM: Guía operativa con simulador, extensión de la familia /franquicia-aduana
         mitades, con sus fuentes y con lo que no se pudo verificar, en
         <NuxtLink :to="localePath('/ropa-por-kilo-uruguay')"
           >ropa por kilo y fardos en Uruguay</NuxtLink
+        >. Si querés empezar con pocas prendas, mirá
+        <NuxtLink :to="localePath('/emprendimiento-de-ropa-uruguay')"
+          >cómo empezar a vender ropa</NuxtLink
         >.
       </VAlert>
 

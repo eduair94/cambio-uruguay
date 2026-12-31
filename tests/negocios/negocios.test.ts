@@ -185,6 +185,61 @@ describe("una ficha de Google", () => {
         "Balanzas para Carnes Sur",
       ],
     ],
+    [
+      "restaurantes",
+      ["Restaurante El Cuartito", "La Cantina del Social", "Bodegón Sur", "Restaurante y Parrillada Lo de Juan", "Johnnie's Bar y Restaurante"],
+      ["Pizzería Toscana", "Parrillada Cabrera", "Comedor Universitario Nº 1", "Plaza de Comidas", "Distribuidora para Restaurantes", "Hotel y Restaurante Sol"],
+    ],
+    [
+      "parrilladas",
+      ["Parrillada Cabrera", "Parrilla Don Cholo", "La Casona - Parrillada y Pizzería", "Grill San Cono"],
+      ["Fábrica de Parrillas Sur", "Carnicería y Parrilla El Toro", "Estufas y Parrilleros del Este", "Pizzería Toscana"],
+    ],
+    [
+      "pizzerias",
+      ["Pizzería Toscana", "La Esquina de la Pizza", "Verona Pizzeria & Cafetería", "Bar y Pizzería Las Acacias"],
+      ["Insumos para Pizzerías", "Heladería del Abuelo"],
+    ],
+    [
+      "hamburgueserias",
+      ["Lady Burger", "POPI'S BURGUER", "Parador Chivitos", "Carrito del Paseo", "La Pancheria Paysandú", "McDonald's", "Mostaza 8 de Octubre"],
+      ["Carnicería Hamburguesas y Más", "Parrillada Zorrilla"],
+    ],
+    [
+      "cafeterias",
+      ["Café Haus", "Cafetería Josefina", "NSCOFFEE Coffee Shop", "DOLCE VITA Casa de Té"],
+      ["Ciber Café Centro", "Repuestos de Cafeteras y Café", "Peluquería Canela"],
+    ],
+    [
+      "panaderias",
+      ["Panadería Los 33", "PANIFICADORA EL TÍO ALE", "Opa! Panadería y Cafetería", "Amo Comer Repostería"],
+      ["Merendero Pan de Vida", "Escuela de Repostería", "Supermercado y Panadería El Sol"],
+    ],
+    [
+      "heladerias",
+      ["Heladería del Abuelo", "Gelato Factory", "GRIDO LAGOMAR"],
+      ["Service de Heladeras", "Refrigeración y Heladeras Sur"],
+    ],
+    [
+      "fabricas-de-pastas",
+      ["Fábrica de Pastas Milano", "Pastas Mi Plato", "Pastería La Italiana", "La Barca Empanadas y Pastas"],
+      ["Pastelería La Dulce", "Pasta Dental Uruguay"],
+    ],
+    [
+      "rotiserias",
+      ["Rotisería La Cacerola", "Lokotas Empanadas Pocitos", "Pin & Verde Comidas Caseras"],
+      ["McDonald's", "Pollería Granja Celina", "Avícola Pollos del Sur", "Viandas para Perros"],
+    ],
+    [
+      "sushi",
+      ["Domburi Sushi", "IKIGAI Nikkei", "BBC - Burger & Sushi Pocitos"],
+      ["Embajada de Japón", "Karate Do Japonés"],
+    ],
+    [
+      "bares",
+      ["Bar Dublin", "Cervecería Mescolanza", "Bruma Beer House", "Resto Bar Sipán"],
+      ["Brow Bar Pocitos", "Nail Bar", "Whiskería La Chacra Bar"],
+    ],
   ])("sin el tipo de Google, a %s los reconoce por el nombre", (key, yes, no) => {
     const taken = (name: string) => !!facts({ name, types: ["establishment", "health"] }, rubroOf(key)!);
     expect(yes.filter(name => !taken(name))).toEqual([]);
@@ -868,6 +923,12 @@ describe("lo que encontró la revisión del 27/12/2026", () => {
     ["carnicerias", "Fiambrería y Carnicería Don Andrés", ["fiambreria"]],
     ["carnicerias", "Autoservice y Carnicería Jhoanna", ["almacen"]],
     ["carnicerias", "Almacén de Carnes El Pinar", []],
+    ["restaurantes", "Restaurante Peruano El Ceviche", ["pescados", "peruana"]],
+    ["parrilladas", "La Casona - Parrillada y Pizzería", ["pizza"]],
+    ["hamburgueserias", "Toronto Pizzería y Chivitería", ["chivitos", "pizza"]],
+    ["panaderias", "Panadería y Confitería La Familia", ["confiteria"]],
+    ["rotiserias", "Bocatti Empanadas Brunel", ["empanadas"]],
+    ["bares", "Rincón Cervecero", []],
   ])("%s: «%s» dice %j", (rubro, name, services) => {
     expect(entryOf(place({ rubro, name }), rubroOf(rubro)!, DAY).services.map(service => service.key)).toEqual(services);
   });
