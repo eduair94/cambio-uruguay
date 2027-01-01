@@ -200,6 +200,14 @@
 
     <PageSection id="antes-de-senar" title="Antes de señar">
       <StepList :steps="EV_BUYING_STEPS" />
+      <VBtn
+        color="primary"
+        variant="tonal"
+        prepend-icon="mdi-clipboard-check-outline"
+        :to="localePath(evChecklistLocation('0km'))"
+      >
+        Abrir la lista para marcar
+      </VBtn>
     </PageSection>
   </ContentPage>
 </template>
@@ -209,6 +217,7 @@ import { formatCarDate, formatCarUsd } from '~/utils/cars'
 import { carNewCarsLocation } from '~/utils/carNewPrice'
 import { formatCarUyu } from '~/utils/carOwnership'
 import { isSameCompareRow } from '~/utils/compareTable'
+import { evChecklistLocation } from '~/utils/electricCarChecklistLink'
 import {
   ELECTRIC_CAR_COMPARE_PAGE,
   ELECTRIC_CAR_COMPARE_VERIFIED_AT,

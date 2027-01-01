@@ -2094,7 +2094,8 @@
     "propertyPanelPage": "แผงข้อมูลสำหรับเจ้าของและนายหน้าอสังหาฯ",
     "clothingStart": "เริ่มขายเสื้อผ้า",
     "presaleHomes": "อพาร์ตเมนต์ที่ยังสร้างไม่เสร็จ",
-    "negocioLocalesContent": "ควรเปิดร้านอาหารที่ไหนดี"
+    "negocioLocalesContent": "ควรเปิดร้านอาหารที่ไหนดี",
+    "electricCarChecklist": "รายการตรวจสอบก่อนซื้อรถยนต์ไฟฟ้า"
   },
   "sitemapPage": {
     "h1": "แผนผังเว็บไซต์ Cambio Uruguay",

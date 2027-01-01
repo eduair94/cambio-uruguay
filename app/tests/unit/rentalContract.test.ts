@@ -1,35 +1,21 @@
 import { describe, expect, it } from 'vitest'
+import { checklistIds } from '../../utils/checklist'
 import {
   CONTRACT_CLAUSES,
   NULL_CLAUSES,
   REGIME_SOURCES,
   RENTAL_CHECKLIST,
-  RENTAL_CHECKLIST_TOTAL,
+  RENTAL_CHECKLIST_STORAGE,
   RENTAL_CONTRACT_SOURCES,
   WHO_PAYS,
-  pendingChecklistText,
-  sanitizeRentalChecklist,
 } from '../../utils/rentalContract'
 
-const ids = RENTAL_CHECKLIST.flatMap(group => group.items.map(item => item.id))
+const ids = checklistIds(RENTAL_CHECKLIST)
 
 describe('the list to tick', () => {
   it('has one id per item, because the id is what the browser stores', () => {
-    expect(new Set(ids).size).toBe(RENTAL_CHECKLIST_TOTAL)
-  })
-
-  it('keeps only the stored ids that exist today', () => {
-    expect(sanitizeRentalChecklist(['agua', 'agua', 'inventada', 7, null])).toEqual(['agua'])
-    expect(sanitizeRentalChecklist({ agua: true })).toEqual([])
-  })
-
-  it('copies what is still open, without the groups that are done', () => {
-    const visit = RENTAL_CHECKLIST.find(group => group.id === 'visita')!
-    const text = pendingChecklistText(visit.items.map(item => item.id))
-    expect(text).not.toContain(visit.title)
-    expect(text).toContain('Inventario firmado por los dos')
-    expect(text).toContain('https://cambio-uruguay.com/contrato-de-alquiler-uruguay')
-    expect(pendingChecklistText(ids)).toBe('')
+    expect(new Set(ids).size).toBe(ids.length)
+    expect(RENTAL_CHECKLIST_STORAGE).toBe('cu_rental_checklist')
   })
 })
 
