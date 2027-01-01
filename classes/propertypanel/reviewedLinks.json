@@ -75,6 +75,7 @@
   {"a":"elpais:sabas-pereira-negocios-inmobiliarios","b":"infocasas:176434890","url":null,"on":"2026-12-31","verdict":"unknown"},
   {"a":"elpais:sabas-pereira-negocios-inmobiliarios","b":"infocasas:278446","verdict":"different","url":null,"on":"2026-12-31"},
   {"a":"elpais:tervia-propiedades","b":"infocasas:177304268","url":"https://www.terviapropiedades.com/","on":"2026-12-31","verdict":"same"},
+  {"a":"elpais:tu-dupla-inmobiliaria","b":"infocasas:173536828","url":null,"on":"2027-01-01","verdict":"same","homes":3},
   {"a":"elpais:tu-dupla-sas","b":"infocasas:173536828","url":null,"on":"2026-12-31","verdict":"same","homes":5},
   {"a":"elpais:turquesa-propiedades","b":"infocasas:142769","url":"https://www.infocasas.com.uy/inmobiliarias/turquesa-propiedades/142769","on":"2026-12-31","verdict":"same"},
   {"a":"infocasas:10","b":"infocasas:173277521","url":null,"on":"2026-12-31","verdict":"different"},

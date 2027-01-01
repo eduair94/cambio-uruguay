@@ -56,6 +56,10 @@ con otro sitio, otro teléfono y otra ficha de Google. Son dos.
 Medido el 31/12/2026 sobre 1.045 inmobiliarias: 124 pares preguntados, 32 son la misma, 59 no y 33 quedan en duda. Cinco
 de los 32 los decidió quien leyó la tanda: Brickell, Tu Dupla (5 viviendas en común) y los tres nombres de Guerra.uy.
 
+El 1/1/2027 El País estrenó otra cuenta de Tu Dupla, «Tu Dupla Inmobiliaria», además de «TU DUPLA SAS». El job preguntó por
+ella y la dejó en duda, porque sólo un aviso tenía el mismo título en los dos portales. Leídos a mano, los tres están también en
+InfoCasas a nombre de Tu Dupla, con la misma zona y el mismo precio. Un par resuelto a mano el mismo día manda sobre la duda.
+
 ## Qué negocio de Google Maps es cada una
 
 `sync_agency_business.ts` (pm2 `currency-agency-business`, 15:21 UTC, después del panel) pregunta todos los

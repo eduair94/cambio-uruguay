@@ -14,16 +14,19 @@ import reviewed from "./reviewedLinks.json";
 export const PANEL_AGENCY_LINKS = "propertypanelagencylinks";
 export const REVIEWED_LINKS = reviewed as AgencyLink[];
 
-/** PURE. One answer per pair, the latest. */
+/** PURE. One answer per pair, the latest; of two from one day, the one that comes last. */
 export function latestLinks(links: readonly AgencyLink[]): AgencyLink[] {
   const byPair = new Map<string, AgencyLink>();
   for (const link of [...links].sort((x, y) => x.on.localeCompare(y.on))) byPair.set(linkKey(link.a, link.b), link);
   return [...byPair.values()];
 }
 
+/** PURE. What a person settled the day the job left it in doubt stands. */
+export const withReviewed = (stored: readonly AgencyLink[], settled: readonly AgencyLink[] = REVIEWED_LINKS): AgencyLink[] => latestLinks([...stored, ...settled]);
+
 export async function loadAgencyLinks(): Promise<AgencyLink[]> {
   const stored = await appConnection().db!.collection(PANEL_AGENCY_LINKS).find({}, { projection: { _id: 0 }, maxTimeMS: 30_000 }).toArray();
-  return latestLinks([...REVIEWED_LINKS, ...(stored as unknown as AgencyLink[])]);
+  return withReviewed(stored as unknown as AgencyLink[]);
 }
 
 export async function saveAgencyLink(link: AgencyLink): Promise<void> {
