@@ -1,0 +1,77 @@
+{
+  "slug": "speed-test-uruguay",
+  "status": "published",
+  "name": "Speed Test Uruguay",
+  "url": "https://test.com.uy/",
+  "platforms": [
+    "web"
+  ],
+  "category": "herramientas",
+  "summary": "Mide la bajada, la subida y el ping de tu conexión a internet contra un servidor en Montevideo. Funciona desde el navegador y con cualquier proveedor.",
+  "tagline": "para saber cuánto internet te llega",
+  "howItWorks": [
+    {
+      "title": "Abrís la página",
+      "text": "El test se carga en la portada. No hay que instalar nada ni crear una cuenta."
+    },
+    {
+      "title": "Tocás «Comenzar»",
+      "text": "Mide el ping, la bajada y la subida. Debajo del test ves tu dirección IP."
+    },
+    {
+      "title": "Leés el resultado",
+      "text": "Una tabla dice qué se nota con cada ping. Otra dice qué velocidad conviene para series, videollamadas o juegos."
+    },
+    {
+      "title": "Repetís por cable",
+      "text": "La guía explica cómo medir bien: por cable, sin descargas abiertas y en distintos horarios."
+    }
+  ],
+  "features": [
+    "Medición de bajada, subida y ping",
+    "Página que muestra tu dirección IP pública",
+    "Tabla de velocidad recomendada por uso",
+    "Guía para hacer una medición confiable",
+    "Blog sobre Wi-Fi, routers y fibra"
+  ],
+  "audience": "Quien siente lenta su conexión y quiere compararla con el plan que paga.",
+  "price": "Gratis.",
+  "priceKind": "gratis",
+  "publisher": "Nibiru, según su web",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web nombra a Nibiru, que dice ser una empresa de Montevideo y Maldonado, Uruguay.",
+  "originSource": "https://nibiru.com.uy/",
+  "note": "No es de Antel: es un test independiente. La medición usa el motor de Speedtest, de Ookla, que tiene su propia política de privacidad.",
+  "faq": [
+    {
+      "q": "¿Sirve si mi internet no es de Antel?",
+      "a": "Sí. Según su web funciona con fibra, ADSL, 4G y 5G de cualquier proveedor. El servidor de medición que nombra es de Antel, en Montevideo."
+    },
+    {
+      "q": "¿Siempre mide contra Montevideo?",
+      "a": "Mirá el servidor que aparece dentro del test antes de empezar. Lo abrimos con una conexión que salía por otro país y propuso uno de La Plata."
+    },
+    {
+      "q": "¿Por qué da menos que mi plan?",
+      "a": "Su web señala el Wi-Fi como la causa más común. Recomienda medir por cable y repetir la prueba antes de reclamar al proveedor."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Speed Test Uruguay: test y preguntas frecuentes",
+      "url": "https://test.com.uy/",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "Speed Test Uruguay: cuál es mi IP",
+      "url": "https://test.com.uy/mi-ip/",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "Nibiru: portada",
+      "url": "https://nibiru.com.uy/",
+      "readAt": "2027-01-01"
+    }
+  ],
+  "verifiedAt": "2027-01-01"
+}

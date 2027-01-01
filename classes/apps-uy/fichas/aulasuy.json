@@ -1,0 +1,65 @@
+{
+  "slug": "aulasuy",
+  "status": "published",
+  "name": "AulasUY",
+  "url": "https://01a209c6-30dc-aae8-25f9-742e40aa6ca0.share.connect.posit.cloud/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Muestra con gráficos y mapas cómo creció la escuela pública en Uruguay después de la reforma de 1877. Tiene datos del país y de cada departamento.",
+  "tagline": "para explorar la historia de la escuela pública uruguaya",
+  "howItWorks": [
+    {
+      "title": "Mirás la evolución del país",
+      "text": "Elegís presupuesto, escuelas, docentes o matrícula y ves la serie entre 1879 y 1913."
+    },
+    {
+      "title": "Elegís un departamento",
+      "text": "El mapa compara el gasto por alumno en 1887, 1904 y 1910. Al tocar un departamento ves sus cifras."
+    },
+    {
+      "title": "Leés los testimonios",
+      "text": "Reúne fragmentos de las memorias de los inspectores de la época, con su fuente y su página."
+    },
+    {
+      "title": "Descargás los datos",
+      "text": "Las tres bases se bajan en Excel o en CSV, con las decisiones metodológicas explicadas."
+    }
+  ],
+  "features": [
+    "Series nacionales de presupuesto, escuelas, docentes y matrícula",
+    "Mapas por departamento",
+    "Testimonios históricos con su fuente",
+    "Bases de datos en Excel y CSV",
+    "Notas sobre el método y sus límites"
+  ],
+  "audience": "Docentes, estudiantes y quien tenga curiosidad por la historia de la educación en Uruguay.",
+  "priceKind": null,
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web dice que la edita un docente de la Universidad de la República, de Uruguay.",
+  "originSource": "https://01a209c6-30dc-aae8-25f9-742e40aa6ca0.share.connect.posit.cloud/",
+  "note": "El presupuesto está en pesos corrientes de cada año: su web aclara que no descuenta el cambio de los precios.",
+  "faq": [
+    {
+      "q": "¿De dónde salen los datos?",
+      "a": "De las memorias de la Dirección General de Instrucción Pública. Su web dice que se consultan en el Archivo General de la Nación y en el Museo Pedagógico."
+    },
+    {
+      "q": "¿El mapa usa los límites de la época?",
+      "a": "No. Usa los límites departamentales actuales, simplificados, según aclara la propia página."
+    },
+    {
+      "q": "¿Por qué la dirección es tan larga?",
+      "a": "Está publicada en Posit Connect Cloud, un servicio para compartir aplicaciones de datos. No le vimos un dominio propio."
+    }
+  ],
+  "sources": [
+    {
+      "label": "AulasUY: aplicación, datos y fuentes",
+      "url": "https://01a209c6-30dc-aae8-25f9-742e40aa6ca0.share.connect.posit.cloud/",
+      "readAt": "2027-01-01"
+    }
+  ],
+  "verifiedAt": "2027-01-01"
+}

@@ -1,0 +1,85 @@
+{
+  "slug": "drivo",
+  "status": "published",
+  "name": "Drivo",
+  "url": "https://www.drivo.com.uy/",
+  "platforms": [
+    "web"
+  ],
+  "category": "transporte",
+  "summary": "Publicás tu auto usado y durante 48 horas las automotoras registradas hacen ofertas por él. También estima cuánto pagaría hoy una automotora.",
+  "tagline": "para vender el auto a una automotora comparando ofertas",
+  "howItWorks": [
+    {
+      "title": "Tasás el auto",
+      "text": "Elegís marca, modelo, versión y año, y ponés los kilómetros. Para ver el precio te pide un WhatsApp o un correo."
+    },
+    {
+      "title": "Lo publicás",
+      "text": "Te registrás y subís los datos y las fotos. La publicación es cerrada: la ven las automotoras que Drivo verificó."
+    },
+    {
+      "title": "Recibís ofertas",
+      "text": "Durante 48 horas las automotoras ofertan y vos seguís la más alta."
+    },
+    {
+      "title": "Decidís",
+      "text": "Si aceptás, la automotora revisa el auto. Si después baja su oferta, ves las demás. Si ninguna te convence, no vendés."
+    }
+  ],
+  "features": [
+    "Tasador de autos usados sin registro",
+    "Publicación cerrada de 48 horas",
+    "Ofertas de automotoras verificadas por Drivo",
+    "Calculadora de patente 2027",
+    "Calculadora de autos eléctricos"
+  ],
+  "audience": "Quien quiere vender su auto a una automotora sin recorrer una por una.",
+  "price": "Gratis para quien vende. La automotora que compra paga una tasa fija de US$ 200 por auto.",
+  "priceKind": "gratis",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web se presenta como una plataforma uruguaya y da Montevideo, Uruguay, como ubicación.",
+  "originSource": "https://www.drivo.com.uy/",
+  "note": "Sus términos permiten cobrarte una multa de US$ 50 si vendés por fuera después de aceptar una oferta. También si la venta se cae por deudas o embargos que no avisaste.",
+  "faq": [
+    {
+      "q": "¿Cuándo deja de estar a mi nombre el auto?",
+      "a": "Cuando la automotora lo revende. Hasta ese momento sigue a tu nombre, y la automotora paga los costos del auto desde la entrega, según sus términos."
+    },
+    {
+      "q": "¿Qué autos acepta?",
+      "a": "Según su web, autos de 1998 en adelante, a tu nombre y con la patente al día. No acepta autos chocados ni con fallas mecánicas."
+    },
+    {
+      "q": "¿Me va a dar más que un particular?",
+      "a": "Puede que no. Su propia comparación dice que la venta a un particular puede dar el precio más alto, con más demora."
+    },
+    {
+      "q": "¿Qué datos usa la web?",
+      "a": "Su política de privacidad nombra Google Analytics, el píxel de Meta, PostHog y Hotjar. Dice que no les envía tu nombre, tu correo ni tu teléfono."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Drivo: portada, requisitos y tasador",
+      "url": "https://www.drivo.com.uy/",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "Drivo: términos y condiciones",
+      "url": "https://www.drivo.com.uy/terminos",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "Drivo: política de privacidad",
+      "url": "https://www.drivo.com.uy/privacidad",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "Drivo: calculadora de patente 2027",
+      "url": "https://www.drivo.com.uy/calculadora-patente",
+      "readAt": "2027-01-01"
+    }
+  ],
+  "verifiedAt": "2027-01-01"
+}

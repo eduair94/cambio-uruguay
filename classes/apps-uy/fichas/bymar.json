@@ -1,0 +1,97 @@
+{
+  "slug": "bymar",
+  "status": "published",
+  "name": "ByM.A.R.",
+  "url": "https://bymar.app/",
+  "platforms": [
+    "web"
+  ],
+  "category": "dia-a-dia",
+  "summary": "Tienda de alimentos de varias marcas que evalúa cada producto con un protocolo propio y publica el puntaje. Incluye un verificador de ingredientes.",
+  "tagline": "para entender la etiqueta antes de comprar",
+  "howItWorks": [
+    {
+      "title": "Verificás un ingrediente",
+      "text": "Escribís un nombre o un código de aditivo, o pegás la lista de la etiqueta. Te dice si cumple su protocolo y qué estudios cita."
+    },
+    {
+      "title": "Recorrés el catálogo",
+      "text": "Cada alimento muestra precio, puntaje y sellos. Podés filtrar por sello, rubro o marca."
+    },
+    {
+      "title": "Comprás por tienda",
+      "text": "El pedido dice quién vende: una tienda o la propia empresa. Si comprás en varias, pagás a cada una por separado."
+    },
+    {
+      "title": "Buscás lugares y profesionales",
+      "text": "Hay un listado de lugares con platos evaluados y otro de profesionales de la salud."
+    }
+  ],
+  "features": [
+    "Verificador de ingredientes y aditivos",
+    "Catálogo con precios en pesos uruguayos",
+    "Filtros por sello, alérgeno, rubro y marca",
+    "Protocolo de evaluación publicado",
+    "Página con las tarifas y comisiones que cobra",
+    "Recetario y guías"
+  ],
+  "audience": "Quien lee etiquetas y quiere comparar alimentos antes de comprarlos.",
+  "price": "El verificador es gratis, con un límite de usos sin cuenta. Los alimentos se pagan a cada tienda.",
+  "priceKind": "gratis",
+  "publisher": "BYMAR SAS, según sus términos",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Sus términos dicen que la opera una empresa con domicilio en Montevideo, Uruguay.",
+  "originSource": "https://bymar.app/terminos-condiciones",
+  "note": "La evaluación es privada y se basa en lo que declara cada marca. No es un análisis de laboratorio, una certificación sanitaria ni un consejo médico.",
+  "faq": [
+    {
+      "q": "¿«No ingresa» quiere decir que un producto está prohibido?",
+      "a": "No. Quiere decir que no cumple el protocolo de ByM.A.R. Su web aclara que puede estar habilitado por las autoridades sanitarias."
+    },
+    {
+      "q": "¿Sirve si tengo celiaquía o alergias?",
+      "a": "Sus términos piden verificar la información del producto y consultar a tu equipo tratante. Su web no certifica menús sin gluten."
+    },
+    {
+      "q": "¿Cómo gana plata?",
+      "a": "Cobra a las tiendas el 15 % de cada venta. Quien recomienda con un código también puede recibir una comisión, según su página de transparencia."
+    },
+    {
+      "q": "¿Pide datos de salud?",
+      "a": "Son opcionales. Su política de privacidad dice que se guardan con tu consentimiento y que no se usan para publicidad."
+    }
+  ],
+  "sources": [
+    {
+      "label": "ByM.A.R.: catálogo",
+      "url": "https://bymar.app/bymarket",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "ByM.A.R.: verificador de ingredientes",
+      "url": "https://bymar.app/check-bymar",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "ByM.A.R.: protocolo",
+      "url": "https://bymar.app/protocolo",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "ByM.A.R.: transparencia",
+      "url": "https://bymar.app/transparencia",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "ByM.A.R.: términos y condiciones",
+      "url": "https://bymar.app/terminos-condiciones",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "ByM.A.R.: política de privacidad",
+      "url": "https://bymar.app/privacidad",
+      "readAt": "2027-01-01"
+    }
+  ],
+  "verifiedAt": "2027-01-01"
+}
