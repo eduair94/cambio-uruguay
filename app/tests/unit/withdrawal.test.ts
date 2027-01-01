@@ -35,17 +35,19 @@ describe('the «Botón de arrepentimiento» that the law asks for', () => {
   })
 
   const templateOf = (path: string) => {
-    const file = read(path).replace(/<!--[\s\S]*?-->/g, '')
+    const file = read(path)
     return file.slice(file.indexOf('<template>'), file.lastIndexOf('</template>'))
   }
 
   it('is a real link on the first screen of the home page and of the page that sells', () => {
     expect(templateOf('pages/index.vue')).toMatch(
-      /<TrustBar [^>]*\/>\s*<div class="hero-anim mb-6">\s*<WithdrawalLink place="home" \/>/
+      /<TrustBar [^>]*\/>\s*<!--[^>]*-->\s*<div class="hero-anim mb-6">\s*<WithdrawalLink place="home" \/>/
     )
     const checkout = templateOf('pages/cuenta/sin-publicidad.vue')
     const head = checkout.slice(checkout.indexOf('<header'), checkout.indexOf('</header>'))
-    expect(head).toMatch(/<\/p>\s*<WithdrawalLink place="checkout" class="mt-4" \/>\s*$/)
+    expect(head).toMatch(
+      /<\/p>\s*<!--[^>]*-->\s*<WithdrawalLink place="checkout" class="mt-4" \/>\s*$/
+    )
 
     const link = read('components/WithdrawalLink.vue')
     expect(templateOf('components/WithdrawalLink.vue')).toContain(
