@@ -182,6 +182,7 @@
           :title="property.title"
           :publishers="property.offers"
           heading-tag="h4"
+          class="my-6"
         />
         <PropertyNearbyServices operation="rent" :property-key="property.key" />
         <p class="rental-map-detail__note">{{ t('seen', { date: seen }) }}</p>

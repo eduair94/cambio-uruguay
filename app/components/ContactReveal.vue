@@ -180,8 +180,9 @@ const whatsappHref = (value: string): string =>
 </script>
 
 <style scoped>
+/* Sin margen propio: el aire de afuera lo pone quien la usa. En una columna con `gap` los dos se
+   sumaban y quedaban 48 px arriba y 24 abajo. */
 .contact-reveal {
-  margin-top: 24px;
   padding: 16px;
   border-radius: 12px;
   background: rgba(var(--v-theme-on-surface), 0.04);
