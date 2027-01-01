@@ -51,6 +51,7 @@
         :has-contact="hasContact"
         :publishers="[property]"
         heading-tag="h4"
+        class="my-6"
       />
       <PropertyNearbyServices operation="sale" :property-key="property.key" />
     </template>
