@@ -147,7 +147,7 @@ export const presaleMessages = {
     presaleTotalUsual: 'Con 4 % de gastos de ocupación, que el aviso no dice: {usd}.',
     presaleTotalNone: 'Sin gastos de ocupación, según el aviso.',
     presaleNet: 'Alquilada dejaría {pct} neto al año.',
-    presaleWait: 'Contando la espera, {pct} en diez años.',
+    presaleWait: 'Contando la espera, {pct} anual en promedio durante los primeros diez años.',
     presaleFar: 'Precio muy por debajo de las terminadas',
     presaleFarNote:
       'Averiguá el motivo: metros comunes contados como propios, otra unidad o un error en el aviso.',
@@ -169,7 +169,7 @@ export const presaleMessages = {
     presaleTotalUsual: 'With 4% of handover costs, which the listing does not state: {usd}.',
     presaleTotalNone: 'No handover costs, according to the listing.',
     presaleNet: 'Rented out it would leave {pct} net a year.',
-    presaleWait: 'Counting the wait, {pct} over ten years.',
+    presaleWait: 'Including the wait, an average of {pct} per year for the first ten years.',
     presaleFar: 'Price far below finished homes',
     presaleFarNote:
       'Find out why: shared metres counted as private, another unit or a mistake in the listing.',
@@ -191,7 +191,7 @@ export const presaleMessages = {
     presaleTotalUsual: 'Com 4 % de custos de ocupação, que o anúncio não diz: {usd}.',
     presaleTotalNone: 'Sem custos de ocupação, segundo o anúncio.',
     presaleNet: 'Alugado deixaria {pct} líquido ao ano.',
-    presaleWait: 'Contando a espera, {pct} em dez anos.',
+    presaleWait: 'Contando a espera, em média {pct} ao ano nos primeiros dez anos.',
     presaleFar: 'Preço muito abaixo dos prontos',
     presaleFarNote:
       'Descubra o motivo: metros comuns contados como próprios, outra unidade ou um erro no anúncio.',
