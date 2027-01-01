@@ -109,9 +109,9 @@
       data-cta="withdrawal_menu"
     >
       <i class="mdi mdi-undo-variant mobile-nav__icon" aria-hidden="true" />
-      <span class="mobile-nav__label" lang="es" dir="ltr" translate="no">{{
-        WITHDRAWAL_LABEL
-      }}</span>
+      <span class="mobile-nav__label">
+        <span lang="es" dir="ltr" translate="no">{{ WITHDRAWAL_LABEL }}</span>
+      </span>
     </a>
   </div>
 </template>

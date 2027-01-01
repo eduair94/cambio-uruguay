@@ -164,7 +164,7 @@ describe('el menú del teléfono, sin componentes de lista de Vuetify', () => {
     const { root } = mountMenu('/en', { prefix: '/en' })
     const link = [...root.querySelectorAll('a[href]')].at(-1)!
     expect(link.getAttribute('href')).toBe(`/en${withdrawal.WITHDRAWAL_PATH}`)
-    expect(link.textContent).toBe(withdrawal.WITHDRAWAL_LABEL)
+    expect(link.textContent!.trim()).toBe(withdrawal.WITHDRAWAL_LABEL)
     expect(link.closest('[hidden]')).toBeNull()
   })
 
