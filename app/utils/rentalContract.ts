@@ -44,20 +44,6 @@ export interface CitedRule {
 // The list to tick
 // ---------------------------------------------------------------------------
 
-export interface ChecklistItem {
-  /** Stored in the reader's browser: never change one that is published. */
-  readonly id: string
-  readonly title: string
-  readonly text: string
-}
-
-export interface ChecklistGroup {
-  readonly id: string
-  readonly title: string
-  readonly icon: string
-  readonly items: readonly ChecklistItem[]
-}
-
 export const RENTAL_CHECKLIST: readonly ChecklistGroup[] = [
   {
     id: 'antes',
@@ -261,34 +247,8 @@ export const RENTAL_CHECKLIST: readonly ChecklistGroup[] = [
   },
 ]
 
-const CHECKLIST_ITEMS = RENTAL_CHECKLIST.flatMap(group => group.items)
-const CHECKLIST_IDS = new Set(CHECKLIST_ITEMS.map(item => item.id))
-export const RENTAL_CHECKLIST_TOTAL = CHECKLIST_ITEMS.length
+/** Stored in the reader's browser under these item ids: never change one that is published. */
 export const RENTAL_CHECKLIST_STORAGE = 'cu_rental_checklist'
-
-/** What the browser had stored, reduced to items that exist today. */
-export function sanitizeRentalChecklist(raw: unknown): string[] {
-  if (!Array.isArray(raw)) return []
-  return [...new Set(raw)].filter(
-    (id): id is string => typeof id === 'string' && CHECKLIST_IDS.has(id)
-  )
-}
-
-/** The items still open as a message to paste in a chat. Empty when everything is ticked. */
-export function pendingChecklistText(checked: readonly string[]): string {
-  const groups = RENTAL_CHECKLIST.map(group => ({
-    title: group.title,
-    items: group.items.filter(item => !checked.includes(item.id)),
-  })).filter(group => group.items.length)
-  if (!groups.length) return ''
-  return [
-    'Me falta revisar antes de firmar el alquiler:',
-    ...groups.map(group =>
-      [`\n${group.title}`, ...group.items.map(item => `- ${item.title}`)].join('\n')
-    ),
-    `\nhttps://cambio-uruguay.com${RENTAL_CONTRACT_PATH}`,
-  ].join('\n')
-}
 
 // ---------------------------------------------------------------------------
 // The inventory

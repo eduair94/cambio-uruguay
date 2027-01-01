@@ -89,7 +89,7 @@ test('/credito-fiscal-por-alquiler-uruguay: its own calculator answers', async (
 test('the signing list keeps its ticks, and a tick moves nothing around it', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 900 })
   await page.goto('/contrato-de-alquiler-uruguay')
-  const list = page.locator('.rent-check')
+  const list = page.locator('.tick-list')
   const rows = list.locator('.v-expansion-panel--active li')
   const first = rows.first().getByRole('checkbox')
   await expect(first).toBeEnabled()

@@ -1317,6 +1317,10 @@ export const ELECTRIC_CAR_COMPARE_PAGE: ContentPageMeta = {
   faqs: ELECTRIC_CAR_COMPARE_FAQS,
   related: [
     { to: '/autos-0km-uruguay', label: 'Los avisos de autos 0 km, con el precio de hoy' },
+    {
+      to: '/que-revisar-al-comprar-un-auto-electrico-uruguay',
+      label: 'Qué revisar antes de comprar un eléctrico',
+    },
     { to: '/impuesto-autos-electricos-uruguay', label: 'Qué impuesto pagan desde enero de 2027' },
     { to: '/calculadora-de-patente-uruguay', label: 'Cuánta patente paga cada auto' },
     { to: '/comparar-autos-usados-uruguay', label: 'Comparar modelos usados' },

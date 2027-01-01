@@ -47,6 +47,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-31',
     kind: 'nuevo',
+    title: 'Qué revisar al comprar un auto eléctrico',
+    body: 'Una lista para ir marcando en el celular, para un usado o un 0 km: batería, enchufe, garantía, dónde lo cargás y papeles. Incluye una cuenta para saber si la batería está bien para sus kilómetros, y la ficha de cada eléctrico te lleva a la lista.',
+    to: '/que-revisar-al-comprar-un-auto-electrico-uruguay',
+  },
+  {
+    date: '2026-12-31',
+    kind: 'nuevo',
     title: 'Autos eléctricos por autonomía',
     body: 'Cada eléctrico dice cuánto anda con una carga, qué batería tiene, qué cargador usa y de dónde sale el dato. Podés pedir una autonomía mínima y ordenar de mayor a menor. Si no medimos los repuestos de un modelo, la ficha lo dice y te lleva a buscarlos.',
     to: '/autos-usados-uruguay',

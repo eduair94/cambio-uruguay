@@ -3329,6 +3329,20 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'mejor suv electrico uruguay',
         ],
       },
+      {
+        to: '/que-revisar-al-comprar-un-auto-electrico-uruguay',
+        labelKey: 'nav.electricCarChecklist',
+        icon: 'mdi-clipboard-check-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'que revisar al comprar un auto electrico',
+          'checklist auto electrico',
+          'comprar auto electrico usado uruguay',
+          'salud de la bateria auto electrico',
+          'revisar bateria auto electrico usado',
+        ],
+      },
     ],
   },
   {

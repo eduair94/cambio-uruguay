@@ -323,6 +323,9 @@
           ¿Todavía no elegiste? Mirá la
           <NuxtLink :to="localePath('/comparar-autos-electricos-uruguay')"
             >comparación de los eléctricos más vendidos</NuxtLink
+          >. ¿Ya elegiste? Llevá la
+          <NuxtLink :to="localePath('/que-revisar-al-comprar-un-auto-electrico-uruguay')"
+            >lista de qué revisar antes de comprarlo</NuxtLink
           >.
         </p>
       </VCard>

@@ -44,7 +44,11 @@
         }
       ],
       "links": [
-        { "label": "Comparar autos eléctricos", "to": "/comparar-autos-electricos-uruguay" }
+        { "label": "Comparar autos eléctricos", "to": "/comparar-autos-electricos-uruguay" },
+        {
+          "label": "Qué revisar en un auto eléctrico",
+          "to": "/que-revisar-al-comprar-un-auto-electrico-uruguay"
+        }
       ]
     },
     {

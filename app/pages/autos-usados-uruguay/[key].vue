@@ -327,6 +327,19 @@
               Antes de la seña, no después.
             </StepListItem>
           </StepList>
+          <div v-if="electricChecklist" class="cu-callout">
+            <p class="mb-3">
+              <strong>Es eléctrico: mirá también la batería, el enchufe y dónde lo cargás.</strong>
+              Tenés una lista para ir marcando.
+            </p>
+            <VBtn
+              color="primary"
+              variant="tonal"
+              prepend-icon="mdi-clipboard-check-outline"
+              :to="localePath(electricChecklist)"
+              >Abrir la lista</VBtn
+            >
+          </div>
         </section>
 
         <div v-if="data.insight?.costs" id="costos" class="car-page__section">
@@ -594,6 +607,7 @@ import {
 } from '~/utils/carsSpecs'
 import { carCostChoiceFor, carCostItems, vehicleCostSummary } from '~/utils/vehicleCosts'
 import { closedPage } from '~/utils/closedPages'
+import { evChecklistLocation } from '~/utils/electricCarChecklistLink'
 import { closedLinkWorks } from '~/utils/closedScope'
 import { facebookGallery } from '~/utils/facebookItem'
 import type { PublicCarListing } from '~/utils/carsPublic'
@@ -645,6 +659,12 @@ const car = computed(() => data.value?.car ?? null)
 const closed = computed(() => car.value?.closed ?? null)
 /** Un 0 km: la misma ficha, sin lo que sólo dice algo de un usado (docs/app/AUTOS.md, «Autos 0 km»). */
 const isNew = computed(() => car.value?.condition === 'new')
+/** What to check in an electric car, for its kind. An advert that closed has nothing left to check. */
+const electricChecklist = computed(() =>
+  car.value?.fuel === 'electrico' && !closed.value
+    ? evChecklistLocation(isNew.value ? '0km' : 'usado')
+    : null
+)
 const priceText = computed(() =>
   car.value ? `${car.value.priceFrom ? 'Desde ' : ''}${formatCarPrice(car.value)}` : ''
 )

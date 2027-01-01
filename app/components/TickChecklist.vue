@@ -1,13 +1,24 @@
 <!--
-  The list to take to the visit: five moments, one panel each, ticked with a thumb and kept in this
-  browser. «Copiar lo que falta» is the same list as a message, for whoever signs with you.
+  A list to take along: one panel per moment, ticked with a thumb and kept in this browser. «Copiar
+  lo que falta» is the same list as a message, for whoever goes with you.
+
+    <TickChecklist
+      :groups="RENTAL_CHECKLIST"
+      :storage-key="RENTAL_CHECKLIST_STORAGE"
+      open="visita"
+      copy-heading="Me falta revisar antes de firmar el alquiler:"
+      :path="RENTAL_CONTRACT_PATH"
+    />
+
+  When the page shows a part of the list (new or used), `all` is the whole one: what the reader ticked
+  in the other part stays stored.
 -->
 <template>
-  <div class="rent-check">
-    <div class="rent-check__bar">
-      <div class="rent-check__progress">
+  <div class="tick-list">
+    <div class="tick-list__bar">
+      <div class="tick-list__progress">
         <VProgressLinear
-          :model-value="(done / RENTAL_CHECKLIST_TOTAL) * 100"
+          :model-value="total ? (done / total) * 100 : 0"
           color="primary"
           height="8"
           rounded
@@ -26,15 +37,15 @@
       </VBtn>
     </div>
 
-    <VExpansionPanels v-model="open" multiple>
-      <VExpansionPanel v-for="group in groups" :key="group.id" :value="group.id" eager>
+    <VExpansionPanels v-model="opened" multiple>
+      <VExpansionPanel v-for="group in rows" :key="group.id" :value="group.id" eager>
         <VExpansionPanelTitle>
           <VIcon :icon="group.icon" size="20" class="mr-3" aria-hidden="true" />
-          <span class="rent-check__name">{{ group.title }}</span>
-          <span class="rent-check__count">{{ group.done }} de {{ group.items.length }}</span>
+          <span class="tick-list__name">{{ group.title }}</span>
+          <span class="tick-list__count">{{ group.done }} de {{ group.items.length }}</span>
         </VExpansionPanelTitle>
         <VExpansionPanelText>
-          <ul class="rent-check__items cu-list-reset">
+          <ul class="tick-list__items cu-list-reset">
             <li v-for="item in group.items" :key="item.id">
               <!-- Vuetify emits on mount: toggle only when the value differs from what is saved. -->
               <VCheckbox
@@ -47,12 +58,21 @@
                 "
               >
                 <template #label>
-                  <span class="rent-check__label">
+                  <span class="tick-list__label">
                     <strong>{{ item.title }}</strong>
-                    <span class="rent-check__text">{{ item.text }}</span>
+                    <span class="tick-list__text">{{ item.text }}</span>
                   </span>
                 </template>
               </VCheckbox>
+              <!-- Outside the label: inside it, a tap on the link would also tick the box. -->
+              <p v-if="item.link" class="tick-list__link">
+                <NuxtLink v-if="item.link.to.startsWith('/')" :to="localePath(item.link.to)">{{
+                  item.link.label
+                }}</NuxtLink>
+                <a v-else :href="item.link.to" target="_blank" rel="noopener">{{
+                  item.link.label
+                }}</a>
+              </p>
             </li>
           </ul>
         </VExpansionPanelText>
@@ -71,32 +91,50 @@
 
 <script setup lang="ts">
 import {
-  RENTAL_CHECKLIST,
-  RENTAL_CHECKLIST_STORAGE,
-  RENTAL_CHECKLIST_TOTAL,
+  checklistIds,
   pendingChecklistText,
-  sanitizeRentalChecklist,
-} from '~/utils/rentalContract'
+  sanitizeChecklist,
+  type ChecklistGroup,
+} from '~/utils/checklist'
 
-const list = useStoredChecklist(RENTAL_CHECKLIST_STORAGE, sanitizeRentalChecklist)
-/** The visit is what the reader has in front: the rest opens with a tap. */
-const open = ref<string[]>(['visita'])
+const props = defineProps<{
+  /** What is on screen. */
+  groups: readonly ChecklistGroup[]
+  /** Every item that may be stored, when `groups` is a part of them. */
+  all?: readonly ChecklistGroup[]
+  storageKey: string
+  /** The group that starts open: the rest opens with a tap. */
+  open: string
+  /** First line of the message «Copiar lo que falta» copies, and the page it links to. */
+  copyHeading: string
+  path: string
+}>()
+
+const localePath = useLocalePath()
+const list = useStoredChecklist(props.storageKey, raw =>
+  sanitizeChecklist(props.all ?? props.groups, raw)
+)
+const opened = ref<string[]>([props.open])
 const copied = ref(false)
 
 const isChecked = (id: string) => list.checked.value.includes(id)
-const groups = computed(() =>
-  RENTAL_CHECKLIST.map(group => ({
+const rows = computed(() =>
+  props.groups.map(group => ({
     ...group,
     done: group.items.filter(item => isChecked(item.id)).length,
   }))
 )
-const done = computed(() => list.checked.value.length)
+const total = computed(() => checklistIds(props.groups).length)
+const done = computed(() => rows.value.reduce((sum, group) => sum + group.done, 0))
 const progress = computed(() =>
-  done.value
-    ? `${done.value} de ${RENTAL_CHECKLIST_TOTAL} revisadas`
-    : `${RENTAL_CHECKLIST_TOTAL} cosas para revisar`
+  done.value ? `${done.value} de ${total.value} revisadas` : `${total.value} cosas para revisar`
 )
-const pendingText = computed(() => pendingChecklistText(list.checked.value))
+const pendingText = computed(() =>
+  pendingChecklistText(props.groups, list.checked.value, {
+    heading: props.copyHeading,
+    path: props.path,
+  })
+)
 watch(pendingText, () => (copied.value = false))
 
 async function copy() {
@@ -110,52 +148,57 @@ async function copy() {
 </script>
 
 <style scoped>
-.rent-check {
+.tick-list {
   display: grid;
   gap: var(--cu-space-4);
 }
-.rent-check__bar {
+.tick-list__bar {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   gap: var(--cu-space-2) var(--cu-space-4);
 }
-.rent-check__progress {
+.tick-list__progress {
   flex: 1 1 220px;
   display: grid;
   gap: var(--cu-space-2);
 }
-.rent-check__progress p {
+.tick-list__progress p {
   margin: 0;
   font-weight: 600;
   font-variant-numeric: tabular-nums;
 }
-.rent-check__name {
+.tick-list__name {
   flex: 1 1 auto;
   min-width: 0;
 }
-.rent-check__count {
+.tick-list__count {
   flex: 0 0 auto;
   margin-inline: var(--cu-space-2);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-variant-numeric: tabular-nums;
   font-weight: 400;
 }
-.rent-check__items {
+.tick-list__items {
   display: grid;
   gap: var(--cu-space-3);
 }
 /* The box sits beside the first line, not in the middle of a three-line item. */
-.rent-check__items :deep(.v-selection-control) {
+.tick-list__items :deep(.v-selection-control) {
   align-items: flex-start;
 }
-.rent-check__label {
+.tick-list__label {
   display: block;
   padding-block: 8px;
   line-height: 1.5;
 }
-.rent-check__text {
+.tick-list__text {
   display: block;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+/* Under the text of its item, past the box. */
+.tick-list__link {
+  margin: 0;
+  padding-inline-start: 40px;
 }
 </style>
