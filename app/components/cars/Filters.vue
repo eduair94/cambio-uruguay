@@ -119,8 +119,8 @@
       v-model:min="draft.priceMin"
       v-model:max="draft.priceMax"
       label="Precio en US$"
-      from-example="Ej.: 8000"
-      to-example="Ej.: 15000"
+      from-example="Ej.: 5000"
+      to-example="Ej.: 9000"
     />
     <VTextField
       v-if="!onlyNew"
