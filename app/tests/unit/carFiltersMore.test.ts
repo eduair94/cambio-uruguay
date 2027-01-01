@@ -219,22 +219,23 @@ describe('«Más filtros» del directorio de autos', () => {
     await vue.nextTick()
     expect(view.isOpen()).toBe(false)
     expect(view.root.querySelector('[data-testid="car-filters-more"]')).not.toBeNull()
-    for (const label of ['Combustible', 'Caja', 'Color', 'Departamento', 'Bajó de precio']) {
+    for (const label of ['Caja', 'Color', 'Departamento', 'Bajó de precio']) {
       expect(view.has(label), label).toBe(false)
     }
     // Los campos de arriba sí están.
     expect(view.has('Marca')).toBe(true)
+    expect(view.has('Combustible')).toBe(true)
     expect(view.has('Km máximo')).toBe(true)
   })
 
   it('abrirlo monta los campos y cerrarlo los deja, para que el panel anime el cierre', async () => {
     const view = mountFilters(normalizeCarsQuery({}))
     await view.toggle(true)
-    expect(view.has('Combustible')).toBe(true)
+    expect(view.has('Color')).toBe(true)
     expect(view.has('Sin deuda ni choque declarados')).toBe(true)
     await view.toggle(false)
     expect(view.isOpen()).toBe(false)
-    expect(view.has('Combustible')).toBe(true)
+    expect(view.has('Color')).toBe(true)
   })
 
   it('un filtro de la URL abre el grupo solo, y se sigue aplicando con el grupo cerrado', async () => {
@@ -242,7 +243,7 @@ describe('«Más filtros» del directorio de autos', () => {
     const view = mountFilters(normalizeCarsQuery({ fuel, priceDrop: '1' }))
     await vue.nextTick()
     expect(view.isOpen()).toBe(true)
-    expect(view.has('Combustible')).toBe(true)
+    expect(view.has('Bajó de precio')).toBe(true)
     await view.toggle(false)
     expect(view.isOpen()).toBe(false)
     const applied = await view.apply()
@@ -276,30 +277,43 @@ describe('«Más filtros» del directorio de autos', () => {
   })
 
   it('una URL nueva con otro valor del mismo filtro se aplica con el grupo cerrado', async () => {
-    const [first, second] = CAR_FUELS
-    const view = mountFilters(normalizeCarsQuery({ fuel: first }))
+    const [first, second] = CAR_COLORS
+    const view = mountFilters(normalizeCarsQuery({ color: first }))
     await vue.nextTick()
     expect(view.isOpen()).toBe(true)
     await view.toggle(false)
-    view.query.value = normalizeCarsQuery({ fuel: second })
+    view.query.value = normalizeCarsQuery({ color: second })
     await vue.nextTick()
     await vue.nextTick()
     // El conteo sigue en 1: el grupo no se reabre.
     expect(view.isOpen()).toBe(false)
-    expect((await view.apply()).fuel).toEqual([second])
+    expect((await view.apply()).color).toBe(second)
+  })
+
+  it('la autonomía se elige arriba, y sólo si el combustible elegido la tiene', async () => {
+    const view = mountFilters(normalizeCarsQuery({ fuel: 'electrico', autonomiaMin: '300' }))
+    await vue.nextTick()
+    expect(view.isOpen()).toBe(false)
+    expect(view.has('Autonomía, desde')).toBe(true)
+    expect((await view.apply()).autonomiaMin).toBe(300)
+    fields.get('Combustible')!(['nafta'])
+    await vue.nextTick()
+    await vue.nextTick()
+    expect(view.has('Autonomía, desde')).toBe(false)
+    expect((await view.apply()).autonomiaMin).toBeNull()
   })
 
   it('en una página traducida por máquina el grupo cerrado monta sus campos igual', async () => {
     const view = mountFilters(normalizeCarsQuery({}), { locale: 'en', embargoed: false })
     await vue.nextTick()
     expect(view.isOpen()).toBe(false)
-    for (const label of ['Combustible', 'Color', 'Sin deuda ni choque declarados']) {
+    for (const label of ['Caja', 'Color', 'Sin deuda ni choque declarados']) {
       expect(view.has(label), label).toBe(true)
     }
     // Siguen montados al cerrarlo: el texto tiene que estar en el HTML del servidor.
     await view.toggle(true)
     await view.toggle(false)
-    expect(view.has('Combustible')).toBe(true)
+    expect(view.has('Color')).toBe(true)
   })
 
   it('en español, o con la traducción reservada por el libro de cambios, no los monta', async () => {
@@ -309,7 +323,7 @@ describe('«Más filtros» del directorio de autos', () => {
     ]) {
       const view = mountFilters(normalizeCarsQuery({}), translation)
       await vue.nextTick()
-      expect(view.has('Combustible'), JSON.stringify(translation)).toBe(false)
+      expect(view.has('Color'), JSON.stringify(translation)).toBe(false)
       mounted?.app.unmount()
       mounted?.root.remove()
       mounted = null
