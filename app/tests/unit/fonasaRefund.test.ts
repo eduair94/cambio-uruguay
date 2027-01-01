@@ -24,6 +24,7 @@ import {
   IRPF_RETENTION_PCT,
   LATEST_ADJUSTMENT,
   LATEST_EXERCISE,
+  RECEIPT_RULE_JANUARY_2027,
   RECEIPT_RULE_JULY_2026,
   annualCap,
   averageCpe,
@@ -264,7 +265,7 @@ describe('los ajustes de cuotas y tickets', () => {
       cpeMonthly: 7026,
     })
     const faq = FONASA_FAQ.find(f => /enero de 2027/i.test(f.question))!
-    for (const figure of ['5,04 %', '$ 880', '1,97 %', '3,48 %', '$ 7.026'])
+    for (const figure of ['5,04 %', '2,63 %', '$ 880', '1,97 %', '3,48 %', '$ 7.026'])
       expect(faq.answer).toContain(figure)
   })
 
@@ -305,6 +306,23 @@ describe('los ajustes de cuotas y tickets', () => {
     expect(RECEIPT_RULE_JULY_2026.julyText).toContain('2,13%')
     expect(RECEIPT_RULE_JULY_2026.followingMonthsText).toMatch(/no está autorizado incrementar/)
     expect(RECEIPT_RULE_JULY_2026.url).toContain('decretos/163-2026')
+  })
+
+  it('el recibo de enero de 2027 lleva otro texto, con el 5,04 % del art. 16', () => {
+    expect(RECEIPT_RULE_JANUARY_2027.adjustmentText).toContain('a aplicar en enero de 2027')
+    expect(RECEIPT_RULE_JANUARY_2027.adjustmentText).toContain('5,04%')
+    expect(RECEIPT_RULE_JANUARY_2027.followingMonthsText).toMatch(/no está autorizado incrementar/)
+    expect(RECEIPT_RULE_JANUARY_2027.url).toBe(CPE_CURRENT.url)
+  })
+
+  it('el aumento general de tickets es el del art. 7 de cada decreto', () => {
+    expect(HEALTH_PRICE_ADJUSTMENTS.map(a => a.ticketsMaxPct)).toEqual([2.5, 2.13, 2.63])
+  })
+
+  it('el FAQ de la metodología nombra los años, no «este año»', () => {
+    const faq = FONASA_FAQ.find(f => /metodología/i.test(f.question))!
+    expect(`${faq.question} ${faq.short} ${faq.answer}`).not.toMatch(/este año|ahora/i)
+    expect(faq.answer).toMatch(/2027 puede bajar/)
   })
 
   it('el FAQ de julio lleva las cuatro cifras y niega un precio oficial de cuota', () => {

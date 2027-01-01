@@ -87,7 +87,7 @@ export interface FonasaExercise {
 /** Fecha en la que se contrastó todo lo de este archivo contra la fuente oficial. */
 export const FONASA_VERIFIED_AT = '2026-09-22'
 
-/** Fecha en la que se leyó el decreto de enero de 2027 y la planilla del tope del BPS, sólo eso. */
+/** Fecha en la que se leyó el decreto de enero de 2027, el art. 7 de los dos de 2026 y la planilla del tope del BPS, sólo eso. */
 export const CPE_VERIFIED_AT = '2027-01-01'
 
 /**
@@ -193,6 +193,8 @@ export interface HealthPriceAdjustment {
   readonly url: string
   /** Aumento máximo autorizado de la cuota básica de afiliación individual a una mutualista, en %. */
   readonly individualQuotaMaxPct: number
+  /** Aumento máximo general de tasas moderadoras y copagos (art. 7 de cada decreto), en %. */
+  readonly ticketsMaxPct: number
   /** Tope de toda tasa moderadora (ticket u orden), en pesos. */
   readonly moderatorFeeCapPesos: number
   /** Aumento máximo de las tasas que ya están entre `bandFloorPesos` y el tope, en %. */
@@ -219,6 +221,7 @@ export const HEALTH_PRICE_ADJUSTMENTS: readonly HealthPriceAdjustment[] = [
     norm: 'Decreto 317/025',
     url: 'https://www.impo.com.uy/bases/decretos-originales/317-2025',
     individualQuotaMaxPct: 2.5,
+    ticketsMaxPct: 2.5,
     moderatorFeeCapPesos: 880,
     bandMaxPct: 1.88,
     bandFloorPesos: 660,
@@ -231,6 +234,7 @@ export const HEALTH_PRICE_ADJUSTMENTS: readonly HealthPriceAdjustment[] = [
     norm: 'Decreto 163/026',
     url: 'https://www.impo.com.uy/bases/decretos/163-2026',
     individualQuotaMaxPct: 2.13,
+    ticketsMaxPct: 2.13,
     moderatorFeeCapPesos: 880,
     bandMaxPct: 1.6,
     bandFloorPesos: 660,
@@ -243,6 +247,7 @@ export const HEALTH_PRICE_ADJUSTMENTS: readonly HealthPriceAdjustment[] = [
     norm: 'Decreto del 22/12/2026',
     url: DECREE_JAN_2027_URL,
     individualQuotaMaxPct: 5.04,
+    ticketsMaxPct: 2.63,
     moderatorFeeCapPesos: 880,
     bandMaxPct: 1.97,
     bandFloorPesos: 660,
@@ -270,6 +275,16 @@ export const RECEIPT_RULE_JULY_2026 = {
   /** La frase de los meses siguientes, mientras no haya otro ajuste. */
   followingMonthsText:
     'De acuerdo a lo resuelto por el Poder Ejecutivo, no está autorizado incrementar el valor de la cuota básica en el presente mes',
+} as const
+
+/** La misma regla en el decreto del 22/12/2026 (arts. 15 y 16), para el ajuste de enero de 2027. */
+export const RECEIPT_RULE_JANUARY_2027 = {
+  norm: 'Decreto del 22/12/2026, artículos 15 y 16',
+  url: DECREE_JAN_2027_URL,
+  adjustmentText:
+    'El aumento máximo de la cuota básica autorizado por el Poder Ejecutivo, a aplicar en enero de 2027, es de 5,04% (cinco con cero cuatro por ciento)',
+  /** El decreto repite palabra por palabra la frase de julio para los meses sin aumento. */
+  followingMonthsText: RECEIPT_RULE_JULY_2026.followingMonthsText,
 } as const
 
 /**
@@ -473,9 +488,9 @@ export const FONASA_FAQ: readonly FonasaFaq[] = [
       'El BPS retiene 8 % de IRPF sobre el monto devuelto, según la Res. DGI 3148/017. Entre los ejercicios 2011 y 2015 la retención había sido de 20 %. Se retiene porque esos aportes personales ya se habían deducido de la base del impuesto cuando los pagaste.',
   },
   {
-    question: '¿El cambio de metodología del CPE me baja la devolución de este año?',
-    short: `No: recién se nota en la de ${METHODOLOGY_FIRST_IMPACT_YEAR}`,
-    answer: `El Decreto 317/025 sustituyó, en su artículo 17, la metodología con la que se calcula el CPE —pasó a usar curvas de supervivencia y a promediar la cápita de los 18 años previos en lugar de asumir cobertura desde el nacimiento—. El MEF aclaró que ese cambio no afecta la devolución que se paga en 2026 y que recién impactará en la de ${METHODOLOGY_FIRST_IMPACT_YEAR}, porque la que se cobra ahora se calcula sobre el ejercicio anterior.`,
+    question: '¿El cambio de metodología del CPE me baja la devolución?',
+    short: `La de 2026, no. La de ${METHODOLOGY_FIRST_IMPACT_YEAR}, puede bajar`,
+    answer: `La que se cobró en 2026, no. La que se cobra en ${METHODOLOGY_FIRST_IMPACT_YEAR} puede bajar, porque usa el CPE nuevo, que es más alto y sube tu tope.\nEl Decreto 317/025 sustituyó, en su artículo 17, la metodología con la que se calcula el CPE —pasó a usar curvas de supervivencia y a promediar la cápita de los 18 años previos en lugar de asumir cobertura desde el nacimiento—. El MEF aclaró que ese cambio no afecta la devolución de 2026, que se calculó sobre los aportes de 2025, y que impacta en la de ${METHODOLOGY_FIRST_IMPACT_YEAR}.`,
   },
   {
     question: '¿Cuánto pueden subir la cuota mutual y los tickets en enero de 2027?',
@@ -483,6 +498,7 @@ export const FONASA_FAQ: readonly FonasaFaq[] = [
     answer:
       `El decreto del 22 de diciembre de 2026 autoriza hasta ${LATEST_ADJUSTMENT.individualQuotaMaxPct.toLocaleString('es-UY')} % de aumento en la cuota básica de afiliación individual a las mutualistas. El tope sigue en $ ${pesos(LATEST_ADJUSTMENT.moderatorFeeCapPesos)} por ticket u orden.\n` +
       'El mismo decreto fija:\n' +
+      `- Tickets y órdenes en general: aumento de hasta ${LATEST_ADJUSTMENT.ticketsMaxPct.toLocaleString('es-UY')} %.\n` +
       `- Tasas que ya estaban entre $ ${pesos(LATEST_ADJUSTMENT.bandFloorPesos)} y $ ${pesos(LATEST_ADJUSTMENT.moderatorFeeCapPesos)}: aumento de hasta ${LATEST_ADJUSTMENT.bandMaxPct.toLocaleString('es-UY')} %.\n` +
       `- Cuotas de ASSE: aumento de hasta ${LATEST_ADJUSTMENT.asseMaxPct.toLocaleString('es-UY')} %.\n` +
       `- CPE: $ ${pesos(LATEST_ADJUSTMENT.cpeMonthly)} por mes desde el 1.º de enero de 2027.`,
@@ -513,12 +529,12 @@ export const FONASA_SOURCES: readonly FonasaSource[] = [
   },
   {
     label:
-      'Decreto 317/025, artículos 5, 8, 10, 17 y 18 — ajuste de enero de 2026, nueva metodología del CPE y su valor desde el 1/1/2026 (IMPO)',
+      'Decreto 317/025, artículos 5, 7, 8, 10, 17 y 18 — ajuste de enero de 2026, nueva metodología del CPE y su valor desde el 1/1/2026 (IMPO)',
     url: 'https://www.impo.com.uy/bases/decretos-originales/317-2025',
   },
   {
     label:
-      'Decreto 163/026, artículos 5, 8, 11, 12, 16 y 17 — ajuste de julio de 2026: cuotas individuales hasta 2,13 %, tope de $ 880 por tasa moderadora, CPE de $ 6.858 desde el 1/7/2026 (IMPO)',
+      'Decreto 163/026, artículos 5, 7, 8, 11, 12, 16 y 17 — ajuste de julio de 2026: cuotas individuales hasta 2,13 %, tope de $ 880 por tasa moderadora, CPE de $ 6.858 desde el 1/7/2026 (IMPO)',
     url: 'https://www.impo.com.uy/bases/decretos/163-2026',
   },
   {

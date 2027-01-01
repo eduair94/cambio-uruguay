@@ -113,7 +113,7 @@ export const HEALTH_SOURCES: readonly HealthSource[] = Object.freeze([
     url: 'https://www.impo.com.uy/bases/decretos/317-2025',
   },
   {
-    label: 'Decreto del 22/12/2026 art. 10 — valor del CPE desde el 1/1/2027',
+    label: 'Decreto del 22/12/2026 art. 10 — valor del CPE desde el 1/1/2027 (leído el 1/1/2027)',
     url: CPE_CURRENT.url,
   },
   {

@@ -241,9 +241,10 @@
               </tbody>
             </VTable>
             <p class="mb-0 text-medium-emphasis text-body-2">
-              Es una estimación con el CPE promedio de {{ CPE_EXERCISE }}. El monto que vale es el
-              que el BPS publica en «Consultar detalle de devolución Fonasa», que además ajusta por
-              los meses exactos de cobertura de cada persona a cargo.
+              Es una estimación con el CPE promedio de {{ CPE_EXERCISE }}. Con menos de doce meses
+              es aproximada, porque el CPE cambió en julio. El monto que vale es el que el BPS
+              publica en «Consultar detalle de devolución Fonasa», que además ajusta por los meses
+              exactos de cobertura de cada persona a cargo.
             </p>
           </VCard>
         </VCol>
@@ -368,6 +369,12 @@
               </td>
             </tr>
             <tr>
+              <td>Tickets y órdenes en general (aumento máximo)</td>
+              <td v-for="a in HEALTH_PRICE_ADJUSTMENTS" :key="a.norm" :data-label="a.label">
+                hasta {{ pct(a.ticketsMaxPct) }} %
+              </td>
+            </tr>
+            <tr>
               <td>Tope de cada ticket u orden (tasa moderadora)</td>
               <td v-for="a in HEALTH_PRICE_ADJUSTMENTS" :key="a.norm" :data-label="a.label">
                 {{ money(a.moderatorFeeCapPesos) }}
@@ -401,12 +408,29 @@
       </VCard>
       <VCard variant="flat" class="path-card cu-surface pa-5 pa-md-6">
         <p class="mb-3">
-          Cómo verificar en el recibo que tu mutualista aplicó bien el aumento de julio: el artículo
-          17 del Decreto 163/026 la obliga a imprimir el texto «{{
-            RECEIPT_RULE_JULY_2026.julyText
-          }}» y, en los meses siguientes, «{{ RECEIPT_RULE_JULY_2026.followingMonthsText }}». El
-          artículo 16 exige además que la cuota básica figure separada del aporte al Fondo Nacional
-          de Recursos, de los complementos y de los impuestos.
+          Cómo verificar en el recibo que tu mutualista aplicó bien el aumento. El decreto la obliga
+          a imprimir un texto exacto:
+        </p>
+        <BulletList class="mb-3">
+          <li>
+            <strong>Recibo del mes en que aplica el aumento de enero de 2027:</strong> «{{
+              RECEIPT_RULE_JANUARY_2027.adjustmentText
+            }}» ({{ RECEIPT_RULE_JANUARY_2027.norm }}).
+          </li>
+          <li>
+            <strong>Recibos de los meses siguientes:</strong> «{{
+              RECEIPT_RULE_JANUARY_2027.followingMonthsText
+            }}».
+          </li>
+          <li>
+            <strong>Recibo de julio de 2026:</strong> «{{ RECEIPT_RULE_JULY_2026.julyText }}» ({{
+              RECEIPT_RULE_JULY_2026.norm
+            }}).
+          </li>
+        </BulletList>
+        <p class="mb-3">
+          La cuota básica tiene que figurar separada del aporte al Fondo Nacional de Recursos, de
+          los complementos y de los impuestos.
         </p>
         <p class="mb-0 text-medium-emphasis text-body-2">
           Fuentes: los dos decretos en IMPO y el cuadro «Ajustes de precios de salud – julio 2026»
@@ -499,6 +523,7 @@ import {
   IRPF_RETENTION_PCT,
   LATEST_EXERCISE,
   METHODOLOGY_FIRST_IMPACT_YEAR,
+  RECEIPT_RULE_JANUARY_2027,
   RECEIPT_RULE_JULY_2026,
   annualCap,
   estimateRefund,
