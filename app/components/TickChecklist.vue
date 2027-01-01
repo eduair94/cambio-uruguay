@@ -40,7 +40,7 @@
     <VExpansionPanels v-model="opened" multiple>
       <VExpansionPanel v-for="group in rows" :key="group.id" :value="group.id" eager>
         <VExpansionPanelTitle>
-          <VIcon :icon="group.icon" size="20" class="mr-3" aria-hidden="true" />
+          <VIcon :icon="group.icon" size="20" aria-hidden="true" />
           <span class="tick-list__name">{{ group.title }}</span>
           <span class="tick-list__count">{{ group.done }} de {{ group.items.length }}</span>
         </VExpansionPanelTitle>
@@ -81,7 +81,7 @@
 
     <!-- Under the list: above it, the first tick would push down what the reader is ticking. -->
     <div v-if="done">
-      <VBtn variant="text" @click="list.clear(checklistIds(groups))">Desmarcar todo</VBtn>
+      <VBtn variant="text" class="cu-btn-flush" @click="list.clear(checklistIds(groups))">Desmarcar todo</VBtn>
     </div>
     <p v-if="list.storageFailed.value" class="text-body-2 text-medium-emphasis">
       Este navegador no deja guardar datos (¿modo privado?): las marcas se pierden al cerrar.
@@ -156,7 +156,7 @@ async function copy() {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: var(--cu-space-2) var(--cu-space-4);
+  gap: var(--cu-space-3) var(--cu-space-4);
 }
 .tick-list__progress {
   flex: 1 1 220px;
@@ -174,38 +174,45 @@ async function copy() {
 }
 .tick-list__count {
   flex: 0 0 auto;
-  margin-inline: var(--cu-space-2);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
   font-variant-numeric: tabular-nums;
   font-weight: 400;
 }
+/* Two distances: 4px inside an item, 16px between items. The panel title sets its own gap (12px). */
 .tick-list__items {
   display: grid;
-  gap: var(--cu-space-3);
+  gap: var(--cu-space-4) var(--cu-space-5);
 }
 /* Two per row on a desktop: with one, half of the screen was empty. */
 @media (min-width: 960px) {
   .tick-list__items {
     grid-template-columns: repeat(2, minmax(0, 1fr));
-    column-gap: var(--cu-space-6);
   }
 }
-/* The box sits beside the first line, not in the middle of a three-line item. */
+/* Vuetify draws the 24px box inside a 40px touch circle. The 8px around it go outside the column,
+   so the box is under the icon of the panel, its text under the title, and both on the first line. */
+.tick-list__items li {
+  margin-inline-start: calc(-1 * var(--cu-space-2));
+}
 .tick-list__items :deep(.v-selection-control) {
   align-items: flex-start;
+  min-height: 0;
+}
+.tick-list__items :deep(.v-selection-control__wrapper) {
+  margin-block: calc(-1 * var(--cu-space-2));
 }
 .tick-list__label {
   display: block;
-  padding-block: 8px;
   line-height: 1.5;
 }
 .tick-list__text {
   display: block;
+  margin-top: var(--cu-space-1);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
 }
-/* Under the text of its item, past the box. */
+/* Under the text of its item: past the 40px touch circle. */
 .tick-list__link {
-  margin: 0;
+  margin: var(--cu-space-1) 0 0;
   padding-inline-start: 40px;
 }
 </style>
