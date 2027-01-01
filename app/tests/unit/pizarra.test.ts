@@ -193,6 +193,16 @@ describe('buildComparison', () => {
 })
 
 describe('parseAmount', () => {
+  it('scales both pasted currency formats and fractions below one by the same amount', () => {
+    for (const [a, b] of [
+      ['1,234.56', '1.234,56'],
+      ['0.125', '0,125'],
+      ['1,000,000.50', '1.000.000,50'],
+    ]) {
+      expect(parseAmount(a)).toBe(parseAmount(b))
+    }
+  })
+
   it('reads a plain number', () => {
     expect(parseAmount('100')).toBe(100)
     expect(parseAmount(250)).toBe(250)

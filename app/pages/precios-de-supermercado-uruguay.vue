@@ -1505,6 +1505,11 @@ useHead(() => ({
   min-width: 0;
 }
 @media (max-width: 599px) {
+  /* Dos botones con los 8 px de separación de cu-actions, aun antes de cargar la fuente. */
+  .hero .cu-actions > .v-btn {
+    flex-basis: calc(50% - 4px);
+    min-width: 0;
+  }
   .precios-toolbar__search,
   .precios-toolbar__sort {
     flex-basis: 100%;

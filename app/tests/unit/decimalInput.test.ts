@@ -10,6 +10,16 @@ import { describe, expect, it } from 'vitest'
 import { formatDecimalInput, parseDecimalInput, sameDecimal } from '~/utils/decimalInput'
 
 describe('parseDecimalInput en un monto', () => {
+  it('reconoce el punto decimal después de los miles con coma solo en montos', () => {
+    expect(parseDecimalInput('US$ 1,234.56', true)).toBe(1234.56)
+    expect(parseDecimalInput('1,000,000.50', true)).toBe(1000000.5)
+    expect(parseDecimalInput('-1,234.56', true)).toBe(-1234.56)
+    expect(parseDecimalInput('1,234.56', false)).toBeNull()
+    expect(parseDecimalInput('1,234', true)).toBe(1.234)
+    expect(parseDecimalInput('1..2,50', true)).toBeNull()
+    expect(parseDecimalInput('12,34.56', true)).toBeNull()
+  })
+
   it('lee los miles con punto', () => {
     expect(parseDecimalInput('1.000', true)).toBe(1000)
     expect(parseDecimalInput('15.000', true)).toBe(15000)

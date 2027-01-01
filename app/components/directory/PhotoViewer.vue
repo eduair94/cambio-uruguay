@@ -347,7 +347,8 @@ const { t } = useI18n({
 }
 .photo-viewer__thumbs {
   display: flex;
-  justify-content: center;
+  /* Si la tira desborda, centrarla deja las primeras fotos fuera del alcance del dedo. */
+  justify-content: safe center;
   gap: 8px;
   padding: 8px 12px 0;
   overflow-x: auto;

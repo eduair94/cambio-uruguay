@@ -229,6 +229,19 @@ for (const theme of ['light', 'dark'] as const) {
       await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth)
     ).toBe(true)
     await shot(page, `car-phone-${theme}`)
+    // A centered overflowing flex row stranded the first thumbnails left of scrollLeft = 0.
+    await gallery.getByTestId('gallery-fullscreen').click()
+    const strip = page.locator('.photo-viewer__thumbs')
+    await expect(strip.locator('.photo-viewer__thumb')).toHaveCount(PHOTOS)
+    const reachable = await strip.evaluate(node => {
+      const box = node.getBoundingClientRect()
+      node.scrollLeft = 0
+      const first = node.firstElementChild!.getBoundingClientRect().left >= box.left
+      node.scrollLeft = node.scrollWidth
+      const last = node.lastElementChild!.getBoundingClientRect().right <= box.right
+      return { first, last }
+    })
+    expect(reachable).toEqual({ first: true, last: true })
     await context.close()
   })
   test(`car page head on a phone (${theme}): share at the top right corner, consumption in either unit`, async ({
