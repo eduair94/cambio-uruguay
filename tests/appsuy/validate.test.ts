@@ -68,6 +68,7 @@ describe("validateAppUy", () => {
       errs({ uruguayBy: "hilo", origin: `Su web no dice de dónde es; quien lo hizo lo compartió en ${sub}.` });
     expect(hilo("r/uruguay")).toEqual([]);
     expect(hilo("r/CharruaDevs")).toEqual([]);
+    expect(hilo("r/startupsUruguay")).toEqual([]);
     expect(hilo("r/argentina").join()).toMatch(/origin/);
     expect(hilo("r/uruguayos_falso").join()).toMatch(/origin/);
     expect(
