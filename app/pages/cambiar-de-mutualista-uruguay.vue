@@ -173,7 +173,8 @@
         </p>
         <p class="formula mb-3">
           {{ formatUYU(CPE_MENSUAL) }} × personas que cubrís × 12 meses + 25 % =
-          <strong>{{ formatUYU(topeAnualAporte(1)) }}</strong> para una persona sola
+          <strong>{{ formatUYU(topeAnualAporte(1)) }}</strong> para una persona sola, por los
+          aportes de 2027
         </p>
         <p class="mb-0 text-medium-emphasis">
           Todo lo que aportaste por encima de eso es lo que se devuelve.
@@ -184,10 +185,11 @@
         <p class="mb-2">
           <strong>Ojo, esto cambió:</strong> a fines de 2025 se modificó por decreto la forma de
           calcular el CPE, que pasó de {{ formatUYU(CPE_MENSUAL_ANTERIOR) }} a
-          {{ formatUYU(CPE_MENSUAL_ENERO_2026) }} en enero de 2026; el ajuste de cuotas de julio lo
-          llevó a {{ formatUYU(CPE_MENSUAL) }}. Como el tope se calcula sobre el CPE, el tope sube y
-          hay que haber aportado bastante más para que sobre algo. La estimación oficial es que se
-          pasaría de unas {{ formatInt(REFUND_REACH_BEFORE) }} personas alcanzadas a unas
+          {{ formatUYU(CPE_MENSUAL_ENERO_2026) }} en enero de 2026. Los ajustes de cuotas lo
+          llevaron a {{ formatUYU(CPE_MENSUAL_JULIO_2026) }} en julio de 2026 y a
+          {{ formatUYU(CPE_MENSUAL) }} en enero de 2027. Como el tope se calcula sobre el CPE, el
+          tope sube y hay que haber aportado bastante más para que sobre algo. La estimación oficial
+          es que se pasaría de unas {{ formatInt(REFUND_REACH_BEFORE) }} personas alcanzadas a unas
           {{ formatInt(REFUND_REACH_AFTER) }}.
         </p>
         <BulletList class="mb-0">
@@ -324,6 +326,7 @@ import {
   CPE_MENSUAL,
   CPE_MENSUAL_ANTERIOR,
   CPE_MENSUAL_ENERO_2026,
+  CPE_MENSUAL_JULIO_2026,
   DIGIT_MONTH,
   EXTENSION_TRES_MESES_2020,
   FONASA_MANDATORY_RULE,

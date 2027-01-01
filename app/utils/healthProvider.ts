@@ -66,7 +66,7 @@
 //     excepciones» y «en cualquier momento»
 //     https://www.impo.com.uy/bases/decretos/114-2023
 
-import { CPE_CURRENT, CPE_JAN_2026 } from './fonasaRefund'
+import { CPE_CURRENT, CPE_EXERCISE_AVERAGE, CPE_JAN_2026, CPE_JUL_2026 } from './fonasaRefund'
 import { formatUYU } from './format'
 
 /** Fecha en que cada regla de este módulo se contrastó con las fuentes de arriba. */
@@ -111,6 +111,10 @@ export const HEALTH_SOURCES: readonly HealthSource[] = Object.freeze([
   {
     label: 'Decreto 317/025 art. 18 — valor del CPE desde el 1/1/2026',
     url: 'https://www.impo.com.uy/bases/decretos/317-2025',
+  },
+  {
+    label: 'Decreto del 22/12/2026 art. 10 — valor del CPE desde el 1/1/2027 (leído el 1/1/2027)',
+    url: CPE_CURRENT.url,
   },
   {
     label: 'BPS — Afiliación mutual trabajadores (pérdida del amparo y continuidad de los hijos)',
@@ -424,6 +428,9 @@ export const CPE_MENSUAL_ANTERIOR = 4828
 /** El primero con la fórmula nueva: el que se compara con el anterior. */
 export const CPE_MENSUAL_ENERO_2026 = CPE_JAN_2026.monthly
 
+/** El del segundo semestre de 2026. */
+export const CPE_MENSUAL_JULIO_2026 = CPE_JUL_2026.monthly
+
 /** El tope se calcula sobre el CPE incrementado en este porcentaje. */
 export const TOPE_UPLIFT_PCT = 25
 
@@ -498,7 +505,7 @@ export const REFUND_FACTS: readonly RefundFact[] = Object.freeze([
   {
     title: 'Desde 2026 el cálculo cambió y devuelve a menos gente',
     detail:
-      'Un decreto de fines de 2025 subió el CPE de $\u00A04.828 a $\u00A06.693, y el ajuste de julio lo llevó a $\u00A06.858, lo que sube el tope y deja a menos aportantes por encima de él. Los aportes de 2025 se devuelven con el régimen anterior; el cambio pega recién en la devolución de 2027.',
+      'Un decreto de fines de 2025 subió el CPE de $\u00A04.828 a $\u00A06.693, y el ajuste de julio de 2026 lo llevó a $\u00A06.858, lo que sube el tope y deja a menos aportantes por encima de él. Los aportes de 2025 se devuelven con el régimen anterior; el cambio pega recién en la devolución de 2027.',
     icon: 'mdi-trending-down',
   },
   {
@@ -801,7 +808,8 @@ export const HEALTH_FAQ: readonly HealthFaq[] = Object.freeze([
     answer:
       'El tope anual de aporte personal se arma multiplicando el Costo Promedio Equivalente (CPE) por la cantidad de personas que cubrís con tu aporte y por los doce meses, y agregándole un 25 %.\n' +
       '- Qué es el CPE: lo que el sistema considera que cuesta en promedio la cobertura de una persona.\n' +
-      `- Para una persona sola: con el CPE vigente (${formatUYU(CPE_MENSUAL, 0)}, ${CPE_CURRENT.norm}), el tope anual da ${formatUYU(topeAnualAporte(1), 0)}.\n` +
+      `- Para una persona sola, aportes de 2026 (se devuelven en 2027): el tope anual da ${formatUYU(topeAnualAporte(1, CPE_EXERCISE_AVERAGE), 0)}.\n` +
+      `- Para una persona sola, aportes de 2027 (se devuelven en 2028): con el CPE vigente (${formatUYU(CPE_MENSUAL, 0)}, ${CPE_CURRENT.norm}), el tope anual da ${formatUYU(topeAnualAporte(1), 0)}.\n` +
       '- Qué se devuelve: todo lo que aportaste por encima del tope.',
   },
   {
@@ -810,7 +818,7 @@ export const HEALTH_FAQ: readonly HealthFaq[] = Object.freeze([
     answer:
       'Sí, según la estimación oficial, pero recién en la devolución de 2027, por los aportes de 2026: se pasaría de unas 155.000 personas alcanzadas a unas 81.000.\n' +
       '- Qué cambió: a fines de 2025 se cambió por decreto la forma de calcular el CPE, que pasó de $ 4.828 a $ 6.693 desde el 1° de enero de 2026.\n' +
-      '- Ajuste de cuotas de julio: llevó el CPE a $ 6.858.\n' +
+      `- Ajustes siguientes: $ 6.858 desde julio de 2026 y ${formatUYU(CPE_MENSUAL, 0)} desde enero de 2027.\n` +
       '- Efecto en el tope: como se calcula sobre el CPE, el tope sube y hay que haber aportado bastante más para que sobre algo.\n' +
       '- Aportes de 2025: la devolución, que se cobra en 2026, se mantiene con el régimen anterior.',
   },

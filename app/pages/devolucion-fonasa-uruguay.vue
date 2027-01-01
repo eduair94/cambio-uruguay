@@ -85,9 +85,10 @@
         <p class="text-body-2 text-medium-emphasis mb-3 mt-4">
           El CPE mensual vale {{ money(CPE_CURRENT.monthly) }} desde el {{ cpeCurrentFrom }} ({{
             CPE_CURRENT.norm
-          }}); entre enero y junio de 2026 fue de {{ money(CPE_JAN_2026.monthly) }} ({{
-            CPE_JAN_2026.norm
-          }}). El 1,25 lo pone la ley, no el BPS.
+          }}) y cuenta para los aportes de 2027, que se devuelven en 2028. En 2026 valió
+          {{ money(CPE_JAN_2026.monthly) }} entre enero y junio ({{ CPE_JAN_2026.norm }}) y
+          {{ money(CPE_JUL_2026.monthly) }} entre julio y diciembre ({{ CPE_JUL_2026.norm }}). El
+          1,25 lo pone la ley, no el BPS.
         </p>
         <!-- El valor NO queda fijo hasta enero: se mueve con cada ajuste de cuotas salud. -->
         <VAlert type="info" variant="tonal" density="compact" class="mb-0">
@@ -144,9 +145,10 @@
     <section id="calcular" class="cu-gap-below">
       <h2 class="cu-section-title mb-2">Calculá tu tope y tu excedente</h2>
       <p class="text-medium-emphasis mb-5">
-        Con el CPE vigente del ejercicio {{ CPE_EXERCISE }} ({{ money(CPE_CURRENT.monthly) }} desde
-        julio), o sea la devolución que se cobra en {{ CPE_EXERCISE + 1 }}. El aporte personal al
-        FONASA figura en tu recibo de sueldo como descuento por FONASA: sumá los doce meses del año.
+        Con el CPE del ejercicio {{ CPE_EXERCISE }} ({{ money(CPE_JAN_2026.monthly) }} de enero a
+        junio y {{ money(CPE_JUL_2026.monthly) }} de julio a diciembre), o sea la devolución que se
+        cobra en {{ CPE_EXERCISE + 1 }}. El aporte personal al FONASA figura en tu recibo de sueldo
+        como descuento por FONASA: sumá los doce meses del año.
       </p>
 
       <VRow>
@@ -239,9 +241,10 @@
               </tbody>
             </VTable>
             <p class="mb-0 text-medium-emphasis text-body-2">
-              Es una estimación con el CPE vigente. El monto que vale es el que el BPS publica en
-              «Consultar detalle de devolución Fonasa», que además ajusta por los meses exactos de
-              cobertura de cada persona a cargo.
+              Es una estimación con el CPE promedio de {{ CPE_EXERCISE }}. Con menos de doce meses
+              es aproximada, porque el CPE cambió en julio. El monto que vale es el que el BPS
+              publica en «Consultar detalle de devolución Fonasa», que además ajusta por los meses
+              exactos de cobertura de cada persona a cargo.
             </p>
           </VCard>
         </VCol>
@@ -328,16 +331,20 @@
       </VCard>
     </section>
 
-    <!-- Los dos ajustes de precios de salud de 2026: el CPE sale del mismo decreto que sube cuotas y tickets -->
+    <!-- Los ajustes de precios de salud desde 2026: el CPE sale del mismo decreto que sube cuotas y tickets -->
     <section class="cu-gap-below" aria-labelledby="ajustes-2026">
       <h2 id="ajustes-2026" class="cu-section-title mb-2">
-        Cuotas, tickets y CPE: los dos ajustes de 2026
+        Cuotas, tickets y CPE: los ajustes de 2026 y de enero de 2027
       </h2>
       <p class="text-medium-emphasis mb-5">
         El CPE que arma tu tope sale del mismo decreto que autoriza el aumento de la cuota mutual y
         de los tickets. En 2026 hubo dos: enero (Decreto 317/025) y julio (Decreto 163/026,
-        publicado en el Diario Oficial el 23 de julio). Lo que el Poder Ejecutivo fija es el aumento
-        máximo, no el precio: cada mutualista publica su propia cuota dentro de ese tope.
+        publicado en el Diario Oficial el 23 de julio). El de enero de 2027 es del 22 de diciembre y
+        está explicado con ejemplos en
+        <NuxtLink :to="localePath('/actualidad/mutualistas-2027-cuota-y-tickets')"
+          >mutualistas 2027: cuánto pueden subir la cuota y los tickets</NuxtLink
+        >. Lo que el Poder Ejecutivo fija es el aumento máximo, no el precio: cada mutualista
+        publica su propia cuota dentro de ese tope.
       </p>
       <VCard variant="flat" class="results-card cu-surface pa-0 mb-4">
         <VTable class="cu-mobile-cards" density="comfortable">
@@ -359,6 +366,12 @@
                 class="font-weight-medium"
               >
                 hasta {{ pct(a.individualQuotaMaxPct) }} %
+              </td>
+            </tr>
+            <tr>
+              <td>Tickets y órdenes en general (aumento máximo)</td>
+              <td v-for="a in HEALTH_PRICE_ADJUSTMENTS" :key="a.norm" :data-label="a.label">
+                hasta {{ pct(a.ticketsMaxPct) }} %
               </td>
             </tr>
             <tr>
@@ -395,16 +408,34 @@
       </VCard>
       <VCard variant="flat" class="path-card cu-surface pa-5 pa-md-6">
         <p class="mb-3">
-          Cómo verificar en el recibo que tu mutualista aplicó bien el aumento de julio: el artículo
-          17 del Decreto 163/026 la obliga a imprimir el texto «{{
-            RECEIPT_RULE_JULY_2026.julyText
-          }}» y, en los meses siguientes, «{{ RECEIPT_RULE_JULY_2026.followingMonthsText }}». El
-          artículo 16 exige además que la cuota básica figure separada del aporte al Fondo Nacional
-          de Recursos, de los complementos y de los impuestos.
+          Cómo verificar en el recibo que tu mutualista aplicó bien el aumento. El decreto la obliga
+          a imprimir un texto exacto:
+        </p>
+        <BulletList class="mb-3">
+          <li>
+            <strong>Recibo del mes en que aplica el aumento de enero de 2027:</strong> «{{
+              RECEIPT_RULE_JANUARY_2027.adjustmentText
+            }}» ({{ RECEIPT_RULE_JANUARY_2027.norm }}).
+          </li>
+          <li>
+            <strong>Recibos de los meses siguientes:</strong> «{{
+              RECEIPT_RULE_JANUARY_2027.followingMonthsText
+            }}».
+          </li>
+          <li>
+            <strong>Recibo de julio de 2026:</strong> «{{ RECEIPT_RULE_JULY_2026.julyText }}» ({{
+              RECEIPT_RULE_JULY_2026.norm
+            }}).
+          </li>
+        </BulletList>
+        <p class="mb-3">
+          La cuota básica tiene que figurar separada del aporte al Fondo Nacional de Recursos, de
+          los complementos y de los impuestos.
         </p>
         <p class="mb-0 text-medium-emphasis text-body-2">
           Fuentes: los dos decretos en IMPO y el cuadro «Ajustes de precios de salud – julio 2026»
-          del MSP (21 de julio de 2026), leídos el {{ verifiedAt }}.
+          del MSP (21 de julio de 2026), leídos el {{ verifiedAt }}. El decreto de enero de 2027 se
+          leyó en el sitio de Presidencia el {{ cpeVerifiedAt }}.
         </p>
       </VCard>
     </section>
@@ -425,8 +456,9 @@
           El mínimo es el {{ FONASA_ANTICIPO.minPctOfCpe }} % del costo promedio equivalente:
           <strong>{{ money(FONASA_ANTICIPO.minMonthly) }}</strong> desde el {{ anticipoSince }},
           calculado por el BPS sobre el CPE de {{ money(FONASA_ANTICIPO.cpeBasisMonthly) }} que
-          regía entonces. El CPE subió a {{ money(CPE_CURRENT.monthly) }} en julio: el monto que
-          vale es el de la factura que emite el BPS.
+          regía entonces. El CPE subió en julio de 2026 y otra vez en enero de 2027 ({{
+            money(CPE_CURRENT.monthly)
+          }}): el monto que vale es el de la factura que emite el BPS.
         </p>
         <p class="mb-3">Por ejemplo, {{ FONASA_ANTICIPO.dueExample }}.</p>
         <p class="mb-0">
@@ -475,8 +507,10 @@ import {
   CPE_CURRENT,
   CPE_EXERCISE,
   CPE_ADJUSTMENT_RULE,
+  CPE_EXERCISE_AVERAGE,
   CPE_JAN_2026,
-  CPE_MONTHLY,
+  CPE_JUL_2026,
+  CPE_VERIFIED_AT,
   FONASA_ANTICIPO,
   FONASA_COBRO,
   FONASA_CONSULTA,
@@ -489,6 +523,7 @@ import {
   IRPF_RETENTION_PCT,
   LATEST_EXERCISE,
   METHODOLOGY_FIRST_IMPACT_YEAR,
+  RECEIPT_RULE_JANUARY_2027,
   RECEIPT_RULE_JULY_2026,
   annualCap,
   estimateRefund,
@@ -514,7 +549,11 @@ const cpeUnits = computed(() => {
 })
 
 const cap = computed(() =>
-  annualCap({ cpeMonthly: CPE_MONTHLY, months: months.value, cpeUnits: cpeUnits.value })
+  annualCap({
+    cpeMonthly: CPE_EXERCISE_AVERAGE,
+    months: months.value,
+    cpeUnits: cpeUnits.value,
+  })
 )
 
 const refund = computed(() =>
@@ -551,6 +590,7 @@ const paidFromPassed = todayIso >= latest.paidFrom
 const chooseByPassed = todayIso > FONASA_COBRO.chooseBy
 
 const verifiedAt = longDate(FONASA_VERIFIED_AT)
+const cpeVerifiedAt = longDate(CPE_VERIFIED_AT)
 const paidFrom = longDate(latest.paidFrom)
 /** «21 de setiembre»: el año ya va adelante en la descripción, repetirlo la sacaba de los 155. */
 const paidFromShort = new Date(`${latest.paidFrom}T00:00:00Z`).toLocaleDateString('es-UY', {

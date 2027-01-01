@@ -1,13 +1,17 @@
 import { describe, expect, it } from 'vitest'
 
 import {
+  ADJUSTMENT_JUL_2026,
   CPE_ADJUSTMENT_RULE,
   CPE_CURRENT,
+  CPE_EXERCISE_AVERAGE,
   CPE_FROM,
   CPE_HISTORY,
   CPE_JAN_2026,
+  CPE_JUL_2026,
   CPE_MONTHLY,
   CPE_UPLIFT,
+  CPE_VERIFIED_AT,
   FONASA_ANTICIPO,
   FONASA_COBRO,
   FONASA_CONSULTA,
@@ -20,8 +24,10 @@ import {
   IRPF_RETENTION_PCT,
   LATEST_ADJUSTMENT,
   LATEST_EXERCISE,
+  RECEIPT_RULE_JANUARY_2027,
   RECEIPT_RULE_JULY_2026,
   annualCap,
+  averageCpe,
   estimateRefund,
 } from '../../utils/fonasaRefund'
 
@@ -130,7 +136,7 @@ describe('el contenido de la página', () => {
 
   it('cita únicamente fuentes oficiales uruguayas', () => {
     const allowed =
-      /^https:\/\/(www\.impo\.com\.uy|www\.gub\.uy|www\.bps\.gub\.uy|devolucionfonasa\.bps\.gub\.uy)\//
+      /^https:\/\/(www\.impo\.com\.uy|www\.gub\.uy|www\.bps\.gub\.uy|devolucionfonasa\.bps\.gub\.uy|medios\.presidencia\.gub\.uy)\//
     for (const source of FONASA_SOURCES) {
       expect(source.url).toMatch(allowed)
       expect(source.label.length).toBeGreaterThan(10)
@@ -144,6 +150,7 @@ describe('el contenido de la página', () => {
     expect(urls).toContain('leyes/18731-2011/3')
     expect(urls).toContain('decretos-originales/317-2025')
     expect(urls).toContain('decretos/163-2026')
+    expect(urls).toContain(CPE_CURRENT.url)
     expect(urls).toContain('ajustes-precios-salud-julio-2026.pdf')
   })
 
@@ -181,24 +188,36 @@ describe('la regla de ajuste del CPE', () => {
 
 // 2026-09-22: la pagina publicaba solo el CPE de enero ($ 6.693) y decia no haber encontrado el
 // ajuste posterior. Existe: Decreto 163/026 (D.O. 23/07/2026), art. 11, $ 6.858 desde el 1/7/2026.
-describe('el CPE fechado de 2026', () => {
-  it('trae los dos decretos del año, en orden y con fuente', () => {
-    expect(CPE_HISTORY.map(c => c.from)).toEqual(['2026-01-01', '2026-07-01'])
-    expect(CPE_HISTORY.map(c => c.monthly)).toEqual([6693, 6858])
+describe('el CPE fechado', () => {
+  it('trae los tres decretos, en orden y con fuente oficial', () => {
+    expect(CPE_HISTORY.map(c => c.from)).toEqual(['2026-01-01', '2026-07-01', '2027-01-01'])
+    expect(CPE_HISTORY.map(c => c.monthly)).toEqual([6693, 6858, 7026])
     for (const c of CPE_HISTORY) {
-      expect(c.url).toMatch(/^https:\/\/www\.impo\.com\.uy\//)
-      expect(c.norm).toMatch(/Decreto \d{3}\/0\d\d, artículo \d+/)
+      // Presidencia publica el decreto antes de que IMPO le ponga número.
+      expect(c.url).toMatch(/^https:\/\/(www\.impo\.com\.uy|medios\.presidencia\.gub\.uy)\//)
+      expect(c.norm).toMatch(/Decreto (\d{3}\/0\d\d|del \d\d\/\d\d\/\d{4}), artículo \d+/)
     }
   })
 
   it('el vigente es el último y CPE_MONTHLY lo refleja', () => {
     expect(CPE_CURRENT).toBe(CPE_HISTORY[CPE_HISTORY.length - 1])
-    expect(CPE_CURRENT.monthly).toBe(6858)
-    expect(CPE_CURRENT.norm).toBe('Decreto 163/026, artículo 11')
+    expect(CPE_CURRENT.monthly).toBe(7026)
+    expect(CPE_CURRENT.norm).toBe('Decreto del 22/12/2026, artículo 10')
     expect(CPE_MONTHLY).toBe(CPE_CURRENT.monthly)
-    expect(CPE_FROM).toBe('2026-07-01')
+    expect(CPE_FROM).toBe('2027-01-01')
+    expect(CPE_JUL_2026.monthly).toBe(6858)
+    expect(CPE_JUL_2026.norm).toBe('Decreto 163/026, artículo 11')
     expect(CPE_JAN_2026.monthly).toBe(6693)
     expect(CPE_JAN_2026.norm).toBe('Decreto 317/025, artículo 18')
+  })
+
+  // La planilla del BPS suma el CPE de cada mes: el vigente de 2027 no entra en la devolución que se
+  // cobra en 2027, y el de julio no vale para los doce meses de 2026.
+  it('la calculadora usa el CPE de los doce meses de 2026, no el vigente', () => {
+    expect(CPE_EXERCISE_AVERAGE).toBe(averageCpe(2026))
+    expect(CPE_EXERCISE_AVERAGE).toBe((6693 * 6 + 6858 * 6) / 12)
+    expect(annualCap({ cpeMonthly: CPE_EXERCISE_AVERAGE, months: 12, cpeUnits: 1 })).toBe(101_633)
+    expect(averageCpe(2027)).toBe(7026)
   })
 
   it('nunca baja de un decreto al siguiente', () => {
@@ -208,8 +227,11 @@ describe('el CPE fechado de 2026', () => {
     }
   })
 
-  it('el FAQ del CPE publica el valor vigente con su decreto, y el de enero como historia', () => {
+  it('el FAQ del CPE publica el valor vigente con su decreto, y los de 2026 como historia', () => {
     const faq = FONASA_FAQ.find(f => /qué es el CPE/i.test(f.question))!
+    expect(faq.answer).toContain('$ 7.026')
+    expect(faq.answer).toContain('Decreto del 22/12/2026, artículo 10')
+    expect(faq.answer).toMatch(/se devuelven en 2028/)
     expect(faq.answer).toContain('$ 6.858')
     expect(faq.answer).toContain('Decreto 163/026, artículo 11')
     expect(faq.answer).toContain('$ 6.693')
@@ -220,20 +242,35 @@ describe('el CPE fechado de 2026', () => {
 // Los dos ajustes de precios de salud de 2026, leidos de los decretos (317/025 y 163/026) y del
 // cuadro del MSP de julio. Lo que NO se publica: un precio de cuota mutual en pesos, porque el
 // Ejecutivo solo autoriza el aumento maximo.
-describe('los ajustes de cuotas y tickets de 2026', () => {
-  it('son enero y julio, con decreto y URL de IMPO', () => {
+describe('los ajustes de cuotas y tickets', () => {
+  it('son enero y julio de 2026 y enero de 2027, con decreto y URL oficial', () => {
     expect(HEALTH_PRICE_ADJUSTMENTS.map(a => a.norm)).toEqual([
       'Decreto 317/025',
       'Decreto 163/026',
+      'Decreto del 22/12/2026',
     ])
-    expect(HEALTH_PRICE_ADJUSTMENTS.map(a => a.from)).toEqual(['2026-01-01', '2026-07-01'])
-    for (const a of HEALTH_PRICE_ADJUSTMENTS)
-      expect(a.url).toMatch(/^https:\/\/www\.impo\.com\.uy\//)
-    expect(LATEST_ADJUSTMENT.norm).toBe('Decreto 163/026')
+    expect(HEALTH_PRICE_ADJUSTMENTS.map(a => a.from)).toEqual(CPE_HISTORY.map(c => c.from))
+    expect(HEALTH_PRICE_ADJUSTMENTS.map(a => a.url)).toEqual(CPE_HISTORY.map(c => c.url))
+    expect(LATEST_ADJUSTMENT.norm).toBe('Decreto del 22/12/2026')
+    expect(ADJUSTMENT_JUL_2026.norm).toBe('Decreto 163/026')
+  })
+
+  it('enero de 2027: individuales 5,04 %, tope $ 880, banda al 1,97 %, ASSE 3,48 %, CPE 7.026', () => {
+    expect(LATEST_ADJUSTMENT).toMatchObject({
+      individualQuotaMaxPct: 5.04,
+      moderatorFeeCapPesos: 880,
+      bandFloorPesos: 660,
+      bandMaxPct: 1.97,
+      asseMaxPct: 3.48,
+      cpeMonthly: 7026,
+    })
+    const faq = FONASA_FAQ.find(f => /enero de 2027/i.test(f.question))!
+    for (const figure of ['5,04 %', '2,63 %', '$ 880', '1,97 %', '3,48 %', '$ 7.026'])
+      expect(faq.answer).toContain(figure)
   })
 
   it('julio de 2026: individuales 2,13 %, tope $ 880, banda 660–880 al 1,60 %, ASSE 1,00 %', () => {
-    expect(LATEST_ADJUSTMENT).toMatchObject({
+    expect(ADJUSTMENT_JUL_2026).toMatchObject({
       individualQuotaMaxPct: 2.13,
       moderatorFeeCapPesos: 880,
       bandFloorPesos: 660,
@@ -269,6 +306,23 @@ describe('los ajustes de cuotas y tickets de 2026', () => {
     expect(RECEIPT_RULE_JULY_2026.julyText).toContain('2,13%')
     expect(RECEIPT_RULE_JULY_2026.followingMonthsText).toMatch(/no está autorizado incrementar/)
     expect(RECEIPT_RULE_JULY_2026.url).toContain('decretos/163-2026')
+  })
+
+  it('el recibo de enero de 2027 lleva otro texto, con el 5,04 % del art. 16', () => {
+    expect(RECEIPT_RULE_JANUARY_2027.adjustmentText).toContain('a aplicar en enero de 2027')
+    expect(RECEIPT_RULE_JANUARY_2027.adjustmentText).toContain('5,04%')
+    expect(RECEIPT_RULE_JANUARY_2027.followingMonthsText).toMatch(/no está autorizado incrementar/)
+    expect(RECEIPT_RULE_JANUARY_2027.url).toBe(CPE_CURRENT.url)
+  })
+
+  it('el aumento general de tickets es el del art. 7 de cada decreto', () => {
+    expect(HEALTH_PRICE_ADJUSTMENTS.map(a => a.ticketsMaxPct)).toEqual([2.5, 2.13, 2.63])
+  })
+
+  it('el FAQ de la metodología nombra los años, no «este año»', () => {
+    const faq = FONASA_FAQ.find(f => /metodología/i.test(f.question))!
+    expect(`${faq.question} ${faq.short} ${faq.answer}`).not.toMatch(/este año|ahora/i)
+    expect(faq.answer).toMatch(/2027 puede bajar/)
   })
 
   it('el FAQ de julio lleva las cuatro cifras y niega un precio oficial de cuota', () => {
@@ -330,6 +384,8 @@ describe('consulta, cobro y anticipo', () => {
     expect(FONASA_SOURCES.some(s => s.url.includes('bps.gub.uy/24521'))).toBe(true)
     for (const s of FONASA_SOURCES) expect(s.url).toMatch(/^https:\/\//)
     expect(FONASA_VERIFIED_AT).toBe('2026-09-22')
+    // El 1/1/2027 se releyó sólo el decreto nuevo: la fecha general no se mueve.
+    expect(CPE_VERIFIED_AT).toBe('2027-01-01')
   })
 })
 
