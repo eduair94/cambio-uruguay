@@ -35,6 +35,39 @@ describe('directorySearchLinks', () => {
     ])
   })
 
+  it('knows the models that have adverts, not only the famous ones', () => {
+    // GA4 2026-12-18..31: «groove» dead-ended in three searches with 13 adverts published.
+    for (const q of ['groove', 'Corsa diesel', 'Kicks', 'tiguan', 'celta', 'hb20s', 't-cross'])
+      expect(directorySearchLinks(q)[0], q).toMatchObject({ id: 'autos' })
+    expect(tos('ford fiesta')).toEqual(['/autos-usados-uruguay?q=ford%20fiesta'])
+    expect(tos('Vestido de fiesta')).toEqual([])
+    expect(directorySearchLinks('correa de fiesta 2010')[0]).toMatchObject({ id: 'autos' })
+  })
+
+  it('a model that is also a town or an instrument needs a word that says car', () => {
+    for (const q of ['parati', 'vw parati', 'parati 2009', 'auto celta', 'Nissan Kicks'])
+      expect(directorySearchLinks(q)[0], q).toMatchObject({ id: 'autos' })
+    for (const q of ['pasajes a parati', 'clases de saxo', 'celta de vigo', 'apache spark'])
+      expect(tos(q), q).toEqual([])
+  })
+
+  it('writes a model with the hyphen its adverts have', () => {
+    // Live, 2027-01-01: «tcross» found 5 adverts, «t-cross» 60.
+    for (const [typed, written] of [
+      ['tcross', 't-cross'],
+      ['x trail 2018', 'x-trail'],
+      ['Mazda CX5', 'CX-5'],
+      ['hrv', 'hr-v'],
+    ] as const)
+      expect(decodeURIComponent(tos(typed)[0] ?? ''), typed).toContain(written)
+  })
+
+  it('reads a graphics card told by its number and its memory', () => {
+    expect(tos('3060 12gb')).toEqual(['/computadoras-usadas-uruguay?q=3060%2012gb'])
+    expect(tos('3060')).toEqual([])
+    expect(tos('plan 5060 30 gb')).toEqual([])
+  })
+
   it('sends food to the supermarket prices, by category', () => {
     // Clarity 2026-12-23: from a supermarket page, a reader searched «Asado» among the site's pages
     // and left. The official catalogue has no article called asado, so the link is the category.

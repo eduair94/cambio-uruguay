@@ -105,7 +105,23 @@ const CAR_MODELS = words(`
   cronos strada fiorino pulse virtus voyage saveiro amarok golf vento tiggo compass renegade
   impreza wrx sti forester outback lancer l200 outlander picanto sportage cerato seltos swift
   vitara celerio civic corolla-cross hr-v crv cr-v berlingo c3 c4 cactus cooper ibiza
+  groove corsa aveo captiva equinox silverado meriva vectra tiguan nivus t-cross
+  suran crossfox taos tiida qashqai x-trail murano hb20s ioniq kona
+  stepway megane scenic fluence koleos arkana twingo c-elysee xsara bipper baleno dzire
+  s-presso fronx sx4 wr-v ridgeline cx-5 cx-30 sorento sprinter seagull qq3 wingle coolray
+  emgrand mehari
 `)
+/** "Vestido de fiesta" is a party dress; "correa de fiesta" is for the Ford. */
+const NOT_A_CAR =
+  /\b(?:vestidos?|ropa|salon(?:es)?|zapatos|sandalias|articulos|decoracion) de fiesta\b/
+/**
+ * Models that are also a town, an instrument, a football club: "pasajes a parati", "clases de saxo".
+ * They count alone, with a year, or next to a word that says car.
+ */
+const DOUBTFUL_CAR = words('parati saxo celta siena kicks spark kombi sonata')
+/** The adverts write these with a hyphen: "tcross" found 5 of 60 (2027-01-01). */
+const HYPHENATED_CAR = /\b(?:t ?cross|x ?trail|cx ?(?:5|30)|(?:hr|cr|wr) ?v)\b/gi
+const withHyphen = (model: string) => model.replace(/^(cx|hr|cr|wr|t|x) ?/i, '$1-')
 
 /**
  * Car words that are also something else: years ("crisis 2008"), sizes ("mini heladera"), English.
@@ -223,6 +239,9 @@ const COMPUTER_WORDS = words(`
 `)
 /** Parts by their model number: "i7", "i5-8400", "rx580", "rx 580". */
 const COMPUTER_MODEL = /^(?:i[3579]|(?:rtx|gtx|rx)\d{3,4}|rx)$/
+/** A GeForce without its name, told by its memory: "3060 12gb", "4070 ti 12 gb". */
+// At the start: "plan 5060 30 gb" is a phone plan.
+const BARE_GPU = /^[2-5]0[5-9]0 (?:ti |super )?\d{1,2} ?gb\b/
 
 const MOBILITY_WORDS = words('monopatin monopatines escooter')
 const BICYCLE_WORDS = words('bicicleta bicicletas bici bicis ebike')
@@ -759,13 +778,15 @@ function readSignals(tokens: string[]): Signals {
     score[id] += points
     kinds.add(id)
   }
+  const text = tokens.join(' ')
+  const party = NOT_A_CAR.test(text)
   tokens.forEach((t, i) => {
     const pair = i + 1 < tokens.length ? `${t} ${tokens[i + 1]}` : ''
     if (pair && MOTO_BRAND_PAIRS[pair]) {
       score.motos += 2
       out.motoBrand ??= MOTO_BRAND_PAIRS[pair]
     }
-    if (CAR_BRANDS.has(t) || CAR_MODELS.has(t)) score.autos++
+    if (CAR_BRANDS.has(t) || (CAR_MODELS.has(t) && !party)) score.autos++
     if (CAR_WORDS.has(t)) names('autos')
     if (SHARED_BRANDS[t]) {
       score.autos++
@@ -797,8 +818,8 @@ function readSignals(tokens: string[]): Signals {
     // Above a car brand and its model together: "paragolpes gol" is a part of a car.
     if (PART_WORDS.has(t)) names('repuestos', KIND + 1)
   })
-  const text = tokens.join(' ')
   if (
+    BARE_GPU.test(text) ||
     /\b(?:mini pc|all in one|placas? de video|placas? madre|memorias? ram|discos? (?:duro|solido)s?)\b/.test(
       text
     )
@@ -819,6 +840,11 @@ function readSignals(tokens: string[]): Signals {
   }
 
   // Words that only mean a car, a bike or a phone next to another word that already says so.
+  if (
+    tokens.some(t => DOUBTFUL_CAR.has(t)) &&
+    (score.autos > 0 || tokens.length === 1 || YEAR.test(text))
+  )
+    score.autos++
   if (score.autos > 0 && tokens.some(t => WEAK_CAR.has(t))) score.autos++
   const weakMoto = tokens.find(t => WEAK_MOTO[t])
   if (weakMoto && score.motos > 0) {
@@ -929,7 +955,7 @@ export function directoryQuery(rawQuery: string): string {
  * it; `/buscar` does not). A link that would only reload that same page is dropped.
  */
 export function directorySearch(rawQuery: string, fromPath?: string): DirectorySearch {
-  const q = directoryQuery(rawQuery)
+  const q = directoryQuery(rawQuery).replace(HYPHENATED_CAR, withHyphen)
   if (!q) return { basis: 'none', links: [] }
   // Punctuation is not part of a model: "creta?" and "iphone,13" keep their signal.
   const signals = readSignals(tokenize(q.replace(/[^\p{L}\p{N}\s-]+/gu, ' ')))
