@@ -81,9 +81,7 @@
 
     <!-- Under the list: above it, the first tick would push down what the reader is ticking. -->
     <div v-if="done">
-      <VBtn variant="text" class="cu-btn-flush" @click="list.clear(checklistIds(groups))"
-        >Desmarcar todo</VBtn
-      >
+      <VBtn variant="text" class="cu-btn-flush" @click="clearShown">Desmarcar todo</VBtn>
     </div>
     <p v-if="list.storageFailed.value" class="text-body-2 text-medium-emphasis">
       Este navegador no deja guardar datos (¿modo privado?): las marcas se pierden al cerrar.
@@ -138,6 +136,9 @@ const pendingText = computed(() =>
   })
 )
 watch(pendingText, () => (copied.value = false))
+
+/** Only what is on screen: the other part of the list keeps its ticks. */
+const clearShown = () => list.clear(checklistIds(props.groups))
 
 async function copy() {
   try {
