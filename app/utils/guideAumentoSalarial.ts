@@ -99,7 +99,7 @@ function tramoJulio(state: AumSal2027): string {
 function fraseMinimo(state: AumSal2027): string {
   if (state.smnEnero === null)
     return `El salario mínimo nacional de ${anio} todavía no se publicó: el de 2026 lo presentó el Gobierno el ${aumSalFecha(SMN_2026_ANUNCIO_FECHA)} y el decreto se firmó el ${aumSalFecha(smn.promulgado)}.`
-  const sube = `El salario mínimo nacional pasa a ${uyu(state.smnEnero)} por mes desde el 1.º de enero de ${anio}${state.smnEneroPct !== null ? `, ${pct(state.smnEneroPct)} más` : ''}${tramoJulio(state)}`
+  const sube = `El salario mínimo nacional ${aumSalSmnDecretado(state) ? 'es de' : 'pasa a'} ${uyu(state.smnEnero)} por mes desde el 1.º de enero de ${anio}${state.smnEneroPct !== null ? `, ${pct(state.smnEneroPct)} más` : ''}${tramoJulio(state)}`
   if (!aumSalSmnDecretado(state) && state.smnFecha)
     return `${sube}: lo anunció el Gobierno el ${aumSalFecha(state.smnFecha)} y falta que se firme el decreto.`
   return `${sube}${state.smnNorma ? ` (${state.smnNorma})` : ''}.`
@@ -351,7 +351,7 @@ function funcionariosPublicos(state: AumSal2027): GuideSection {
 function salarioMinimo(state: AumSal2027): GuideSection {
   return {
     heading: `¿Cuánto aumenta el salario mínimo en enero de ${anio}?`,
-    body: `${fraseMinimo(state)}${state.smnEnero === null ? ` Hasta que salga el nuevo, el piso sigue en ${uyu(smn.julio)} por mes de jornada completa.` : ` Hasta el 31 de diciembre el piso sigue en ${uyu(smn.julio)} por mes de jornada completa.`}`,
+    body: `${fraseMinimo(state)}${state.smnEnero === null ? ` Hasta que salga el nuevo, el piso sigue en ${uyu(smn.julio)} por mes de jornada completa.` : ` Hasta el 31 de diciembre de 2026 fue de ${uyu(smn.julio)} por mes de jornada completa.`}`,
     blocks: [
       {
         type: 'text',

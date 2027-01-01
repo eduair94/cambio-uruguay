@@ -13,10 +13,10 @@ import type { FaqItem } from './faqAnswers'
 import type { PageSource } from './pageSeo'
 
 /** Day every figure below was read from its source. */
-export const ANTEL_PLANS_VERIFIED_AT = '2026-12-24'
+export const ANTEL_PLANS_VERIFIED_AT = '2027-01-01'
 
 /** Last day the prices of the tables are in force. */
-export const ANTEL_PRICES_UNTIL = '2026-12-31'
+export const ANTEL_PRICES_UNTIL = '2027-12-31'
 
 const STORE = 'https://tienda.antel.com.uy'
 
@@ -41,7 +41,7 @@ export const ANTEL_MOBILE_PLANS: readonly AntelMobilePlan[] = [
   {
     id: 'm40',
     name: '40 Gigas',
-    price: 635,
+    price: 667,
     gb: 40,
     antelMinutes: 156,
     otherMinutes: 0,
@@ -50,7 +50,7 @@ export const ANTEL_MOBILE_PLANS: readonly AntelMobilePlan[] = [
   {
     id: 'm50',
     name: '50 Gigas',
-    price: 790,
+    price: 829,
     gb: 50,
     antelMinutes: 10_000,
     otherMinutes: 0,
@@ -59,7 +59,7 @@ export const ANTEL_MOBILE_PLANS: readonly AntelMobilePlan[] = [
   {
     id: 'm70',
     name: '70 Gigas',
-    price: 910,
+    price: 955,
     gb: 70,
     antelMinutes: 10_000,
     otherMinutes: 0,
@@ -68,7 +68,7 @@ export const ANTEL_MOBILE_PLANS: readonly AntelMobilePlan[] = [
   {
     id: 'm90',
     name: '90 Gigas',
-    price: 1110,
+    price: 1165,
     gb: 90,
     antelMinutes: 10_000,
     otherMinutes: 50,
@@ -77,7 +77,7 @@ export const ANTEL_MOBILE_PLANS: readonly AntelMobilePlan[] = [
   {
     id: 'm130',
     name: '130 Gigas',
-    price: 1435,
+    price: 1500,
     gb: 130,
     antelMinutes: 10_000,
     otherMinutes: 100,
@@ -87,7 +87,7 @@ export const ANTEL_MOBILE_PLANS: readonly AntelMobilePlan[] = [
   {
     id: 'm160',
     name: '160 Gigas',
-    price: 1695,
+    price: 1780,
     gb: 160,
     antelMinutes: 10_000,
     otherMinutes: 150,
@@ -95,19 +95,9 @@ export const ANTEL_MOBILE_PLANS: readonly AntelMobilePlan[] = [
     url: `${STORE}/plan/8578/160-gigas-con-limite`,
   },
   {
-    id: 'm180',
-    name: '180 Gigas',
-    price: 1890,
-    gb: 180,
-    antelMinutes: 10_000,
-    otherMinutes: 250,
-    extras: 'Disney+ Estándar',
-    url: `${STORE}/plan/11223/180-gigas-con-limite`,
-  },
-  {
     id: 'm210',
     name: '210 Gigas',
-    price: 2290,
+    price: 2400,
     gb: 210,
     antelMinutes: 10_000,
     otherMinutes: 300,
@@ -118,7 +108,7 @@ export const ANTEL_MOBILE_PLANS: readonly AntelMobilePlan[] = [
   {
     id: 'mDisney',
     name: 'Entretenimiento Disney',
-    price: 2599,
+    price: 2730,
     gb: 250,
     antelMinutes: 10_000,
     otherMinutes: 500,
@@ -128,7 +118,7 @@ export const ANTEL_MOBILE_PLANS: readonly AntelMobilePlan[] = [
   {
     id: 'mNetflix',
     name: 'Entretenimiento Netflix',
-    price: 2799,
+    price: 2940,
     gb: 250,
     antelMinutes: 10_000,
     otherMinutes: 500,
@@ -138,7 +128,7 @@ export const ANTEL_MOBILE_PLANS: readonly AntelMobilePlan[] = [
   {
     id: 'mPlus',
     name: 'Entretenimiento Plus',
-    price: 3420,
+    price: 3590,
     gb: 300,
     antelMinutes: 10_000,
     otherMinutes: 500,
@@ -149,8 +139,8 @@ export const ANTEL_MOBILE_PLANS: readonly AntelMobilePlan[] = [
 
 /** The most an open plan can bill over its monthly price, in UYU. */
 export const ANTEL_OPEN_PLAN_CAP = 10_000
-/** What each extra GB costs in the open 130 GB plan ($ 0,0108 per MB). */
-export const ANTEL_OPEN_PLAN_GB = 0.0108 * 1024
+/** What each extra GB costs in the open 130 GB plan ($ 0,0112 per MB). */
+export const ANTEL_OPEN_PLAN_GB = 0.0112 * 1024
 
 export type AntelHomeTech = 'fibra' | 'inalambrico'
 
@@ -171,7 +161,7 @@ export interface AntelHomePlan {
 }
 
 /** Basic landline, required by the plans with no monthly price. */
-export const ANTEL_LANDLINE_FEE = 236
+export const ANTEL_LANDLINE_FEE = 248
 
 export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
   {
@@ -188,7 +178,7 @@ export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
     id: 'limite1',
     name: 'Fibra con límite 1',
     tech: 'fibra',
-    price: 665,
+    price: 698,
     gb: 250,
     speed: '400/30',
     url: `${STORE}/plan/7404/fibra-con-limite-1`,
@@ -197,7 +187,7 @@ export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
     id: 'limite2',
     name: 'Fibra con límite 2',
     tech: 'fibra',
-    price: 1196,
+    price: 1256,
     gb: 450,
     speed: '400/30',
     url: `${STORE}/plan/7406/fibra-con-limite-2`,
@@ -206,9 +196,9 @@ export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
     id: 'basico',
     name: 'Fibra Básico',
     tech: 'fibra',
-    price: 1650,
+    price: 1729,
     gb: 500,
-    speed: '400/30',
+    speed: '400/100',
     slowsTo: '3/0,5',
     url: `${STORE}/plan/38/basico`,
   },
@@ -216,31 +206,20 @@ export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
     id: 'plus',
     name: 'Fibra Plus',
     tech: 'fibra',
-    price: 2138,
+    price: 2248,
     gb: 650,
-    speed: '550/40',
+    speed: '550/150',
     slowsTo: '6/1',
     extras: 'Llamadas ilimitadas a fijos',
     url: `${STORE}/plan/39/plus`,
   },
   {
-    id: 'estandar',
-    name: 'Entretenimiento Estándar',
-    tech: 'fibra',
-    price: 2370,
-    gb: 650,
-    speed: '550/40',
-    slowsTo: '6/1',
-    extras: 'Disney+ Estándar y llamadas ilimitadas a fijos',
-    url: `${STORE}/plan/11346/entretenimiento-estandar`,
-  },
-  {
     id: 'premium',
     name: 'Entretenimiento Premium',
     tech: 'fibra',
-    price: 2599,
+    price: 2729,
     gb: 800,
-    speed: '650/40',
+    speed: '650/200',
     slowsTo: '12/1',
     extras: 'Disney+ Premium y llamadas ilimitadas a fijos',
     url: `${STORE}/plan/7120/entretenimiento-premium`,
@@ -249,9 +228,9 @@ export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
     id: 'netflix',
     name: 'Entretenimiento Netflix',
     tech: 'fibra',
-    price: 2799,
+    price: 2939,
     gb: 800,
-    speed: '650/40',
+    speed: '650/200',
     slowsTo: '12/1',
     extras: 'Netflix Estándar y llamadas ilimitadas a fijos',
     url: `${STORE}/plan/12194/entretenimiento-netflix`,
@@ -260,9 +239,9 @@ export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
     id: 'super',
     name: 'Super Entretenimiento',
     tech: 'fibra',
-    price: 3420,
+    price: 3591,
     gb: 1500,
-    speed: '900/200',
+    speed: '900/250',
     slowsTo: '12/1',
     extras: 'Netflix Estándar, Disney+ Premium y llamadas ilimitadas a fijos',
     url: `${STORE}/plan/12197/super-entretenimiento`,
@@ -271,7 +250,7 @@ export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
     id: 'ultra',
     name: 'Ultra Gamer',
     tech: 'fibra',
-    price: 4342,
+    price: 4559,
     gb: 2500,
     speed: '1000/500',
     slowsTo: '250/125',
@@ -290,7 +269,7 @@ export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
     id: 'inalambrico1',
     name: 'Inalámbrico con límite 1',
     tech: 'inalambrico',
-    price: 665,
+    price: 698,
     gb: 150,
     url: `${STORE}/plan/7408/inalambrico-con-limite-1`,
   },
@@ -298,7 +277,7 @@ export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
     id: 'inalambrico2',
     name: 'Inalámbrico con límite 2',
     tech: 'inalambrico',
-    price: 1196,
+    price: 1256,
     gb: 250,
     url: `${STORE}/plan/7407/inalambrico-con-limite-2`,
   },
@@ -306,7 +285,7 @@ export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
     id: 'inalambrico3',
     name: 'Inalámbrico con límite 3',
     tech: 'inalambrico',
-    price: 1749,
+    price: 1729,
     gb: 350,
     url: `${STORE}/plan/7409/inalambrico-con-limite-3`,
   },
@@ -314,7 +293,7 @@ export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
     id: 'inalambrico4',
     name: 'Inalámbrico con límite 4',
     tech: 'inalambrico',
-    price: 2162,
+    price: 2248,
     gb: 450,
     url: `${STORE}/plan/10341/inalambrico-con-limite-4`,
   },
@@ -322,7 +301,7 @@ export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
     id: 'inalambricoNetflix',
     name: 'Inalámbrico con Netflix',
     tech: 'inalambrico',
-    price: 2799,
+    price: 2939,
     gb: 500,
     extras: 'Netflix Estándar',
     url: `${STORE}/plan/12472/inalambrico-con-netflix`,
@@ -333,7 +312,7 @@ export const ANTEL_HOME_PLANS: readonly AntelHomePlan[] = [
 export const ANTEL_HOME_TOPUP = { price: 100, gb: 20, onlineGb: 25 } as const
 
 /** Minimum top-up that keeps a prepaid line's free WhatsApp and free numbers for 30 days. */
-export const ANTEL_PREPAID_TOPUP = 220
+export const ANTEL_PREPAID_TOPUP = 230
 /** Data below which the prepaid line is enough: what $ 200 of balance buys. */
 const PREPAID_MAX_GB = 0.9
 
@@ -343,9 +322,9 @@ export interface AntelPromo {
   readonly off: number
   readonly months: number
 }
-export const ANTEL_MOBILE_PROMO: AntelPromo = { validUntil: '2026-12-31', off: 0.3, months: 6 }
+export const ANTEL_MOBILE_PROMO: AntelPromo = { validUntil: '2027-01-31', off: 0.3, months: 6 }
 /** Bought online, from Fibra Básico up. In a shop or by phone it lasts three months. */
-export const ANTEL_HOME_PROMO: AntelPromo = { validUntil: '2026-12-31', off: 0.5, months: 4 }
+export const ANTEL_HOME_PROMO: AntelPromo = { validUntil: '2027-01-31', off: 0.5, months: 4 }
 export const ANTEL_CONTRACT_MONTHS = 24
 
 /** What a plan costs a month over the whole contract, discount included. */
@@ -438,16 +417,20 @@ export function mobileChoice(useGb: number | null, calls: CallNeed): AntelMobile
   }
 }
 
-/** The only 2027 prices published so far. The rest rises 4,2 % on average, with no list yet. */
+/** What changed on January 1st, 2027. `after` is the price of the tables above. */
 export const ANTEL_2027_CHANGES = [
-  { id: 'movil40', item: 'Celular, 40 Gigas', before: 635, after: 667 },
+  { id: 'm40', item: 'Celular, 40 Gigas', before: 635, after: 667 },
+  { id: 'm130', item: 'Celular, 130 Gigas', before: 1435, after: 1500 },
+  { id: 'limite1', item: 'Fibra con límite 1', before: 665, after: 698 },
   { id: 'basico', item: 'Fibra Básico', before: 1650, after: 1729 },
+  { id: 'plus', item: 'Fibra Plus', before: 2138, after: 2248 },
+  { id: 'telefono', item: 'Cuota del teléfono fijo', before: 236, after: 248 },
   { id: 'disney', item: 'Disney+ Premium, como adicional', before: 770, after: 810 },
   { id: 'prepago', item: 'Recarga mínima del prepago', before: 220, after: 230 },
 ] as const
 
 /** Adding Disney+ to a plan against buying the plan that already brings it. */
-export const ANTEL_DISNEY_ADDON = { standard: 435, premium: 770 } as const
+export const ANTEL_DISNEY_ADDON = { standard: 457, premium: 810 } as const
 
 export const ANTEL_PLANS_SOURCES: readonly PageSource[] = [
   {
@@ -481,8 +464,8 @@ export const ANTEL_PLANS_SOURCES: readonly PageSource[] = [
     publisher: 'Antel, tienda en línea',
   },
   {
-    label: 'Precios generales Datos 2026: velocidades y otros cargos (PDF)',
-    url: 'https://antel.com.uy/documents/37544/151022/precios-generales-datos-2026-v2.pdf',
+    label: 'Precios generales Datos 2027: velocidades y otros cargos (PDF)',
+    url: 'https://antel.com.uy/documents/37544/151022/precios-generales-datos-2027-v2.pdf',
     publisher: 'Antel',
   },
   {
@@ -491,14 +474,19 @@ export const ANTEL_PLANS_SOURCES: readonly PageSource[] = [
     publisher: 'Antel, comunicado',
   },
   {
-    label: 'Antel ajustará sus tarifas un 4,2 % promedio el 1 de enero de 2027',
-    url: 'https://www.elobservador.com.uy/economia-y-empresas/antel-ajustara-sus-tarifas-un-42-promedio-el-1-enero-2027-n6067919',
-    publisher: 'El Observador',
+    label: 'Cuota del teléfono fijo residencial desde enero de 2027 (decreto del 24/12/2026, PDF)',
+    url: 'https://medios.presidencia.gub.uy/legal/2026/decretos/12/miem_269.pdf',
+    publisher: 'Presidencia',
   },
   {
-    label: 'Las nuevas velocidades de la fibra de Antel',
-    url: 'https://www.elobservador.com.uy/ciencia-y-tecnologia/asi-seran-las-nuevas-velocidades-fibra-optica-antel-como-impactan-tu-vida-digital-n6068009',
-    publisher: 'El Observador',
+    label: 'Adicionales de internet en el hogar: Disney+',
+    url: `${STORE}/categoria/internet/hogar/adicionales`,
+    publisher: 'Antel, tienda en línea',
+  },
+  {
+    label: 'Fibra Entretenimiento Estándar deja de venderse desde enero de 2027',
+    url: 'https://www.montevideo.com.uy/Negocios-y-Tendencias/Antel-ajusta-tarifas-de-datos-fijos-a-partir-del-1-de-enero-los-detalles-de-cada-plan-uc986947',
+    publisher: 'Montevideo Portal',
   },
   {
     label: 'Cuántos datos usa Netflix por hora',
@@ -512,7 +500,7 @@ export const ANTEL_PLANS_FAQS: readonly FaqItem[] = [
     id: 'mas-barato',
     question: '¿Cuál es el plan de celular más barato de Antel?',
     answer:
-      'Con contrato, el de 40 Gigas: $\u00A0635 por mes en los precios de 2026. Si casi no usás datos fuera de casa, el prepago sale menos: no tiene cuota y con una recarga de $\u00A0220 cada 30 días mantenés WhatsApp gratis y los tres destinos de Antel sin cargo.',
+      'Con contrato, el de 40 Gigas: $\u00A0667 por mes en los precios de 2027. Si casi no usás datos fuera de casa, el prepago sale menos: no tiene cuota y con una recarga de $\u00A0230 cada 30 días mantenés WhatsApp gratis y los tres destinos de Antel sin cargo.',
   },
   {
     id: 'con-o-sin-limite',
@@ -524,19 +512,19 @@ export const ANTEL_PLANS_FAQS: readonly FaqItem[] = [
     id: 'limite-1-velocidad',
     question: '¿Fibra con límite 1 es más lenta que Fibra Básico?',
     answer:
-      'No en la bajada: las dos llegan hasta 400 Mbps. Cambian los gigas (250 contra 500) y lo que pasa cuando se terminan: en la de límite hay que recargar y en la Básico seguís conectado a unos 3 Mbps. Desde 2027 la Básico sube más rápido, a 100 Mbps. La de límite queda en 30 según el cuadro que publicó El Observador, aunque el comunicado de Antel habla de una mejora en todos los planes de fibra.',
+      'No en la bajada: las dos llegan hasta 400 Mbps. Cambian los gigas (250 contra 500) y lo que pasa cuando se terminan: en la de límite hay que recargar y en la Básico seguís conectado a unos 3 Mbps. Para subir archivos sí: desde 2027 la Básico llega a 100 Mbps y la de límite sigue en 30.',
   },
   {
     id: 'internet-gratis',
     question: '¿Antel tiene internet gratis para el hogar?',
     answer:
-      'Universal Hogares no tiene cuota mensual y trae 10 GB por mes, pero exige tener teléfono fijo y pagar su cuota básica, que es de $\u00A0236. Cuando se terminan los 10 GB seguís con recargas de $\u00A0100 por 20 GB.',
+      'Universal Hogares no tiene cuota mensual y trae 10 GB por mes, pero exige tener teléfono fijo y pagar su cuota básica, que es de $\u00A0248. Cuando se terminan los 10 GB seguís con recargas de $\u00A0100 por 20 GB.',
   },
   {
     id: 'whatsapp',
     question: '¿WhatsApp gasta los gigas del plan?',
     answer:
-      'No: todos los planes de celular incluyen WhatsApp gratis. En el prepago hace falta una recarga de $\u00A0220 o más cada 30 días para mantenerlo.',
+      'No: todos los planes de celular incluyen WhatsApp gratis. En el prepago hace falta una recarga de $\u00A0230 o más cada 30 días para mantenerlo.',
   },
   {
     id: 'esim',
@@ -556,7 +544,7 @@ export const ANTEL_PLANS_PAGE: ContentPageMeta = {
   path: '/planes-antel-uruguay',
   title: 'Planes de Antel: precios y cuál conviene',
   description:
-    'Celular desde $ 635 por 40 GB y fibra desde $ 665 por 250 GB: todos los planes de Antel, qué trae cada uno y cuál alcanza según lo que usás.',
+    'Celular desde $ 667 por 40 GB y fibra desde $ 698 por 250 GB: todos los planes de Antel, qué trae cada uno y cuál alcanza según lo que usás.',
   h1: 'Planes de Antel: precios, gigas y cuál te conviene',
   crumb: 'Planes de Antel',
   parents: [

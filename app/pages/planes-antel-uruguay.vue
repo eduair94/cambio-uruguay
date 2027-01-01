@@ -16,11 +16,11 @@
       class="cu-gap-below"
       :label="`Precios hasta el ${formatIsoDay(ANTEL_PRICES_UNTIL)}`"
     >
-      Antel cambió sus tarifas el 1.º de enero, con un aumento promedio de 4,2 %. Las tablas de
-      abajo todavía tienen los precios anteriores: confirmá el tuyo en la tienda antes de firmar.
+      Antel cambia sus tarifas cada 1.º de enero. Las tablas de abajo todavía tienen los precios
+      anteriores: confirmá el tuyo en la tienda antes de firmar.
     </KeyNote>
     <KeyNote
-      v-else
+      v-else-if="promosRunning"
       icon="mdi-calendar-clock"
       class="cu-gap-below"
       :label="`Promociones hasta el ${formatIsoDay(ANTEL_MOBILE_PROMO.validUntil)}`"
@@ -30,7 +30,7 @@
           <li>
             Celular: 30 % menos los primeros {{ ANTEL_MOBILE_PROMO.months }} meses al contratar o
             pasar a un plan mayor. En los 24 meses del contrato, el de 130 Gigas queda en $&nbsp;{{
-              money(contractMonthlyAverage(1435, ANTEL_MOBILE_PROMO))
+              money(contractMonthlyAverage(mobile('m130').price, ANTEL_MOBILE_PROMO))
             }}
             por mes. El de 40 Gigas sólo la tiene en renovaciones.
           </li>
@@ -74,8 +74,8 @@
       </FactTable>
       <p>
         Todos menos los Universal incluyen la cuota del teléfono fijo. Además existen Fibra DGO 1
-        ($&nbsp;2.530) y DGO 2 ($&nbsp;2.889), que son la Básico con televisión de DGO, y Fibra
-        Temporada ($&nbsp;865, contrato de un año), que no tiene tope de diciembre a marzo y trae
+        ($&nbsp;2.682) y DGO 2 ($&nbsp;3.062), que son la Básico con televisión de DGO, y Fibra
+        Temporada ($&nbsp;908, contrato de un año), que no tiene tope de diciembre a marzo y trae
         200 GB por mes el resto del año.
       </p>
     </PageSection>
@@ -89,13 +89,14 @@
       </p>
       <p>
         <strong>Disney+ y Netflix sueltos o en combo.</strong> El adicional de Disney+ Estándar
-        cuesta $&nbsp;{{ ANTEL_DISNEY_ADDON.standard }}. Con Fibra con límite 1 da $&nbsp;{{
+        cuesta $&nbsp;{{ ANTEL_DISNEY_ADDON.standard }}: con Fibra con límite 1 da $&nbsp;{{
           money(limit1.price + ANTEL_DISNEY_ADDON.standard)
-        }}, contra $&nbsp;{{ money(plan('estandar').price) }} de Entretenimiento Estándar. El combo
-        gana recién cuando ya ibas a pagar Fibra Plus: por $&nbsp;{{
-          plan('estandar').price - plan('plus').price
+        }}. El combo más barato que lo trae es Entretenimiento Premium, a $&nbsp;{{
+          money(plan('premium').price)
+        }}. Gana recién cuando ya ibas a pagar Fibra Plus: por $&nbsp;{{
+          plan('premium').price - plan('plus').price
         }}
-        más lo trae incluido.
+        más incluye Disney+ Premium, que suelto cuesta $&nbsp;{{ ANTEL_DISNEY_ADDON.premium }}.
       </p>
     </PageSection>
 
@@ -120,7 +121,8 @@
         <li>
           <strong>El de 40 casi no trae llamadas.</strong> Alcanza para unos
           {{ cheapestMobile.antelMinutes }} minutos a Antel, que salen del mismo saldo que los
-          datos. El de 50 cuesta $&nbsp;{{ 790 - cheapestMobile.price }} más y suma 10.000 minutos.
+          datos. El de 50 cuesta $&nbsp;{{ mobile('m50').price - cheapestMobile.price }} más y suma
+          10.000 minutos.
         </li>
         <li>
           <strong>Pasando los 130 GB, el giga deja de abaratarse.</strong> De ahí para arriba pagás
@@ -155,7 +157,7 @@
       </p>
     </PageSection>
 
-    <PageSection id="aumento-2027" title="Lo que cambia el 1.º de enero de 2027">
+    <PageSection id="aumento-2027" title="Lo que cambió el 1.º de enero de 2027">
       <FactTable
         caption="Precios de Antel antes y después del 1 de enero de 2027"
         :headers="[
@@ -165,24 +167,18 @@
         ]"
         :items="changeRows"
       />
-      <p>
-        Son los únicos precios nuevos publicados hasta el
-        {{ formatIsoDay(ANTEL_PLANS_VERIFIED_AT) }}. El resto sube 4,2 % en promedio.
-      </p>
       <ProseText>
-        <p>
-          El comunicado de Antel dice además que aumenta la velocidad de subida de todos los planes
-          de fibra. No publica la lista.
-        </p>
-        <p>El cuadro que difundió El Observador es más corto:</p>
+        <p>Los planes de fibra sin límite también suben archivos más rápido:</p>
         <BulletList>
-          <li><strong>Fibra Básico:</strong> pasa de 30 a 100 Mbps.</li>
-          <li><strong>Fibra Plus:</strong> pasa de 40 a 150 Mbps.</li>
-          <li><strong>Planes con límite y Ultra Gamer:</strong> quedan como estaban.</li>
+          <li><strong>Fibra Básico:</strong> pasó de 30 a 100 Mbps.</li>
+          <li><strong>Fibra Plus:</strong> pasó de 40 a 150 Mbps.</li>
+          <li><strong>Entretenimiento Premium y Netflix:</strong> de 40 a 200 Mbps.</li>
+          <li><strong>Super Entretenimiento:</strong> de 200 a 250 Mbps.</li>
+          <li><strong>Planes con límite y Ultra Gamer:</strong> quedaron como estaban.</li>
         </BulletList>
         <p>
-          Si tenés un plan con límite o Ultra Gamer, preguntá en el 123 antes de contar con la
-          mejora.
+          Dos planes ya no están a la venta: el de celular de 180 Gigas y Fibra Entretenimiento
+          Estándar.
         </p>
         <p>
           En
@@ -220,7 +216,6 @@ import {
   ANTEL_OPEN_PLAN_CAP,
   ANTEL_OPEN_PLAN_GB,
   ANTEL_PLANS_PAGE,
-  ANTEL_PLANS_VERIFIED_AT,
   ANTEL_PREPAID_TOPUP,
   ANTEL_PRICES_UNTIL,
   contractMonthlyAverage,
@@ -233,11 +228,13 @@ const money = (value: number) => formatNumber(value, 0)
 /** The day the server rendered, so the browser hydrates the same notice. */
 const today = useState('antel-plans-today', () => uruguayToday())
 const outdated = computed(() => today.value > ANTEL_PRICES_UNTIL)
+const promosRunning = computed(() => today.value <= ANTEL_MOBILE_PROMO.validUntil)
 
 const plan = (id: string) => ANTEL_HOME_PLANS.find(option => option.id === id)!
 const limit1 = plan('limite1')
 const basic = plan('basico')
 const cheapestMobile = ANTEL_MOBILE_PLANS[0]!
+const mobile = (id: string) => ANTEL_MOBILE_PLANS.find(option => option.id === id)!
 
 const WIRELESS_HEADERS = [
   { key: 'name', title: 'Plan' },
@@ -292,11 +289,11 @@ const CONTRACT_STEPS = [
   },
   {
     title: 'Si todavía no venció, preguntá qué te cobran',
-    text: 'Irte antes cuesta las mensualidades que falten. Bajar de plan con una promoción de renovación vigente tiene un cargo de $\u00A0778 en el tarifario 2026.',
+    text: 'Irte antes cuesta las mensualidades que falten. Bajar de plan con el contrato vigente cuesta $\u00A0817, y $\u00A05.775 si habías usado una promoción de renovación.',
   },
   {
     title: 'Contratá por la web',
-    text: 'La conexión de internet en casa no se cobra; por otros canales puede salir $\u00A01.556.',
+    text: 'La promoción de internet en casa dura un mes más que en un local o por teléfono. La conexión no se cobra.',
   },
 ]
 </script>
