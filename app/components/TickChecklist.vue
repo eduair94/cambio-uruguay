@@ -201,8 +201,9 @@ async function copy() {
   align-items: flex-start;
   min-height: 0;
 }
+/* One line of text tall (1.5rem), so the box stays on the first line with larger text too. */
 .tick-list__items :deep(.v-selection-control__wrapper) {
-  margin-block: calc(-1 * var(--cu-space-2));
+  margin-block: calc((1.5rem - 40px) / 2);
 }
 .tick-list__label {
   display: block;
