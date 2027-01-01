@@ -45,7 +45,7 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 
 export const SITE_CHANGES: SiteChange[] = [
   {
-    date: '2026-12-31',
+    date: '2027-01-01',
     kind: 'nuevo',
     title: 'Qué revisar al comprar un auto eléctrico',
     body: 'Una lista para ir marcando en el celular, para un usado o un 0 km: batería, enchufe, garantía, dónde lo cargás y papeles. Incluye una cuenta para saber si la batería está bien para sus kilómetros, y la ficha de cada eléctrico te lleva a la lista.',

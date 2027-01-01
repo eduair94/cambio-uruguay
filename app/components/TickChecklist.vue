@@ -81,7 +81,7 @@
 
     <!-- Under the list: above it, the first tick would push down what the reader is ticking. -->
     <div v-if="done">
-      <VBtn variant="text" @click="list.clear()">Desmarcar todo</VBtn>
+      <VBtn variant="text" @click="list.clear(checklistIds(groups))">Desmarcar todo</VBtn>
     </div>
     <p v-if="list.storageFailed.value" class="text-body-2 text-medium-emphasis">
       Este navegador no deja guardar datos (¿modo privado?): las marcas se pierden al cerrar.
@@ -182,6 +182,13 @@ async function copy() {
 .tick-list__items {
   display: grid;
   gap: var(--cu-space-3);
+}
+/* Two per row on a desktop: with one, half of the screen was empty. */
+@media (min-width: 960px) {
+  .tick-list__items {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--cu-space-6);
+  }
 }
 /* The box sits beside the first line, not in the middle of a three-line item. */
 .tick-list__items :deep(.v-selection-control) {

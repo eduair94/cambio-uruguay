@@ -23,11 +23,12 @@
         :storage-key="EV_CHECKLIST_STORAGE"
         open="mensaje"
         copy-heading="Me falta revisar antes de comprar el auto eléctrico:"
-        :path="ELECTRIC_CAR_CHECKLIST_PATH"
+        :path="sharedPath"
       />
     </PageSection>
 
     <PageSection
+      v-if="condition === 'usado'"
       id="bateria"
       title="¿Está bien la batería de ese usado?"
       intro="El vendedor te dice la salud de la batería. Comparala con los kilómetros."
@@ -86,11 +87,7 @@ import {
   evChecklistFor,
   evTiles,
 } from '~/utils/electricCarChecklist'
-import {
-  ELECTRIC_CAR_CHECKLIST_PATH,
-  evChecklistLocation,
-  parseEvCheckCondition,
-} from '~/utils/electricCarChecklistLink'
+import { evChecklistLocation, parseEvCheckCondition } from '~/utils/electricCarChecklistLink'
 
 const route = useRoute()
 const router = useRouter()
@@ -108,6 +105,8 @@ const condition = computed({
   },
 })
 const groups = computed(() => evChecklistFor(condition.value))
+/** The copied message opens the same list for whoever gets it. */
+const sharedPath = computed(() => router.resolve(evChecklistLocation(condition.value)).fullPath)
 const directory = computed(() => ({
   path: condition.value === '0km' ? CARS_NEW_PATH : CARS_PATH,
   query: { fuel: 'electrico' },

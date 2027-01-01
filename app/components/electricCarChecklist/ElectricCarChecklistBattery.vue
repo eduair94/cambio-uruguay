@@ -55,6 +55,9 @@
               La referencia va de 50.000 a 200.000 km. Fuera de ahí, pedí un informe de la batería.
             </p>
           </template>
+          <p v-else-if="km !== null && soh !== null" class="mb-0">
+            Revisá los números: la salud va de 1 a 100 %, y los kilómetros, hasta un millón.
+          </p>
           <p v-else class="text-medium-emphasis mb-0">
             Escribí los dos números: los kilómetros del tablero y el porcentaje del informe.
           </p>

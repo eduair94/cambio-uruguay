@@ -67,6 +67,14 @@ describe('la salud de la batería contra los kilómetros', () => {
     expect(checkBattery(75_000, 89)).toEqual({ verdict: 'bajo', expected: 90 })
   })
 
+  it('no se contradice: el mínimo que muestra siempre alcanza', () => {
+    for (let km = 50_000; km <= 200_000; km += 1_000) {
+      const { expected } = checkBattery(km, 100)!
+      expect(checkBattery(km, expected), `${km} km`).toEqual({ verdict: 'bien', expected })
+      expect(checkBattery(km, expected! - 1)?.verdict, `${km} km`).toBe('bajo')
+    }
+  })
+
   it('fuera de la tabla no inventa una referencia', () => {
     expect(checkBattery(20_000, 97)).toEqual({ verdict: 'sin-referencia', expected: null })
     expect(checkBattery(20_000, 90)).toEqual({ verdict: 'bajo', expected: null })

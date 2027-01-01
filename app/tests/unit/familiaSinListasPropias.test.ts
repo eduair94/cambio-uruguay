@@ -43,7 +43,8 @@ function cabecera(source: string): string {
   const familyHeader = sinMigas.match(/<RentalsFamilyHeader\b[^>]*?\/>|<\/RentalsFamilyHeader>/)
   if (familyHeader?.index !== undefined)
     return sinMigas.slice(0, familyHeader.index + familyHeader[0].length)
-  const h2 = sinMigas.search(/<h2\b/)
+  // `<PageSection>` draws the page's h2 itself (components/PageSection.vue): the head ends there too.
+  const h2 = sinMigas.search(/<(?:h2|PageSection)\b/)
   return h2 === -1 ? sinMigas : sinMigas.slice(0, h2)
 }
 

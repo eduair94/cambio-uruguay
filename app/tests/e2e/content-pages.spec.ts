@@ -128,9 +128,13 @@ test('the electric car list changes with the kind of car and forgets no tick', a
   await expect(onlyUsed).toHaveCount(0)
   await expect(shared).toBeChecked()
   await expect(list.getByText(/^1 de \d+ revisadas$/)).toBeVisible()
+  // Unticks what is on screen, never the used car's items.
+  await list.getByRole('button', { name: 'Desmarcar todo' }).click()
+  await expect(shared).not.toBeChecked()
 
   await page.getByTestId('ev-check-condition').getByRole('button', { name: 'Usado' }).click()
   await expect(onlyUsed).toBeChecked()
+  await expect(shared).not.toBeChecked()
 
   const battery = page.locator('#bateria')
   await battery.getByLabel('Kilómetros').fill('100.000')

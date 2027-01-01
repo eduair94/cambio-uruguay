@@ -5,8 +5,9 @@
 // uruguay` chooses between new models and every advert has steps that fit any car; neither says how
 // to check a battery, a plug or the wiring at home. Three traps met while writing it:
 //
-//   * Decreto 225/022 asks for Tipo 2 and CCS2 on the PUBLIC CHARGERS, not on the car. A car with
-//     another plug is legal: the buyer has to look at the plug.
+//   * Decreto 225/022 (art. 3) asks each PUBLIC CHARGER for at least one Tipo 2 and one CCS2. The
+//     car's own plug follows another rule with exceptions (arts. 2 and 8), so there are cars on sale
+//     with a different one: the buyer has to look at the plug.
 //   * ADAC publishes four values of battery health (50, 100, 150 and 200 thousand km). Between them
 //     the line is ours, and the page says so; outside them there is no reference to compare with.
 //   * BYD's rule for the next owner comes from its EUROPEAN manual. The Uruguayan one is not
@@ -42,7 +43,7 @@ export const EV_CHECKLIST: readonly ChecklistGroup<EvChecklistItem>[] = [
       {
         id: 'enchufe',
         title: 'Qué enchufe trae',
-        text: 'Pedí una foto de la tapa de carga abierta. Los cargadores públicos de Uruguay usan Tipo 2 (lenta) y CCS2 (rápida). Con otro enchufe dependés de un adaptador.',
+        text: 'Pedí una foto de la tapa de carga abierta. Los cargadores públicos de Uruguay tienen que ofrecer Tipo 2 (lenta) y CCS2 (rápida). Con otro enchufe dependés de un adaptador o del cargador que tenga el tuyo.',
       },
       {
         id: 'rapida',
@@ -75,9 +76,9 @@ export const EV_CHECKLIST: readonly ChecklistGroup<EvChecklistItem>[] = [
         id: 'precio-final',
         only: '0km',
         title: 'El precio final, con fecha de entrega',
-        text: 'En enero de 2027 cambia el impuesto a los eléctricos. Preguntá si el precio se mantiene cuando te lo entregan.',
+        text: 'Desde enero de 2027 los eléctricos pagan otro impuesto. Preguntá si el precio ya lo incluye y si se mantiene el día que te lo entregan.',
         link: {
-          label: 'Cómo cambia el impuesto',
+          label: 'Qué impuesto pagan',
           to: '/impuesto-autos-electricos-uruguay',
         },
       },
@@ -346,8 +347,9 @@ export function checkBattery(km: number | null, soh: number | null): BatteryChec
   const to = ADAC_BATTERY_HEALTH[next]!
   const from = ADAC_BATTERY_HEALTH[next - 1] ?? to
   const share = to.km === from.km ? 1 : (km - from.km) / (to.km - from.km)
-  const exact = from.soh + (to.soh - from.soh) * share
-  return { verdict: soh >= exact ? 'bien' : 'bajo', expected: Math.round(exact) }
+  // Judged against the number the reader sees: 91 % is not «under» an expected 91 %.
+  const expected = Math.round(from.soh + (to.soh - from.soh) * share)
+  return { verdict: soh >= expected ? 'bien' : 'bajo', expected }
 }
 
 // -- Cars for sale ---------------------------------------------------------------------------------
@@ -435,6 +437,16 @@ export const ELECTRIC_CAR_CHECKLIST_SOURCES: readonly PageSource[] = [
     publisher: 'Recurrent',
   },
   {
+    label: 'Cómo revisar un eléctrico usado: cubiertas, cables y enchufe (en inglés)',
+    url: 'https://www.eonnext.com/electric-vehicles/guides/inspecting-a-used-ev',
+    publisher: 'E.ON Next',
+  },
+  {
+    label: 'Averías de 2026: la batería de 12 V (en alemán)',
+    url: 'https://www.adac.de/rund-ums-fahrzeug/unfall/adac-pannenstatistik/',
+    publisher: 'ADAC',
+  },
+  {
     label: 'Informe TÜV 2027: frenos y suspensión de los eléctricos (en alemán)',
     url: 'https://ecomento.de/2026/11/18/tuev-report-2027-tesla-model-y/',
     publisher: 'ecomento',
@@ -458,7 +470,7 @@ export const ELECTRIC_CAR_CHECKLIST_FAQS: readonly FaqItem[] = [
     id: 'enchufe',
     question: '¿Qué enchufe usan los cargadores públicos de Uruguay?',
     answer:
-      'Tipo 2 para la carga lenta y CCS2 para la rápida: lo fija el Decreto 225/022 para los cargadores públicos. El auto puede traer otro, por eso conviene ver el enchufe antes de señar.',
+      'El Decreto 225/022 les exige al menos un Tipo 2 para la carga lenta y un CCS2 para la rápida. El auto puede traer otro, por eso conviene ver el enchufe antes de señar.',
   },
   {
     id: 'toma-comun',
