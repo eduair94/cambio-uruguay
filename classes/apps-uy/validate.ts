@@ -63,6 +63,8 @@ export const APPS_UY_PUBLISHERS_ALLOWED: Readonly<Record<string, string>> = Obje
   "cmd-insight": "CMD Tech, según sus términos",
   sistole: "CMD Tech, según su web",
   "arma-tu-parlamento": "Voto cantado, según su web",
+  "speed-test-uruguay": "Nibiru, según su web",
+  bymar: "BYMAR SAS, según sus términos",
   ...Object.fromEntries(STUDIOS.flatMap(({ publisher, games }) => games.map(slug => [slug, publisher]))),
 });
 

@@ -1,0 +1,91 @@
+{
+  "slug": "portarela",
+  "status": "published",
+  "name": "Portarela",
+  "url": "https://portarela.com.uy/",
+  "platforms": [
+    "web"
+  ],
+  "category": "negocios",
+  "summary": "Programa para inmobiliarias: cargás cada propiedad una vez y la publica en tu web y en los portales que actives. Reúne las consultas en una bandeja.",
+  "tagline": "para llevar una inmobiliaria desde un solo panel",
+  "howItWorks": [
+    {
+      "title": "Creás la cuenta",
+      "text": "La inmobiliaria se registra y prueba todo durante 30 días sin pagar."
+    },
+    {
+      "title": "Cargás las propiedades",
+      "text": "Cada una se carga una vez. También podés traerlas de una planilla o de otro sistema."
+    },
+    {
+      "title": "Las publicás",
+      "text": "Salen en tu web, con una de seis plantillas, y en los portales que actives."
+    },
+    {
+      "title": "Respondés las consultas",
+      "text": "Llegan a una sola bandeja. Un asistente con IA puede contestar lo que ya dice la ficha y deja lo demás a tu equipo."
+    }
+  ],
+  "features": [
+    "Web propia en español, portugués e inglés",
+    "Avisos en Inmuebles y Más, Agentiz, InfoCasas y Mercado Libre",
+    "Bandeja única de consultas",
+    "Fichas de clientes y búsquedas guardadas",
+    "Informe para el propietario",
+    "Buscador público de propiedades"
+  ],
+  "audience": "Inmobiliarias de Uruguay que hoy cargan la misma propiedad en varios lugares.",
+  "price": "Desde UYU 9.900 por año o UYU 2.850 por trimestre, con 30 días de prueba.",
+  "priceKind": "pago",
+  "uruguayBy": "domicilio-en-uruguay",
+  "origin": "Su web da Montevideo, Uruguay, como ubicación, y sus términos se rigen por las leyes uruguayas.",
+  "originSource": "https://portarela.com.uy/terminos",
+  "note": "InfoCasas y Mercado Libre piden además un plan pago propio. Si cancelás, no devuelven la parte del período que no usaste.",
+  "faq": [
+    {
+      "q": "¿Tiene plan gratis?",
+      "a": "No. Hay 30 días de prueba. Para seguir hace falta un plan, según sus términos."
+    },
+    {
+      "q": "¿Qué pasa si dejo de pagar?",
+      "a": "Hay 7 días de gracia. Después la cuenta se suspende y tu web queda en pausa. No borran los datos por la suspensión, pero pueden hacerlo a los 12 meses."
+    },
+    {
+      "q": "¿Se puede ver antes de registrarse?",
+      "a": "Sí. Tiene una inmobiliaria de ejemplo con datos inventados y un buscador público con propiedades de las inmobiliarias que ya lo usan."
+    },
+    {
+      "q": "¿Envía mis avisos a algún portal sin que lo pida?",
+      "a": "Sus términos dicen que Inmuebles y Más y TuLugar vienen prendidos. Podés apagarlos desde «Conexiones»."
+    }
+  ],
+  "sources": [
+    {
+      "label": "Portarela: precios",
+      "url": "https://portarela.com.uy/precios",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "Portarela: funciones",
+      "url": "https://portarela.com.uy/funciones",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "Portarela: términos de uso",
+      "url": "https://portarela.com.uy/terminos",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "Portarela: inmobiliaria de ejemplo",
+      "url": "https://ejemplo-propiedades.portarela.com.uy/",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "Portarela: buscador de propiedades",
+      "url": "https://portarela.com.uy/propiedades",
+      "readAt": "2027-01-01"
+    }
+  ],
+  "verifiedAt": "2027-01-01"
+}
