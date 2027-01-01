@@ -53,7 +53,7 @@
 //     modalidad simple y duplicada, adicionales por menores de 0 a 3 años y por embarazo, las dos
 //     vías de acceso (primer veintil / poblaciones específicas) y la exoneración de IVA en las
 //     compras.
-//     https://www.gub.uy/ministerio-desarrollo-social/politicas-y-gestion/programas/tarjeta-uruguay-social
+//     https://www.gub.uy/ministerio-desarrollo-social/comunicacion/campanas/transferencias-monetarias
 //   - MIDES, «Tarifas de servicios para beneficiarios de transferencias MIDES» y «Tarifa social
 //     electricidad»: Bono Social de UTE (90 % TUS duplicada, 85 % TUS simple, 80 % AFAM-PE y
 //     Asistencia a la Vejez), potencia contratada de hasta 4,5 kW, topes de 250 y 300 kWh, y que
@@ -579,7 +579,8 @@ export const APOYOS: readonly Apoyo[] = Object.freeze([
     quien:
       'Por vulnerabilidad: los 60.000 hogares con menor ingreso per cápita del país. Y por poblaciones específicas: personas trans, mujeres víctimas de violencia o trata, usuarias de refugios, personas con enfermedades crónicas en pobreza extrema, embarazadas y niños de 0 a 3 años en vulnerabilidad extrema.',
     como: 'Se pide en una oficina territorial del MIDES o al 0800 7263. Hay una visita al hogar para relevar la información.',
-    url: 'https://www.gub.uy/ministerio-desarrollo-social/politicas-y-gestion/programas/tarjeta-uruguay-social',
+    url: 'https://www.gub.uy/ministerio-desarrollo-social/node/9812',
+    to: '/guias/tarjeta-uruguay-social-mides',
     requiereIcc: true,
   }),
   Object.freeze({
@@ -1311,7 +1312,7 @@ export const STATE_SUPPORT_SOURCES: readonly StateSupportSource[] = Object.freez
   },
   {
     label: 'MIDES — Tarjeta Uruguay Social: montos de enero de 2026 y vías de acceso',
-    url: 'https://www.gub.uy/ministerio-desarrollo-social/politicas-y-gestion/programas/tarjeta-uruguay-social',
+    url: 'https://www.gub.uy/ministerio-desarrollo-social/comunicacion/campanas/transferencias-monetarias',
   },
   {
     label: 'MIDES — Tarifas de servicios para beneficiarios de transferencias (UTE, OSE, supergás)',

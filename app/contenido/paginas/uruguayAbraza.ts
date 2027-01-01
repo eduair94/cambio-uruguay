@@ -15,7 +15,7 @@ export const UNIFIED_ALLOWANCE_VERIFIED_AT = '2026-12-24'
 
 const LAW_URL = 'https://www.impo.com.uy/bases/leyes/20531-2026'
 const MIDES_CARD_URL =
-  'https://www.gub.uy/ministerio-desarrollo-social/politicas-y-gestion/programas/tarjeta-uruguay-social'
+  'https://www.gub.uy/ministerio-desarrollo-social/comunicacion/campanas/transferencias-monetarias'
 const DECLARATION_URL = 'https://declaracion.mides.gub.uy'
 const LAW_ARTICLE_URL = (article: number) => `${LAW_URL}/${article}`
 
@@ -51,7 +51,7 @@ export const UNIFIED_ALLOWANCE_SOURCES: readonly PageSource[] = [
     publisher: 'Oficina de Planeamiento y Presupuesto',
   },
   {
-    label: 'Tarjeta Uruguay Social: montos de enero de 2026 y días de depósito',
+    label: 'Tarjeta Uruguay Social: montos de 2026',
     url: MIDES_CARD_URL,
     publisher: 'MIDES',
   },
@@ -405,7 +405,7 @@ export const UNIFIED_ALLOWANCE_PAGE: JsonPage = {
           CARD_DAY_ROWS
         ),
       ],
-      note: `Montos de enero de 2026. El acceso para consultar el saldo está en [la página de la TUS del MIDES](${MIDES_CARD_URL}), y el teléfono del ministerio es el 0800 7263.`,
+      note: `Montos de enero de 2026. El enlace del MIDES para consultar el saldo no abre: se pregunta en el 0800 7263. Más, en [saldo y fechas de la tarjeta MIDES](/guias/tarjeta-uruguay-social-mides).`,
     },
     {
       id: 'condiciones',

@@ -6921,6 +6921,20 @@
         "comprar auto electrico usado uruguay"
       ],
       "hypothesis": "Nadie en el sitio contesta qué mirar en un eléctrico antes de pagarlo: el comparador elige entre modelos 0 km y las fichas traen pasos para cualquier auto. Se espera que la página reciba impresiones por «comprar auto eléctrico usado» y similares, y visitas desde las fichas de eléctricos. Se sabrá a los 28 días por sus clics de búsqueda como porción del sitio."
+    },
+    {
+      "id": "tarjeta-mides-guia-nueva",
+      "shippedOn": "2027-01-01",
+      "routes": [
+        "/guias/tarjeta-uruguay-social-mides"
+      ],
+      "queries": [
+        "saldo tarjeta mides",
+        "tarjeta uruguay social",
+        "tus mides",
+        "fecha de cobro tarjeta mides"
+      ],
+      "hypothesis": "Pagina nueva. El saldo y la fecha de la tarjeta del MIDES se buscan por su nombre y el sitio solo la mencionaba dentro de otras paginas. Ademas, el 1/1/2027 el MIDES reformulo el programa, retiro la pagina que traia los montos y los dias, y su enlace de saldos lleva a un dominio que no existe. La guia dice por donde se consulta hoy, que dia cargan, cuanto y quien sigue cobrandola. A los 28 dias se espera que aparezca con impresiones en 'saldo tarjeta mides'."
     }
   ]
 }
