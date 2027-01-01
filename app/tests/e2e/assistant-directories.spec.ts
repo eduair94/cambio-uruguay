@@ -72,6 +72,7 @@ for (const width of [390, 1280]) {
       '/bicicletas-electricas-uruguay'
     )
     await expect(page.getByTestId('assistant-pending-prompt')).toContainText(q)
+    await expect(page).toHaveURL(/\/asistente-ia\?topic=monopatines$/)
 
     // Retry the interaction until hydration has attached the click handler.
     await expect(async () => {

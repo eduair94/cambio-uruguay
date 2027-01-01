@@ -47,10 +47,13 @@ export function hasAnalyticsUnsafeQuery(search: string, path = ''): boolean {
   // /mi-lista's share token (`?l=`) is a list whose zone can be the sharer's position; the page
   // removes it once it has read it.
   if (LIST_PATH.test(path) && params.has('l')) return true
+  // A direct link still has the question until the assistant's client middleware runs.
+  if (ASSISTANT_PATH.test(path) && params.has('q')) return true
   return ANALYTICS_UNSAFE_PARAMS.some(name => params.has(name))
 }
 
 const LIST_PATH = /^(?:\/[a-z]{2})?\/mi-lista\/?$/
+const ASSISTANT_PATH = /^(?:\/[a-z]{2})?\/asistente-ia\/?$/i
 
 /** The same query without the sign-in hand-off (and its companions); other parameters stay. */
 export function withoutSignInHandoff(query: Record<string, unknown>): Record<string, unknown> {
