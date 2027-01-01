@@ -4,6 +4,7 @@
 //
 // Los pedidos a Google no tienen tope, ni por corrida ni por día ni por mes (pedido del dueño, 29/12/2026: la clave es
 // de uso ilimitado). Lo único que los corta es el reloj de la corrida, o que Google deje de contestar.
+import { fold } from "../residenciales/text";
 import { buildSnapshot, daysBetween, isOpen, sweepIsThin } from "./build";
 import { nearbyAsker, readDetails, readPlace, type PlaceDetails } from "./google";
 import { OFFICIAL_RUBRO } from "./officialCheck";
@@ -416,6 +417,13 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
   const rubros = options.only ? RUBROS.filter(rubro => rubro.key === options.only) : RUBROS;
   const states = new Map(await Promise.all(rubros.map(async rubro => [rubro.key, await store.state(rubro.key)] as const)));
   const places = (await Promise.all(rubros.map(rubro => store.places(rubro.key)))).flat();
+  // Una regla que se corrigió vale desde hoy, no desde el próximo barrido.
+  const strays = places.filter(place => isOpen(place) && !officialOf(options, place.rubro).has(place.placeId) && rubroOf(place.rubro)!.reject?.test(fold(place.name)));
+  for (const place of strays) place.status = "ajeno";
+  if (strays.length) {
+    await store.savePlaces(strays);
+    log(`${strays.length} negocios salen por el nombre`);
+  }
   const publish = async (report: (line: string) => void): Promise<void> => {
     for (const rubro of rubros) {
       const state = states.get(rubro.key)!;

@@ -26,6 +26,12 @@ describe("qué es un taller", () => {
     ["Taller de costura Ana", [], false],
     ["Hyundai Fidocar", ["car_dealer", "store"], false],
     ["H y G Neumaticos", ["car_repair", "store"], false],
+    ["3GNeumaticos", ["car_repair"], false],
+    ["Gomería y Vulcanizadora Rubens. Taller de reparación de neumáticos", ["car_repair"], false],
+    ["Gomeria Móvil MKL Montevideo Auxilio Traslados", ["car_repair"], false],
+    ["Gomería y Taller La Amistad", ["car_repair"], true],
+    ["Gomería lubricentro y mecánica el tano Dogliotti", ["car_repair"], true],
+    ["Gomeria y auxilio mecánico 24 horas", ["car_repair"], true],
     ["Casa Vila Repuestos", ["car_repair"], false],
     ["Hangar Estética Automotriz", ["car_repair"], false],
     ["LavaJato", ["car_repair", "car_wash"], false],
@@ -117,6 +123,14 @@ describe("un service oficial entra aunque su nombre no diga que es un taller", (
       await runNegocios(options(memoryStore(), { official, until, place: async () => (asked++, null) }));
       expect(asked).toBe(most);
     }
+  });
+  it("el que ya estaba y la regla de hoy no toma sale en la próxima corrida, salvo que sea oficial", async () => {
+    const store = memoryStore();
+    await runNegocios(options(store));
+    const saved = await store.places("talleres-mecanicos");
+    await store.savePlaces(saved.map(place => ({ ...place, name: "Gomería Rubens" })));
+    await runNegocios(options(store, { day: "2027-01-03", noGoogle: true }));
+    expect(published(store)).toEqual(["fidocar"]);
   });
   it("no toca los otros rubros", async () => {
     const store = memoryStore();

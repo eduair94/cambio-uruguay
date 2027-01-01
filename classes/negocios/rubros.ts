@@ -158,9 +158,9 @@ export const RUBROS: readonly Rubro[] = [
     accept:
       /\btaller(?:es)? (?:de )?(?:mecanic|automo|chap|autos?\b|motos?\b|electromec|inyeccion)|(?:auto|electro) ?mecanica (?:automo|del? auto|integral|ligera)|\bautomecanic|\bmecanic[oa] (?:de )?(?:autos?\b|automo|motos?\b|ligera|integral)|(?:electricidad|electricista|electronica|inyeccion electronica) (?:de |del )?(?:auto|inyeccion)|\bchapa (?:y )?pintura|\bchapistas?\b|servic(?:e|io) (?:oficial|automo)|\blubricentro|auxilio mecanico|cajas? automatica/,
     // Google les pone el mismo tipo a gomerías, casas de repuestos, lavaderos y accesorios. Si el nombre además dice
-    // que es un taller, entra.
+    // que es un taller, entra; «taller de reparación de neumáticos», «auxilio» y «servicio» los dice también una gomería.
     reject:
-      /^(?!.*(?:taller|mecanic|electric|\bchap|pintura|\bservic|auxilio|lubric)).*\b(?:gomeri\w*|neumatic\w*|cubiertas?|llantas?|repuestos|autopartes|autopiezas|desarmaderos?|accesorios|lavaderos?|lava ?(?:autos?|jato)|car ?wash|detail\w*|estetica|esthetic\w*|pulid\w*|polariza\w*|alarmas?|audio|tapiceri\w*|cerrajeri\w*|parking|estacionamiento|motos)\b|\b(?:instituto|escuela|cursos?|camara|asociacion|sindicato|ferreteria|rent a car|alquiler de (?:autos|vehiculos)|bicicleteria|electrodomesticos|costura)\b/,
+      /^(?!.*(?:taller(?!(?:es)? de (?:reparacion de )?(?:neumatic|cubierta|gomeri))|mecanic|electric|\bchap|pintura|lubric)).*(?:\bgomeri|neumatic)|^(?!.*(?:taller|mecanic|electric|\bchap|pintura|\bservic|auxilio|lubric)).*\b(?:cubiertas?|llantas?|repuestos|autopartes|autopiezas|desarmaderos?|accesorios|lavaderos?|lava ?(?:autos?|jato)|car ?wash|detail\w*|estetica|esthetic\w*|pulid\w*|polariza\w*|alarmas?|audio|tapiceri\w*|cerrajeri\w*|parking|estacionamiento|motos)\b|\b(?:instituto|escuela|cursos?|camara|asociacion|sindicato|ferreteria|rent a car|alquiler de (?:autos|vehiculos)|bicicleteria|electrodomesticos|costura)\b/,
     services: [
       service("mecanica", "Mecánica general", /mecanic/),
       service("service", "Service y cambio de aceite", /\bservices?\b|cambios? de (?:aceite|filtros?)|lubricacion|lubricentro|mantenimiento/, [1_000, 60_000], /lubric|cambio de aceite|mecanica ligera/),
