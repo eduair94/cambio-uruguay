@@ -249,8 +249,9 @@
       label="Desde el 1 de enero de 2027"
     >
       Quien vende por internet tiene que mostrar un enlace llamado «Botón de arrepentimiento»,
-      visible y en el primer acceso. Un pedido hecho ahí vale como aviso fehaciente. Lo pide el
-      artículo 16 de la Ley 17.250, cambiado por el artículo 108 de la Ley 20.531.
+      visible y en el primer acceso. Una solicitud de devolución hecha ahí vale como notificación
+      fehaciente a la tienda. Lo pide el artículo 16 de la Ley 17.250, cambiado por el artículo 108
+      de la Ley 20.531.
     </KeyNote>
 
     <!-- Retract exceptions -->

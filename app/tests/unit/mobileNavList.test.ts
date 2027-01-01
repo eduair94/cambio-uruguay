@@ -15,6 +15,7 @@ import * as sitePages from '../../utils/sitePages'
 import * as sectionPicks from '../../utils/sectionPicks'
 import { NAV_CLUSTERS, NAV_SECTIONS } from '../../utils/siteNav'
 import { createSpaLinkHandler } from '../../utils/spaLinks'
+import * as withdrawal from '../../utils/withdrawal'
 
 const APP = resolve(__dirname, '../..')
 const read = (path: string) => readFileSync(resolve(APP, path), 'utf8')
@@ -54,6 +55,7 @@ function mountMenu(path: string, { prefix = '' } = {}) {
       if (name === '~/utils/sectionPicks') return sectionPicks
       if (name === '~/utils/sitePages') return sitePages
       if (name === '~/utils/spaLinks') return { createSpaLinkHandler }
+      if (name === '~/utils/withdrawal') return withdrawal
       throw new Error(`Unexpected import: ${name}`)
     },
     useI18n: () => ({ t: (key: string) => key }),
@@ -156,6 +158,14 @@ describe('el menú del teléfono, sin componentes de lista de Vuetify', () => {
     }
     // Lo que el panel no muestra sigue a un toque: la página del tema (/paginas/<tema>) lo lista entero.
     expect(root.querySelectorAll('a[href]').length).toBeLessThan(150)
+  })
+
+  it('el «Botón de arrepentimiento» es la última fila, a la vista y con el prefijo de idioma', () => {
+    const { root } = mountMenu('/en', { prefix: '/en' })
+    const link = [...root.querySelectorAll('a[href]')].at(-1)!
+    expect(link.getAttribute('href')).toBe(`/en${withdrawal.WITHDRAWAL_PATH}`)
+    expect(link.textContent!.trim()).toBe(withdrawal.WITHDRAWAL_LABEL)
+    expect(link.closest('[hidden]')).toBeNull()
   })
 
   it('los temas van en sus tres grupos, con su ícono', () => {
@@ -277,8 +287,8 @@ describe('el menú del teléfono, sin componentes de lista de Vuetify', () => {
   it('cada ícono es una clase mdi fija de siteNav, decorativa', () => {
     const { root } = mountMenu('/')
     const icons = [...root.querySelectorAll('.mobile-nav__icon')]
-    // La búsqueda, cada página de la barra y cada tema.
-    expect(icons).toHaveLength(1 + primaryEntries.length + NAV_SECTIONS.length)
+    // La búsqueda, cada página de la barra, cada tema y el botón de arrepentimiento.
+    expect(icons).toHaveLength(2 + primaryEntries.length + NAV_SECTIONS.length)
     for (const icon of icons) {
       expect(icon.getAttribute('aria-hidden')).toBe('true')
       expect(icon.className).toMatch(/(?:^|\s)mdi(?:\s|$)/)

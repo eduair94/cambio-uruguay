@@ -69,21 +69,16 @@
         <VIcon>mdi-magnify</VIcon>
       </a>
 
-      <div class="brand">
-        <NuxtLink :to="localePath('/')" class="no_link d-flex logo_link" :aria-label="$t('inicio')">
-          <img
-            width="227"
-            height="33"
-            alt="Cambio Uruguay - Logo oficial para comparar cotizaciones de cambio"
-            class="logo_image"
-            src="/img/logo.webp"
-            loading="eager"
-          />
-        </NuxtLink>
-        <!-- Ley 17.250 art. 16: in sight on the first screen of every page. Under the logo it takes no
-             height from the page, on a phone either (components/WithdrawalLink.vue). -->
-        <WithdrawalLink />
-      </div>
+      <NuxtLink :to="localePath('/')" class="no_link d-flex logo_link" :aria-label="$t('inicio')">
+        <img
+          width="227"
+          height="33"
+          alt="Cambio Uruguay - Logo oficial para comparar cotizaciones de cambio"
+          class="logo_image"
+          src="/img/logo.webp"
+          loading="eager"
+        />
+      </NuxtLink>
 
       <!-- Desktop primary navigation (secondary links live under the "Más" menu). From `lg`, unless
            its entries do not fit the bar (bigger text, a longer translation): then the menu
@@ -591,15 +586,6 @@ useSchemaOrg([
 
 .logo_link {
   align-items: center;
-}
-
-/* The logo and, under it, the «Botón de arrepentimiento»: 53 of the bar's 64 px. */
-.brand {
-  display: flex;
-  flex: 0 0 auto;
-  flex-direction: column;
-  align-items: flex-start;
-  gap: 2px;
 }
 
 .logo_image {

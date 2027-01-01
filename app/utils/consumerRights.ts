@@ -297,7 +297,7 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
       'contrato queda sin efecto y deben devolverte todo lo pagado de inmediato, anulándose además las ' +
       'cuotas pactadas con tarjeta. Una cláusula que diga "no se aceptan cancelaciones" es NULA por abusiva ' +
       'si recorta este derecho.\n' +
-      'Desde el 1/1/2027, quien vende por internet tiene que mostrar un enlace llamado «Botón de arrepentimiento». Si lo usás, vale como aviso fehaciente (art. 16).',
+      'Desde el 1/1/2027, quien vende por internet tiene que mostrar un enlace llamado «Botón de arrepentimiento». Si lo usás, vale como notificación fehaciente a la tienda (art. 16).',
     articles: [
       'Ley 17.250 art. 16 — rescisión "ipso jure" dentro del plazo, sin causa ni penalidad',
       'Ley 17.250 art. 31 — la cláusula que impide arrepentirte es abusiva y se tiene por no puesta',
@@ -1294,10 +1294,10 @@ export const CONSUMER_FAQS: readonly Faq[] = Object.freeze([
   {
     q: '¿Qué es el «Botón de arrepentimiento»?',
     a:
-      'Es un enlace para pedir que se cancele tu compra. Desde el 1 de enero de 2027, quien vende productos o servicios por internet tiene que mostrarlo. La ley pide tres cosas:\n' +
+      'Es un enlace para solicitar que se cancele tu compra. Desde el 1 de enero de 2027, quien vende productos o servicios por internet tiene que mostrarlo. La ley pide tres cosas:\n' +
       '- Que se llame «Botón de arrepentimiento».\n' +
       '- Que esté visible, en un lugar destacado y en el primer acceso.\n' +
-      '- Que un pedido hecho ahí valga como aviso fehaciente.\n' +
+      '- Que una solicitud de devolución hecha ahí valga como notificación fehaciente a la tienda.\n' +
       'Lo dice el art. 16 de la Ley 17.250, con el texto que le dio el art. 108 de la Ley 20.531. Guardá la constancia o una captura con la fecha. Si la tienda no tiene el botón, avisale por correo o por otro medio fehaciente.',
   },
   {

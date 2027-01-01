@@ -203,13 +203,13 @@
                 un aviso privado por Telegram.
               </li>
               <li>
-                <strong>Pedidos de devolución («Botón de arrepentimiento»):</strong> el correo que
-                escribís, la referencia del pago y el comentario si los dejás, el idioma, la fecha y
-                la hora. Los usamos sólo para tu pedido y los guardamos como constancia. Nos llegan
-                por correo electrónico y te mandamos una copia con el número, la fecha y la hora. Tu
-                dirección IP no se guarda: el servidor la usa sólo en su memoria para limitar los
-                envíos. Para no mandar muchas copias a una misma dirección, guardamos por dos días
-                un contador con un código calculado a partir del correo.
+                <strong>Solicitudes de devolución («Botón de arrepentimiento»):</strong> el correo
+                que escribís, la referencia del pago y el comentario si los dejás, el idioma, la
+                fecha y la hora. Los usamos sólo para tu solicitud y los guardamos como comprobante.
+                Nos llegan por correo electrónico y te mandamos una copia con el número, la fecha y
+                la hora. Tu dirección IP no se guarda: el servidor la usa sólo en su memoria para
+                limitar los envíos. Para no mandar muchas copias a una misma dirección, guardamos
+                por dos días un contador con un código calculado a partir del correo.
               </li>
               <li>
                 <strong

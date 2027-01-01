@@ -107,14 +107,14 @@
               o desconocido ante el banco termina su período.
             </p>
             <p id="arrepentimiento" class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
-              <strong>Si te arrepentís.</strong> Podés pedir la devolución completa con el
+              <strong>Si te arrepentís.</strong> Podés solicitar la devolución completa con el
               <!-- eslint-disable-next-line vue/max-attributes-per-line -->
               <NuxtLink :to="localePath(WITHDRAWAL_PATH)" class="legal-link cu-link"
                 ><span lang="es" translate="no">{{ WITHDRAWAL_LABEL }}</span></NuxtLink
               >
               o escribiendo a contacto (Ley 17.250, artículo 16). Tenés 10 días corridos si pagaste
-              desde el 1/1/2027, o 5 días hábiles si pagaste antes. Una persona revisa el pedido y
-              hace la devolución a mano.
+              desde el 1/1/2027, o 5 días hábiles si pagaste antes. Una persona revisa la solicitud
+              de devolución y hace el reembolso a mano.
             </p>
           </section>
 
