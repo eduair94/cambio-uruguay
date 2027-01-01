@@ -158,6 +158,137 @@ describe('the saved adverts of an account', () => {
     expect(fetch).toHaveBeenCalledTimes(calls)
   })
 
+  it('retry a failed write when connectivity returns without another sign-in', async () => {
+    await signIn()
+    online = false
+    save([A])
+    await settle()
+    expect(live('ana')).toEqual([])
+    online = true
+    window.dispatchEvent(new Event('online'))
+    await settle()
+    expect(live('ana')).toEqual([A])
+    online = false
+    save([])
+    await settle()
+    online = true
+    window.dispatchEvent(new Event('online'))
+    await settle()
+    expect(live('ana')).toEqual([])
+  })
+
+  it('finish the first read if the connection returned before the failure arrived', async () => {
+    const rentals = accountListKind('alquileres')!
+    const savedAt = new Date().toISOString()
+    const searches = [{ label: 'Casas', params: { type: 'casa' }, savedAt }]
+    const offers = Array.from({ length: 8 }, (_, i) => ({
+      source: 'infocasas',
+      url: `https://www.infocasas.com.uy/${i}/${'a'.repeat(1700)}`,
+      price: 20000,
+      priceUyu: 20000,
+      currency: 'UYU',
+    }))
+    const list = (prefix: string) =>
+      JSON.stringify({
+        version: 1,
+        favorites: Array.from({ length: 30 }, (_, i) => ({
+          key: `${prefix}-${i}`,
+          title: 'Apartamento',
+          savedAt,
+          offers,
+        })),
+        searches,
+      })
+    const raw = list('local')
+    const remote = rentals.read(list('remote'))!
+    expect(remote).toHaveLength(30)
+    expect(rentals.read(raw)).toHaveLength(30)
+    storage.setItem(rentals.storage, raw)
+    accounts.set('ana', { ventas: [{ key: A, at: 5, item: A }], alquileres: remote })
+    const fetch = server('ana')
+    let fail!: (error: Error) => void
+    fetch.mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)))
+    const sync = startAccountListSync('ana', fetch)
+    running.push(sync)
+    window.dispatchEvent(new Event('online'))
+    window.dispatchEvent(new Event('online'))
+    fail(new Error('disconnected'))
+    await sync.ready
+    await settle()
+    expect(sales()).toEqual([A])
+    expect(storage.getItem(rentals.storage) === raw).toBe(true)
+    expect(live('ana', 'alquileres')).toHaveLength(30)
+    expect(fetch).toHaveBeenCalledTimes(2)
+  })
+
+  it('send once if the connection returns while a write is failing', async () => {
+    const { fetch } = await signIn()
+    let fail!: (error: Error) => void
+    fetch.mockImplementationOnce(() => new Promise((_, reject) => (fail = reject)))
+    save([A])
+    await settle()
+    window.dispatchEvent(new Event('online'))
+    window.dispatchEvent(new Event('online'))
+    fail(new Error('disconnected'))
+    await settle()
+    expect(live('ana')).toEqual([A])
+    expect(fetch).toHaveBeenCalledTimes(3)
+    window.dispatchEvent(new Event('online'))
+    await settle()
+    expect(fetch).toHaveBeenCalledTimes(3)
+  })
+
+  it('respect a newer removal on the other device after a lost answer', async () => {
+    await signIn()
+    cut = true
+    save([A])
+    await settle()
+    expect(live('ana')).toEqual([A])
+    cut = false
+    await server('ana')('/api/me/lists/ventas', {
+      body: { entries: [{ key: A, at: Date.now() }] },
+    })
+    window.dispatchEvent(new Event('online'))
+    await settle()
+    expect(sales()).toEqual([])
+    expect(live('ana')).toEqual([])
+  })
+
+  it('respect a newer save on the other device after a lost removal answer', async () => {
+    await signIn()
+    save([A])
+    await settle()
+    cut = true
+    save([])
+    await settle()
+    expect(live('ana')).toEqual([])
+    cut = false
+    await server('ana')('/api/me/lists/ventas', {
+      body: { entries: [{ key: A, at: Date.now(), item: A }] },
+    })
+    window.dispatchEvent(new Event('online'))
+    await settle()
+    expect(sales()).toEqual([A])
+    expect(live('ana')).toEqual([A])
+  })
+
+  it('leave a different account alone if another tab switched before reconnection', async () => {
+    const { fetch } = await signIn()
+    online = false
+    save([A])
+    await settle()
+    online = true
+    const other = await signIn('beto')
+    save([B])
+    await other.sync.flush()
+    window.dispatchEvent(new Event('online'))
+    await settle()
+    expect(live('ana')).toEqual([])
+    expect(live('beto')).toEqual([B])
+    expect(fetch).toHaveBeenCalledTimes(2)
+    expect(JSON.parse(storage.getItem(ACCOUNT_LISTS_STORAGE)!).uid).toBe('beto')
+  })
+
   it('send later what was changed without connection', async () => {
     const { sync } = await signIn()
     online = false
