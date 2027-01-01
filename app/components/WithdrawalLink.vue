@@ -34,8 +34,7 @@ const localePath = useLocalePath()
   border: 1px solid currentcolor;
   border-radius: 8px;
   color: inherit;
-  /* The bar has a fixed height: with the text at 200 % it grows up to here. */
-  font-size: min(0.75rem, 18px);
+  font-size: 0.75rem;
   font-weight: 600;
   line-height: 1.1;
   text-decoration: none;
@@ -57,8 +56,6 @@ const localePath = useLocalePath()
   .withdrawal-link {
     width: min-content;
     padding: 1px 6px;
-    /* 12 px at 320 px: bigger, it pushes the account button off the screen. */
-    font-size: min(0.75rem, 3.75vw);
     white-space: normal;
   }
 }
