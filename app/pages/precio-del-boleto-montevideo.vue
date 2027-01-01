@@ -282,9 +282,14 @@
     <section class="cu-gap-below">
       <h2 class="cu-block-title mb-2">Boleto TUS: la devolución del MIDES</h2>
       <p class="text-medium-emphasis mb-3">
-        Para quienes tienen la Tarjeta Uruguay Social del Ministerio de Desarrollo Social, la
-        Intendencia devuelve parte del boleto a mes vencido, y cuánto depende del tipo de viaje. Los
-        tres valores son los publicados<template v-if="tusAlDia">.</template
+        Para quienes tienen la
+        <NuxtLink :to="localePath('/guias/tarjeta-uruguay-social-mides')"
+          >Tarjeta Uruguay Social</NuxtLink
+        >
+        del Ministerio de Desarrollo Social, la Intendencia devuelve parte del boleto a mes vencido,
+        y cuánto depende del tipo de viaje. Los tres valores son los publicados<template
+          v-if="tusAlDia"
+          >.</template
         ><template v-else> para 2026.</template>
       </p>
       <p v-if="!tusAlDia" class="mb-3">

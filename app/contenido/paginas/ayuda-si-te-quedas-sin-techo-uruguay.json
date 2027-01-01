@@ -30,7 +30,7 @@
     },
     {
       "label": "Tarjeta Uruguay Social",
-      "url": "https://www.gub.uy/ministerio-desarrollo-social/politicas-y-gestion/programas/tarjeta-uruguay-social",
+      "url": "https://www.gub.uy/ministerio-desarrollo-social/node/9812",
       "publisher": "MIDES"
     },
     {
@@ -147,7 +147,7 @@
           "steps": [
             {
               "title": "Andá a la oficina del MIDES de tu zona",
-              "text": "Decí la fecha en que te quedás sin lugar. Hay [una en cada departamento](https://www.gub.uy/ministerio-desarrollo-social/territorio). En la misma entrevista pedí la [Tarjeta Uruguay Social](https://www.gub.uy/ministerio-desarrollo-social/politicas-y-gestion/programas/tarjeta-uruguay-social): se puede sin tener hijos, y si no te da el puntaje, preguntá por los cupos para situaciones críticas."
+              "text": "Decí la fecha en que te quedás sin lugar. Hay [una en cada departamento](https://www.gub.uy/ministerio-desarrollo-social/territorio). En la misma entrevista pedí la [Tarjeta Uruguay Social](/guias/tarjeta-uruguay-social-mides): se puede sin tener hijos, y si no te da el puntaje, preguntá por los cupos para situaciones críticas."
             },
             {
               "title": "Afiliate gratis a ASSE",

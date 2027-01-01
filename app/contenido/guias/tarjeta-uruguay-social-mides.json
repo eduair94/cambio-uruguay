@@ -1,0 +1,471 @@
+{
+  "slug": "tarjeta-uruguay-social-mides",
+  "title": "Tarjeta MIDES: saldo, monto y día de cobro",
+  "description": "La TUS carga de $ 1.935 a $ 10.410 por mes, entre el día 10 y el 18 según tu cédula. Cómo saber el saldo y quién la sigue cobrando en 2027.",
+  "tag": "MIDES",
+  "updatedAt": "2027-01-01",
+  "sections": [
+    {
+      "heading": "Cómo saber el saldo de la tarjeta MIDES",
+      "body": "Llamá gratis al 0800 7263, de lunes a viernes de 9 a 17, con tu cédula y la tarjeta a mano. El enlace «Saldos de Tarjeta Uruguay Social» de la web del MIDES no abre: la dirección a la que lleva dejó de existir.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Dónde consultar. Probado el 1.º de enero de 2027",
+          "headers": [
+            {
+              "title": "Vía"
+            },
+            {
+              "title": "Cómo es",
+              "prose": true
+            }
+          ],
+          "rows": [
+            [
+              "Teléfono",
+              "0800 7263, de lunes a viernes de 9 a 17. También 2400 0302, internos 1821 o 1826"
+            ],
+            ["WhatsApp", "092 643 370, el contacto automático del MIDES"],
+            [
+              "En persona",
+              "En una [oficina del MIDES](https://www.gub.uy/ministerio-desarrollo-social/territorio) de tu departamento"
+            ],
+            [
+              "Web de saldos del MIDES",
+              "No abre. El ministerio la sigue enlazando, pero la dirección no existe"
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "No pongas tu cédula en páginas que no conocés",
+          "text": "Hay sitios que ofrecen «consultar el saldo MIDES» y no son del Estado. El BPS pide no dar datos personales ni claves a quien los pida por teléfono o por mensaje."
+        }
+      ]
+    },
+    {
+      "heading": "Qué día depositan",
+      "body": "Entre el 10 y el 18 de cada mes, según el último número de tu cédula. No cuentes el que va después del guion.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Día de la carga según la cédula",
+          "headers": [
+            {
+              "title": "Tu cédula"
+            },
+            {
+              "title": "Te cargan"
+            }
+          ],
+          "rows": [
+            ["Termina en 1 o 2", "Día 10"],
+            ["Termina en 3 o 4", "Día 12"],
+            ["Termina en 5 o 6", "Día 14"],
+            ["Termina en 7 u 8", "Día 16"],
+            ["Termina en 9 o 0", "Día 18"]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "**Ejemplo:** si tu cédula es 1.234.567-8, mirás el 7 y te cargan el día 16."
+        },
+        {
+          "type": "text",
+          "text": "Es el calendario que el MIDES tenía publicado en diciembre de 2026. Esa página ya no abre y la nueva no trae los días: si el tuyo pasó y no ves la carga, confirmalo en el 0800 7263."
+        }
+      ],
+      "links": [
+        {
+          "label": "Fecha de cobro del BPS",
+          "to": "/fecha-de-cobro-bps-uruguay"
+        }
+      ]
+    },
+    {
+      "heading": "Cuánto carga por mes",
+      "body": "De $ 1.935 a $ 10.410 por hogar. Depende de cuántos menores hay y de si te toca la tarjeta simple o la doble, que es para los hogares en peor situación.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Monto mensual por hogar, valores de 2026",
+          "headers": [
+            {
+              "title": "Menores en el hogar"
+            },
+            {
+              "title": "TUS simple",
+              "align": "end"
+            },
+            {
+              "title": "TUS doble",
+              "align": "end"
+            }
+          ],
+          "rows": [
+            ["Ninguno o uno", "$ 1.935", "$ 3.870"],
+            ["Dos", "$ 2.936", "$ 5.872"],
+            ["Tres", "$ 3.734", "$ 7.468"],
+            ["Cuatro o más", "$ 5.205", "$ 10.410"]
+          ]
+        },
+        {
+          "type": "table",
+          "caption": "Se suma por cada embarazo o niño de 0 a 3 años, valores de 2026",
+          "headers": [
+            {
+              "title": "Concepto"
+            },
+            {
+              "title": "Con TUS simple",
+              "align": "end"
+            },
+            {
+              "title": "Con TUS doble",
+              "align": "end"
+            }
+          ],
+          "rows": [
+            ["Bono Crianza", "$ 2.783", "$ 3.339"],
+            ["Complemento", "$ 470", "$ 470"]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "El MIDES todavía no publicó los montos de 2027. Cuando salgan, esta tabla cambia."
+        },
+        {
+          "type": "text",
+          "text": "En 2027 el Bono Crianza sigue para los niños nacidos antes de 2025, con el complemento incluido en un solo pago. Los embarazos y los nacidos después pasan a la [asignación unificada](/uruguay-abraza-asignacion-unificada)."
+        }
+      ]
+    },
+    {
+      "heading": "Qué cambia en 2027 según tu hogar",
+      "body": "La tarjeta no desaparece. Lo que cambia es para embarazos y niños nacidos desde 2025: pasan a la asignación unificada, que paga el BPS desde febrero.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Buscá tu caso",
+          "headers": [
+            {
+              "title": "Tu situación",
+              "prose": true
+            },
+            {
+              "title": "Qué pasa con la TUS",
+              "prose": true
+            }
+          ],
+          "rows": [
+            [
+              "No hay menores ni embarazo en tu casa",
+              "Sigue igual. También se puede pedir por primera vez"
+            ],
+            [
+              "Tus hijos nacieron antes de 2025",
+              "Sigue, con los montos habituales y sin ningún trámite"
+            ],
+            [
+              "Tenés un embarazo o un hijo nacido desde 2025, y cobrás TUS",
+              "Por ese hijo pasás solo a la asignación unificada, que ya incluye la TUS"
+            ],
+            [
+              "Cobrás TUS Trans, de calle, por enfermedad crónica (PAEC) o comedores",
+              "Sigue en la misma tarjeta"
+            ],
+            ["Cobrás Bienvenido Bebé", "Te pagan los meses que te quedaban"],
+            [
+              "Entraste por un cupo especial y tenés menores a cargo",
+              "Seguís hasta 12 meses más, salvo que te den de baja antes"
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "info",
+          "title": "La tarjeta Uruguay Abraza es otra",
+          "text": "La emite el BROU desde enero de 2027 y se pide en su web. Sirve para cobrar la asignación unificada, las asignaciones, el Bono Crianza y la TUS, y también descuenta el IVA."
+        }
+      ],
+      "links": [
+        {
+          "label": "Uruguay Abraza: quién cobra y cuánto",
+          "to": "/uruguay-abraza-asignacion-unificada"
+        },
+        {
+          "label": "Asignación familiar: montos y topes",
+          "to": "/asignacion-familiar-uruguay"
+        }
+      ]
+    },
+    {
+      "heading": "Cómo se pide la tarjeta",
+      "body": "Con una declaración jurada sobre tu hogar, en el MIDES o en el BPS. No alcanza con ganar poco: miran la vivienda, quiénes viven ahí, los estudios y lo que hay en la casa.",
+      "blocks": [
+        {
+          "type": "steps",
+          "steps": [
+            {
+              "title": "Sacá hora",
+              "text": "En la [agenda del MIDES](https://agenda.mides.gub.uy/sae/agendarReserva/Paso1.xhtml?e=1&a=57&r=557) o por el [BPS](https://www.bps.gub.uy/21192/tarjeta-uruguay-social.html). Si no podés solo, te ayudan en cualquier oficina del MIDES."
+            },
+            {
+              "title": "Juntá las cédulas de todos",
+              "text": "Va un mayor de edad del hogar, con su cédula vigente. Tiene que saber qué estudió, en qué trabaja y cuánto gana cada uno."
+            },
+            {
+              "title": "Sumá los papeles de tu caso",
+              "text": "Con hijos: partidas de nacimiento de menos de 30 días, carné de salud y escolaridad. Con embarazo: el carné obstétrico. Si te casaste o divorciaste: la partida o la sentencia."
+            },
+            {
+              "title": "Esperá la respuesta, y quizás una visita",
+              "text": "El MIDES puede ir a tu casa a confirmar lo que declaraste. Con eso calcula un índice, y el índice decide si entrás."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "**Personas trans:** se pide en una oficina del MIDES, con la cédula y una declaración jurada de identidad de género. Es un trámite aparte, para mayores de 18."
+        },
+        {
+          "type": "text",
+          "text": "**Mujeres víctimas de violencia y personas en refugios:** no lo piden ellas; las deriva el equipo que las atiende."
+        }
+      ],
+      "links": [
+        {
+          "label": "Cuánto sale la partida de nacimiento",
+          "to": "/cuanto-sale-la-partida-de-nacimiento-uruguay"
+        }
+      ]
+    },
+    {
+      "heading": "Dónde se usa y qué se compra",
+      "body": "En los comercios solidarios, que tienen un adhesivo que los identifica. Ahí comprás sin IVA. Siempre te piden la cédula: la tarjeta es personal y no se presta.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "Alimentos",
+            "Artículos de limpieza para la casa",
+            "Productos de higiene personal",
+            "Ropa",
+            "Supergás"
+          ]
+        },
+        {
+          "type": "text",
+          "text": "El [mapa del MIDES](https://mapas.mides.gub.uy/comercios_solidarios.html) busca por departamento, localidad y rubro, y muestra los que tenés a 1, 2, 5 o 10 km."
+        },
+        {
+          "type": "cards",
+          "cards": [
+            {
+              "title": "Carnicerías",
+              "to": "/negocios-uruguay/carnicerias",
+              "image": "/img/grabados/negocios/carnicerias.webp",
+              "alt": "Grabado de una carnicería",
+              "note": "Por zona. Preguntá antes si acepta la tarjeta MIDES."
+            },
+            {
+              "title": "Panaderías",
+              "to": "/negocios-uruguay/panaderias",
+              "image": "/img/grabados/negocios/panaderias.webp",
+              "alt": "Grabado de una panadería",
+              "note": "Por zona. Preguntá antes si acepta la tarjeta MIDES."
+            },
+            {
+              "title": "Farmacias",
+              "to": "/negocios-uruguay/farmacias",
+              "image": "/img/grabados/negocios/farmacias.webp",
+              "alt": "Grabado de una farmacia",
+              "note": "Por zona. Preguntá antes si acepta la tarjeta MIDES."
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Qué descuentos te da tener la TUS",
+      "body": "Baja la luz, el agua, la garrafa y, en Montevideo, el boleto. El de la luz se aplica solo; el de la garrafa hay que pedirlo.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Beneficios por tener la tarjeta",
+          "headers": [
+            {
+              "title": "Servicio"
+            },
+            {
+              "title": "Cuánto",
+              "prose": true
+            },
+            {
+              "title": "Qué tenés que hacer",
+              "prose": true
+            }
+          ],
+          "rows": [
+            [
+              "Luz",
+              "90 % menos con TUS doble y 85 % con simple, hasta 250 kWh por mes (300 si son cinco o más)",
+              "Nada, si la factura está a tu nombre, es tu único servicio y tenés hasta 4,5 kW contratados"
+            ],
+            ["Agua", "Tarifa social hasta 15 m³ por mes", "Pedirla en OSE"],
+            [
+              "Garrafa de 13 kg",
+              "La mitad del precio: una por mes, dos de abril a setiembre, hasta doce al año",
+              "Anotarte en [tuMIDES](https://apps.mides.gub.uy/tuMIDES/login) y pagar con tuapp"
+            ],
+            [
+              "Boleto en Montevideo",
+              "Te devuelven $ 16 por boleto",
+              "Viajar: la plata vuelve al mes siguiente"
+            ]
+          ]
+        }
+      ],
+      "links": [
+        {
+          "label": "Factura de UTE",
+          "to": "/factura-de-ute-uruguay"
+        },
+        {
+          "label": "Factura de OSE",
+          "to": "/factura-de-ose-uruguay"
+        },
+        {
+          "label": "Precio de la garrafa",
+          "to": "/guias/precio-supergas-garrafa-uruguay"
+        },
+        {
+          "label": "Boleto con TUS",
+          "to": "/precio-del-boleto-montevideo"
+        }
+      ]
+    },
+    {
+      "heading": "Si la perdiste, te la robaron o no anda",
+      "body": "La reposición es gratis. La pedís por internet o en cualquier oficina del MIDES, y te llaman cuando está pronta.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "**Pérdida o robo:** para retirar la nueva, llevá la cédula y la denuncia policial.",
+            "**Rota o no la lee:** llevá la cédula y la tarjeta vieja.",
+            "**Dónde:** en [el trámite de reemplazo](https://www.gub.uy/tramites/solicitud-reemplazo-tarjeta-mides) o en la oficina de tu departamento, de lunes a viernes de 9 a 16."
+          ]
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "q": "¿Puedo ver el saldo de la tarjeta MIDES por internet?",
+      "a": "Por la web del MIDES, hoy no: su enlace de saldos lleva a una dirección que ya no existe (probado el 1.º de enero de 2027). Sistarbanc tiene un registro con cédula y número de tarjeta, pero no aclara si muestra la TUS. Lo seguro es el 0800 7263."
+    },
+    {
+      "q": "¿Se termina la Tarjeta Uruguay Social en 2027?",
+      "a": "No. Sigue para los hogares sin menores, para los niños nacidos antes de 2025 y para programas como TUS Trans o enfermos crónicos. Sólo los embarazos y los nacidos desde 2025 pasan a la asignación unificada."
+    },
+    {
+      "q": "¿Puedo cobrar la TUS y la asignación unificada a la vez?",
+      "a": "Por el mismo hijo no: la asignación unificada ya incluye lo que pagaba la TUS. Por un hijo nacido antes de 2025 se mantiene lo que venías cobrando."
+    },
+    {
+      "q": "¿Me corresponde si trabajo?",
+      "a": "Puede ser. La declaración pregunta por el trabajo y los ingresos de todos, y el MIDES evalúa el hogar entero: la vivienda, cuántos son, los estudios y las condiciones de la casa."
+    },
+    {
+      "q": "¿Otra persona puede comprar con mi tarjeta?",
+      "a": "No. Es personal e intransferible, y en el comercio hay que mostrar la tarjeta y la cédula de quien figura como titular."
+    },
+    {
+      "q": "¿Puedo sacar plata en efectivo con la TUS?",
+      "a": "La tarjeta es para comprar en los comercios solidarios. La que permite retirar efectivo es la Uruguay Abraza, aunque en lo que pagás en efectivo no descuenta el IVA."
+    }
+  ],
+  "related": [
+    {
+      "label": "Uruguay Abraza 2027",
+      "to": "/uruguay-abraza-asignacion-unificada"
+    },
+    {
+      "label": "Asignación familiar",
+      "to": "/asignacion-familiar-uruguay"
+    },
+    {
+      "label": "Vivir con $ 25.000: qué apoyos hay",
+      "to": "/vivir-con-25000-pesos-uruguay"
+    },
+    {
+      "label": "Bono escolar 2027",
+      "to": "/bono-escolar-uruguay"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Tarjeta Uruguay Social: programa reformulado en 2027, quién sigue y contactos",
+      "url": "https://www.gub.uy/ministerio-desarrollo-social/node/9812",
+      "publisher": "MIDES"
+    },
+    {
+      "label": "Transferencias monetarias: montos 2026 de TUS y Bono Crianza, y cómo se evalúa el hogar (22/5/2026)",
+      "url": "https://www.gub.uy/ministerio-desarrollo-social/comunicacion/campanas/transferencias-monetarias",
+      "publisher": "MIDES"
+    },
+    {
+      "label": "Cómo se accede a la Tarjeta Uruguay Social: agenda y documentos (21/10/2026)",
+      "url": "https://www.gub.uy/ministerio-desarrollo-social/politicas-y-gestion/se-accede-tarjeta-uruguay-social",
+      "publisher": "MIDES"
+    },
+    {
+      "label": "Accesos de la TUS: el enlace de saldos que hoy no abre",
+      "url": "https://www.gub.uy/ministerio-desarrollo-social/tus",
+      "publisher": "MIDES"
+    },
+    {
+      "label": "Tarjeta Uruguay Social: requisitos y vías de consulta (30/12/2026)",
+      "url": "https://www.bps.gub.uy/21192/tarjeta-uruguay-social.html",
+      "publisher": "BPS"
+    },
+    {
+      "label": "Si cobro TUS, ¿la mantengo con la asignación unificada? (17/12/2026)",
+      "url": "https://www.bps.gub.uy/24919/",
+      "publisher": "BPS"
+    },
+    {
+      "label": "Qué es la tarjeta Uruguay Abraza y dónde se pide (17/12/2026)",
+      "url": "https://www.bps.gub.uy/24927/",
+      "publisher": "BPS"
+    },
+    {
+      "label": "Solicitud de reemplazo de tarjeta MIDES",
+      "url": "https://www.gub.uy/tramites/solicitud-reemplazo-tarjeta-mides",
+      "publisher": "MIDES"
+    },
+    {
+      "label": "Solicitud de TUS para personas trans",
+      "url": "https://www.gub.uy/tramites/solicitud-tarjeta-uruguay-social-personas-trans",
+      "publisher": "MIDES"
+    },
+    {
+      "label": "Tarifas de UTE, OSE y supergás para beneficiarios del MIDES",
+      "url": "https://www.gub.uy/ministerio-desarrollo-social/comunicacion/publicaciones/tarifas-servicios-para-beneficiarios-transferencias-mides",
+      "publisher": "MIDES"
+    },
+    {
+      "label": "Subsidio de la garrafa: topes por mes e inscripción",
+      "url": "https://www.gub.uy/ministerio-desarrollo-social/comunicacion/comunicados/subsidio-recarga-garrafas-supergas-para-beneficiarios-mides",
+      "publisher": "MIDES"
+    },
+    {
+      "label": "Buscador de comercios solidarios",
+      "url": "https://mapas.mides.gub.uy/comercios_solidarios.html",
+      "publisher": "MIDES"
+    }
+  ]
+}
