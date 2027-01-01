@@ -9,8 +9,8 @@
       <template #title>
         <span lang="es" translate="no">{{ WITHDRAWAL_LABEL }}</span>
       </template>
-      ¿Te arrepentiste de una compra hecha en este sitio? Pedí la devolución acá. No necesitás una
-      cuenta ni dar un motivo.
+      ¿Te arrepentiste de una compra hecha en este sitio? Podés solicitar la devolución acá. No
+      necesitás una cuenta ni dar un motivo.
     </PageHead>
 
     <div class="withdrawal-page">
@@ -20,7 +20,7 @@
         <h2 class="cu-block-title mb-4">Qué pasa después</h2>
         <StepList :steps="STEPS" />
         <VAlert type="info" variant="tonal" density="compact" class="mt-4">
-          El pedido no cancela solo un aporte mensual. Podés cancelarlo vos en
+          Esta solicitud no cancela tu aporte mensual. Podés cancelarlo en
           <NuxtLink :to="localePath('/cuenta/sin-publicidad')">la página de tu aporte</NuxtLink>.
         </VAlert>
       </SurfaceCard>
@@ -31,8 +31,8 @@
           Tenés 10 días corridos si pagaste desde el 1/1/2027, o 5 días hábiles si pagaste antes.
         </p>
         <p class="mb-0">
-          Desde el 1 de enero de 2027, la ley acepta un pedido hecho con este botón como aviso
-          fehaciente. Lo dice la
+          Desde el 1 de enero de 2027, una solicitud hecha con este botón es una notificación válida
+          a la tienda. Lo dice la
           <!-- eslint-disable-next-line vue/max-attributes-per-line -->
           <a :href="WITHDRAWAL_LAW_URL" class="cu-link" target="_blank" rel="noopener noreferrer"
             >Ley 17.250, artículo 16</a
@@ -64,16 +64,16 @@ const localePath = useLocalePath()
 
 const STEPS = [
   {
-    title: 'Guardamos tu pedido',
+    title: 'Guardamos tu solicitud de devolución',
     text: 'Te mostramos el número, la fecha y la hora. También te los mandamos por correo.',
   },
   {
-    title: 'Una persona busca tu compra',
-    text: 'La busca con tu correo o con la referencia del pago. Si falta un dato, te escribimos.',
+    title: 'Una persona de nuestro equipo busca tu compra',
+    text: 'Usa tu correo o la referencia del pago. Si falta un dato, te escribimos.',
   },
   {
-    title: 'Hacemos la devolución a mano',
-    text: 'Este formulario no devuelve la plata solo ni cambia tu plan.',
+    title: 'Hacemos el reembolso a mano',
+    text: 'Este formulario no devuelve el dinero automáticamente ni cambia tu plan.',
   },
 ]
 
@@ -81,7 +81,7 @@ usePageSeo({
   path: WITHDRAWAL_PATH,
   title: WITHDRAWAL_LABEL,
   description:
-    'Pedí la devolución de una compra hecha en Cambio Uruguay. Sin cuenta y sin dar un motivo.',
+    'Solicitá la devolución de una compra hecha en Cambio Uruguay. Sin cuenta y sin dar un motivo.',
   type: 'website',
   robots: 'noindex, follow',
 })

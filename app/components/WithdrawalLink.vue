@@ -12,7 +12,7 @@
   <NuxtLink
     :to="localePath(WITHDRAWAL_PATH)"
     class="withdrawal-link"
-    title="Pedí la devolución de una compra hecha en este sitio"
+    title="Solicitar la devolución de una compra hecha en este sitio"
     data-cta="withdrawal_header"
   >
     <span lang="es" dir="ltr" translate="no">{{ WITHDRAWAL_LABEL }}</span>

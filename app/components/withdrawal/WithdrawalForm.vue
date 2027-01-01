@@ -8,7 +8,7 @@
     <div v-if="receipt" class="withdrawal" data-testid="withdrawal-receipt">
       <h2 ref="heading" class="cu-block-title withdrawal__done" tabindex="-1">
         <VIcon icon="mdi-check-circle-outline" size="24" color="success" aria-hidden="true" />
-        Recibimos tu pedido
+        Recibimos tu solicitud de devolución
       </h2>
       <dl class="withdrawal__facts">
         <div>
@@ -26,11 +26,12 @@
           <dd class="notranslate">{{ sentTo }}</dd>
         </div>
       </dl>
-      <p v-if="receipt.copySent">Te mandamos esta constancia por correo.</p>
+      <p v-if="receipt.copySent">Te mandamos el comprobante por correo.</p>
       <p v-else>
-        La constancia por correo todavía no salió. Tu pedido quedó guardado: anotá el número.
+        El comprobante por correo todavía no salió. Guardamos tu solicitud de devolución: anotá el
+        número.
       </p>
-      <p>Una persona va a revisarlo. Si falta un dato, te escribimos a ese correo.</p>
+      <p>Una persona va a revisarla. Si falta un dato, te escribimos a ese correo.</p>
     </div>
 
     <form
@@ -41,7 +42,7 @@
       @submit.prevent="send"
       @focusin="prepare"
     >
-      <h2 id="withdrawal-form-title" class="cu-block-title">Pedí la devolución</h2>
+      <h2 id="withdrawal-form-title" class="cu-block-title">Solicitar la devolución</h2>
       <VTextField
         v-model="draft.email"
         label="Correo que usaste al pagar"
@@ -51,7 +52,7 @@
         autocomplete="email"
         persistent-placeholder
         persistent-hint
-        hint="A este correo te mandamos la constancia."
+        hint="Ahí te mandamos el comprobante por correo."
         :maxlength="WITHDRAWAL_MAX.email"
         :error-messages="invalid ? ['Escribí un correo válido, como ana@example.com.'] : []"
         hide-details="auto"
@@ -94,12 +95,12 @@
       />
       <VAlert v-if="failure" type="error" density="compact" data-testid="withdrawal-error">
         <template v-if="failure === 'rate'">
-          Recibimos muchos pedidos desde tu conexión. Probá más tarde o escribinos desde
-          <NuxtLink :to="localePath('/contacto')">la página de contacto</NuxtLink>.
+          Hay demasiadas solicitudes desde tu conexión. Probá más tarde.
+          <NuxtLink :to="localePath('/contacto')">También podés escribirnos</NuxtLink>.
         </template>
         <template v-else>
-          No pudimos guardar tu pedido. Probá de nuevo o escribinos desde
-          <NuxtLink :to="localePath('/contacto')">la página de contacto</NuxtLink>.
+          No pudimos guardar tu solicitud de devolución. Probá de nuevo.
+          <NuxtLink :to="localePath('/contacto')">También podés escribirnos</NuxtLink>.
         </template>
       </VAlert>
       <div class="withdrawal__send">
@@ -111,10 +112,10 @@
           data-cta="withdrawal_send"
           data-testid="withdrawal-send"
         >
-          Enviar el pedido
+          Enviar la solicitud de devolución
         </VBtn>
         <p class="text-body-2 text-medium-emphasis">
-          Usamos estos datos sólo para tu pedido.
+          Usamos estos datos sólo para tu solicitud de devolución.
           <NuxtLink :to="localePath('/privacidad')" class="cu-link">Privacidad</NuxtLink>
         </p>
       </div>

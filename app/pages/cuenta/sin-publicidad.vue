@@ -712,12 +712,15 @@
         <li>
           <VIcon size="16">mdi-cash-refund</VIcon>
           <span>
-            Si te arrepentís, te lo devolvemos completo. Tenés 10 días corridos si pagaste desde el
-            1/1/2027, o 5 días hábiles si pagaste antes. Pedilo con el
+            Si te arrepentís, te lo devolvemos completo. Podés solicitar la devolución con el
             <!-- eslint-disable-next-line vue/max-attributes-per-line -->
             <NuxtLink :to="localePath(WITHDRAWAL_PATH)" class="cu-link"
               ><span lang="es" translate="no">{{ WITHDRAWAL_LABEL }}</span></NuxtLink
             >.
+            <span
+              >Tenés 10 días corridos si pagaste desde el 1/1/2027, o 5 días hábiles si pagaste
+              antes.</span
+            >
           </span>
         </li>
       </ul>
@@ -964,9 +967,9 @@ const questions = computed<FaqInput[]>(() => [
   {
     question: '¿Me devuelven el aporte si me arrepiento?',
     answer:
-      'Sí. Pedilo con el «Botón de arrepentimiento» y te lo devolvemos completo, como prevé la ley de relaciones de consumo (Ley 17.250, artículo 16). Tenés 10 días corridos si pagaste desde el 1/1/2027, o 5 días hábiles si pagaste antes.\n' +
+      'Sí. Podés solicitarla en la página «Botón de arrepentimiento». Te devolvemos el aporte completo, como prevé la ley de relaciones de consumo (Ley 17.250, artículo 16). Tenés 10 días corridos si pagaste desde el 1/1/2027, o 5 días hábiles si pagaste antes.\n' +
       'La devolución la hace una persona, a mano. Al devolverlo, vuelven los anuncios.',
-    link: { to: WITHDRAWAL_PATH, label: 'Pedir la devolución' },
+    link: { to: WITHDRAWAL_PATH, label: 'Solicitar la devolución' },
   },
   {
     question: '¿Qué datos guardan?',
