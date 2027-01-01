@@ -380,14 +380,12 @@ for (const [locale, heading] of [
   ['en', 'The rental market, area by area'],
   ['pt', 'O mercado de aluguéis, região por região'],
 ]) {
-  test(`localized analysis and estimator render in ${locale}`, async ({ page }) => {
+  test(`localized analysis renders in ${locale}`, async ({ page }) => {
     await page.setViewportSize({ width: 320, height: 800 })
     if (locale === 'en') await page.addInitScript(() => localStorage.setItem('cu_theme', 'dark'))
     await prepare(page, `/${locale}/analisis-alquileres-uruguay`)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(heading)
-    await expect(
-      page.getByTestId('rental-price-estimator').getByRole('heading', { level: 2 })
-    ).toBeVisible()
+    // The price estimator left this page in #1483: property-estimator.spec.ts covers its new one.
     const details = page.getByTestId('rental-market-details')
     await expect(details.locator('.market-details__plot circle')).toHaveCount(36)
     await details.locator('#market-area-title').scrollIntoViewIfNeeded()
@@ -399,33 +397,6 @@ for (const [locale, heading] of [
     await comparison.getByRole('heading', { level: 3 }).scrollIntoViewIfNeeded()
     await page.screenshot({
       path: test.info().outputPath(`rental-analysis-${locale}-comparison-320.png`),
-    })
-    const estimator = page.getByTestId('rental-price-estimator')
-    // Department first, neighborhood second, whatever the language of their labels.
-    await openSelect(estimator.locator('.v-select, .v-autocomplete').nth(1))
-    await pickOption(page, 'Cordón')
-    await estimator.locator('input[name="estimator-area"]').fill('50')
-    await estimator.locator('input[name="estimator-asking"]').fill('30000')
-    await estimator
-      .getByRole('button', {
-        name:
-          locale === 'en' ? 'Compare with similar listings' : 'Comparar com anúncios semelhantes',
-      })
-      .click()
-    const result = page.getByTestId('rental-estimate-result')
-    await expect(result.locator('.rent-estimator__range')).toBeVisible()
-    await expect(result.locator('tbody tr')).toHaveCount(6)
-    await expect(
-      estimator
-        .getByRole('button', {
-          name:
-            locale === 'en' ? 'Compare with similar listings' : 'Comparar com anúncios semelhantes',
-        })
-        .locator('.v-btn__content')
-    ).toHaveCSS('opacity', '1')
-    await result.getByRole('heading', { level: 3 }).scrollIntoViewIfNeeded()
-    await page.screenshot({
-      path: test.info().outputPath(`rental-analysis-${locale}-estimator-320.png`),
     })
     await expect
       .poll(() => page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth))
