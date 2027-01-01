@@ -182,6 +182,31 @@ function electricOf(value: unknown): PublicCarElectric | null {
     : null
 }
 
+// Same limits as registeredFor in classes/autos/electric.ts. Care describes today's
+// model, not necessarily the generation in a used-car advert.
+const electricFrom: Record<string, number> = {
+  'mini-cooper-se': 2025,
+  'mini-cooper': 2025,
+  'mini-countryman': 2025,
+  'mini-cooper-countryman': 2025,
+  'porsche-macan': 2024,
+  'chery-qq': 2026,
+  'chery-chery-qq': 2026,
+}
+const hybrid =
+  /hibrid|hybrid|\bphev\b|\bhev\b|\breev\b|e-?power|\bdm-?i\b|\bem-?i\b|\bidd\b|enchufable|plug.?in/
+export function matchesElectricGeneration(car: {
+  year: number
+  marketSlug: string
+  title: string
+}): boolean {
+  return (
+    car.year >= (electricFrom[car.marketSlug] ?? 2023) &&
+    !['audi-e-tron', 'hyundai-ioniq', 'mercedes-benz-clase-e'].includes(car.marketSlug) &&
+    !hybrid.test(car.title.toLowerCase().normalize('NFD').replace(/\p{M}/gu, ''))
+  )
+}
+
 /** «410 a 480 km, batería de 50 a 61 kWh». */
 export function carElectricText(electric: PublicCarElectric): string {
   const range = (min: number, max: number): string => (min === max ? `${min}` : `${min} a ${max}`)

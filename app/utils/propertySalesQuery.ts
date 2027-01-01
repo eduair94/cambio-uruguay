@@ -152,7 +152,21 @@ export function propertySalesStages(
             $cond: [PRESALE_FAR_BELOW, 500, { $ifNull: ['$presale.finished.gapPct', 1_000] }],
           },
           _presaleNet: { $cond: [PRESALE_FAR_BELOW, -1, '$presale.rent.decadePct'] },
-          _presaleOn: { $ifNull: ['$presale.deliveryOn', '9999'] },
+          // An old promise doesn't establish delivery. Rank it with undated adverts.
+          _presaleOn: {
+            $cond: [
+              {
+                $gte: [
+                  '$presale.deliveryOn',
+                  new Date(now)
+                    .toLocaleDateString('sv-SE', { timeZone: 'America/Montevideo' })
+                    .slice(0, 7),
+                ],
+              },
+              '$presale.deliveryOn',
+              '9999',
+            ],
+          },
         }),
       },
     },

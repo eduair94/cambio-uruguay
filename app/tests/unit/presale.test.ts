@@ -154,6 +154,21 @@ describe('what leaves the server', () => {
   })
 })
 
+it('pone los meses vencidos detrás de las próximas entregas desde medianoche en Uruguay', () => {
+  const query = search({ sort: 'presale_soon' })
+  const order = (at: string) => JSON.stringify(propertySalesStages(query, 40, Date.parse(at)))
+  for (const [at, month] of [
+    ['2027-01-01T02:59:59Z', '2026-12'],
+    ['2027-01-01T03:00:00Z', '2027-01'],
+  ] as const) {
+    expect(order(at)).toContain(
+      JSON.stringify({
+        $cond: [{ $gte: ['$presale.deliveryOn', month] }, '$presale.deliveryOn', '9999'],
+      })
+    )
+  }
+})
+
 describe('the words', () => {
   const t = (key: string, values: Record<string, unknown> = {}) =>
     String(presaleMessages.es[key as keyof typeof presaleMessages.es]).replace(
@@ -170,9 +185,13 @@ describe('the words', () => {
       '2028',
       'Con gastos de ocupación: US$ 105.000.',
       '4,6 % neto al año',
-      '3,9 % en diez años',
+      '3,9 % anual en promedio durante los primeros diez años',
     ])
       expect(texts).toContain(said)
+  })
+  it('identifies the average annual return in each language', () => {
+    expect(presaleMessages.en.presaleWait).toContain('per year')
+    expect(presaleMessages.pt.presaleWait).toContain('ao ano')
   })
   it('says what the advert leaves out', () => {
     const texts = presaleTexts(

@@ -575,7 +575,7 @@ import { WORKSHOPS_PATH, officialServicesLink } from '~/utils/officialServices'
 import { carRivalsLocation, carRivalsName, carRivalsText } from '~/utils/carRivals'
 import { carSheetSections, joinFigures } from '~/utils/carSheetSections'
 import { CAR_COST_DEFAULT } from '~/utils/carOwnership'
-import { carElectricText, carRecallsFor } from '~/utils/carCare'
+import { carElectricText, carRecallsFor, matchesElectricGeneration } from '~/utils/carCare'
 import { CAR_RISKS_PATH, CAR_RISK_GUIDE, CAR_RISK_ICONS } from '~/utils/carsRisk'
 import { carConsumptionFigure } from '~/utils/carConsumption'
 import { carNewGapLabel, carNewPriceAmount, carNewPriceLabel } from '~/utils/carNewPrice'
@@ -693,7 +693,7 @@ const hasConsumption = computed(
 const partsForSale = ref(false)
 /** Lo registrado en URSEA para el modelo: el respaldo cuando el aviso no dice su autonomía. */
 const registeredElectric = computed(() =>
-  car.value?.fuel === 'electrico' && !car.value.ev?.range
+  car.value?.fuel === 'electrico' && !car.value.ev?.range && matchesElectricGeneration(car.value)
     ? (data.value?.care?.electric ?? null)
     : null
 )
