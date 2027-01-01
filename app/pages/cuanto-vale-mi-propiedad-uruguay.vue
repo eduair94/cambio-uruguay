@@ -7,6 +7,11 @@
     </PageSection>
 
     <PageSection id="como-se-calcula" title="Cómo se calcula">
+      <p>
+        Para la temporada comparamos avisos del mismo tipo de vivienda y grupo de dormitorios. El
+        rango abarca la mitad central de los precios de cada período.
+      </p>
+      <p>Para el alquiler de todo el año y la venta usamos estos pasos.</p>
       <BulletList>
         <li>
           Buscamos los avisos que <strong>siguen publicados</strong> en tu zona, del mismo tipo y

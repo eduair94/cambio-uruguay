@@ -420,26 +420,16 @@ import { rentalAnalysisIncome } from '~/utils/rentalAnalysisComparison'
 import RentalsFamilyHeader from '~/components/rentals/FamilyHeader.vue'
 import { useRentalFamilyCrumbs } from '~/composables/useRentalFamilyCrumbs'
 import { rentalCrumbsSchema, type RentalCrumb } from '~/utils/rentalFamily'
-import { propertyEstimateParams, propertyEstimateQueryOf } from '~/utils/propertyEstimate'
+import { estimateFromRentalAnalysis } from '~/utils/propertyEstimate'
 import { PROPERTY_ESTIMATE_PAGE } from '~/utils/propertyEstimatePage'
 
 const { t, locale } = useI18n({ useScope: 'local', messages: rentalAnalysisMessages })
 const localePath = useLocalePath()
 /** The estimator, already asked for the zone and the home being looked at. */
 const estimatorLink = computed(() => {
-  const { department, neighborhood, type, bedrooms, currency } = query.value
   return localePath({
     path: PROPERTY_ESTIMATE_PAGE.path,
-    query: neighborhood
-      ? propertyEstimateParams({
-          ...propertyEstimateQueryOf({}),
-          department,
-          zone: neighborhood,
-          type: type === 'casa' ? 'casa' : 'apartamento',
-          bedrooms: typeof bedrooms === 'number' ? bedrooms : 2,
-          currency,
-        })
-      : {},
+    query: estimateFromRentalAnalysis(query.value),
   })
 })
 const route = useRoute()

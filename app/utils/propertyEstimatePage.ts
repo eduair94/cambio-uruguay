@@ -59,7 +59,7 @@ export const PROPERTY_ESTIMATE_FAQS: readonly FaqItem[] = [
     id: 'datos',
     question: '¿Guardan los datos de mi propiedad?',
     answer:
-      'No. Quedan sólo en la dirección de la página, para que puedas guardar o mandar el resultado.',
+      'Los datos quedan en la dirección de la página. Si elegís «Guardar en mi panel», también se guardan en tu cuenta.',
   },
 ]
 

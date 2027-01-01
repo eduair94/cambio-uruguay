@@ -367,6 +367,25 @@ describe('la tarjeta y el mapa', () => {
     expect(negocioPin(dentistas)(items[0]!)).toMatchObject({ id: items[0]!.id, lat: items[0]!.lat })
   })
 
+  it('aclara en la tarjeta y la vista rápida cuándo la marca sólo ofrece chapa y pintura', () => {
+    const source = { url: 'https://example.org', seenAt: '2026-12-31' }
+    const shop = entry('Taller', {
+      official: [
+        { ...source, brand: 'suzuki', name: 'Suzuki', work: 'chapa' },
+        { ...source, brand: 'fiat', name: 'Fiat', work: 'ambos' },
+      ],
+    })
+    const card = negocioCard(shop, doc)
+    expect(card.official).toEqual([
+      { brand: 'suzuki', name: 'Suzuki (sólo chapa y pintura)', work: 'chapa' },
+      { brand: 'fiat', name: 'Fiat', work: 'ambos' },
+    ])
+    expect(shop.official![0]!.name).toBe('Suzuki')
+    expect(JSON.stringify(negocioQuickView(dentistas, card))).toContain(
+      'Suzuki (sólo chapa y pintura)'
+    )
+  })
+
   it('primero los servicios que se buscaron, y después todos los demás', () => {
     const keys = ['consulta', 'limpieza', 'conducto', 'corona', 'implante', 'placa']
     const card = negocioCard(entry('Todo', { services: keys.map(said) }), doc, ['placa'])

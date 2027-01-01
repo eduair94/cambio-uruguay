@@ -550,7 +550,8 @@ export interface NegocioCard {
   /** Primero los que se buscan. */
   services?: string[]
   /** Las marcas de autos que lo publican como service oficial. */
-  official?: { brand: string; name: string }[]
+  /** brand is the filter key. name is the compact caption used by the card, quick view and MCP. */
+  official?: { brand: string; name: string; work: NegocioOfficial['work'] }[]
   photo?: true
   whatsapp?: true
   prices?: Pick<NegocioPrice, 'service' | 'amount' | 'currency' | 'kind'>[]
@@ -593,7 +594,13 @@ export function negocioCard(
     ...(opens.length ? { opens } : {}),
     ...(services.length ? { services } : {}),
     ...(entry.official
-      ? { official: entry.official.map(({ brand, name }) => ({ brand, name })) }
+      ? {
+          official: entry.official.map(({ brand, name, work }) => ({
+            brand,
+            name: work === 'chapa' ? `${name} (sólo chapa y pintura)` : name,
+            work,
+          })),
+        }
       : {}),
     ...(entry.photo ? { photo: true } : {}),
     ...(entry.whatsapp ? { whatsapp: true } : {}),
