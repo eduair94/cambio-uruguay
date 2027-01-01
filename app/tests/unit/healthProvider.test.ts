@@ -160,6 +160,12 @@ describe('tope de aporte y el cambio de 2026', () => {
     expect(topeAnualAporte(1)).toBe(Math.round(CPE_MENSUAL * 12 * 1.25))
   })
 
+  it('separa el tope de los aportes de 2026 del de los aportes de 2027', () => {
+    const answer = HEALTH_FAQ.find(f => f.question.startsWith('¿Cómo se calcula el tope'))!.answer
+    expect(answer).toMatch(/aportes de 2026 \(se devuelven en 2027\)[^\n]*101\.633/)
+    expect(answer).toMatch(/aportes de 2027 \(se devuelven en 2028\)[^\n]*7\.026[^\n]*105\.390/)
+  })
+
   it('el tope escala con la cantidad de personas que cubrís', () => {
     expect(topeAnualAporte(2)).toBe(topeAnualAporte(1) * 2)
     expect(topeAnualAporte(3)).toBeGreaterThan(topeAnualAporte(2))
@@ -520,7 +526,9 @@ describe('FAQ y fuentes', () => {
   it('toda regla publicada tiene fuente oficial', () => {
     expect(HEALTH_SOURCES.length).toBeGreaterThanOrEqual(3)
     for (const s of HEALTH_SOURCES) {
-      expect(s.url).toMatch(/^https:\/\/www\.(bps\.gub\.uy|impo\.com\.uy|gub\.uy)\//)
+      expect(s.url).toMatch(
+        /^https:\/\/(www\.(bps\.gub\.uy|impo\.com\.uy|gub\.uy)|medios\.presidencia\.gub\.uy)\//
+      )
     }
   })
 

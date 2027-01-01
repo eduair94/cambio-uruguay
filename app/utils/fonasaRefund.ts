@@ -41,6 +41,14 @@
 // subió la cuota?» llega a esta página junto con la de la devolución. Regla de la casa: una cifra
 // nunca se «actualiza» a ojo, se relee de la norma y se fecha, o se saca.
 //
+// LO QUE CAMBIÓ EL 2027-01-01: el decreto del 22/12/2026 (Presidencia lo publicó sin número) llevó
+// el CPE a $ 7.026 desde el 1.º de enero de 2027 (art. 10) y autorizó el ajuste de cuotas y tickets
+// de enero (arts. 5, 7, 8 y 11). Ese CPE es el de los aportes de 2027, que se devuelven en 2028: la
+// devolución que se cobra en 2027 usa los dos valores de 2026. Por eso la calculadora dejó de usar
+// «el vigente» y toma `CPE_EXERCISE_AVERAGE`. La planilla del BPS suma el CPE de cada mes, así que
+// el tope de 2026 sale de seis meses a $ 6.693 y seis a $ 6.858. Antes se usaba el de julio para los
+// doce, y el tope daba $ 1.237 de más.
+//
 // FUENTES PRIMARIAS, verificadas el 2026-09-22 (ver FONASA_SOURCES para la lista completa):
 //   - Ley 18.731 art. 3 — la comparación al 31 de diciembre y el excedente a devolver. VIGENTE.
 //     https://www.impo.com.uy/bases/leyes/18731-2011/3
@@ -79,6 +87,9 @@ export interface FonasaExercise {
 /** Fecha en la que se contrastó todo lo de este archivo contra la fuente oficial. */
 export const FONASA_VERIFIED_AT = '2026-09-22'
 
+/** Fecha en la que se leyó el decreto de enero de 2027 y la planilla del tope del BPS, sólo eso. */
+export const CPE_VERIFIED_AT = '2027-01-01'
+
 /**
  * El 25 % del artículo 3 de la Ley 18.731: el tope no es el CPE, es el CPE más un cuarto.
  * Expresado como multiplicador porque así se usa en `annualCap`.
@@ -95,8 +106,11 @@ export interface CpeValue {
   readonly url: string
 }
 
+/** El decreto del 22/12/2026. Cuando IMPO lo publique con número, se cambia acá. */
+const DECREE_JAN_2027_URL = 'https://medios.presidencia.gub.uy/legal/2026/decretos/12/mef_609.pdf'
+
 /**
- * El CPE de 2026, fechado. Se agrega una fila por cada decreto que lo mueve, nunca una estimación:
+ * El CPE desde 2026, fechado. Se agrega una fila por cada decreto que lo mueve, nunca una estimación:
  * el art. 17 del Decreto 317/025 lo ata a los ajustes de cuotas salud, que en Uruguay son dos por
  * año, así que la lista crece con cada uno.
  */
@@ -113,16 +127,40 @@ export const CPE_HISTORY: readonly CpeValue[] = [
     norm: 'Decreto 163/026, artículo 11',
     url: 'https://www.impo.com.uy/bases/decretos/163-2026',
   },
+  {
+    from: '2027-01-01',
+    monthly: 7026,
+    norm: 'Decreto del 22/12/2026, artículo 10',
+    url: DECREE_JAN_2027_URL,
+  },
 ]
 
-/** El CPE con el que arrancó el año (el que el MEF explicó en enero y el que usa el anticipo). */
+/** El CPE con el que arrancó 2026 (el que el MEF explicó en enero y el que usa el anticipo). */
 export const CPE_JAN_2026: CpeValue = CPE_HISTORY[0]!
+/** El del segundo semestre de 2026. */
+export const CPE_JUL_2026: CpeValue = CPE_HISTORY[1]!
 /** El CPE vigente: la última fila con decreto publicado. */
 export const CPE_CURRENT: CpeValue = CPE_HISTORY[CPE_HISTORY.length - 1]!
 
 /** Costo promedio equivalente mensual vigente, en pesos (alias de `CPE_CURRENT`). */
 export const CPE_MONTHLY = CPE_CURRENT.monthly
 export const CPE_FROM = CPE_CURRENT.from
+
+/**
+ * CPE mensual promedio de un año civil. El tope suma el CPE de cada mes (así lo arma la planilla del
+ * BPS), y el CPE cambia a mitad de año: con doce meses de cobertura, este promedio da el tope exacto.
+ */
+export function averageCpe(year: number): number {
+  const months = Array.from(
+    { length: 12 },
+    (_, i) => `${year}-${String(i + 1).padStart(2, '0')}-01`
+  )
+  const total = months.reduce(
+    (sum, month) => sum + (CPE_HISTORY.filter(c => c.from <= month).at(-1)?.monthly ?? 0),
+    0
+  )
+  return total / 12
+}
 
 /**
  * Cuándo cambia ese valor, que NO es sólo en enero.
@@ -141,8 +179,9 @@ export const CPE_ADJUSTMENT_RULE =
   '- Ajuste: se hace en las mismas oportunidades que el Poder Ejecutivo determine para las cuotas salud.\n' +
   '- Recálculo: además, en enero de cada año, se recalcula incorporando los cambios en las expectativas de vida de la población.\n' +
   'En 2026 ya pasó una vez: el ajuste de cuotas de julio, el Decreto 163/026, movió el CPE en la misma fecha.'
-/** Ejercicio al que le corresponde ese CPE (el que se cobra al año siguiente). */
+/** Ejercicio que estima la calculadora: el último año cerrado, que se cobra al año siguiente. */
 export const CPE_EXERCISE = 2026
+export const CPE_EXERCISE_AVERAGE = averageCpe(CPE_EXERCISE)
 
 export interface HealthPriceAdjustment {
   /** «Enero de 2026», «Julio de 2026». */
@@ -166,7 +205,7 @@ export interface HealthPriceAdjustment {
 }
 
 /**
- * Los dos ajustes de precios de salud de 2026, leídos del decreto y no de la prensa. Se publican
+ * Los ajustes de precios de salud desde 2026, leídos del decreto y no de la prensa. Se publican
  * juntos porque la pregunta «¿cuánto subió la cuota?» llega a la página de la devolución, y porque
  * el CPE —el número que arma el tope— sale del MISMO decreto que sube tickets y cuotas.
  *
@@ -198,7 +237,21 @@ export const HEALTH_PRICE_ADJUSTMENTS: readonly HealthPriceAdjustment[] = [
     asseMaxPct: 1,
     cpeMonthly: 6858,
   },
+  {
+    label: 'Enero de 2027',
+    from: '2027-01-01',
+    norm: 'Decreto del 22/12/2026',
+    url: DECREE_JAN_2027_URL,
+    individualQuotaMaxPct: 5.04,
+    moderatorFeeCapPesos: 880,
+    bandMaxPct: 1.97,
+    bandFloorPesos: 660,
+    asseMaxPct: 3.48,
+    cpeMonthly: 7026,
+  },
 ]
+
+export const ADJUSTMENT_JUL_2026: HealthPriceAdjustment = HEALTH_PRICE_ADJUSTMENTS[1]!
 
 export const LATEST_ADJUSTMENT: HealthPriceAdjustment =
   HEALTH_PRICE_ADJUSTMENTS[HEALTH_PRICE_ADJUSTMENTS.length - 1]!
@@ -389,7 +442,7 @@ export const FONASA_FAQ: readonly FonasaFaq[] = [
   {
     question: '¿Qué es el CPE y por qué se le suma 25 %?',
     short: 'Es el costo de tu cobertura; el 25 % lo pone la ley',
-    answer: `El costo promedio equivalente es lo que le cuesta al Seguro Nacional de Salud atender a cada beneficiario a lo largo de su vida. El artículo 3 de la Ley 18.731 no compara tus aportes contra el CPE pelado: los compara contra el CPE incrementado en un 25 %. Recién por encima de eso hay excedente. Desde el 1.º de julio de 2026 el CPE mensual es de $ ${pesos(CPE_CURRENT.monthly)} (${CPE_CURRENT.norm}); entre enero y junio de 2026 fue de $ ${pesos(CPE_JAN_2026.monthly)} (${CPE_JAN_2026.norm}).`,
+    answer: `El costo promedio equivalente es lo que le cuesta al Seguro Nacional de Salud atender a cada beneficiario a lo largo de su vida. El artículo 3 de la Ley 18.731 no compara tus aportes contra el CPE pelado: los compara contra el CPE incrementado en un 25 %. Recién por encima de eso hay excedente. Desde el 1.º de enero de 2027 el CPE mensual es de $ ${pesos(CPE_CURRENT.monthly)} (${CPE_CURRENT.norm}) y cuenta para los aportes de 2027, que se devuelven en 2028.\nPara la devolución que se cobra en 2027 valen los dos de 2026:\n- Enero a junio: $ ${pesos(CPE_JAN_2026.monthly)} (${CPE_JAN_2026.norm}).\n- Desde el 1.º de julio de 2026: $ ${pesos(CPE_JUL_2026.monthly)} (${CPE_JUL_2026.norm}).`,
   },
   {
     question: '¿Cuentan los hijos y el cónyuge?',
@@ -425,14 +478,24 @@ export const FONASA_FAQ: readonly FonasaFaq[] = [
     answer: `El Decreto 317/025 sustituyó, en su artículo 17, la metodología con la que se calcula el CPE —pasó a usar curvas de supervivencia y a promediar la cápita de los 18 años previos en lugar de asumir cobertura desde el nacimiento—. El MEF aclaró que ese cambio no afecta la devolución que se paga en 2026 y que recién impactará en la de ${METHODOLOGY_FIRST_IMPACT_YEAR}, porque la que se cobra ahora se calcula sobre el ejercicio anterior.`,
   },
   {
+    question: '¿Cuánto pueden subir la cuota mutual y los tickets en enero de 2027?',
+    short: 'Cuotas individuales hasta 5,04 %, tope de $ 880 por ticket, CPE a $ 7.026',
+    answer:
+      `El decreto del 22 de diciembre de 2026 autoriza hasta ${LATEST_ADJUSTMENT.individualQuotaMaxPct.toLocaleString('es-UY')} % de aumento en la cuota básica de afiliación individual a las mutualistas. El tope sigue en $ ${pesos(LATEST_ADJUSTMENT.moderatorFeeCapPesos)} por ticket u orden.\n` +
+      'El mismo decreto fija:\n' +
+      `- Tasas que ya estaban entre $ ${pesos(LATEST_ADJUSTMENT.bandFloorPesos)} y $ ${pesos(LATEST_ADJUSTMENT.moderatorFeeCapPesos)}: aumento de hasta ${LATEST_ADJUSTMENT.bandMaxPct.toLocaleString('es-UY')} %.\n` +
+      `- Cuotas de ASSE: aumento de hasta ${LATEST_ADJUSTMENT.asseMaxPct.toLocaleString('es-UY')} %.\n` +
+      `- CPE: $ ${pesos(LATEST_ADJUSTMENT.cpeMonthly)} por mes desde el 1.º de enero de 2027.`,
+  },
+  {
     question: '¿Cuánto subieron la cuota mutual y los tickets en julio de 2026?',
     short: 'Cuotas individuales hasta 2,13 %, tope de $ 880 por ticket, CPE a $ 6.858',
     answer:
-      `El Decreto 163/026 autorizó hasta ${LATEST_ADJUSTMENT.individualQuotaMaxPct.toLocaleString('es-UY')} % de aumento en la cuota básica de afiliación individual a las mutualistas y mantuvo el tope de $ ${pesos(LATEST_ADJUSTMENT.moderatorFeeCapPesos)} por ticket u orden.\n` +
+      `El Decreto 163/026 autorizó hasta ${ADJUSTMENT_JUL_2026.individualQuotaMaxPct.toLocaleString('es-UY')} % de aumento en la cuota básica de afiliación individual a las mutualistas y mantuvo el tope de $ ${pesos(ADJUSTMENT_JUL_2026.moderatorFeeCapPesos)} por ticket u orden.\n` +
       'El decreto (Diario Oficial del 23/07/2026) también fijó:\n' +
-      `- Tasas que ya estaban entre $ ${pesos(LATEST_ADJUSTMENT.bandFloorPesos)} y $ ${pesos(LATEST_ADJUSTMENT.moderatorFeeCapPesos)}: aumento limitado a ${LATEST_ADJUSTMENT.bandMaxPct.toLocaleString('es-UY', { minimumFractionDigits: 2 })} %.\n` +
-      `- Cuotas de ASSE: aumento de hasta ${LATEST_ADJUSTMENT.asseMaxPct.toLocaleString('es-UY', { minimumFractionDigits: 2 })} %.\n` +
-      `- CPE: el artículo 11 lo llevó a $ ${pesos(LATEST_ADJUSTMENT.cpeMonthly)}.\n` +
+      `- Tasas que ya estaban entre $ ${pesos(ADJUSTMENT_JUL_2026.bandFloorPesos)} y $ ${pesos(ADJUSTMENT_JUL_2026.moderatorFeeCapPesos)}: aumento limitado a ${ADJUSTMENT_JUL_2026.bandMaxPct.toLocaleString('es-UY', { minimumFractionDigits: 2 })} %.\n` +
+      `- Cuotas de ASSE: aumento de hasta ${ADJUSTMENT_JUL_2026.asseMaxPct.toLocaleString('es-UY', { minimumFractionDigits: 2 })} %.\n` +
+      `- CPE: el artículo 11 lo llevó a $ ${pesos(ADJUSTMENT_JUL_2026.cpeMonthly)}.\n` +
       'No hay un precio oficial de cuota mutual en pesos: cada institución fija el suyo dentro de ese máximo de aumento de la cuota básica.',
   },
   {
@@ -457,6 +520,11 @@ export const FONASA_SOURCES: readonly FonasaSource[] = [
     label:
       'Decreto 163/026, artículos 5, 8, 11, 12, 16 y 17 — ajuste de julio de 2026: cuotas individuales hasta 2,13 %, tope de $ 880 por tasa moderadora, CPE de $ 6.858 desde el 1/7/2026 (IMPO)',
     url: 'https://www.impo.com.uy/bases/decretos/163-2026',
+  },
+  {
+    label:
+      'Decreto del 22/12/2026, artículos 5, 7, 8, 10 y 11 — ajuste de enero de 2027: cuotas individuales hasta 5,04 %, tope de $ 880 por tasa moderadora, CPE de $ 7.026 desde el 1/1/2027 (Presidencia, leído el 1/1/2027)',
+    url: DECREE_JAN_2027_URL,
   },
   {
     label: 'MSP — Ajustes de precios de salud, julio de 2026 (cuadro publicado el 21/07/2026)',
