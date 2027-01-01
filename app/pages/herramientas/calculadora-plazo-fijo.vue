@@ -7,6 +7,15 @@
     content-layout="below"
   >
     <VCard variant="elevated" class="pa-4 pa-sm-6">
+      <!-- En el teléfono el resultado queda debajo de la primera pantalla: la respuesta va arriba de los
+           campos y cambia mientras se escribe. -->
+      <p class="text-body-1 mb-4 d-sm-none" data-testid="plazo-respuesta">
+        <template v-if="r">
+          Ganás <strong>{{ money.format(netInterest) }}</strong> netos en {{ months }}
+          {{ months === 1 ? 'mes' : 'meses' }}.
+        </template>
+        <template v-else>{{ invalidHint }}</template>
+      </p>
       <VRow class="g-input">
         <VCol cols="12" sm="6">
           <DecimalField
@@ -88,9 +97,7 @@
            bancos en el teléfono, puesta antes, empujaba el resultado dos pantallas abajo. -->
       <div ref="resultEl" class="mt-6" aria-live="polite">
         <VAlert v-if="!r" type="info" variant="tonal">
-          {{
-            inputHint || 'El resultado es demasiado grande. Revisá el capital, la tasa y el plazo.'
-          }}
+          {{ invalidHint }}
         </VAlert>
         <div v-else class="result-grid">
           <div class="result-box">
@@ -747,6 +754,11 @@ const r = computed(() => {
   // round() devuelve cero al desbordar. Con capital positivo y tasa no negativa no es un saldo válido.
   return result.finalAmount > 0 && Number.isFinite(result.finalAmount) ? result : null
 })
+
+const invalidHint = computed(
+  () =>
+    inputHint.value || 'El resultado es demasiado grande. Revisá el capital, la tasa y el plazo.'
+)
 
 const net = computed(() =>
   netOfIrpf(nonNegative(ratePct.value), currency.value, nonNegative(months.value))
