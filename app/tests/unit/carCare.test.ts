@@ -2,6 +2,7 @@ import { readFileSync } from 'node:fs'
 import { describe, expect, it } from 'vitest'
 import {
   carElectricText,
+  matchesElectricGeneration,
   carNextService,
   carOfficialNext,
   carOfficialPrice,
@@ -81,6 +82,20 @@ describe('carCare', () => {
     expect(carRecallScope(recall)).toBe('270 unidades, años 2021 a 2022')
     expect(carRecallScope({ ...recall, units: 1, yearTo: 2021 })).toBe('1 unidad, año 2021')
     expect(carRecallScope({ ...recall, units: null, yearFrom: null })).toBe('')
+  })
+
+  it('no presta la autonomía del registro a otra generación o a un híbrido', () => {
+    const car = { year: 2022, title: 'Tesla Model Y', marketSlug: 'tesla-model-y' }
+    expect(matchesElectricGeneration(car)).toBe(false)
+    const newer = { ...car, year: 2023 }
+    expect(matchesElectricGeneration(newer)).toBe(true)
+    expect(matchesElectricGeneration({ ...newer, marketSlug: 'porsche-macan' })).toBe(false)
+    expect(matchesElectricGeneration({ ...newer, marketSlug: 'mini-cooper', year: 2024 })).toBe(
+      false
+    )
+    expect(matchesElectricGeneration({ ...newer, marketSlug: 'chery-qq', year: 2026 })).toBe(true)
+    expect(matchesElectricGeneration({ ...newer, marketSlug: 'hyundai-ioniq' })).toBe(false)
+    expect(matchesElectricGeneration({ ...newer, title: 'Híbrido enchufable' })).toBe(false)
   })
 
   it('dice la autonomía y la batería con el rango de las versiones', () => {
