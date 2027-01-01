@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { buildAgencies, type PanelAdvert } from "../../classes/propertypanel/agencies";
 import type { GooglePlace } from "../../classes/propertypanel/business";
 import { linkCandidates, linkPrompt, pendingPairs, provenBy, type AgencyLink, type LinkAnswer, type LinkSide } from "../../classes/propertypanel/links";
-import { judgeLink, latestLinks, linkQuestions, REVIEWED_LINKS, type LinkReply } from "../../classes/propertypanel/linkStore";
+import { judgeLink, latestLinks, linkQuestions, REVIEWED_LINKS, withReviewed, type LinkReply } from "../../classes/propertypanel/linkStore";
 
 const agency = (id: string, name: string, adverts = 10, more: string[] = []) => ({ id, name, adverts, matched: 0, place: null, names: [name, ...more].map((one, i) => ({ node: i ? `${id}/${i}` : id, source: id.split(":")[0]!, name: one })) });
 const nobody = { phone: new Map<string, Set<string>>(), site: new Map<string, Set<string>>() };
@@ -171,5 +171,11 @@ describe("the batch that was read before publishing", () => {
       expect(verdict === "same", `${a} ~ ${b}`).toBe(url !== null || homes >= 3);
       expect(on).toMatch(/^\d{4}-\d\d-\d\d$/);
     }
+  });
+
+  it("keeps what a person settled the day the job left it in doubt, and a later answer wins", () => {
+    const pair = { a: "elpais:x", b: "infocasas:1", url: null }, settled = [{ ...pair, verdict: "same" as const, homes: 3, on: "2027-01-01" }];
+    expect(withReviewed([{ ...pair, verdict: "unknown", on: "2027-01-01" }], settled)).toEqual(settled);
+    expect(withReviewed([{ ...pair, verdict: "different", on: "2028-01-02" }], settled)[0]!.verdict).toBe("different");
   });
 });
