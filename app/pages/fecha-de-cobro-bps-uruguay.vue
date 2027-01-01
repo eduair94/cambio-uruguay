@@ -13,8 +13,9 @@
 
     <p class="text-body-1 mb-3">
       El BPS no tiene un día único para todos: la fecha depende de la prestación y de dónde cobres.
-      Acá están las fechas del mes, las cuatro formas de averiguar la tuya con la cédula y las
-      reglas que no cambian de un mes al otro.
+      Acá están las fechas del mes, las cuatro formas de averiguar la tuya con la cédula y los
+      <NuxtLink :to="{ hash: '#locales-de-pago' }" class="cu-link">locales de pago</NuxtLink>
+      de cada barrio y localidad.
     </p>
 
     <div class="mb-6">
@@ -265,6 +266,8 @@
         <li v-for="doc in BPS_REQUIRED_DOCUMENTS" :key="doc">{{ doc }}</li>
       </BulletList>
     </VAlert>
+
+    <BpsPaymentPlaces />
 
     <!-- `:emit-schema="false"`: el FAQPage de esta página va en su propio `@graph`, abajo.
          Sin esto el componente emite un SEGUNDO nodo FAQPage con las mismas preguntas. -->

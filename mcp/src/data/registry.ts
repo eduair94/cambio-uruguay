@@ -38,6 +38,13 @@ const HOME = {
 const DATA = {
   // Economy and rates
   combustibles: { label: "Precio de nafta, gasoil y supergás, con la historia", api: "/api/combustibles", page: "/precio-de-la-nafta-uruguay" },
+  "bps-locales": {
+    label: "Locales donde se cobran en persona las prestaciones del BPS (Abitab, Redpagos, Anda, El Dorado)",
+    api: "/api/bps/locales",
+    page: "/fecha-de-cobro-bps-uruguay",
+    params: { lugar: "texto: barrio, localidad o departamento" },
+    needs: ["lugar"],
+  },
   "salario-real": { label: "Sueldos contra inflación, mes a mes (INE)", api: "/api/salario-real", page: "/salario-real-uruguay" },
   "cifras-uy": { label: "Salario mínimo, BPC, boleto e inflación", api: "/api/uy-figures", page: "/indicadores" },
   "costo-de-vida": { label: "Costo de vida: comida, servicios, transporte y salud", api: "/api/cost-of-living", page: "/herramientas/costo-de-vida" },
