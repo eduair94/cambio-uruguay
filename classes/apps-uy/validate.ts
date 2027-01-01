@@ -76,7 +76,13 @@ const REDDIT_HANDLE = /(?:^|[^\dA-Z])u\/[\w-]+|reddit\.com\/(?:user|u)\//i;
 const ISO_DAY = /^\d{4}-\d{2}-\d{2}$/;
 const SLUG = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 /** Las comunidades uruguayas de Reddit donde quien hace una app la presentó: se nombra el sub, nunca a la persona. */
-const URUGUAYAN_SUB = /r\/(?:CharruaDevs|uruguay|monte_video|Uruguay_nomas|Burises)(?!\w)/;
+const URUGUAYAN_SUBS = [
+  "CharruaDevs", "uruguay", "monte_video", "Uruguay_nomas", "Burises", "AskUruguayan", "AutosUy", "LegalUruguay", "UruguayMarketplace", "Uruguay_Mujeres",
+  "gameoveruy", "UruGamers", "startupsUruguay", "CharruaTech", "CharruaDevsJr", "CharruaManagersIT", "PiquesUy", "UruguayFinanzas", "UruguayInversiones",
+  "UruguayCrypto", "CryptoUruguay", "UruguaySinFiltro", "Uruguayosenelexterior", "ArtistasdeUruguay", "urufind", "puntadelesteuruguay", "recetasuruguay",
+  "InteriorUruguay", "roluy",
+] as const;
+const URUGUAYAN_SUB = new RegExp(`r/(?:${URUGUAYAN_SUBS.join("|")})(?!\\w)`);
 const ARRIVED_BY = new RegExp(`${URUGUAYAN_SUB.source}|invitación de esta página|aceptó sumarla cuando le escribimos`);
 const CLAIMS_MADE_HERE = /la hacen uruguayos|hech[oa] en uruguay|es uruguay[oa]/i;
 /** «By Nombre Apellido» / «Por Nombre Apellido» / «Desarrollado por …»: la firma de una persona. */
