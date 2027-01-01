@@ -305,14 +305,19 @@ async function refuseUnsweptBusiness(site: SiteApi, type: string): Promise<void>
   );
 }
 
+/** The filters that are part of the address, as a person names them. */
+const PATH_NAMES: Record<string, string> = { rubro: "el rubro", marca: "la marca" };
+
 export async function searchDirectory(site: SiteApi, input: DirectorySearchInput): Promise<ToolOutput> {
   if (input.directory === "descuentos") return searchDiscounts(site, input);
   const directory = directoryOf(input.directory);
   const params = directoryParams(directory, input);
-  if (input.directory === "negocios" && !params.rubro)
-    throw new UserInputError(`Decí el rubro: filters=["rubro=dentistas"]. ${describe("rubro", directory.filters.rubro!)}.`);
-  const several = input.directory === "negocios" && String(params.rubro).includes(",");
-  if (several) throw new UserInputError("Un rubro por búsqueda: repetí la llamada con cada uno.");
+  const { path } = directory;
+  if (path && !params[path]) {
+    const spec = directory.filters[path]!;
+    throw new UserInputError(`Decí ${PATH_NAMES[path]}: filters=["${path}=${Array.isArray(spec) ? spec[0] : "…"}"]. ${describe(path, spec)}.`);
+  }
+  if (path && String(params[path]).includes(",")) throw new UserInputError(`Buscá de a uno (${PATH_NAMES[path]}): repetí la llamada con cada uno.`);
   let route = routeOf(input.directory, params);
   const limit = Math.max(1, Math.min(24, input.limit ?? 10));
   const page = Math.max(1, input.page ?? 1);
@@ -367,7 +372,7 @@ export async function searchDirectory(site: SiteApi, input: DirectorySearchInput
   });
   const url = siteUrl(route.page, shownParams);
   // A page that does not read every filter from its URL must not be offered as "the same search".
-  const partial = Object.keys(params).some((key) => !(key in shownParams) && !(input.directory === "negocios" && key === "rubro"));
+  const partial = Object.keys(params).some((key) => !(key in shownParams) && key !== path);
 
   // Some clients hand the model only `data`: what qualifies the list goes in both.
   const notes = [...missing];

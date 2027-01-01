@@ -199,7 +199,9 @@ function mergePoints(rows) {
         ((sharesPhone(a, b) && (!a.door || !b.door || a.door === b.door)) ||
           (!!a.door && a.door === b.door && common(a.street, b.street).length > 0))
   for (const row of [...rows].sort((a, b) => Number(!!b.placeId) - Number(!!a.placeId))) {
-    const same = groups.find(one => one.some(other => sameShop(other, row)))
+    // Una fila puede mostrar que dos grupos son el mismo local: se unen.
+    const [same, ...also] = groups.filter(one => one.some(other => sameShop(other, row)))
+    for (const other of also) same.push(...groups.splice(groups.indexOf(other), 1)[0])
     const namesakes = same || row.placeId ? [] : groups.filter(one => namesake(row, one))
     const group = same ?? (namesakes.length === 1 ? namesakes[0] : null)
     if (group) group.push(row)
@@ -255,17 +257,21 @@ async function main() {
   const before = fs.existsSync(OUT) ? JSON.parse(fs.readFileSync(OUT, 'utf8')) : { brands: [], points: [] }
   const fresh = new Set(research.map(brand => brandSlug(brand.brand)))
   const ids = new Map(before.points.flatMap(point => [point.placeId && [point.placeId, point.id], ...point.brands.map(one => [`${one.brand}|${fold(one.written)}`, point.id])].filter(Boolean)))
-  const taken = new Set(before.points.map(point => point.id))
+  const reserved = new Set(before.points.map(point => point.id))
+  const taken = new Set()
   const round = value => Math.round(value * 1e6) / 1e6
   const points = mergePoints(rows).map(group => {
     const named = group.find(row => row.google) ?? group.find(row => row.at) ?? group[0]
     const { google: listed } = named
-    const name = tidy(listed?.name ?? named.name)
+    // «Nissan Car One - Taller» atiende también otras marcas: el nombre no lleva la de una.
+    const several = new Set(group.map(row => row.brand)).size > 1
+    const name = tidy(listed?.name ?? named.name).replace(/^Nissan (?=Car One)/, whole => (several ? '' : whole))
     const address = listed?.street ?? ownAddress(named)
-    const known = (named.placeId && ids.get(named.placeId)) ?? group.map(row => ids.get(`${row.brand}|${fold(row.address ?? row.name)}`)).find(Boolean)
+    // El de antes, salvo que otro local de esta corrida ya se lo haya quedado.
+    const known = [named.placeId && ids.get(named.placeId), ...group.map(row => ids.get(`${row.brand}|${fold(row.address ?? row.name)}`))].find(id => id && !taken.has(id))
     const base = fold(`${name} ${listed?.locality ?? placeName(named.locality) ?? named.department}`).replace(/ /g, '-').slice(0, 70)
     let id = known ?? base
-    for (let copy = 2; !known && taken.has(id); copy++) id = `${base}-${copy}`
+    for (let copy = 2; !known && (taken.has(id) || reserved.has(id)); copy++) id = `${base}-${copy}`
     taken.add(id)
     const at = listed ?? named.at
     return {

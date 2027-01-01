@@ -231,6 +231,15 @@ const FAMILIES: readonly Family[] = [
     bank => [`Descuentos con ${slugName(bank)}`, 'Dónde y qué días descuenta la tarjeta.'],
   ],
   [
+    at('/services-oficiales-de-autos-uruguay/*'),
+    'cars',
+    'mdi-shield-car',
+    brand => [
+      `Service oficial de ${slugName(brand)}`,
+      'Los talleres que nombra la marca, con teléfono y mapa.',
+    ],
+  ],
+  [
     at('/negocios-uruguay/*/local/*'),
     'consumer',
     'mdi-map-marker-outline',

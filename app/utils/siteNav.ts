@@ -2783,6 +2783,25 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        // Los talleres que cada marca nombra como suyos (docs/app/SERVICES_OFICIALES.md, 1/1/2027).
+        to: '/services-oficiales-de-autos-uruguay',
+        labelKey: 'nav.servicesOficiales',
+        icon: 'mdi-shield-car',
+        priority: 0.8,
+        changefreq: 'weekly',
+        fresh: true,
+        keywords: [
+          'service oficial',
+          'services oficiales de autos',
+          'taller oficial',
+          'concesionario oficial',
+          'taller mecanico',
+          'talleres mecanicos montevideo',
+          'donde hacer el service del auto',
+          'garantia del auto',
+        ],
+      },
+      {
         to: '/oportunidades-autos-usados-uruguay',
         labelKey: 'nav.usedCarOpportunities',
         icon: 'mdi-tag-arrow-down-outline',
@@ -7034,6 +7053,7 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   'autos-usados-uruguay/precios/[slug]': 'cars',
   'autos-usados-uruguay/preguntas/[slug]': 'cars',
   'repuestos-de-autos-uruguay/[marca]': 'cars',
+  'services-oficiales-de-autos-uruguay/[marca]': 'cars',
   'inmobiliarias-uruguay/[key]': 'housing',
   // Un departamento, una ciudad o un barrio con búsquedas propias (RESIDENCIAL_ZONES).
   'residenciales-para-adultos-mayores-uruguay/[zona]': 'claims',

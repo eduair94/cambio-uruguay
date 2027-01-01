@@ -1,10 +1,8 @@
 // Los textos fijos de /services-oficiales-de-autos-uruguay y de la página de cada marca.
 import type { PageLink } from './contentPage'
 import type { FaqItem } from './faqAnswers'
-import { OFFICIAL_SERVICES_PATH, WORKSHOPS_RUBRO } from './officialServices'
+import { OFFICIAL_SERVICES_PATH, WORKSHOPS_PATH } from './officialServices'
 import type { PageSource } from './pageSeo'
-
-export const WORKSHOPS_PATH = `/negocios-uruguay/${WORKSHOPS_RUBRO}`
 
 /** Las que se buscan más (Google Uruguay, diciembre de 2026). Van primero en la portada. */
 export const MOST_SEARCHED: readonly string[] = [

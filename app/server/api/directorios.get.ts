@@ -150,6 +150,11 @@ const RELEVADOS: Readonly<Record<string, Adapter>> = {
     const data = await get<{ entries?: unknown[]; readAt?: string } | null>('/api/desarmaderos')
     return cifra(data?.entries?.length, data?.readAt)
   },
+  async 'services-oficiales'() {
+    // pages/services-oficiales-de-autos-uruguay/index.vue: "{{ hub.total }} talleres de … marcas".
+    const data = await get<{ total?: number; readAt?: string }>('/api/services-oficiales')
+    return cifra(data?.total, data?.readAt)
+  },
   async residenciales() {
     // pages/residenciales-para-adultos-mayores-uruguay/index.vue: "{{ summary.total }} residenciales…".
     const data = await get<{ summary?: { total?: number }; readAt?: string | null }>(

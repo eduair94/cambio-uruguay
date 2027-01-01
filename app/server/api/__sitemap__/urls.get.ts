@@ -73,11 +73,13 @@ import {
   negociosZonePath,
 } from '../../../utils/negocios'
 import { NEGOCIO_RUBROS } from '../../../utils/negociosRubros'
+import { officialBrandPath, officialHub } from '../../../utils/officialServices'
 import { SEARCH_LANDINGS } from '../../../utils/searchLandings/all'
 import { carQuestionPath } from '../../../utils/carQuestions'
 import { loadCarModelsIndex } from '../../utils/carModels'
 import { loadCarQuestionIndex } from '../../utils/carQuestions'
 import { readNegocios } from '../../utils/negocios'
+import { OFFICIAL_REGISTRY, readOfficialChecks } from '../../utils/officialServices'
 import { readResidenciales } from '../../utils/residenciales'
 import { isStoreDirectoryKey } from '../../../utils/storeDirectory'
 import { storeIndexable, type StorePublicProfile } from '../../../utils/storeProfiles'
@@ -817,6 +819,11 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
   } finally {
     await disconnectDbAfterPrerender()
   }
+
+  // --- Services oficiales: una página por marca con al menos un taller.
+  officialHub(OFFICIAL_REGISTRY, await readOfficialChecks()).brands.forEach(({ slug }) => {
+    urls.push({ loc: officialBrandPath(slug), changefreq: 'weekly', priority: 0.7 })
+  })
 
   // --- Negocios: cada rubro publicado, sus zonas con varios negocios y las fichas que dicen algo propio.
   // Un rubro sin documento es normal (el job los arma de a uno); ninguno es que la base no contestó.

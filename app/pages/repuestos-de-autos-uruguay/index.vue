@@ -63,6 +63,12 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
             <NuxtLink :to="localePath('/desarmaderos-de-autos-uruguay')">desarmadero</NuxtLink> de
             tu zona y preguntá.
           </li>
+          <li>
+            <strong>¿Quién te la coloca?</strong> Buscá un
+            <NuxtLink :to="localePath(WORKSHOPS_PATH)">taller mecánico</NuxtLink> cerca o el
+            <NuxtLink :to="localePath(OFFICIAL_SERVICES_PATH)">service oficial</NuxtLink> de tu
+            marca.
+          </li>
         </BulletList>
       </section>
 
@@ -85,6 +91,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 </template>
 
 <script setup lang="ts">
+import { OFFICIAL_SERVICES_PATH, WORKSHOPS_PATH } from '~/utils/officialServices'
 import { DIRECTORIOS_HUB, directoriosHubListItem } from '~/utils/directorios'
 import type { FaqItem } from '~/utils/faqAnswers'
 import {

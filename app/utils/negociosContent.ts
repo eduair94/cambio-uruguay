@@ -99,6 +99,7 @@ export const NEGOCIOS_NEXT: readonly PageLink[] = [
     to: '/residenciales-para-adultos-mayores-uruguay',
     label: 'Residenciales para adultos mayores',
   },
+  { to: '/services-oficiales-de-autos-uruguay', label: 'Services oficiales de autos' },
   { to: '/armadores-de-muebles-montevideo', label: 'Armadores de muebles' },
   { to: '/directorios-uruguay', label: 'Todos los directorios' },
 ]

@@ -13,6 +13,7 @@ import { pageTitle } from './pageSeo'
 export const OFFICIAL_SERVICES_PATH = '/services-oficiales-de-autos-uruguay'
 /** El rubro de /negocios-uruguay donde además están todos. */
 export const WORKSHOPS_RUBRO = 'talleres-mecanicos'
+export const WORKSHOPS_PATH = `/negocios-uruguay/${WORKSHOPS_RUBRO}`
 
 /** Qué hace ahí la marca: `chapa` es sólo chapa y pintura. null: no lo aclara. */
 export type OfficialWork = 'mecanica' | 'chapa' | 'ambos'

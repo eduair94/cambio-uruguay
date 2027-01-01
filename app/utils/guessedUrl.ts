@@ -129,6 +129,11 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   '/rotiserias-uruguay': '/negocios-uruguay/rotiserias',
   '/sushi-uruguay': '/negocios-uruguay/sushi',
   '/bares-uruguay': '/negocios-uruguay/bares',
+  '/talleres-mecanicos': '/negocios-uruguay/talleres-mecanicos',
+  '/talleres-mecanicos-uruguay': '/negocios-uruguay/talleres-mecanicos',
+  '/services-oficiales': '/services-oficiales-de-autos-uruguay',
+  '/services-oficiales-uruguay': '/services-oficiales-de-autos-uruguay',
+  '/service-oficial-uruguay': '/services-oficiales-de-autos-uruguay',
   '/precios-dentista': '/precios-dentista-uruguay',
   // 2026-12-28: el nombre corto de cada pieza de PC.
   '/placas-de-video': '/componentes-pc-uruguay/placas-de-video',

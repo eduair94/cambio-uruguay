@@ -224,6 +224,7 @@ export const CLARITY_RESTART_CAPPED_ROUTES: readonly string[] = Object.freeze([
   '/depositos-y-galpones-en-venta-uruguay',
   '/repuestos-de-autos-uruguay',
   '/desarmaderos-de-autos-uruguay',
+  '/services-oficiales-de-autos-uruguay',
   '/residenciales-para-adultos-mayores-uruguay',
   '/negocios-uruguay',
   '/donde-abrir-un-negocio-uruguay',

@@ -1,6 +1,6 @@
 # Directorio de negocios (`/negocios-uruguay`)
 
-Dentistas, ferreterías, farmacias, veterinarias, gomerías, cerrajerías, ópticas, gimnasios, peluquerías, barberías, carnicerías y once tipos de local de comida (restaurantes, parrilladas, pizzerías, hamburgueserías, cafeterías, panaderías, heladerías, fábricas de pastas, rotiserías, sushi y bares) de Google Maps, con
+Dentistas, ferreterías, farmacias, veterinarias, gomerías, talleres mecánicos, cerrajerías, ópticas, gimnasios, peluquerías, barberías, carnicerías y once tipos de local de comida (restaurantes, parrilladas, pizzerías, hamburgueserías, cafeterías, panaderías, heladerías, fábricas de pastas, rotiserías, sushi y bares) de Google Maps, con
 lista, mapa y cercanía, y con lo que cada uno dice en su propio sitio web: qué servicios hace y qué precios
 publica. Desde el 27/12/2026. Por qué se hizo así: `docs/superpowers/specs/2026-12-27-directorio-negocios-design.md`.
 

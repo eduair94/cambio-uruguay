@@ -45,6 +45,13 @@ export const CHANGE_ORIGIN_LABELS: Record<ChangeOrigin, string> = {
 
 export const SITE_CHANGES: SiteChange[] = [
   {
+    date: '2027-01-01',
+    kind: 'nuevo',
+    title: 'Talleres mecánicos y services oficiales de autos',
+    body: 'Elegí tu marca y tu departamento, y ves los talleres que la marca nombra como suyos, con teléfono y mapa. Los talleres que no son oficiales están en el directorio de negocios.',
+    to: '/services-oficiales-de-autos-uruguay',
+  },
+  {
     date: '2026-12-31',
     kind: 'nuevo',
     title: 'Autos eléctricos por autonomía',

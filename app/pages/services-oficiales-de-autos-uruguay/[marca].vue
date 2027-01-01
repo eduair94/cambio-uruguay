@@ -84,9 +84,7 @@ De dónde sale cada dato: docs/app/SERVICES_OFICIALES.md.
               height="100%"
               @marker-click="showCard($event.id)"
             />
-            <template #fallback
-              ><LoadingState variant="block" label="Cargando el mapa"
-            /></template>
+            <template #fallback><LoadingState variant="block" label="Cargando el mapa" /></template>
           </ClientOnly>
         </div>
 
@@ -138,7 +136,7 @@ import { multiFilterLike, multiFilterList } from '~/utils/multiFilter'
 import {
   OFFICIAL_SERVICES_PATH,
   type OfficialBrandView,
-  WORKSHOPS_RUBRO,
+  WORKSHOPS_PATH,
   filterOfficial,
   officialBrandDescription,
   officialBrandPath,
@@ -227,29 +225,26 @@ const rank = (brand: string) => (MOST_SEARCHED.includes(brand) ? MOST_SEARCHED.i
 const others = computed(() =>
   [...(data.value?.others ?? [])].sort((a, b) => rank(a.slug) - rank(b.slug))
 )
-const carRows = computed(() => {
-  const workshops = `/negocios-uruguay/${WORKSHOPS_RUBRO}`
-  return [
-    {
-      to: CARS_PATH,
-      href: localePath({ path: CARS_PATH, query: { brand: slug } }),
-      label: `${name.value} usados en venta`,
-      icon: 'mdi-car-outline',
-    },
-    {
-      to: '/repuestos-de-autos-uruguay',
-      href: localePath({ path: '/repuestos-de-autos-uruguay', query: { marca: slug } }),
-      label: `Repuestos de ${name.value}`,
-      icon: 'mdi-cog-outline',
-    },
-    {
-      to: workshops,
-      href: localePath(workshops),
-      label: 'Talleres mecánicos que no son oficiales',
-      icon: 'mdi-car-wrench',
-    },
-  ]
-})
+const carRows = computed(() => [
+  {
+    to: CARS_PATH,
+    href: localePath({ path: CARS_PATH, query: { brand: slug } }),
+    label: `${name.value} usados en venta`,
+    icon: 'mdi-car-outline',
+  },
+  {
+    to: '/repuestos-de-autos-uruguay',
+    href: localePath({ path: '/repuestos-de-autos-uruguay', query: { marca: slug } }),
+    label: `Repuestos de ${name.value}`,
+    icon: 'mdi-cog-outline',
+  },
+  {
+    to: WORKSHOPS_PATH,
+    href: localePath(WORKSHOPS_PATH),
+    label: 'Talleres mecánicos que no son oficiales',
+    icon: 'mdi-car-wrench',
+  },
+])
 const lastSeen = computed(() =>
   (data.value?.cards ?? [])
     .map(card => card.seenAt)

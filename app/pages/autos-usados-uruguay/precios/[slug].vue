@@ -250,6 +250,7 @@ import {
 import { carModelInfoNote } from '~/utils/carSheetSections'
 import { listingSections } from '~/utils/listingSections'
 import { modelProductLd } from '~/utils/productLd'
+import { officialServicesLink } from '~/utils/officialServices'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const route = useRoute()
@@ -360,6 +361,10 @@ const nextSteps = computed(() => {
           },
         ]
       : []),
+    {
+      ...officialServicesLink(market.brandSlug),
+      note: 'Los talleres que nombra la marca, con teléfono',
+    },
     {
       to: CAR_MODELS_PATH,
       label: 'Todos los modelos usados',

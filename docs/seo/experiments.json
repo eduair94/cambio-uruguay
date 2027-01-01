@@ -6902,6 +6902,13 @@
       "routes": ["/sucursales/gales", "/sucursales/gales/*"],
       "queries": ["cambio gales", "cambio gales montevideo", "cambio gales horarios", "gales cotizaciones"],
       "hypothesis": "Nueve de los trece horarios que mostraba la pagina eran los del registro del BCU y no los que la casa publica hoy. Ahora siguen a la casa y dicen al lado que figura en el BCU, cada local suma su WhatsApp, y arriba de todo esta el dolar de hoy y que locales abren los domingos y de noche, que la casa reparte en trece bloques. No se tocan titulo ni descripcion. A los 28 dias se espera mas porcion de clics en las consultas de la casa."
+    },
+    {
+      "id": "services-oficiales-de-autos-directorio-nuevo",
+      "shippedOn": "2027-01-01",
+      "routes": ["/services-oficiales-de-autos-uruguay", "/services-oficiales-de-autos-uruguay/*"],
+      "queries": ["service oficial volkswagen", "service oficial fiat", "service oficial hyundai", "service oficial chevrolet", "services oficiales uruguay"],
+      "hypothesis": "DataForSEO (Uruguay) mide 210 busquedas por mes de service oficial volkswagen, 170 de fiat, 170 de hyundai, 140 de chevrolet y entre 70 y 90 de renault, suzuki, nissan, byd, chery y peugeot. Cada marca tiene sus talleres en un mapa propio, varios sin direccion de lectura directa. Se publica una pagina por marca con sus talleres, telefono, mapa y la fecha en que la marca los nombraba. Exito a 28 dias: impresiones propias en esas consultas. Los talleres no oficiales van en /negocios-uruguay/talleres-mecanicos, que ya cubre la fila de negocios."
     }
   ]
 }

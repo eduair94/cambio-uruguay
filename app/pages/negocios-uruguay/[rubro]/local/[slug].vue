@@ -54,11 +54,7 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
               <tr v-if="entry.official">
                 <th scope="row">Service oficial de</th>
                 <td>
-                  <span
-                    v-for="brand in entry.official"
-                    :key="brand.brand"
-                    class="ng-home__line"
-                  >
+                  <span v-for="brand in entry.official" :key="brand.brand" class="ng-home__line">
                     <NuxtLink :to="localePath(officialBrandPath(brand.brand))" translate="no">{{
                       brand.name
                     }}</NuxtLink

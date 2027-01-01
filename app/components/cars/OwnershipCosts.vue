@@ -57,6 +57,15 @@
           >.
         </span>
       </li>
+      <li data-testid="car-next-where">
+        <VIcon icon="mdi-map-marker-outline" size="20" aria-hidden="true" />
+        <span class="car-next__what">Dónde hacer el service</span>
+        <span class="car-next__why">
+          <NuxtLink :to="localePath(workshops.to)">{{ workshops.label }}</NuxtLink
+          >: los que nombra la marca. También hay
+          <NuxtLink :to="localePath(WORKSHOPS_PATH)">talleres mecánicos</NuxtLink> de tu zona.
+        </span>
+      </li>
       <li v-if="care?.belt" data-testid="car-next-belt">
         <VIcon icon="mdi-cog-outline" size="20" aria-hidden="true" />
         <span class="car-next__what">Correa de distribución</span>
@@ -115,6 +124,7 @@ import type { CarInsightCosts } from '~/utils/carInsight'
 import { CAR_INSPECTION, carInspectionDue, formatCarUyu } from '~/utils/carOwnership'
 import { formatCarDate, formatCarUsd } from '~/utils/cars'
 import type { PublicCarListing } from '~/utils/carsPublic'
+import { WORKSHOPS_PATH, officialServicesLink } from '~/utils/officialServices'
 import { PATENTE_CALCULATOR_PATH, patenteAmounts } from '~/utils/patenteCalculator'
 import {
   carCostItems,
@@ -131,6 +141,7 @@ const props = defineProps<{
 }>()
 
 const localePath = useLocalePath()
+const workshops = computed(() => officialServicesLink(props.car.brandSlug))
 const build = (options: VehicleCostOptions) => carCostItems(props.costs, options)
 const insurance = computed(() => carInsuranceChoices(props.costs))
 const patente = computed(() => patenteAmounts(props.costs.patenteUyu))

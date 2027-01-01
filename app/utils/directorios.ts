@@ -358,6 +358,18 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     fuente: 'relevado',
   },
   {
+    id: 'services-oficiales',
+    to: '/services-oficiales-de-autos-uruguay',
+    familia: 'vehiculos',
+    titulo: 'Services oficiales de autos',
+    queCompara:
+      'Los talleres que cada marca nombra en su sitio de Uruguay, por departamento, con dirección y teléfono.',
+    icon: 'mdi-shield-car',
+    // La portada abre con "{{ hub.total }} talleres de … marcas".
+    unidad: 'talleres',
+    fuente: 'relevado',
+  },
+  {
     id: 'consolas',
     to: '/consolas-uruguay',
     familia: 'compras',

@@ -16,8 +16,9 @@ De dónde sale cada dato: docs/app/SERVICES_OFICIALES.md.
     />
     <PageHead title="Services oficiales de autos en Uruguay" align="start">
       <template v-if="hub">
-        <strong>{{ hub.total }}</strong> talleres de <strong>{{ hub.brands.length }}</strong> marcas,
-        con dirección y teléfono. Son los que cada marca nombra en su sitio de Uruguay.
+        <strong>{{ hub.total }}</strong> talleres de
+        <strong>{{ hub.brands.length }}</strong> marcas, con dirección y teléfono. Son los que cada
+        marca nombra en su sitio de Uruguay.
       </template>
       <template v-else>Los talleres que cada marca nombra en su sitio de Uruguay.</template>
       <template #share><ShareButtons corner :url="canonicalUrl" /></template>
@@ -59,7 +60,8 @@ De dónde sale cada dato: docs/app/SERVICES_OFICIALES.md.
             <template v-for="item in hub.unlisted" :key="item.name">
               <span translate="no">{{ item.name }}</span> no dice en su sitio cuáles son sus
               talleres.
-              <a :href="item.url" target="_blank" rel="noopener nofollow">Pedile hora en su sitio</a>.
+              <a :href="item.url" target="_blank" rel="noopener nofollow">Pedile hora en su sitio</a
+              >.
             </template>
           </p>
         </PageSection>
@@ -124,6 +126,7 @@ import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import {
   OFFICIAL_SERVICES_PATH,
   type OfficialHub,
+  WORKSHOPS_PATH,
   officialBrandPath,
 } from '~/utils/officialServices'
 import {
@@ -133,7 +136,6 @@ import {
   OFFICIAL_PRICE_LISTS,
   WARRANTY_LAW,
   WARRANTY_QUOTE,
-  WORKSHOPS_PATH,
 } from '~/utils/officialServicesContent'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
 

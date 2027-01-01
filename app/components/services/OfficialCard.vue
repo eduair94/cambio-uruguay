@@ -56,8 +56,9 @@
         <span translate="no">{{ card.also.map(brand => brand.name).join(', ') }}</span>
       </p>
       <p class="os-card__seen text-medium-emphasis">
-        <a :href="card.url" target="_blank" rel="noopener nofollow"
-          >La marca lo nombra<span class="d-sr-only">: {{ card.name }}</span></a
+        <a :href="card.url" target="_blank" rel="noopener nofollow">
+          La marca lo nombra
+          <span class="d-sr-only">: {{ card.name }}</span> </a
         >, leído el <span>{{ formatIsoDay(card.seenAt, 'es') }}</span>
       </p>
 

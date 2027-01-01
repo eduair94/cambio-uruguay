@@ -424,6 +424,7 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/donde-abrir-un-negocio-uruguay',
     '/precios-dentista-uruguay',
     '/armadores-de-muebles-montevideo',
+    '/services-oficiales-de-autos-uruguay',
     '/desarmaderos-de-autos-uruguay',
     '/a-quien-le-reclamo-uruguay',
   ],
@@ -448,6 +449,13 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/autos-chocados-y-con-deuda-uruguay',
     '/vender-mi-auto-uruguay',
     '/estafas-uruguay',
+  ],
+  // Quien busca el service tiene el auto: le sirven la pieza, el taller de la zona y lo que gasta por año.
+  '/services-oficiales-de-autos-uruguay': [
+    '/negocios-uruguay',
+    '/repuestos-de-autos-uruguay',
+    '/autos-usados-uruguay/precios',
+    '/calculadora-de-patente-uruguay',
   ],
   '/comparar-autos-electricos-uruguay': [
     '/autos-0km-uruguay',
