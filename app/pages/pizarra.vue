@@ -3,7 +3,6 @@
     <div class="pz-wrap">
       <header class="pz-head">
         <NuxtLink :to="localePath('/')" class="pz-brand cu-target">cambio-uruguay.com</NuxtLink>
-        <WithdrawalLink />
         <span class="pz-date" data-testid="pizarra-date">{{ boardDate }}</span>
       </header>
 
@@ -163,6 +162,12 @@
           <NuxtLink :to="localePath('/desarrolladores')" class="pz-link cu-link">{{
             t('pizarra.linkApi')
           }}</NuxtLink>
+          <NuxtLink
+            :to="localePath(WITHDRAWAL_PATH)"
+            class="pz-link cu-link"
+            data-cta="withdrawal_pizarra"
+            ><span lang="es" translate="no">{{ WITHDRAWAL_LABEL }}</span></NuxtLink
+          >
         </nav>
       </footer>
     </div>
@@ -179,6 +184,7 @@ import {
   type PizarraRow,
   type QuoteKind,
 } from '~/utils/pizarra'
+import { WITHDRAWAL_LABEL, WITHDRAWAL_PATH } from '~/utils/withdrawal'
 
 // The zero-friction board: no site nav, no footer, no cookie banner, no
 // third-party script, and no JavaScript required to read a price or run the

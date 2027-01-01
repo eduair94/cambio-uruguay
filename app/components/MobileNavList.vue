@@ -101,6 +101,18 @@
         </ul>
       </div>
     </div>
+
+    <!-- The name is the law's (Ley 17.250 art. 16), never translated. -->
+    <a
+      :href="localePath(WITHDRAWAL_PATH)"
+      class="mobile-nav__row mobile-nav__link mobile-nav__last"
+      data-cta="withdrawal_menu"
+    >
+      <i class="mdi mdi-undo-variant mobile-nav__icon" aria-hidden="true" />
+      <span class="mobile-nav__label" lang="es" dir="ltr" translate="no">{{
+        WITHDRAWAL_LABEL
+      }}</span>
+    </a>
   </div>
 </template>
 
@@ -109,6 +121,7 @@ import { sitePagesPath } from '~/utils/sitePages'
 import { MENU_PICKS, sectionOfPath, sectionPicks } from '~/utils/sectionPicks'
 import { NAV_CLUSTERS, NAV_SECTIONS, type NavEntry } from '~/utils/siteNav'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
+import { WITHDRAWAL_LABEL, WITHDRAWAL_PATH } from '~/utils/withdrawal'
 
 defineProps<{ searchHref: string }>()
 const emit = defineEmits<{ close: []; search: [event: MouseEvent] }>()
@@ -277,6 +290,12 @@ const onLinkClick = createSpaLinkHandler(path => {
   letter-spacing: 0.07em;
   line-height: 1.3;
   text-transform: uppercase;
+}
+
+/* After the last topic: its own block, like each group. */
+.mobile-nav__last {
+  margin-top: 8px;
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 
 /* A topic's pages sit under its label, past the icon column (16 + 24 + 12). The gap was 32 px

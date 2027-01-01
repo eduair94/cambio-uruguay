@@ -22,6 +22,8 @@
         Elegí un pago único, sin renovación, o un aporte mensual que podés cancelar cuando quieras.
         El plan funciona en todos tus dispositivos.
       </p>
+      <!-- Ley 17.250 art. 16: in sight on the page that sells. -->
+      <WithdrawalLink place="checkout" class="mt-4" />
     </header>
 
     <!-- Back from the payment page -->

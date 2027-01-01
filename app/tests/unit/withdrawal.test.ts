@@ -22,6 +22,9 @@ describe('the «Botón de arrepentimiento» that the law asks for', () => {
     for (const file of [
       'components/WithdrawalLink.vue',
       'components/Footer.vue',
+      'components/MobileNavList.vue',
+      'components/NavMoreMenu.vue',
+      'pages/pizarra.vue',
       'pages/terminos.vue',
       'pages/cuenta/sin-publicidad.vue',
       'pages/boton-de-arrepentimiento.vue',
@@ -31,19 +34,39 @@ describe('the «Botón de arrepentimiento» that the law asks for', () => {
       )
   })
 
-  it('is a real link in the bar of every page, drawn by the server and with no condition', () => {
-    const layout = read('layouts/default.vue')
-    const bar = layout.slice(layout.indexOf('<VAppBar\n'), layout.indexOf('</VAppBar>'))
-    expect(bar.replace(/<!--[\s\S]*?-->/g, '')).toMatch(/<\/NuxtLink>\s*<WithdrawalLink \/>/)
-    // The one page a person opens without that bar.
-    expect(read('pages/pizarra.vue')).toMatch(
-      /<header class="pz-head">[\s\S]*?<WithdrawalLink \/>[\s\S]*?<\/header>/
+  const templateOf = (path: string) => {
+    const file = read(path).replace(/<!--[\s\S]*?-->/g, '')
+    return file.slice(file.indexOf('<template>'), file.lastIndexOf('</template>'))
+  }
+
+  it('is a real link on the first screen of the home page and of the page that sells', () => {
+    expect(templateOf('pages/index.vue')).toMatch(
+      /<TrustBar [^>]*\/>\s*<div class="hero-anim mb-6">\s*<WithdrawalLink place="home" \/>/
     )
+    const checkout = templateOf('pages/cuenta/sin-publicidad.vue')
+    const head = checkout.slice(checkout.indexOf('<header'), checkout.indexOf('</header>'))
+    expect(head).toMatch(/<\/p>\s*<WithdrawalLink place="checkout" class="mt-4" \/>\s*$/)
+
     const link = read('components/WithdrawalLink.vue')
-    const template = link.slice(link.indexOf('<template>'), link.indexOf('</template>'))
-    expect(template).toContain(':to="localePath(WITHDRAWAL_PATH)"')
-    expect(template).not.toMatch(/v-if|v-show|ClientOnly/)
+    expect(templateOf('components/WithdrawalLink.vue')).toContain(
+      ':to="localePath(WITHDRAWAL_PATH)"'
+    )
+    expect(templateOf('components/WithdrawalLink.vue')).not.toMatch(/v-if|v-show|ClientOnly/)
     expect(link).not.toMatch(/display:\s*none|visibility:\s*hidden/)
+  })
+
+  it('is in the menus and the footer of every page, and not in the site bar', () => {
+    for (const path of [
+      'components/MobileNavList.vue',
+      'components/NavMoreMenu.vue',
+      'components/Footer.vue',
+    ])
+      expect(templateOf(path), path).toContain(':href="localePath(WITHDRAWAL_PATH)"')
+    // It opens without the layout's menus and footer, so it has its own.
+    expect(templateOf('pages/pizarra.vue')).toMatch(
+      /<footer class="pz-foot">[\s\S]*?:to="localePath\(WITHDRAWAL_PATH\)"[\s\S]*?<\/footer>/
+    )
+    expect(read('layouts/default.vue')).not.toMatch(/Withdrawal/i)
   })
 
   it('is in both emails that follow a payment', () => {
