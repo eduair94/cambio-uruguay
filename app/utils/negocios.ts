@@ -758,11 +758,12 @@ export interface NegociosMapResponse {
   total: number
 }
 export function negociosMap(
-  snapshot: NegociosSnapshot,
+  snapshot: NegociosSnapshot | null,
   rubro: NegocioRubro,
   zone: NegocioZone | null,
   query: NegociosQuery
 ): NegociosMapResponse {
+  if (!snapshot) return { items: [], total: 0 }
   const { found } = searchNegocios(snapshot, rubro, zone, query)
   const wanted = multiFilterList(query.servicio)
   return { items: found.map(entry => negocioCard(entry, snapshot, wanted)), total: found.length }

@@ -6935,6 +6935,21 @@
         "fecha de cobro tarjeta mides"
       ],
       "hypothesis": "Pagina nueva. El saldo y la fecha de la tarjeta del MIDES se buscan por su nombre y el sitio solo la mencionaba dentro de otras paginas. Ademas, el 1/1/2027 el MIDES reformulo el programa, retiro la pagina que traia los montos y los dias, y su enlace de saldos lleva a un dominio que no existe. La guia dice por donde se consulta hoy, que dia cargan, cuanto y quien sigue cobrandola. A los 28 dias se espera que aparezca con impresiones en 'saldo tarjeta mides'."
+    },
+    {
+      "id": "fecha-de-cobro-bps-locales-de-pago",
+      "shippedOn": "2027-01-01",
+      "routes": [
+        "/fecha-de-cobro-bps-uruguay"
+      ],
+      "queries": [
+        "pagos bps fecha y lugar",
+        "pago bps fecha y lugar",
+        "bps fecha de cobro",
+        "fecha de cobro bps",
+        "lugar y fecha de cobro"
+      ],
+      "hypothesis": "Solo contenido: titulo, descripcion y H1 quedan iguales. DataForSEO (Uruguay) mide 49.500 busquedas por mes de 'bps fecha de cobro' y 40.500 de 'pagos bps fecha y lugar', y la pagina sale entre los puestos 14 y 19. Ya contestaba la fecha; del lugar solo nombraba las redes. Ahora suma un buscador con los 1.043 locales de las dos listas oficiales del BPS (Montevideo e interior, 7/7/2025), por barrio, localidad o departamento. A los 28 dias se espera mas porcion de clics en las consultas con 'lugar'."
     }
   ]
 }

@@ -10,6 +10,7 @@ import type { PriceHistorySeries } from './priceHistory'
 // Everything is prefixed `RENTAL_`/`rental` on purpose: `utils/` is a flat auto-import namespace
 // and a bare `SOURCES` or `formatPrice` here would silently collide with another page's helper.
 
+import { textMatcher } from './countedOptions'
 import { MUTUALISTA_SEDES, type MutualistaSede } from './mutualistaSedes'
 import { orderedRange } from './orderedRange'
 import { textPattern, textWords } from './searchText'
@@ -67,12 +68,7 @@ export function rentalValidKey(value: unknown): value is string {
 
 /** Autocomplete follows the same user expectation: a keyboard without accents can find Cordón. */
 export function rentalTextMatches(value: unknown, query: string): boolean {
-  const fold = (text: unknown) =>
-    String(text ?? '')
-      .normalize('NFD')
-      .replace(/[\u0300-\u036F]/g, '')
-      .toLocaleLowerCase('es')
-  return fold(value).includes(fold(query))
+  return textMatcher(query)(String(value ?? ''))
 }
 
 export type RentalSource =

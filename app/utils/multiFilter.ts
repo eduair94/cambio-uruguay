@@ -18,11 +18,11 @@ export function multiFilterToggle(value: string, option: string): string {
 }
 
 /** Los pedazos de un parámetro de lista: `a,b` o el parámetro repetido (`?x=a&x=b`). */
-export function multiFilterParts(value: unknown): string[] {
+export function multiFilterParts(value: unknown, maxLength = 600): string[] {
   return (Array.isArray(value) ? value : [value])
     .filter((item): item is string => typeof item === 'string')
     .join(',')
-    .slice(0, 600)
+    .slice(0, maxLength)
     .split(',')
     .map(item => item.trim())
     .filter(Boolean)
