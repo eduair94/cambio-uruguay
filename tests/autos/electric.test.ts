@@ -76,6 +76,15 @@ describe("attachElectric", () => {
     expect(ev(car({}, {}, "Recupera 200 km en 15 minutos de carga"))).toBeUndefined();
     expect(ev(car({}, {}, "Consumo 15 kWh/100 km, cargador de 22 kWh"))).toBeUndefined();
   });
+  it("una cifra que ninguna versión da se compara con la versión que el título nombra", () => {
+    const macan = new Map([["porsche-macan", registered({ name: "MACAN 4 ELECTRIC", km: 624, kwh: 99 }, { name: "MACAN GTS ELECTRIC (ELECTRIC)", km: 513, kwh: 94 },
+      { name: "MACAN 4S ELECTRIC", km: 619, kwh: 99 }, { name: "Macan Electric", km: 654, kwh: 99 }, { name: "MACAN TURBO (ELECTRIC)", km: 616, kwh: 99 })]]);
+    const four = (km: string) => ev(car({ marketSlug: "porsche-macan", title: "Porsche Macan 0.0 4 Electric" }, { "Autonomia de la batería": km }), macan)?.range;
+    expect(four("800 km")).toEqual({ km: 624, basis: "version", cycle: null });
+    expect(four("700 km")).toMatchObject({ km: 700, basis: "advert" });
+    // 480 es de otra versión registrada: el título pudo nombrar mal la suya.
+    expect(ev(yuan({ title: "Byd Yuan Plus Gl" }, { "Autonomia de la batería": "480 km" }), YUAN)?.range).toMatchObject({ km: 480, basis: "advert" });
+  });
   it("una generación anterior no lleva la cifra del 0 km de hoy", () => {
     expect(ev(car({ year: 2019 }), GEOMETRY)).toBeUndefined();
   });

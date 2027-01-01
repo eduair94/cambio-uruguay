@@ -201,8 +201,13 @@ export function attachElectric<T extends CarListing>(listings: readonly T[], off
     const registered = registeredFor(listing, official);
     const known = registered?.list?.flatMap(version => version.kwh ?? []) ?? [];
     const kwh = statedBatteries(listing).find(written => !known.length || known.some(value => Math.abs(written / value - 1) <= BATTERY_MARGIN)) ?? null;
+    // Una cifra que ninguna versión da no puede pasar tanto la de la versión que el título nombra: un Macan 4
+    // (624 km) no anda 800 porque otro Macan ande 654. Por el título y no por la batería: hay avisos que describen las dos.
+    const named = versionsFor(listing, registered, null, null);
+    const tooFar = (km: number): boolean => named.named && !(registered?.list ?? []).some(version => Math.abs(version.km / km - 1) <= 0.1) &&
+      km > Math.max(...named.list.map(version => version.km)) * (1 + OFFICIAL_MARGIN);
     const stated = statedRanges(listing).find(item =>
-      (!registered || within(item.km, registered.minKm * (1 - OFFICIAL_MARGIN), registered.maxKm * (1 + OFFICIAL_MARGIN))) &&
+      (!registered || within(item.km, registered.minKm * (1 - OFFICIAL_MARGIN), registered.maxKm * (1 + OFFICIAL_MARGIN))) && !tooFar(item.km) &&
       (kwh === null || plausibleBattery(kwh, item.km))) ?? null;
     return { stated, kwh, versions: versionsFor(listing, registered, kwh, stated?.km ?? null) };
   });
