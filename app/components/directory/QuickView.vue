@@ -1266,7 +1266,6 @@ watch(listingId, () => {
   justify-self: start;
   min-height: 44px;
 }
-/* El teléfono del vendedor es un bloque más: el aire lo pone la columna y su título mide lo mismo. */
 /* Un bloque con título propio: más aire arriba que abajo, y el título del tamaño de los demás. */
 .quick-view__body > :deep(.interest),
 .quick-view__body > :deep(.land-where) {
@@ -1275,9 +1274,7 @@ watch(listingId, () => {
 .quick-view__body :deep(.interest__title) {
   font-size: var(--cu-font-list);
 }
-.quick-view__body :deep(.contact-reveal) {
-  margin-top: 0;
-}
+/* El teléfono del vendedor es un bloque más: su título mide lo mismo. */
 .quick-view__body :deep(.contact-reveal__title) {
   font-size: var(--cu-font-list);
 }

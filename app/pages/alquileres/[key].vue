@@ -2011,9 +2011,9 @@ useHead(() => ({
 .rental-page__contact {
   margin-top: 20px;
 }
-/* La tarjeta del teléfono trae su aire arriba; abajo sigue «Guardar propiedad». */
+/* El mismo aire que el bloque del anunciante, arriba y abajo. */
 .rental-page__phone {
-  margin-bottom: 16px;
+  margin-block: 20px;
 }
 .rental-page__publisher {
   margin-block: 20px;

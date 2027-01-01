@@ -208,6 +208,7 @@
               :has-contact="data?.hasContact === true"
               :publishers="[property]"
               heading-tag="h3"
+              class="mt-6"
             />
             <dl class="sale-detail__dates">
               <div>

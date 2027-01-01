@@ -202,7 +202,12 @@ ficha técnica, historia de precio, comparación, parecidas).
               Precios de la {{ motoName(moto) }}
             </VBtn>
           </div>
-          <DirectoryAdvertPhone v-if="!closed" :href="moto.permalink" :title="moto.title" />
+          <DirectoryAdvertPhone
+            v-if="!closed"
+            :href="moto.permalink"
+            :title="moto.title"
+            class="mt-6"
+          />
         </VCol>
       </VRow>
 
