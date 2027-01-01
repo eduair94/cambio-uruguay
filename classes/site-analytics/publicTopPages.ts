@@ -61,6 +61,7 @@ export const PUBLIC_EXCLUDED_PATHS: readonly string[] = Object.freeze([
   "/ranking-usuarios-charruadevs",
   "/opinion-alquileres",
   "/opinion-detallada",
+  "/boton-de-arrepentimiento",
   "/opiniones-alquileres",
   "/oportunidades-reddit",
   "/monopatines-electricos-uruguay/comparar",
