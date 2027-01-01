@@ -92,7 +92,7 @@ const { rubro, zone, query, payload, pending, fetchList } = props.directory
 
 const router = useRouter()
 const plural = negocioPlural(rubro)
-const fields = NEGOCIOS_FILTERS.filter(({ key }) => negociosFilterKeys(zone).includes(key))
+const fields = NEGOCIOS_FILTERS.filter(({ key }) => negociosFilterKeys(rubro, zone).includes(key))
 const chips = computed(() => negociosChips(rubro, query.value, payload.value.facets))
 
 const track = useTrack()

@@ -13,6 +13,7 @@ import "dotenv/config";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { uyDay } from "./classes/armadores/build";
 import { checkDentalPrices } from "./classes/negocios/dentalCheck";
+import { checkOfficialServices, fetchOfficialSources } from "./classes/negocios/officialCheck";
 import { RUBROS, rubroOf } from "./classes/negocios/rubros";
 import { runNegocios } from "./classes/negocios/run";
 import { memoryStore, mongoStore, prepareStore } from "./classes/negocios/store";
@@ -26,6 +27,8 @@ const GOOGLE_BASE = process.env.ARMADORES_GMAPS_URL || process.env.STORES_GMAPS_
 /** El reloj del barrido, y el de cada etapa que sigue (fichas, sitios, Claude): lo que no entre sigue mañana. */
 const MINUTES = 45;
 const STAGE_MINUTES = 30;
+/** Para mirar si cada marca sigue nombrando sus services. */
+const CHECK_MINUTES = 10;
 
 const argOf = (name: string): string | undefined => process.argv.find(arg => arg.startsWith(`--${name}=`))?.slice(name.length + 3);
 
@@ -53,6 +56,11 @@ async function main(): Promise<void> {
   const optedOut = dryRun ? undefined : await loadContactOptOuts();
   const whatsapp = dryRun ? null : whatsappReader(process.env);
   if (!whatsapp && !dryRun) console.warn("[negocios] sin WHATSAPP_CHECKER_KEY: no se mira quién tiene WhatsApp");
+  // Si el app no contesta valen los de la última vez: sin ellos, un barrido los sacaría del rubro.
+  const official = await fetchOfficialSources().catch((error: Error) => {
+    console.warn("[negocios] services oficiales:", error.message);
+    return null;
+  });
   const ok = await runNegocios({
     store,
     googleBase: GOOGLE_BASE,
@@ -62,6 +70,7 @@ async function main(): Promise<void> {
     until: Date.now() + MINUTES * 60_000,
     stageMs: STAGE_MINUTES * 60_000,
     only,
+    official: official?.places ?? (await store.officialCheck())?.places,
     whatsapp,
     optedOut,
     noGoogle: dryRun && !process.argv.includes("--refresh"),
@@ -71,6 +80,11 @@ async function main(): Promise<void> {
   } catch (error) {
     // El directorio ya salió: de una revisión que no corre avisa classes/freshness.
     console.warn("[negocios] precios de dentista:", error instanceof Error ? error.message : error);
+  }
+  try {
+    if (official) console.log(`[negocios] ${await checkOfficialServices({ store, sources: official, day: uyDay(now), now, until: Date.now() + CHECK_MINUTES * 60_000 })}`);
+  } catch (error) {
+    console.warn("[negocios] services oficiales:", error instanceof Error ? error.message : error);
   }
   const json = argOf("json");
   if (dryRun && json) (await import("fs")).writeFileSync(json, JSON.stringify(Object.fromEntries(memory.published), null, 2));

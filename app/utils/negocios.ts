@@ -29,6 +29,7 @@ import {
   valueScore,
 } from './negocioQuality'
 import { type NegocioRubro, negocioPlural, negocioServiceLabel } from './negociosRubros'
+import type { NegocioOfficial } from './officialServices'
 import { pageTitle } from './pageSeo'
 import { directoryPage, pageWithinResults } from './pageWithinResults'
 
@@ -112,6 +113,8 @@ export interface NegocioEntry {
   hours: NegocioHours | null
   services: NegocioService[]
   prices: NegocioPrice[]
+  /** Sólo en talleres: las marcas de autos que lo publican como service oficial. */
+  official?: NegocioOfficial[]
   /** Falta en lo publicado antes de que se leyeran. */
   opinions?: PlaceOpinions | null
   /** Día en que se leyó su sitio web; null si no tiene o no se pudo leer. */
@@ -261,7 +264,8 @@ export const negocioHost = (url: string): string => new URL(url).hostname.replac
 // La búsqueda
 // ---------------------------------------------------------------------------
 
-export type NegociosFilterKey = 'departamento' | 'lugar' | 'servicio' | 'opinan' | 'abre' | 'tiene'
+export type NegociosFilterKey =
+  'departamento' | 'lugar' | 'marca' | 'servicio' | 'opinan' | 'abre' | 'tiene'
 /** Los filtros, tal como viajan en la URL. Los de lista llevan varios valores separados por coma. */
 export type NegociosQuery = Record<NegociosFilterKey, string> & {
   q: string
@@ -273,6 +277,11 @@ export const NEGOCIOS_FILTERS: readonly { key: NegociosFilterKey; label: string;
   [
     { key: 'departamento', label: 'Departamento' },
     { key: 'lugar', label: 'Barrio o localidad' },
+    {
+      key: 'marca',
+      label: 'Service oficial de',
+      hint: 'Los que la marca nombra en su sitio de Uruguay.',
+    },
     {
       key: 'servicio',
       label: 'Servicio',
@@ -373,6 +382,11 @@ function rubroFilters(rubro: NegocioRubro): readonly NegociosFilter[] {
     },
     { key: 'lugar', valuesOf: entry => placeOption(localPlace(entry)) },
     {
+      key: 'marca',
+      valuesOf: entry =>
+        (entry.official ?? []).map(({ brand, name }) => ({ value: brand, label: name })),
+    },
+    {
       key: 'servicio',
       all: true,
       order: rubro.services.map(service => service.key),
@@ -409,8 +423,12 @@ function rubroFilters(rubro: NegocioRubro): readonly NegociosFilter[] {
 }
 
 /** Los filtros que tienen sentido en cada lista: en la de Pocitos no se elige departamento. */
-export const negociosFilterKeys = (zone: NegocioZone | null): NegociosFilterKey[] =>
+export const negociosFilterKeys = (
+  rubro: Pick<NegocioRubro, 'key'>,
+  zone: NegocioZone | null
+): NegociosFilterKey[] =>
   NEGOCIOS_FILTERS.map(filter => filter.key).filter(key => {
+    if (key === 'marca') return rubro.key === 'talleres-mecanicos'
     if (key === 'departamento') return !zone
     return key !== 'lugar' || !zone || zone.kind === 'departamento'
   })
@@ -420,13 +438,14 @@ export function negociosNormalizeQuery(
   zone: NegocioZone | null,
   raw: Readonly<Record<string, unknown>>
 ): NegociosQuery {
-  const keys = negociosFilterKeys(zone)
+  const keys = negociosFilterKeys(rubro, zone)
   return {
     q: typeof raw.q === 'string' ? raw.q.replace(/\s+/g, ' ').trim().slice(0, 60) : '',
     departamento: keys.includes('departamento')
       ? multiFilterOf(raw.departamento, [...departmentLabels.keys()])
       : '',
     lugar: keys.includes('lugar') ? multiFilterLike(raw.lugar, /^[a-z0-9-]{2,60}$/, true) : '',
+    marca: keys.includes('marca') ? multiFilterLike(raw.marca, /^[a-z0-9-]{2,30}$/, true) : '',
     servicio: multiFilterOf(
       raw.servicio,
       rubro.services.map(service => service.key)
@@ -530,6 +549,8 @@ export interface NegocioCard {
   opens?: string[]
   /** Primero los que se buscan. */
   services?: string[]
+  /** Las marcas de autos que lo publican como service oficial. */
+  official?: { brand: string; name: string }[]
   photo?: true
   whatsapp?: true
   prices?: Pick<NegocioPrice, 'service' | 'amount' | 'currency' | 'kind'>[]
@@ -571,6 +592,9 @@ export function negocioCard(
     ...(complaints.length ? { complaints } : {}),
     ...(opens.length ? { opens } : {}),
     ...(services.length ? { services } : {}),
+    ...(entry.official
+      ? { official: entry.official.map(({ brand, name }) => ({ brand, name })) }
+      : {}),
     ...(entry.photo ? { photo: true } : {}),
     ...(entry.whatsapp ? { whatsapp: true } : {}),
     ...(prices.length

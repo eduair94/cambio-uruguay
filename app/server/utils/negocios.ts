@@ -15,9 +15,11 @@ import {
 import { type NegocioRubro, negocioRubro } from '../../utils/negociosRubros'
 import { uruguayToday } from '../../utils/bankosTerms'
 import { withDentalPrices } from '../../utils/dentalDirectory'
+import { WORKSHOPS_RUBRO, withOfficialServices } from '../../utils/officialServices'
 import { BusinessDirectoryModel } from '../models/BusinessDirectory'
 import { connectDb } from './db'
 import { knownDentalChecks, readDentalChecks } from './dentalChecks'
+import { OFFICIAL_REGISTRY, readOfficialChecks } from './officialServices'
 
 const MEMO_MS = 5 * 60_000
 const memo = new Map<string, { snapshot: NegociosSnapshot; at: number }>()
@@ -50,7 +52,12 @@ export async function readNegocios(rubro: Pick<NegocioRubro, 'key'>) {
   try {
     const read = (await readPreview())?.[rubro.key] ?? (await readSnapshot(rubro.key))
     if (!read) return null
-    const snapshot = rubro.key === 'dentistas' ? await withGuidePrices(read) : read
+    const snapshot =
+      rubro.key === 'dentistas'
+        ? await withGuidePrices(read)
+        : rubro.key === WORKSHOPS_RUBRO
+          ? withOfficialServices(read, OFFICIAL_REGISTRY, await readOfficialChecks())
+          : read
     memo.set(rubro.key, { snapshot, at: Date.now() })
     return snapshot
   } catch (error) {

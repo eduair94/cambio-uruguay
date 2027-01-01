@@ -51,6 +51,21 @@ De dónde sale cada dato: docs/superpowers/specs/2026-12-27-directorio-negocios-
                   <template v-else>Google Maps no dice la calle</template>
                 </td>
               </tr>
+              <tr v-if="entry.official">
+                <th scope="row">Service oficial de</th>
+                <td>
+                  <span
+                    v-for="brand in entry.official"
+                    :key="brand.brand"
+                    class="ng-home__line"
+                  >
+                    <NuxtLink :to="localePath(officialBrandPath(brand.brand))" translate="no">{{
+                      brand.name
+                    }}</NuxtLink
+                    ><template v-if="brand.work === 'chapa'"> (sólo chapa y pintura)</template>
+                  </span>
+                </td>
+              </tr>
               <tr v-if="entry.rating">
                 <th scope="row">Opiniones</th>
                 <td>
@@ -284,6 +299,7 @@ import {
 import { OPINION_TOPICS } from '~/utils/negocioQuality'
 import { NEGOCIOS_SOURCES } from '~/utils/negociosContent'
 import { negocioPlural, negocioRubro } from '~/utils/negociosRubros'
+import { officialBrandPath } from '~/utils/officialServices'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 import { siteId } from '~/utils/siteId'
 
@@ -358,6 +374,11 @@ const points = computed(() =>
 const openNear = (id: string) => void navigateTo(negocioPath(rubro, id))
 const sources = computed(() => [
   ...NEGOCIOS_SOURCES,
+  ...(entry.value?.official ?? []).map(({ name, url, seenAt }) => ({
+    label: `Services oficiales de ${name}, leído el ${formatIsoDay(seenAt, 'es')}`,
+    url,
+    publisher: name,
+  })),
   ...(entry.value?.website && entry.value.siteReadAt
     ? [{ label: 'Su sitio web', url: entry.value.website, publisher: entry.value.name }]
     : []),

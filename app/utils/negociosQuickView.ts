@@ -48,6 +48,7 @@ export function negocioQuickView(rubro: NegocioRubro, entry: NegocioCard): Quick
       ? [{ type: 'warning', text: 'Google Maps lo marca como cerrado por ahora.' }]
       : [],
     facts: quickFacts([
+      ['Service oficial de', (entry.official ?? []).map(({ name }) => name).join(', ')],
       ['Precios que publica', prices.join(' · ')],
       ['Destacan', (entry.praise ?? []).map(key => OPINION_TOPICS[key]?.good).join(', ')],
       ['Se quejan', (entry.complaints ?? []).map(key => OPINION_TOPICS[key]?.bad).join(', ')],

@@ -150,6 +150,39 @@ export const RUBROS: readonly Rubro[] = [
     ],
   },
   {
+    key: "talleres-mecanicos",
+    // Cada una trae talleres que las otras no: de 250 medidos el 31/12/2026, «chapa y pintura» y «electricidad
+    // automotriz» sumaron más de la mitad.
+    searches: [{ keyword: "taller mecánico" }, { keyword: "chapa y pintura" }, { keyword: "electricidad automotriz" }],
+    type: "car_repair",
+    accept:
+      /\btaller(?:es)? (?:de )?(?:mecanic|automo|chap|autos?\b|motos?\b|electromec|inyeccion)|(?:auto|electro) ?mecanica (?:automo|del? auto|integral|ligera)|\bautomecanic|\bmecanic[oa] (?:de )?(?:autos?\b|automo|motos?\b|ligera|integral)|(?:electricidad|electricista|electronica|inyeccion electronica) (?:de |del )?(?:auto|inyeccion)|\bchapa (?:y )?pintura|\bchapistas?\b|servic(?:e|io) (?:oficial|automo)|\blubricentro|auxilio mecanico|cajas? automatica/,
+    // Google les pone el mismo tipo a gomerías, casas de repuestos, lavaderos y accesorios. Si el nombre además dice
+    // que es un taller, entra.
+    reject:
+      /^(?!.*(?:taller|mecanic|electric|\bchap|pintura|\bservic|auxilio|lubric)).*\b(?:gomeri\w*|neumatic\w*|cubiertas?|llantas?|repuestos|autopartes|autopiezas|desarmaderos?|accesorios|lavaderos?|lava ?(?:autos?|jato)|car ?wash|detail\w*|estetica|esthetic\w*|pulid\w*|polariza\w*|alarmas?|audio|tapiceri\w*|cerrajeri\w*|parking|estacionamiento|motos)\b|\b(?:instituto|escuela|cursos?|camara|asociacion|sindicato|ferreteria|rent a car|alquiler de (?:autos|vehiculos)|bicicleteria|electrodomesticos|costura)\b/,
+    services: [
+      service("mecanica", "Mecánica general", /mecanic/),
+      service("service", "Service y cambio de aceite", /\bservices?\b|cambios? de (?:aceite|filtros?)|lubricacion|lubricentro|mantenimiento/, [1_000, 60_000], /lubric|cambio de aceite|mecanica ligera/),
+      service("electricidad", "Electricidad del auto", /electricidad|electricista|electromecan|alternador|\barranques?\b/, null, /electricidad|electricista|electromecan|alternador/),
+      service("chapa", "Chapa y pintura", /\bchapa|\bchapist|sacabollo|pintura/),
+      service("frenos", "Frenos", /\bfrenos?\b/, [500, 60_000]),
+      service("suspension", "Suspensión y tren delantero", /suspension|tren delantero|amortiguador/, [500, 90_000]),
+      service("alineacion", "Alineación y balanceo", /alineaci|balance/, [300, 8_000]),
+      service("diagnostico", "Escaneo y diagnóstico", /escane|\bscan|diagnostic/, [400, 9_000], /escane|\bscan/),
+      service("aire", "Aire acondicionado", /aire acondicionado|climatizaci/, [800, 40_000]),
+      service("caja", "Cajas automáticas", /(?:cajas?|transmision(?:es)?) (?:de (?:cambios?|velocidades) )?automatic/),
+      service("distribucion", "Correa de distribución", /distribucion/, [2_000, 120_000], null),
+      service("diesel", "Diésel", /diesel|gasoil/),
+      service("electricos", "Híbridos y eléctricos", /hibrid|(?:autos?|vehiculos?|coches?|motores) electricos?/),
+      service("precompra", "Revisión antes de comprar", /pre ?compra|antes de comprar|(?:revision|inspeccion) (?:de |del |para )?(?:un |tu )?(?:auto |vehiculo )?usado/, [800, 20_000]),
+      service("auxilio", "Auxilio o a domicilio", /auxilio|a domicilio|\bgruas?\b/),
+      service("seguros", "Trabaja con aseguradoras", /asegurador|\bseguros\b|\bbse\b/),
+      service("motos", "Motos", /\bmotos?\b/),
+      service("camiones", "Camiones", /camion(?!eta)/),
+    ],
+  },
+  {
     key: "gomerias",
     searches: [{ keyword: "gomería" }],
     type: null,

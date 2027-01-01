@@ -5,7 +5,8 @@
 // Los pedidos a Google no tienen tope, ni por corrida ni por día ni por mes (pedido del dueño, 29/12/2026: la clave es
 // de uso ilimitado). Lo único que los corta es el reloj de la corrida, o que Google deje de contestar.
 import { buildSnapshot, daysBetween, isOpen, sweepIsThin } from "./build";
-import { nearbyAsker, readDetails, type PlaceDetails } from "./google";
+import { nearbyAsker, readDetails, readPlace, type PlaceDetails } from "./google";
+import { OFFICIAL_RUBRO } from "./officialCheck";
 import { belongsTo, hoursOf, placeFacts, slugFor, type LocateBarrio } from "./place";
 import { askOpinions, OPINIONS_BATCH, OPINIONS_MIN, opinionTexts } from "./opinions";
 import { askReading, readingHash } from "./reading";
@@ -56,7 +57,10 @@ export interface RunOptions {
   only?: string;
   /** Sin pedidos a Google: sólo sitios, lecturas y publicación. */
   noGoogle?: boolean;
+  /** Las fichas de Google de los services oficiales: entran en su rubro aunque ninguna búsqueda las muestre. */
+  official?: readonly string[];
   ask?: (rubro: Rubro) => AskNearby;
+  place?: (placeId: string) => Promise<unknown>;
   details?: (placeId: string, reviews: boolean) => Promise<PlaceDetails | "gone" | null>;
   survey?: typeof readSite;
   read?: typeof askReading;
@@ -105,6 +109,30 @@ export const refreshed = (
   };
 };
 
+const officialOf = ({ official = [] }: RunOptions, rubro: string): ReadonlySet<string> => new Set(rubro === OFFICIAL_RUBRO ? official : []);
+
+/** Los services oficiales que todavía no están en su rubro, o que salieron por el nombre, leídos uno por uno. */
+async function addOfficial(options: RunOptions, log: (line: string) => void): Promise<void> {
+  const { store, day } = options;
+  const official = officialOf(options, OFFICIAL_RUBRO);
+  if (!official.size) return;
+  const known = new Map((await store.places(OFFICIAL_RUBRO)).map(place => [place.placeId, place]));
+  const taken = new Set([...known.values()].map(place => place.slug));
+  const ask = options.place ?? ((placeId: string) => readPlace(options.googleBase, placeId));
+  const sweep = (await store.state(OFFICIAL_RUBRO)).startedAt ?? day;
+  let added = 0;
+  for (const placeId of official) {
+    const before = known.get(placeId);
+    if (before && before.status !== "ajeno") continue;
+    const facts = placeFacts(await ask(placeId), rubroOf(OFFICIAL_RUBRO)!, options.locate, day, official);
+    // Google le cambió el id: queda afuera hasta corregir el registro, y no se guarda dos veces.
+    if (!facts || facts.placeId !== placeId) continue;
+    await store.savePlaces([refreshed(before, facts, taken, sweep)]);
+    added++;
+  }
+  if (added) log(`${added} services oficiales sumados`);
+}
+
 /**
  * El rubro que sigue. Primero los publicados, el que quedó sin cerrar y después el más atrasado: si el reloj corta la
  * corrida, el que espera es el rubro nuevo y no uno que ya está en el sitio.
@@ -129,6 +157,7 @@ async function sweep(rubro: Rubro, options: RunOptions, log: (line: string) => v
   const known = new Map((await store.places(rubro.key)).map(place => [place.placeId, place]));
   const taken = new Set([...known.values()].map(place => place.slug));
   const ask = (options.ask ?? (which => nearbyAsker(options.googleBase, which)))(rubro);
+  const official = officialOf(options, rubro.key);
 
   const end = await runSweep(saved.state ?? newSweep(saved.plan, rubro.searches.length), {
     ask,
@@ -136,7 +165,7 @@ async function sweep(rubro: Rubro, options: RunOptions, log: (line: string) => v
     wait: options.wait,
     async onCell(raws, state) {
       const fresh = raws.flatMap(raw => {
-        const facts = placeFacts(raw, rubro, options.locate, day);
+        const facts = placeFacts(raw, rubro, options.locate, day, official);
         const before = known.get((raw as { place_id?: string })?.place_id ?? "");
         // Google lo sigue mostrando, pero cambió de nombre o la regla del rubro ya no lo toma.
         if (!facts) return before ? [Object.assign(before, { status: "ajeno" as const, sweep: startedAt })] : [];
@@ -189,9 +218,9 @@ function detailsQueue(places: readonly BusinessPlace[], states: ReadonlyMap<stri
 }
 
 /** ¿Esa ficha ya no va en este rubro? Cambió de nombre o de tipo, o Google la juntó con otra que ya está. */
-const moved = (place: BusinessPlace, { placeId, name, types }: PlaceDetails, known: ReadonlySet<string>): boolean => {
+const moved = (place: BusinessPlace, { placeId, name, types }: PlaceDetails, known: ReadonlySet<string>, official: ReadonlySet<string>): boolean => {
   const rubro = rubroOf(place.rubro)!;
-  return (!!name && !belongsTo(rubro, name, types)) || (placeId !== place.placeId && known.has(`${place.rubro} ${placeId}`));
+  return (!!name && !official.has(place.placeId) && !belongsTo(rubro, name, types)) || (placeId !== place.placeId && known.has(`${place.rubro} ${placeId}`));
 };
 
 async function lookUpDetails(
@@ -215,7 +244,7 @@ async function lookUpDetails(
       place.detailsRetry = failedAgain(place.detailsRetry, day, DETAILS_RETRY_DAYS);
     }
     if (details === "gone" || details?.status === "CLOSED_PERMANENTLY") place.status = "cerrado";
-    else if (details && moved(place, details, known)) place.status = "ajeno";
+    else if (details && moved(place, details, known, officialOf(options, place.rubro))) place.status = "ajeno";
     else if (details) {
       const siteOf = (website: string | null | undefined): string => siteKey(ownWebsite(website ?? null) ?? "");
       // Lo que decía el sitio anterior no es de éste.
@@ -376,6 +405,8 @@ export async function runNegocios(options: RunOptions): Promise<boolean> {
     const next = options.only || !ok || Date.now() >= options.until ? null : await dueRubro(store, day);
     due = next && !swept.has(next.key) ? next : null;
   }
+
+  if (!options.noGoogle && (!options.only || options.only === OFFICIAL_RUBRO)) await addOfficial(options, log);
 
   const rubros = options.only ? RUBROS.filter(rubro => rubro.key === options.only) : RUBROS;
   const states = new Map(await Promise.all(rubros.map(async rubro => [rubro.key, await store.state(rubro.key)] as const)));

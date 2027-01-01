@@ -4,6 +4,7 @@
 import { Schema } from "mongoose";
 import { appModel } from "../appdb";
 import type { DentalCheckDoc } from "../negocios/dentalCheck";
+import type { OfficialCheckDoc } from "../negocios/officialCheck";
 import type { BusinessMeta, BusinessPlace, NegociosSnapshot } from "../negocios/types";
 
 const { Mixed } = Schema.Types;
@@ -73,7 +74,19 @@ const DentalPriceCheckSchema = new Schema(
   { timestamps: true }
 );
 
+/** La revisión de /services-oficiales-de-autos-uruguay (espejo: app/server/models/OfficialServiceCheck.ts). */
+const OfficialServiceCheckSchema = new Schema(
+  {
+    key: { type: String, required: true, unique: true },
+    checkedAt: { type: String, required: true },
+    places: { type: [String], default: [] },
+    points: { type: [Mixed], default: [] },
+  },
+  { timestamps: true }
+);
+
 export const BusinessPlaceModel = appModel<BusinessPlace>("BusinessPlace", BusinessPlaceSchema, "businessplaces");
 export const BusinessMetaModel = appModel<BusinessMeta>("BusinessMeta", BusinessMetaSchema, "businessmetas");
 export const BusinessDirectoryModel = appModel<NegociosSnapshot>("BusinessDirectory", BusinessDirectorySchema, "businessdirectories");
 export const DentalPriceCheckModel = appModel<DentalCheckDoc & { key: string }>("DentalPriceCheck", DentalPriceCheckSchema, "dentalpricechecks");
+export const OfficialServiceCheckModel = appModel<OfficialCheckDoc & { key: string }>("OfficialServiceCheck", OfficialServiceCheckSchema, "officialservicechecks");

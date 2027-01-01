@@ -209,10 +209,12 @@ describe('la búsqueda', () => {
   })
 
   it('en una zona no se vuelve a elegir el lugar', () => {
-    expect(negociosFilterKeys(null)).toEqual(NEGOCIOS_FILTERS.map(filter => filter.key))
-    expect(negociosFilterKeys(zone('canelones'))).not.toContain('departamento')
-    expect(negociosFilterKeys(zone('canelones'))).toContain('lugar')
-    expect(negociosFilterKeys(zone('pocitos'))).not.toContain('lugar')
+    expect(negociosFilterKeys(dentistas, null)).toEqual(
+      NEGOCIOS_FILTERS.map(filter => filter.key).filter(key => key !== 'marca')
+    )
+    expect(negociosFilterKeys(dentistas, zone('canelones'))).not.toContain('departamento')
+    expect(negociosFilterKeys(dentistas, zone('canelones'))).toContain('lugar')
+    expect(negociosFilterKeys(dentistas, zone('pocitos'))).not.toContain('lugar')
     const query = (raw: object, slug?: string) =>
       negociosNormalizeQuery(dentistas, slug ? zone(slug) : null, { ...raw })
     expect(negociosDepartment(zone('pocitos'), query({}, 'pocitos'))).toBe('Montevideo')

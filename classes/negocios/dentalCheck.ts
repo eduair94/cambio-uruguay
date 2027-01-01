@@ -4,20 +4,16 @@
 // El backend no importa nada del app: qué mirar lo dice `GET /api/dentista/precios/fuentes`. Acá no se corrige
 // ningún precio: la página deja de mostrar el que faltó dos veces seguidas o nadie vio en 100 días
 // (`dentalClinicRows`), y de una lista nueva avisa classes/freshness.
-import * as cheerio from "cheerio";
 import axios from "axios";
-import { robotsAllows } from "../bankosbrands/site";
 import { siteBaseUrl } from "../creatorreport/catalog";
 import { publicUrl } from "../incubadoras/http";
-import { pageFetcher, type SiteFetch } from "../residenciales/website";
+import type { SiteFetch } from "../residenciales/website";
 import { daysBetween } from "./build";
-import { NEGOCIOS_UA, readableLines } from "./site";
+import { NEGOCIOS_UA } from "./site";
+import { sourcePages } from "./sourcePages";
 import type { Store } from "./store";
 
 const EVERY_DAYS = 7;
-const PAUSE_MS = 800;
-/** Con menos texto que esto la página se arma en el navegador o es un desafío: no dice nada. */
-const MIN_TEXT = 200;
 
 interface PriceSource {
   id: string;
@@ -121,37 +117,14 @@ export async function checkDentalPrices({
   day,
   now,
   sources = fetchSources,
-  fetchPage = pageFetcher(NEGOCIOS_UA),
-  wait = PAUSE_MS,
+  fetchPage,
+  wait,
 }: DentalCheckOptions): Promise<string> {
   const { prices, lists } = await sources();
   const last = await store.dentalCheck();
   const isDue = (check: { askedAt: string } | undefined): boolean => !check || daysBetween(check.askedAt, day) >= EVERY_DAYS;
 
-  const rules = new Map<string, string>();
-  /** El texto de la respuesta; "" si la página ya no existe y null si no contestó. */
-  const ask = async (url: string): Promise<string | null> => {
-    const { origin, pathname } = new URL(url);
-    if (!rules.has(origin)) {
-      const robots = await fetchPage(`${origin}/robots.txt`);
-      rules.set(origin, robots?.status === 200 && !/<html/i.test(robots.body) ? robots.body : "");
-    }
-    if (!robotsAllows(rules.get(origin)!, pathname)) return null;
-    await new Promise(resolve => setTimeout(resolve, wait));
-    const answer = await fetchPage(url);
-    if (answer?.status === 200) return answer.body;
-    return answer && [404, 410].includes(answer.status) ? "" : null;
-  };
-  const pages = new Map<string, string | null>();
-  /** Lo que dice la página, que se pide una vez aunque tenga varios precios; null si no prueba nada. */
-  const textOf = async (url: string): Promise<string | null> => {
-    if (!pages.has(url)) {
-      const body = await ask(url);
-      const text = body && readableLines(cheerio.load(body)).join("\n");
-      pages.set(url, body && text!.length < MIN_TEXT ? null : text);
-    }
-    return pages.get(url)!;
-  };
+  const { ask, textOf } = sourcePages(fetchPage, wait);
 
   const doc: DentalCheckDoc = { checkedAt: now.toISOString(), prices: [], lists: [] };
   for (const { id, url, amount } of prices) {
