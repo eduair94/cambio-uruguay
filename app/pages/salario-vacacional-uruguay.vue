@@ -38,6 +38,8 @@
         </p>
       </ProseText>
 
+      <div class="mb-6"><OwnVideoLink page="/salario-vacacional-uruguay" /></div>
+
       <KeyNote
         icon="mdi-calculator-variant-outline"
         label="Por qué te dio menos de lo que esperabas"

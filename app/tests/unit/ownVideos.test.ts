@@ -31,9 +31,9 @@ function pageFile(route: string): string | undefined {
   return undefined
 }
 
-// Los videos que se reemplazaron el 18/12/2026 (voz nueva): quedaron privados en YouTube, y un
-// reproductor de un video privado es un cuadro roto.
-const REPLACED = ['i-m2yQM1vnU', 'S6ygw_dTjVM', 'krHa8O8Ldvc']
+// Los videos que se reemplazaron: los del 18/12/2026 (voz nueva) quedaron privados en YouTube y los dos
+// últimos, corregidos antes de salir, se borraron. En los dos casos el reproductor es un cuadro roto.
+const REPLACED = ['i-m2yQM1vnU', 'S6ygw_dTjVM', 'krHa8O8Ldvc', 'TNYmxjLtXzE', 'TyLLvgcHMJk']
 
 describe('the registry of the channel’s own videos', () => {
   it('lists real YouTube ids, once each, with a date, a length and a page', () => {

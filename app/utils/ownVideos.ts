@@ -230,7 +230,32 @@ export const OWN_VIDEOS: readonly OwnVideo[] = Object.freeze([
     from: '2026-12-31',
   },
   {
-    videoId: 'TNYmxjLtXzE',
+    videoId: '6txoXaPAmvg',
+    title: 'Salario vacacional: cuándo se cobra y cuánto es',
+    publishedAt: '2027-01-01',
+    seconds: 29,
+    page: '/salario-vacacional-uruguay',
+    hook: '¿Te vas de licencia? Esto se cobra antes',
+    summary:
+      'Por qué te lo pagan antes del primer día libre, cómo se saca y qué pasa si partís la licencia en dos.',
+    readLabel: 'Calcular mi salario vacacional',
+    from: '2027-01-02',
+  },
+  {
+    videoId: 'MBn85o6LO1Q',
+    title: 'Queda un solo feriado pago entre semana en todo 2027',
+    publishedAt: '2027-01-01',
+    seconds: 33,
+    page: '/feriados-2027-uruguay',
+    hook: 'Queda un solo feriado pago entre semana en 2027',
+    summary: 'Qué día cae cada feriado pago, cuál se salva y los dos feriados que pasan al lunes.',
+    readLabel: 'Ver el calendario 2027',
+    from: '2027-01-02',
+    // «Queda un solo feriado»: el 25 de agosto es ese, y después ya no queda ninguno.
+    until: '2027-08-25',
+  },
+  {
+    videoId: 'g1QlXmCcwe4',
     title: 'Dólares o reales para ir a Brasil: qué llevar desde Uruguay',
     publishedAt: '2027-01-05',
     seconds: 34,
@@ -243,7 +268,7 @@ export const OWN_VIDEOS: readonly OwnVideo[] = Object.freeze([
     until: '2027-03-31',
   },
   {
-    videoId: 'TyLLvgcHMJk',
+    videoId: 'ieQSj4laYPM',
     title: 'Transferí a una cuenta equivocada en Uruguay: qué hacer',
     publishedAt: '2027-01-08',
     seconds: 31,

@@ -25,6 +25,8 @@
         </p>
       </ProseText>
 
+      <div class="mb-6"><OwnVideoLink page="/feriados-2027-uruguay" /></div>
+
       <KeyNote icon="mdi-scale-balance" label="De dónde sale este calendario">
         No de una publicación oficial del año: el Estado no publica un calendario anual de feriados,
         publica las <strong>normas</strong>. Las trece fechas de abajo son las que una norma vigente
