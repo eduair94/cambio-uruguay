@@ -6,6 +6,7 @@ import type { CarSafety } from "./ncap";
 import type { CarFuelEconomy } from "./fuelEconomy";
 import type { CarPhotoVerdict } from "./llm/vision";
 import type { CarModelFacts } from "./modelFacts";
+import type { PublicCarEv } from "./publicTypes";
 import type { CarSize } from "./size";
 export type CarCurrency = "USD" | "UYU";
 export type CarTransmission = "manual" | "automatica";
@@ -176,6 +177,8 @@ export interface CarListing extends RawCarListing {
   listedPrice?: number | null;
   /** Litres per 100 km: what the advert states, else what sellers of the same model state (./fuelEconomy.ts). */
   fuelEconomy?: CarFuelEconomy | null;
+  /** Autonomía, batería y carga de un eléctrico (./electric.ts). */
+  ev?: PublicCarEv | null;
   /** Carrocería: la de la ficha propia, la que nombra el título, o la de su modelo (./bodyType.ts). */
   body?: CarBody | null;
   /** Puertas y color, de la ficha propia y de ningún otro lado. */

@@ -87,7 +87,13 @@ async function render(car: PublicCarListing, response: CarPartsYearResponse | nu
         () =>
           vue.h(
             'a',
-            { href: `${link.to.path}?${new URLSearchParams(link.to.query)}`, rel: link.rel },
+            {
+              href:
+                typeof link.to === 'string'
+                  ? link.to
+                  : `${link.to.path}?${new URLSearchParams(link.to.query)}`,
+              rel: link.rel,
+            },
             s.default?.()
           ),
     })
@@ -209,9 +215,20 @@ describe('bloque de repuestos', () => {
     )
   })
 
-  it('sin calificación no aparece', async () => {
+  it('sin calificación lo dice y manda a buscarlos, sin inventar una nota', async () => {
     const root = await render({ ...CAR, parts: null } as PublicCarListing, response(14500))
     expect(root.querySelector('[data-testid="car-parts"]')).toBeNull()
+    const block = root.querySelector('[data-testid="car-parts-unmeasured"]')!
+    expect(block.textContent).toContain('no quiere decir que no haya')
+    expect([...block.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual([
+      'https://listado.mercadolibre.com.uy/repuestos-chevrolet-onix',
+      '/desarmaderos-de-autos-uruguay',
+    ])
+  })
+
+  it('en un auto que ya no se ofrece, sin calificación no aparece', async () => {
+    const closed = { ...CAR, parts: null, closed: { state: 'sold' } } as unknown as PublicCarListing
+    const root = await render(closed, response(14500))
     expect(root.textContent?.trim()).toBe('')
   })
 })
@@ -234,14 +251,18 @@ describe('Repuestos: cableado de la ficha y del pedido', () => {
   it('la ficha muestra el bloque aunque el auto no tenga seguridad ni consumo, y el título lo nombra', () => {
     const page = readFileSync(join(APP, 'pages/autos-usados-uruguay/[key].vue'), 'utf8')
     const section = page.match(/<section\s+v-if="([^"]+)"\s+id="seguridad-y-medidas"/)
-    expect(section?.[1]).toContain('car.parts')
+    // La sección está si hay algún bloque que nombrar, y un auto publicado siempre tiene el de repuestos.
+    expect(section?.[1]).toBe('figures.length')
     // La columna de los repuestos se monta siempre que está la sección: los que hay en venta se saben
     // recién en el navegador, y una condición sobre los datos del aviso los dejaba sin pedir.
     const stack = page.match(/<div class="car-figures__stack">([\s\S]*?)<\/div>/)
     expect(stack?.[1]).toContain('<CarsParts :car="car" />')
     expect(stack?.[1]).toContain('<CarsPartsForSale')
-    // Lo nombra por la calificación del modelo o porque hay repuestos en venta, que se sabe en el navegador.
-    expect(page).toMatch(/car\.value\?\.parts \|\| partsForSale\.value \? 'repuestos'/)
+    // Lo nombra por la calificación del modelo, porque el aviso sigue publicado (sin calificación dice
+    // dónde buscarlos) o porque hay repuestos en venta, que se sabe en el navegador.
+    expect(page).toContain(
+      "(car.value && (car.value.parts || !closed.value)) || partsForSale.value ? 'repuestos'"
+    )
     expect(page).toContain('@available="partsForSale = $event"')
   })
 })

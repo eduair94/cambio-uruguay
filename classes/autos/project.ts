@@ -79,6 +79,7 @@ export function publicCarListing(
     transmission: listing.transmission,
     fuel: listing.fuel,
     fuelEconomy: listing.fuelEconomy ? { ...listing.fuelEconomy } : null,
+    ev: listing.ev ? structuredClone(listing.ev) : null,
     ownership,
     body: listing.body ? { ...listing.body } : null,
     doors: listing.doors ?? null,

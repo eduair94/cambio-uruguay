@@ -81,7 +81,7 @@ const keys = (value: string) => new Set(value.trim().split(/\s+/))
 // search. Until 2026-12-27 that happened to cars' size, sale speed, parts, owners' score and costs, and to
 // ten of the rentals'. tests/unit/shareFilterLabels.test.ts compares these lists with each directory's own.
 const carFilters = keys(
-  'estado q brand model yearMin yearMax kmMax l100Max priceMin priceMax fuel transmission body size sale rep repcosto puntaje doors color department seller source priceDrop opportunity noRisk dealerBelow sinceDays costKm cover costMax patenteMax sort page tier category measured'
+  'estado q brand model yearMin yearMax kmMax l100Max autonomiaMin priceMin priceMax fuel transmission body size sale rep repcosto puntaje doors color department seller source priceDrop opportunity noRisk dealerBelow sinceDays costKm cover costMax patenteMax sort page tier category measured'
 )
 const rentalFilters = keys(
   `availability q department departamento neighborhood neighborhoods type types sinBarrios sinTipos

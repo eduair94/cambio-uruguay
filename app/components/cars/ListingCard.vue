@@ -107,6 +107,18 @@
           >
           <CarsEconomyUnitSwitch icon-only />
         </p>
+        <!-- Lo que anda con una carga un eléctrico (utils/carElectric.ts), en el lugar del consumo. -->
+        <p
+          v-if="range"
+          class="car-card__kml"
+          :title="rangeSource ?? undefined"
+          data-testid="car-range"
+        >
+          <VIcon size="16" aria-hidden="true">mdi-ev-station</VIcon>
+          <span class="car-card__kml-label">Autonomía</span>
+          <span class="car-card__kml-value">{{ range }}</span>
+          <span class="car-card__kml-note">con una carga</span>
+        </p>
         <!-- Velocidad de venta estimada (utils/carSaleSpeed.ts): el tramo; la cifra y su base, en la ficha. -->
         <p
           v-if="car.saleSpeed"
@@ -185,6 +197,7 @@
 
 <script setup lang="ts">
 import { CAR_SALE_SPEED_LABELS, carSaleSpeedSentence } from '~/utils/carSaleSpeed'
+import { carRangeSource, formatCarRange } from '~/utils/carElectric'
 import { carPartsCardValue } from '~/utils/carParts'
 import { carReviewScoreText } from '~/utils/carReviews'
 import {
@@ -234,9 +247,12 @@ const fuelEconomy = computed(() => formatCarFuelEconomy(props.car.fuelEconomy, e
 const fuelEconomySource = computed(() =>
   carFuelEconomySource(props.car.fuelEconomy, economyUnit.value)
 )
+const range = computed(() => formatCarRange(props.car.ev))
+const rangeSource = computed(() => carRangeSource(props.car.ev))
 const hasSpecs = computed(() =>
   Boolean(
     fuelEconomy.value ||
+    range.value ||
     props.car.saleSpeed ||
     partsLine.value ||
     props.car.review ||

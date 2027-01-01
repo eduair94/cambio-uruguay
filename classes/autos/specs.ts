@@ -124,6 +124,12 @@ const litres = (text: string | undefined): number | null => {
   return raw ? Math.round(Number(raw.replace(",", ".")) * 10) / 10 : null;
 };
 
+/** «101 hp», «150 cv» o, en la mitad de los eléctricos, «60 kW» (1 kW = 1,341 hp). */
+const horsepower = (text: string | undefined): number | null => {
+  const [, value, unit] = /(\d{2,4})(?:[.,]\d+)?\s*(hp|cv|kw)\b/i.exec(text ?? "") ?? [];
+  return value ? Math.round(Number(value) * (unit!.toLowerCase() === "kw" ? 1.341 : 1)) : null;
+};
+
 const integer = (text: string | undefined): number | null => {
   const raw = /^\s*(\d{1,4})\b/.exec(text ?? "")?.[1];
   return raw ? Number(raw) : null;
@@ -165,7 +171,6 @@ const plausibleWheelbase = (wheelbaseMm: number | null, lengthMm: number | null)
 export function carSpecsOf(detail: CarDetail | null | undefined): PublicCarSpecs | null {
   const specs = detail?.specs;
   if (!detail || !specs) return null;
-  const power = /(\d{2,4})\s*(?:hp|cv)\b/i.exec(specs["Potencia"] ?? "")?.[1];
   const size = (specs["Largo x Altura x Ancho"] ?? "").split(/\s*x\s*/i);
   const lengthMm = inRange(size.length === 3 ? millimetres(size[0]) : null, 2000, 7000);
   const equipment: PublicCarEquipment[] = [];
@@ -177,7 +182,7 @@ export function carSpecsOf(detail: CarDetail | null | undefined): PublicCarSpecs
   }
   const result: PublicCarSpecs = {
     readAt: detail.readAt,
-    powerHp: inRange(power ? Number(power) : null, 20, 1500),
+    powerHp: inRange(horsepower(specs["Potencia"]), 20, 1500),
     valvesPerCylinder: inRange(integer(specs["Válvulas por cilindro"]), 2, 6),
     gears: inRange(integer(specs["Marchas"]), 1, 10),
     drivetrain: pick(DRIVETRAINS, specs["Control de tracción"]),

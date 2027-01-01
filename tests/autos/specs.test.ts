@@ -92,6 +92,8 @@ describe("carSpecsOf", () => {
   });
 
   it("refuses a figure that cannot be that of a car", () => {
+    // La mitad de los eléctricos la cargan en kW.
+    expect(carSpecsOf(detail({ "Potencia": "60 kW" }))).toMatchObject({ powerHp: 80 });
     expect(carSpecsOf(detail({ "Potencia": "9 hp" }))).toBeNull();
     expect(carSpecsOf(detail({ "Potencia": "3000 hp" }))).toBeNull();
     expect(carSpecsOf(detail({ "Capacidad del tanque": "5 L" }))).toBeNull();

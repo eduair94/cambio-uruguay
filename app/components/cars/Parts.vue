@@ -75,6 +75,29 @@
       >
     </p>
   </CarsFigureBlock>
+  <!-- Sin medir no es «no hay»: se dice, con dónde buscarlos. -->
+  <CarsFigureBlock
+    v-else-if="!car.closed"
+    title="Repuestos"
+    icon="mdi-car-wrench"
+    data-testid="car-parts-unmeasured"
+  >
+    <p class="car-parts__hit">
+      No medimos los de este modelo y año: no quiere decir que no haya. Preguntá antes de señar.
+    </p>
+    <ul class="cu-list-reset car-parts__where">
+      <li>
+        <a :href="searchUrl" target="_blank" rel="noopener nofollow" class="cu-link">
+          Buscarlos en Mercado Libre
+        </a>
+      </li>
+      <li>
+        <NuxtLink :to="localePath('/desarmaderos-de-autos-uruguay')" class="cu-link">
+          Desarmaderos por zona
+        </NuxtLink>
+      </li>
+    </ul>
+  </CarsFigureBlock>
 </template>
 
 <script setup lang="ts">
@@ -90,17 +113,20 @@ import {
   type CarPartsYearResponse,
 } from '~/utils/carParts'
 import { carPartsLocation, carPartsNormalizeQuery } from '~/utils/carPartsDirectory'
-import { formatCarDate } from '~/utils/cars'
-import type { PublicCarListing, PublicCarPartKey, PublicCarPartsEase } from '~/utils/carsPublic'
+import { formatCarDate, type CarListing } from '~/utils/cars'
+import type { PublicCarPartKey, PublicCarPartsEase } from '~/utils/carsPublic'
 
 /**
  * El bloque «Repuestos» de la vista rápida y de la ficha de un auto: qué tan fácil se consiguen y
  * cuánto cuestan las piezas de un choque, de una rotura grande y del service, para su modelo y año
- * (classes/autos/repuestosGrade.ts). Sin calificación del aviso no aparece: «sin datos» se leería como
- * una mala nota. El detalle por pieza se pide al abrir, en el navegador.
+ * (classes/autos/repuestosGrade.ts). Sin calificación lo dice y manda a buscarlos: hasta el 31/12/2026 no
+ * aparecía nada, y quien miraba un eléctrico recién llegado no sabía si había repuestos. El detalle por pieza se pide al abrir, en el navegador.
  */
-const props = defineProps<{ car: PublicCarListing }>()
+const props = defineProps<{ car: CarListing }>()
 const localePath = useLocalePath()
+const searchUrl = computed(
+  () => `https://listado.mercadolibre.com.uy/repuestos-${props.car.marketSlug}`
+)
 
 const { data } = useLazyFetch<CarPartsYearResponse>(
   () => `/api/cars/repuestos/${props.car.marketSlug}`,
@@ -215,6 +241,11 @@ const items = computed(() =>
 .car-parts__hit {
   margin: 0;
   font-size: 0.875rem;
+}
+.car-parts__where {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px 16px;
 }
 .car-parts__muted,
 .car-parts__note {

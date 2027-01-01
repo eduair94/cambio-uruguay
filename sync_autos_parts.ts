@@ -13,7 +13,7 @@ import {
 } from "./classes/autos/repuestosHarvest";
 import { withNewCarModels } from "./classes/autos/modelTargets";
 import { loadNewCatalogMeta } from "./classes/autos/newStore";
-import { loadCarPartsRecords, loadCatalogMeta, loadHarvestMeta, saveCarPartsRecords } from "./classes/autos/store";
+import { loadCarPartsRecords, loadCatalogMeta, loadElectricModels, loadHarvestMeta, saveCarPartsRecords } from "./classes/autos/store";
 import { CarHarvestMetaModel } from "./classes/models/CarHarvestMeta";
 import { fetchUsdUyuRate } from "./classes/rentals/rate";
 
@@ -24,6 +24,8 @@ const argument = (name: string): string | undefined =>
 const MIN_LISTINGS = 12;
 /** Un modelo que se vende 0 km entra antes: recién llegado, tarda en juntar doce avisos. */
 const MIN_NEW_LISTINGS = 5;
+/** Un eléctrico, con dos: casi todos son modelos nuevos acá, y si hay repuestos es lo primero que se pregunta. */
+const MIN_ELECTRIC_LISTINGS = 2;
 const META_KEY = "uy-cars-parts";
 
 async function main(): Promise<void> {
@@ -38,10 +40,10 @@ async function main(): Promise<void> {
   }
   const usdUyu = await fetchUsdUyuRate();
   if (!(usdUyu > 0)) throw new Error("No current USD/UYU reference; parts in dollars cannot be converted");
-  const [meta, newMeta] = await Promise.all([loadCatalogMeta(), loadNewCatalogMeta()]);
+  const [meta, newMeta, electric] = await Promise.all([loadCatalogMeta(), loadNewCatalogMeta(), loadElectricModels()]);
   const catalog = withNewCarModels(meta?.models ?? [], newMeta?.models ?? []);
   const models: CarPartsTarget[] = catalog
-    .filter(model => model.listings >= MIN_LISTINGS || model.newListings >= MIN_NEW_LISTINGS)
+    .filter(model => model.listings >= MIN_LISTINGS || model.newListings >= MIN_NEW_LISTINGS || (model.listings >= MIN_ELECTRIC_LISTINGS && electric.has(model.slug)))
     .map(model => ({ marketSlug: model.slug, brand: model.brand, model: model.model, adverts: model.listings }));
   // Los hermanos salen de TODO el catálogo, no sólo de los modelos que se leen: un "C4 Cactus"
   // con pocos avisos igual tiene que impedir que sus repuestos se cuenten como del C4.
@@ -55,7 +57,7 @@ async function main(): Promise<void> {
     : planPartsTargets(models, previous, now, PARTS_MAX_AGE_DAYS, holds);
   // Diez minutos: el hueco del puente entre :11 y :21. El ritmo lo dan las seis corridas por día.
   const minutes = Number(process.env.AUTOS_PARTS_MINUTES || 10);
-  console.log(`[autos-parts] ${models.length} models with ${MIN_LISTINGS}+ adverts (or ${MIN_NEW_LISTINGS}+ 0 km), ${previous.size} read before, ${due.length} due, ${Object.keys(holds).length} en espera, ${minutes} min`);
+  console.log(`[autos-parts] ${models.length} models with ${MIN_LISTINGS}+ adverts (or ${MIN_NEW_LISTINGS}+ 0 km, or ${MIN_ELECTRIC_LISTINGS}+ electric), ${previous.size} read before, ${due.length} due, ${Object.keys(holds).length} en espera, ${minutes} min`);
   const result = await harvestParts(due, {
     usdUyu,
     now,

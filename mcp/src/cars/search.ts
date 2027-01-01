@@ -23,6 +23,9 @@ export interface CarSearchInput {
   priceMinUsd?: number;
   priceMaxUsd?: number;
   maxLitersPer100Km?: number;
+  /** Electric cars only: km on one charge. */
+  minRangeKm?: number;
+  partsEase?: string;
   fuel?: string;
   transmission?: "manual" | "automatica";
   body?: string;
@@ -109,6 +112,8 @@ export function carSearchParams(input: CarSearchInput, slugs: ResolvedCar): Reco
     yearMax: input.yearMax,
     kmMax: isNew ? undefined : input.kmMax,
     l100Max: input.maxLitersPer100Km,
+    autonomiaMin: input.minRangeKm,
+    rep: input.partsEase,
     priceMin: input.priceMinUsd,
     priceMax: input.priceMaxUsd,
     fuel: input.fuel,
@@ -131,7 +136,7 @@ export function carSearchParams(input: CarSearchInput, slugs: ResolvedCar): Reco
 }
 
 /** The orders a 0 km car can have: it has no kilometres, no cohort and only this year's models. */
-const NEW_SORTS = ["recent", "price_asc", "price_desc", "consumption_asc"];
+const NEW_SORTS = ["recent", "price_asc", "price_desc", "consumption_asc", "range_desc", "parts_easy"];
 
 const SORT_LABEL: Record<string, string> = {
   recent: "más recientes",
@@ -141,6 +146,8 @@ const SORT_LABEL: Record<string, string> = {
   km_asc: "menos kilómetros",
   year_desc: "más nuevos",
   consumption_asc: "menor consumo",
+  range_desc: "más autonomía, sólo eléctricos",
+  parts_easy: "repuestos más fáciles de conseguir",
 };
 
 const NOUN: Record<CarCondition, string> = { used: "autos usados", new: "autos 0 km", all: "autos (usados y 0 km)" };

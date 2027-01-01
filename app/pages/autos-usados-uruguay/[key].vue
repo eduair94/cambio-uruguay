@@ -156,8 +156,8 @@
             <p v-if="specEstimated" class="car-page__fine">
               ≈ estimado: lo declaran otros avisos del mismo modelo, no este.
             </p>
-            <p v-if="car.fuel === 'electrico' && data.care?.electric" class="car-page__fine">
-              La autonomía es la de sus versiones 0 km en el registro de URSEA.
+            <p v-if="rangeSource" class="car-page__fine">
+              <span>{{ rangeSource }}</span>
               <template v-if="isNew">En uso real, sobre todo en ruta, es menos.</template>
               <template v-else-if="closed">En uso real, y con los años, es menos.</template>
               <template v-else>
@@ -340,7 +340,7 @@
 
         <!-- Los mismos bloques que la vista rápida del directorio (components/cars/). -->
         <section
-          v-if="car.safety || car.parts || hasConsumption || car.dimensions || car.review"
+          v-if="figures.length"
           id="seguridad-y-medidas"
           class="car-page__section"
           aria-labelledby="car-figures-title"
@@ -350,6 +350,7 @@
           <div class="car-figures">
             <div class="car-figures__stack">
               <CarsSafety :safety="car.safety" />
+              <CarsElectricRange v-if="hasElectric" :car="car" :registered="registeredElectric" />
               <CarsParts :car="car" />
               <CarsPartsForSale
                 :brand-slug="car.brandSlug"
@@ -560,6 +561,7 @@ import { carNewGapLabel, carNewPriceAmount, carNewPriceLabel } from '~/utils/car
 import {
   CAR_CONSUMPTION_FACT,
   carKeyFacts,
+  carRangeFactSource,
   carSpecFacts,
   carSpecFactsEstimated,
   carVerdictSummary,
@@ -661,11 +663,22 @@ const hasConsumption = computed(
     })
 )
 const partsForSale = ref(false)
+/** Lo registrado en URSEA para el modelo: el respaldo cuando el aviso no dice su autonomía. */
+const registeredElectric = computed(() =>
+  car.value?.fuel === 'electrico' && !car.value.ev?.range
+    ? (data.value?.care?.electric ?? null)
+    : null
+)
+const hasElectric = computed(() => !!car.value?.ev || !!registeredElectric.value)
+const rangeSource = computed(() =>
+  car.value ? carRangeFactSource(car.value, !!registeredElectric.value) : null
+)
 /** Los bloques que hay en «Seguridad, consumo y medidas»: su título y su entrada en el índice. */
 const figures = computed(() =>
   [
     car.value?.safety ? 'seguridad' : null,
-    car.value?.parts || partsForSale.value ? 'repuestos' : null,
+    hasElectric.value ? 'autonomía' : null,
+    (car.value && (car.value.parts || !closed.value)) || partsForSale.value ? 'repuestos' : null,
     hasConsumption.value ? 'consumo' : null,
     car.value?.dimensions ? 'medidas' : null,
     car.value?.review ? 'opiniones de dueños' : null,
@@ -714,10 +727,7 @@ const specFacts = computed(() => {
   if (!car.value) return []
   const facts = carSpecFacts(car.value, {
     economyUnit: economyUnit.value,
-    electricRange:
-      car.value.fuel === 'electrico' && data.value?.care?.electric
-        ? carElectricText(data.value.care.electric)
-        : null,
+    electricRange: registeredElectric.value ? carElectricText(registeredElectric.value) : null,
   })
   return published.value ? [...facts, { label: 'Publicado', value: published.value }] : facts
 })

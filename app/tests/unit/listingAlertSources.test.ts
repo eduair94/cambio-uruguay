@@ -261,7 +261,7 @@ describe('listing alert inventory', () => {
     const inventory = await readListingAlertInventory('car-search')
     expect(inventory.ids).toEqual(['car:ml-MLU100001', 'car:ml-MLU100002'])
     expect(inventory.prices?.get('car:ml-MLU100001')).toEqual({ amount: 8000, currency: 'USD' })
-    expect(inventory.algorithm).toBe('car-search-v2')
+    expect(inventory.algorithm).toBe('car-search-v3')
     expect(inventory.sourceVersion).toBe('g1')
   })
   it('keeps a car whose currency was deduced out of the price ledger', async () => {

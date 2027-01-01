@@ -23,8 +23,9 @@ export interface PublicCarService {
 }
 
 export interface PublicCarElectric {
-  minKwh: number
-  maxKwh: number
+  /** Null si el registro no trae una batería que cierre con la autonomía. */
+  minKwh: number | null
+  maxKwh: number | null
   minKm: number
   maxKm: number
   versions: number
@@ -176,15 +177,18 @@ function electricOf(value: unknown): PublicCarElectric | null {
     count(row.maxKm),
     count(row.versions),
   ]
-  return minKwh && maxKwh && minKm && maxKm && versions
-    ? { minKwh, maxKwh, minKm, maxKm, versions }
+  return minKm && maxKm && versions
+    ? { minKwh: maxKwh && minKwh, maxKwh: minKwh && maxKwh, minKm, maxKm, versions }
     : null
 }
 
 /** «410 a 480 km, batería de 50 a 61 kWh». */
 export function carElectricText(electric: PublicCarElectric): string {
   const range = (min: number, max: number): string => (min === max ? `${min}` : `${min} a ${max}`)
-  return `${range(electric.minKm, electric.maxKm)} km, batería de ${range(electric.minKwh, electric.maxKwh)} kWh`
+  const km = `${range(electric.minKm, electric.maxKm)} km`
+  return electric.minKwh && electric.maxKwh
+    ? `${km}, batería de ${range(electric.minKwh, electric.maxKwh)} kWh`
+    : km
 }
 
 function recallOf(value: unknown): PublicCarRecall | null {

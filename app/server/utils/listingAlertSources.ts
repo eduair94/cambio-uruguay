@@ -187,6 +187,7 @@ const CAR_MARKS: readonly ListingAlertMark[] = [
     'parts.cost',
     'review.score',
     'fuelEconomy.litersPer100Km',
+    'ev.range.km',
     'ownership.patente.annualUyu',
     'ownership.monthly',
   ].map(path => ({ path })),
@@ -330,7 +331,7 @@ const SOURCES: Record<ListingAlertKind, ListingAlertSource> = {
 }
 
 /** Changing the marks of a kind changes what its ledger means: raise its version. */
-const VERSION: Partial<Record<ListingAlertKind, number>> = { 'car-search': 2, 'moto-search': 2 }
+const VERSION: Partial<Record<ListingAlertKind, number>> = { 'car-search': 3, 'moto-search': 2 }
 const listingAlertAlgorithm = (kind: ListingAlertKind) => `${kind}-v${VERSION[kind] ?? 1}`
 
 const usedPaths = new WeakMap<Record<string, string>, string[]>()

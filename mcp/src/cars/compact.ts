@@ -22,6 +22,10 @@ export interface RawCar {
   transmission?: string | null;
   fuel?: string | null;
   fuelEconomy?: { litersPer100Km?: number | null } | null;
+  /** Electric cars: range on one charge, battery and plugs, with where the range comes from. */
+  ev?: { range?: { km?: number; basis?: string; cycle?: string | null } | null; battery?: { kwh?: number } | null; connectors?: string[]; charge?: { minutes?: number; speed?: string } | null } | null;
+  /** How easy and how expensive the spare parts of its model and year are. */
+  parts?: { ease?: string | null; cost?: string | null } | null;
   body?: { type?: string } | null;
   size?: { type?: string } | null;
   doors?: number | null;
@@ -61,6 +65,15 @@ export const RISK_LABEL: Record<string, string> = {
   chapa_extranjera: "chapa extranjera",
 };
 
+/** Where the range of an electric car comes from: real use is always less. */
+const RANGE_SOURCE: Record<string, string> = {
+  advert: "según el aviso",
+  version: "oficial de su versión 0 km, URSEA",
+  model: "oficial del modelo 0 km, URSEA",
+  sellers: "según otros vendedores del modelo",
+};
+const PARTS_EASE: Record<string, string> = { facil: "fáciles de conseguir", regular: "regulares", dificil: "difíciles de conseguir" };
+
 export function carSiteUrl(key: string): string {
   return `${PUBLIC_SITE}/autos-usados-uruguay/${encodeURIComponent(key)}`;
 }
@@ -92,6 +105,14 @@ export function compactCar(c: RawCar) {
     doors: c.doors ?? undefined,
     color: c.color ?? undefined,
     litersPer100Km: c.fuelEconomy?.litersPer100Km ?? undefined,
+    rangeKm: c.ev?.range?.km,
+    rangeFrom: c.ev?.range?.basis ? (RANGE_SOURCE[c.ev.range.basis] ?? undefined) : undefined,
+    rangeCycle: c.ev?.range?.cycle ?? undefined,
+    batteryKwh: c.ev?.battery?.kwh,
+    chargePlugs: c.ev?.connectors?.length ? c.ev.connectors : undefined,
+    chargeMinutes: c.ev?.charge?.minutes,
+    partsEase: c.parts?.ease ?? undefined,
+    partsCost: c.parts?.cost ?? undefined,
     department: c.department ?? undefined,
     seller: c.sellerType === "dealer" ? `automotora${c.dealerName ? ` ${c.dealerName}` : ""}` : c.sellerType === "private" ? "particular" : undefined,
     source: c.sourceName ?? c.source,
@@ -124,6 +145,8 @@ export function carLine(c: CompactCar): string {
     `${c.priceFrom ? "desde " : ""}${money(c.priceUsd, "USD")}${c.currencyInferred ? " (moneda deducida)" : ""}`,
     [c.transmission, c.fuel].filter(Boolean).join(" "),
     c.litersPer100Km ? `${fmt(c.litersPer100Km, 1)} L/100 km` : "",
+    c.rangeKm ? `autonomía ${fmt(c.rangeKm)} km (${c.rangeFrom ?? "estimada"})` : "",
+    c.batteryKwh ? `batería ${fmt(c.batteryKwh, Number.isInteger(c.batteryKwh) ? 0 : 1)} kWh` : "",
     c.department ?? "",
     c.seller ?? "",
     c.source ?? "",
@@ -134,6 +157,7 @@ export function carLine(c: CompactCar): string {
     c.guidePriceUsd ? `guía ML ${money(c.guidePriceUsd, "USD")}` : "",
     c.newPriceUsd ? `el modelo 0 km desde ${money(c.newPriceUsd, "USD")}` : "",
     c.patenteUyuPerYear ? `patente ~${money(c.patenteUyuPerYear)} por año` : "",
+    c.partsEase ? `repuestos: ${PARTS_EASE[c.partsEase] ?? c.partsEase}` : "",
     c.doubtfulPrice ? "⚠ precio muy por debajo de la guía: puede ser la entrega o un auto con problemas" : "",
     c.declaredRisks?.length ? `⚠ declara: ${c.declaredRisks.map((r) => r.what).join(", ")}` : "",
   ].filter(Boolean);

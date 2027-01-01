@@ -85,6 +85,27 @@ export interface PublicCarSafety {
   readAt: string
 }
 
+/** El ciclo con que se midió la autonomía, si el aviso lo escribe. */
+export type PublicCarRangeCycle = 'NEDC' | 'WLTP' | 'CLTC'
+export type PublicCarConnector = 'tipo2' | 'ccs2' | 'gbt' | 'tipo1' | 'chademo' | 'schuko'
+/**
+ * Autonomía, batería y carga de un eléctrico (classes/autos/electric.ts). `basis`: "advert" = lo dice este
+ * aviso; "version" = lo registrado en URSEA para la versión que nombra; "model" = para su modelo, cuyas
+ * versiones dan casi lo mismo; "sellers" = lo que dicen otros vendedores del mismo modelo.
+ */
+export interface PublicCarEv {
+  range: {
+    km: number
+    basis: 'advert' | 'version' | 'model' | 'sellers'
+    cycle: PublicCarRangeCycle | null
+  } | null
+  battery: { kwh: number; basis: 'advert' | 'version' | 'model' } | null
+  /** Sólo los de la ficha del aviso. */
+  connectors: PublicCarConnector[]
+  /** La carga que dice el aviso: hasta una hora es rápida; más, la de casa. */
+  charge: { minutes: number; speed: 'fast' | 'slow' } | null
+}
+
 /** Lo que Mercado Libre archiva bajo "Control de tracción": la tracción del auto. */
 export type PublicCarDrivetrain = 'delantera' | 'trasera' | '4x4' | '4x2' | 'integral'
 /**
@@ -459,6 +480,8 @@ export interface PublicCarListing {
   transmission: PublicCarTransmission | null
   fuel: PublicCarFuel | null
   fuelEconomy: PublicCarFuelEconomy | null
+  /** Autonomía, batería y carga; ausente en uno a combustión y en filas anteriores al 2026-12-31. */
+  ev?: PublicCarEv | null
   /** Lo que cuesta tenerlo, precalculado por la corrida; ausente en filas anteriores al 2026-12-03. */
   ownership?: PublicCarOwnership | null
   body: PublicCarBody | null

@@ -12,6 +12,7 @@
         adjustable
         @use="emit('use-costs', $event)"
       />
+      <CarsElectricRange v-if="car.ev" :car="car" />
       <CarsSafety :safety="car.safety" />
       <CarsConsumption
         v-if="knownConsumption(car)"
@@ -87,6 +88,7 @@ import {
   carYearText,
 } from '~/utils/cars'
 import type { CarCostPreference } from '~/utils/carOwnership'
+import { formatCarRange } from '~/utils/carElectric'
 import { formatCarSize } from '~/utils/carSize'
 import { carComparablesSource } from '~/utils/carComparables'
 import { CAR_RISK_GUIDE } from '~/utils/carsRisk'
@@ -204,6 +206,7 @@ function model(car: CarListing): QuickViewModel {
       ['Kilómetros', car.condition === 'new' ? '0 km' : formatCarKm(car.km)],
       ['Caja', car.transmission && CAR_TRANSMISSION_LABELS[car.transmission]],
       ['Combustible', car.fuel && CAR_FUEL_LABELS[car.fuel]],
+      ['Autonomía', formatCarRange(car.ev)],
       ['Carrocería', formatCarBody(car.body)],
       ['Tamaño', formatCarSize(car.size)],
       ['Versión', [car.trim, car.engine].filter(Boolean).join(' · ')],

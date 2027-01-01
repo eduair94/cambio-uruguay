@@ -36,9 +36,9 @@ el ranking por hogar admite ~10 consultas por minuto.
 ## Autos
 
 - `GET /api/cars` — `q`, `brand` (slug), `model` (slug marca-modelo), `yearMin`, `yearMax`, `kmMax`,
-  `l100Max`, `priceMin`, `priceMax` (US$), `fuel`, `transmission`, `body`, `doors`, `color`,
+  `l100Max`, `autonomiaMin` (km con una carga, sólo eléctricos), `rep` facil|regular|dificil (repuestos), `priceMin`, `priceMax` (US$), `fuel`, `transmission`, `body`, `doors`, `color`,
   `department`, `seller` dealer|private, `source`, `priceDrop=1`, `opportunity=1`, `noRisk=1`,
-  `sinceDays`, `sort` (opportunity por defecto, recent, price_asc, price_desc, km_asc, year_desc, consumption_asc), `page`.
+  `sinceDays`, `sort` (opportunity por defecto, recent, price_asc, price_desc, km_asc, year_desc, consumption_asc, range_desc, parts_easy), `page`.
 - `GET /api/cars/ficha/<key>`, `GET /api/cars/market/<marca-modelo>`.
 - `GET /api/car-opportunities`, `GET /api/car-risks?category=`, `GET /api/car-report`.
 

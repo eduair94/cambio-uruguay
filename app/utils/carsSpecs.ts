@@ -187,7 +187,8 @@ export interface CarSpecTables {
  * aviso. Cada una queda vacía cuando la ficha no trae nada de eso; sin ficha, las tres.
  */
 export function carSpecTables(
-  car: Pick<PublicCarListing, 'specs' | 'engine' | 'transmission' | 'doors'>
+  car: Pick<PublicCarListing, 'specs' | 'engine' | 'transmission' | 'doors'> &
+    Partial<Pick<PublicCarListing, 'fuel'>>
 ): CarSpecTables {
   const specs = car.specs
   if (!specs) return { mechanics: [], dimensions: [], deal: [] }
@@ -199,7 +200,8 @@ export function carSpecTables(
     : null
   return {
     mechanics: rows([
-      ['Motor', car.engine ?? null],
+      // Los portales escriben «EV» o una cilindrada inventada en el motor de un eléctrico.
+      ['Motor', car.fuel === 'electrico' ? 'Eléctrico' : (car.engine ?? null)],
       ['Potencia', specs.powerHp ? `${specs.powerHp} hp` : null],
       ['Válvulas por cilindro', specs.valvesPerCylinder ? String(specs.valvesPerCylinder) : null],
       ['Caja', gearbox],

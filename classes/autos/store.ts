@@ -1,5 +1,6 @@
 // APP DB boundary of the used-car job. Pure rules first (tested without Mongo), then I/O.
 import { appConnection } from "../appdb";
+import { CarCareModel } from "../models/CarCare";
 import { CarCatalogMetaModel } from "../models/CarCatalogMeta";
 import { CarFbCardModel } from "../models/CarFbCard";
 import { CarGuideEntryModel } from "../models/CarGuideEntry";
@@ -13,6 +14,7 @@ import { CarResaleSnapshotModel } from "../models/CarResaleSnapshot";
 import { CarPartsPriceModel } from "../models/CarPartsPrice";
 import { CarPartsReportModel } from "../models/CarPartsReport";
 import { CarRiskSnapshotModel } from "../models/CarRiskSnapshot";
+import type { CareElectric } from "./care/electric";
 import type { CarPhotoVerdict } from "./llm/vision";
 import type { CarContactRecord } from "./contacts/build";
 import type { BranchSnapshot } from "./contacts/branchContacts";
@@ -26,6 +28,7 @@ import { COST_CLAIM_MAX_AGE_DAYS, type CarCostClaim } from "./declaredCosts";
 import type { DetailFetchResult } from "./detail";
 import type { SaleSpeedObservation } from "./saleSpeed";
 import type { CarPartsRecord } from "./repuestos";
+import { electricModels } from "./repuestosGrade";
 import type { NcapTest } from "./ncap";
 import type {
   PublicCarAdvisorSnapshot, PublicCarCatalogMeta, PublicCarListing, PublicCarMarketSnapshot, PublicCarOpportunitySnapshot, PublicCarPartsReport, PublicCarReportSnapshot, PublicCarResaleSnapshot, PublicCarRiskSnapshot,
@@ -459,6 +462,20 @@ export async function saveHarvestMeta(harvest: CarHarvestResult): Promise<Harves
   await CarHarvestMetaModel.updateOne({ key }, { $set: { updatedAt: harvest.finishedAt, data: record } }, { upsert: true });
   await CarHarvestMetaModel.updateOne({ key: "uy-cars" }, { $set: { updatedAt: harvest.finishedAt, data: record } }, { upsert: true });
   return record;
+}
+
+/** Batería y autonomía registradas en URSEA, por modelo: las escribe sync_autos_care.ts. */
+export async function loadCareElectric(): Promise<Map<string, CareElectric>> {
+  const docs = await CarCareModel.find({ electric: { $ne: null } }).select({ _id: 0, marketSlug: 1, electric: 1 }).lean();
+  return new Map(docs.flatMap(doc => (doc.electric ? [[doc.marketSlug, doc.electric] as const] : [])));
+}
+
+/** Los modelos publicados, usados o 0 km, que son sobre todo eléctricos. */
+export async function loadElectricModels(): Promise<Set<string>> {
+  await nativeReady();
+  const read = (name: string): Promise<{ marketSlug?: string; fuel?: string }[]> => appConnection().collection(name)
+    .find({ fuel: { $ne: null } }, { projection: { _id: 0, marketSlug: 1, fuel: 1 } }).toArray() as unknown as Promise<{ marketSlug?: string; fuel?: string }[]>;
+  return electricModels((await Promise.all([read(CAR_CATALOG_COLLECTION), read("carnewcatalog")])).flat());
 }
 
 export async function loadCatalogMeta(): Promise<PublicCarCatalogMeta | null> {
