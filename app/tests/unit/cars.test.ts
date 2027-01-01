@@ -53,6 +53,7 @@ describe('normalizeCarsQuery', () => {
       yearMax: null,
       kmMax: 120000,
       l100Max: 7,
+      autonomiaMin: null,
       priceMin: null,
       priceMax: 15000,
       fuel: ['nafta'],

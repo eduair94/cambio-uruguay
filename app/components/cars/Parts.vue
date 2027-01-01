@@ -87,14 +87,14 @@
     </p>
     <ul class="cu-list-reset car-parts__where">
       <li>
-        <a :href="searchUrl" target="_blank" rel="noopener nofollow" class="cu-link"
-          >Buscarlos en Mercado Libre</a
-        >
+        <a :href="searchUrl" target="_blank" rel="noopener nofollow" class="cu-link">
+          Buscarlos en Mercado Libre
+        </a>
       </li>
       <li>
-        <NuxtLink :to="localePath('/desarmaderos-de-autos-uruguay')" class="cu-link"
-          >Desarmaderos por zona</NuxtLink
-        >
+        <NuxtLink :to="localePath('/desarmaderos-de-autos-uruguay')" class="cu-link">
+          Desarmaderos por zona
+        </NuxtLink>
       </li>
     </ul>
   </CarsFigureBlock>

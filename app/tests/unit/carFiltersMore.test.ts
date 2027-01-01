@@ -8,6 +8,7 @@ import { afterEach, describe, expect, it } from 'vitest'
 import { useLiveFilters } from '../../composables/useLiveFilters'
 import * as autoTranslateUtils from '../../utils/autoTranslate'
 import * as carEconomyUnits from '../../utils/carEconomyUnits'
+import * as carElectricUtils from '../../utils/carElectric'
 import * as carOwnershipUtils from '../../utils/carOwnership'
 import * as carSaleSpeedUtils from '../../utils/carSaleSpeed'
 import * as carPartsUtils from '../../utils/carParts'
@@ -49,6 +50,7 @@ function loadFilters(translation: TranslationState): vue.Component {
     vue,
     '~/utils/cars': carsUtils,
     '~/utils/carEconomyUnits': carEconomyUnits,
+    '~/utils/carElectric': carElectricUtils,
     '~/utils/carSize': carSizeUtils,
     '~/utils/carSaleSpeed': carSaleSpeedUtils,
     '~/utils/carParts': carPartsUtils,

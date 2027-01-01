@@ -251,14 +251,18 @@ describe('Repuestos: cableado de la ficha y del pedido', () => {
   it('la ficha muestra el bloque aunque el auto no tenga seguridad ni consumo, y el título lo nombra', () => {
     const page = readFileSync(join(APP, 'pages/autos-usados-uruguay/[key].vue'), 'utf8')
     const section = page.match(/<section\s+v-if="([^"]+)"\s+id="seguridad-y-medidas"/)
-    expect(section?.[1]).toContain('car.parts')
+    // La sección está si hay algún bloque que nombrar, y un auto publicado siempre tiene el de repuestos.
+    expect(section?.[1]).toBe('figures.length')
     // La columna de los repuestos se monta siempre que está la sección: los que hay en venta se saben
     // recién en el navegador, y una condición sobre los datos del aviso los dejaba sin pedir.
     const stack = page.match(/<div class="car-figures__stack">([\s\S]*?)<\/div>/)
     expect(stack?.[1]).toContain('<CarsParts :car="car" />')
     expect(stack?.[1]).toContain('<CarsPartsForSale')
-    // Lo nombra por la calificación del modelo o porque hay repuestos en venta, que se sabe en el navegador.
-    expect(page).toMatch(/car\.value\?\.parts \|\| partsForSale\.value \? 'repuestos'/)
+    // Lo nombra por la calificación del modelo, porque el aviso sigue publicado (sin calificación dice
+    // dónde buscarlos) o porque hay repuestos en venta, que se sabe en el navegador.
+    expect(page).toContain(
+      "(car.value && (car.value.parts || !closed.value)) || partsForSale.value ? 'repuestos'"
+    )
     expect(page).toContain('@available="partsForSale = $event"')
   })
 })
