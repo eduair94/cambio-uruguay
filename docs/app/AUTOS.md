@@ -1791,6 +1791,33 @@ tampoco: son 0 km en ciclo de homologación, y el consumo que declaran los vende
 «E-tron» e «Ioniq» no publican autonomía: Mercado Libre junta ahí autos distintos y el rango entre ellos no es
 el de ninguno (`ELECTRIC_UMBRELLA_MODELS`).
 
+**Autonomía por aviso (31/12/2026).** Pedido del dueño: «faltan datos como autonomía y un montón más de
+eléctricos; debería poder filtrar y ordenar por autonomía». Cada eléctrico lleva `ev` (autonomía, batería,
+conectores y tiempo de carga), que pone `classes/autos/electric.ts` en cada corrida de `sync_autos.ts`. Orden de
+las fuentes de la autonomía (`range.basis`):
+
+1. `advert`: la fila «Autonomia de la batería» de la ficha propia, la descripción o el título. Una cifra que se
+   aleja más de 25 % de lo registrado se descarta.
+2. `version`: lo registrado en URSEA para la versión que nombra el título o que tiene esa batería.
+3. `model`: lo registrado para el modelo, sólo si todas sus versiones dan casi lo mismo (15 %).
+4. `sellers`: lo que declaran otros dos vendedores o más del mismo modelo, con hasta dos años de diferencia.
+
+Con versiones muy distintas y un aviso que no dice cuál es, no se publica ninguna cifra: la ficha muestra el rango
+del registro. El registro es de autos 0 km, así que no se usa en un auto anterior a 2023 (`OFFICIAL_FROM_YEAR`, con
+excepciones por modelo). Un híbrido rotulado como eléctrico no lleva nada.
+
+Medido el 31/12/2026 sobre el catálogo: 268 de 304 usados y 1.096 de 1.177 avisos 0 km tienen autonomía; en 171 y
+786 la dice el propio aviso. Para eso `carcares.electric` guarda la lista de versiones (`list`) y `sync_autos_care.ts`
+cruza el registro con todos los modelos del catálogo, no sólo los que tienen tabla de precios.
+
+En el app: filtro `autonomiaMin`, orden `range_desc` (deja afuera a los que no tienen el dato), línea de la tarjeta,
+bloque «Autonomía y carga» (`components/cars/ElectricRange.vue`) y comparador; todo el texto sale de
+`app/utils/carElectric.ts`. En el MCP: `minRangeKm`, `partsEase` y los órdenes `range_desc` y `parts_easy`.
+
+**Repuestos de un eléctrico.** `sync_autos_parts.ts` lee un modelo eléctrico desde los 2 avisos (los demás, desde 12,
+o 5 si son 0 km): 57 modelos más sobre 382. Un auto sin medición dice «No medimos los de este modelo y año» y enlaza
+a Mercado Libre y a los desarmaderos; antes el bloque no aparecía.
+
 ## Puntaje de dueños (2026-12-26)
 
 Pedido del dueño: «¿se puede agregar a la ficha un puntaje basado en reseñas del modelo? Poder filtrar y

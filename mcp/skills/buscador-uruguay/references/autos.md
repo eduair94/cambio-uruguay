@@ -11,6 +11,7 @@
 
 1. `car_market_report(section="budgets", budgetUsd=…)`: qué modelos entran en el presupuesto.
 2. `search_used_cars` con los filtros y `noDeclaredRisk: true`; `sort: "consumption_asc"` si importa gastar poco.
+   Para un eléctrico: `fuel: "electrico"` con `minRangeKm` o `sort: "range_desc"`; `partsEase: "facil"` si importan los repuestos.
 3. `find_car_opportunities` para gangas contra su cohorte (mismo modelo, año, versión, motor y caja).
 4. `car_model_prices` de los 2-3 modelos finalistas (precio por año y versión, guía de ML).
 5. `car_market_report(section="depreciation", model=…)` para saber cuánto pierde por año.

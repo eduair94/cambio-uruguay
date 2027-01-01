@@ -187,6 +187,7 @@ const CAR_MARKS: readonly ListingAlertMark[] = [
     'parts.cost',
     'review.score',
     'fuelEconomy.litersPer100Km',
+    'ev.range.km',
     'ownership.patente.annualUyu',
     'ownership.monthly',
   ].map(path => ({ path })),

@@ -8,6 +8,7 @@ import {
   formatEconomyNumber,
   type CarEconomyUnit,
 } from './carEconomyUnits'
+import { formatCarBattery, formatCarRange } from './carElectric'
 import { carMonthlyCost, formatCarPatente, formatCarUyu } from './carOwnership'
 import { formatCarDate, formatCarKm, formatCarPrice, formatCarUsd } from './cars'
 import type { PublicCarEquipment, PublicCarListing } from './carsPublic'
@@ -169,6 +170,20 @@ export function carComparisonRows(
             label: t('bestConsumption'),
           },
         },
+        ...(cars.some(car => car.ev?.range)
+          ? [
+              {
+                id: 'range',
+                cell: (car: PublicCarListing) => formatCarRange(car.ev),
+                best: {
+                  prefer: 'max' as const,
+                  value: (car: PublicCarListing) => car.ev?.range?.km ?? null,
+                  label: t('bestRange'),
+                },
+              },
+              { id: 'battery', cell: (car: PublicCarListing) => formatCarBattery(car.ev) },
+            ]
+          : []),
         {
           id: 'body',
           cell: car =>

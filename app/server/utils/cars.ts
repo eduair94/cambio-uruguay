@@ -16,6 +16,7 @@ import {
   carSafePermalink,
   carSafePicture,
 } from '../../utils/cars'
+import { carElectricRow } from '../../utils/carElectric'
 import { carNewPriceRow, carUsedPriceRow } from '../../utils/carNewPrice'
 import { carSaleSpeedRow } from '../../utils/carSaleSpeed'
 import { carPartsRow } from '../../utils/carParts'
@@ -75,6 +76,7 @@ const CAR_FIELDS = [
   'transmission',
   'fuel',
   'fuelEconomy',
+  'ev',
   'ownership',
   'body',
   'size',
@@ -381,6 +383,7 @@ export function publicCarRow(row: Record<string, any>): PublicCarListing {
     transmission: row.transmission ?? null,
     fuel: row.fuel ?? null,
     fuelEconomy: fuelEconomyOf(row.fuelEconomy),
+    ev: row.fuel === 'electrico' ? carElectricRow(row.ev) : null,
     ownership: carOwnershipRow(row.ownership),
     body: bodyOf(row.body),
     doors:

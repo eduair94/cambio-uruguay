@@ -87,7 +87,13 @@ async function render(car: PublicCarListing, response: CarPartsYearResponse | nu
         () =>
           vue.h(
             'a',
-            { href: `${link.to.path}?${new URLSearchParams(link.to.query)}`, rel: link.rel },
+            {
+              href:
+                typeof link.to === 'string'
+                  ? link.to
+                  : `${link.to.path}?${new URLSearchParams(link.to.query)}`,
+              rel: link.rel,
+            },
             s.default?.()
           ),
     })
@@ -209,9 +215,20 @@ describe('bloque de repuestos', () => {
     )
   })
 
-  it('sin calificación no aparece', async () => {
+  it('sin calificación lo dice y manda a buscarlos, sin inventar una nota', async () => {
     const root = await render({ ...CAR, parts: null } as PublicCarListing, response(14500))
     expect(root.querySelector('[data-testid="car-parts"]')).toBeNull()
+    const block = root.querySelector('[data-testid="car-parts-unmeasured"]')!
+    expect(block.textContent).toContain('no quiere decir que no haya')
+    expect([...block.querySelectorAll('a')].map(link => link.getAttribute('href'))).toEqual([
+      'https://listado.mercadolibre.com.uy/repuestos-chevrolet-onix',
+      '/desarmaderos-de-autos-uruguay',
+    ])
+  })
+
+  it('en un auto que ya no se ofrece, sin calificación no aparece', async () => {
+    const closed = { ...CAR, parts: null, closed: { state: 'sold' } } as unknown as PublicCarListing
+    const root = await render(closed, response(14500))
     expect(root.textContent?.trim()).toBe('')
   })
 })

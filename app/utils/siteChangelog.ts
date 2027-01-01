@@ -47,6 +47,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2026-12-31',
     kind: 'nuevo',
+    title: 'Autos eléctricos por autonomía',
+    body: 'Cada eléctrico dice cuánto anda con una carga, qué batería tiene, qué cargador usa y de dónde sale el dato. Podés pedir una autonomía mínima y ordenar de mayor a menor. Si no medimos los repuestos de un modelo, la ficha lo dice y te lleva a buscarlos.',
+    to: '/autos-usados-uruguay',
+  },
+  {
+    date: '2026-12-31',
+    kind: 'nuevo',
     title: 'Apartamentos en pozo, contra uno terminado',
     body: 'Cada aviso en pozo dice cuánto más o menos pide que un terminado parecido, cuándo se entrega y qué dejaría alquilado contando los meses de espera. Abajo, la diferencia por barrio y qué revisar antes de firmar.',
     to: '/apartamentos-en-pozo-uruguay',

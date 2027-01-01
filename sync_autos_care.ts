@@ -17,6 +17,7 @@ import { parseRecallList, parseRecallNotice, RECALLS_BASE, RECALLS_LIST, type Ca
 import { SERVICE_SHOP, servicesByModel, type CareService, type ShopProduct } from "./classes/autos/care/services";
 import { withNewCarModels } from "./classes/autos/modelTargets";
 import { loadNewCatalogMeta } from "./classes/autos/newStore";
+import { loadCatalogMeta } from "./classes/autos/store";
 import { CarCareModel, CarRecallNoticeModel } from "./classes/models/CarCare";
 import { CarMarketSnapshotModel } from "./classes/models/CarMarketSnapshot";
 
@@ -139,12 +140,16 @@ async function main(): Promise<void> {
     failures.push(`service: ${String((error as Error).message)}`);
   }
 
+  // El directorio tiene decenas de modelos eléctricos con uno o dos avisos, que no llegan a tener tabla de precios.
+  const electricModels = withNewCarModels((await loadCatalogMeta())?.models ?? [], models.map(model => ({ ...model, slug: model.marketSlug, listings: 0 })))
+    .map(({ slug, brand, model }): CareModel => ({ marketSlug: slug, brand, model }));
   let electric: Map<string, CareElectric> = new Map([...previous].flatMap(([slug, record]) => (record.electric ? [[slug, record.electric] as const] : [])));
-  if (now.getUTCDay() === 0 || !electric.size) {
+  // Lo guardado sin sus versiones es de antes del 2026-12-31: se relee sin esperar al domingo.
+  if (now.getUTCDay() === 0 || !electric.size || [...electric.values()].some(item => !item.list)) {
     try {
       const versions = await readElectricVersions(USER_AGENT);
       if (versions.length < MIN_ELECTRIC) throw new Error(`sólo ${versions.length} versiones`);
-      electric = electricByModel(versions, models, now.toISOString());
+      electric = electricByModel(versions, electricModels, now.toISOString());
       console.log(`[autos-care] eléctricos: ${versions.length} versiones, ${electric.size} modelos`);
     } catch (error) {
       failures.push(`eléctricos: ${String((error as Error).message)}`);
@@ -166,7 +171,7 @@ async function main(): Promise<void> {
     await sleep(GAP_MS);
   }
 
-  const records = buildCareRecords(models, notices, { pack, belt, electric, official }, now.toISOString());
+  const records = buildCareRecords(models, notices, { pack, belt, electric, official }, now.toISOString(), electricModels);
   console.log(`[autos-care] ${records.length} modelos, ${records.filter(record => record.recalls.length).length} con campañas${failures.length ? `; fallas: ${failures.join("; ")}` : ""}`);
   if (dryRun) {
     console.log(JSON.stringify(records.slice(0, 5), null, 2));

@@ -57,11 +57,14 @@ export function buildCareRecords(
     official: ReadonlyMap<string, CareOfficial>;
   },
   updatedAt: string,
+  /** Modelos eléctricos con pocos avisos: entran sólo con su batería y su autonomía. */
+  electricOnly: readonly CareModel[] = [],
 ): CarCareRecord[] {
   const recalls = new Map<string, RecallNotice[]>();
   for (const notice of notices.filter(isCarRecall))
     for (const slug of recallModels(notice, models)) recalls.set(slug, [...(recalls.get(slug) ?? []), notice]);
-  return models
+  const known = new Set(models.map(model => model.marketSlug));
+  return [...models, ...electricOnly.filter(model => !known.has(model.marketSlug))]
     .map(model => ({
       ...model,
       updatedAt,

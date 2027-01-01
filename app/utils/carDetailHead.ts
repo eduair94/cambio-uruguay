@@ -18,6 +18,7 @@ import {
   formatCarKm,
 } from './cars'
 import type { CarEconomyUnit } from './carEconomyUnits'
+import { carRangeSource, formatCarBattery, formatCarRange } from './carElectric'
 import { formatCarSize } from './carSize'
 import type { PublicCarListing } from './carsPublic'
 import type { MaybeClosed } from './closedScope'
@@ -44,6 +45,8 @@ export function carKeyFacts(car: PublicCarListing): CarKeyFact[] {
   return facts.filter((fact): fact is CarKeyFact => !!fact)
 }
 
+const CAR_RANGE_FACT = 'Autonomía'
+const CAR_BATTERY_FACT = 'Batería'
 /** El rótulo de la celda que lleva el botón de unidad. */
 export const CAR_CONSUMPTION_FACT = 'Consumo'
 
@@ -60,16 +63,32 @@ export function carSpecFacts(
     ['Carrocería', formatCarBody(car.body)],
     ['Tamaño', formatCarSize(car.size)],
     [CAR_CONSUMPTION_FACT, formatCarFuelEconomy(car.fuelEconomy, options.economyUnit)],
-    ['Autonomía oficial', options.electricRange],
+    [CAR_RANGE_FACT, formatCarRange(car.ev) ?? options.electricRange],
+    [CAR_BATTERY_FACT, formatCarBattery(car.ev)],
     ['Puertas', car.doors ? `${car.doors} puertas` : null],
     ['Color', car.color ? (CAR_COLOR_LABELS[car.color] ?? car.color) : null],
     ['Vende', car.dealerName || (car.sellerType && CAR_SELLER_LABELS[car.sellerType])],
   ])
 }
 
-/** Hay algún «≈» en la grilla: la ficha dice una vez qué significa. */
+/** Hay algún «≈» en la grilla: la ficha dice una vez qué significa. El de la autonomía lo explica su propia línea. */
 export const carSpecFactsEstimated = (facts: readonly QuickViewFact[]): boolean =>
-  facts.some(fact => fact.value.startsWith('≈ '))
+  facts.some(
+    fact =>
+      fact.value.startsWith('≈ ') &&
+      fact.label !== CAR_RANGE_FACT &&
+      fact.label !== CAR_BATTERY_FACT
+  )
+
+/** La línea bajo la grilla de un eléctrico: de dónde sale su autonomía. Null si no hay ninguna. */
+export const carRangeFactSource = (
+  car: Pick<PublicCarListing, 'ev'>,
+  registered: boolean
+): string | null =>
+  carRangeSource(car.ev) ??
+  (registered
+    ? 'El aviso no dice la versión: la autonomía va de la menor a la mayor de sus versiones 0 km, en el registro de URSEA.'
+    : null)
 
 export const CAR_VERDICT_LABELS: Record<CarInsightVerdict, string> = {
   'muy-bajo': 'Muy por debajo del mercado',

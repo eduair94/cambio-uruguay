@@ -141,6 +141,21 @@ describe("searchUsedCars by condition", () => {
     expect((out.data.items as Array<{ key: string }>).map(({ key }) => key)).toEqual(["ml-1", "ml-2"]);
   });
 
+  it("says the range, the battery and the spare parts of an electric car", async () => {
+    const electric = {
+      key: "ml-MLU9", title: "Geely Geometry E", year: 2025, priceUsd: 18000, fuel: "electrico",
+      ev: { range: { km: 395, basis: "model", cycle: null }, battery: { kwh: 39 }, connectors: ["tipo2", "ccs2"], charge: null },
+      parts: { ease: "regular", cost: null },
+    };
+    const { site } = fakeSite({ "/api/cars": { ...answer, total: 1, items: [electric] } });
+    const out = await searchUsedCars(site, { fuel: "electrico", minRangeKm: 300, partsEase: "facil", sort: "range_desc" });
+    const params = new URL(out.data.siteUrl as string).searchParams;
+    expect([params.get("autonomiaMin"), params.get("rep"), params.get("sort")]).toEqual(["300", "facil", "range_desc"]);
+    expect(out.text).toContain("autonomía 395 km (oficial del modelo 0 km, URSEA) · batería 39 kWh");
+    expect(out.text).toContain("repuestos: regulares");
+    expect((out.data.items as Array<Record<string, unknown>>)[0]).toMatchObject({ rangeKm: 395, batteryKwh: 39, chargePlugs: ["tipo2", "ccs2"], partsEase: "regular" });
+  });
+
   it("never sends a price with decimals: the site would read ten times more", async () => {
     const { site } = fakeSite({ "/api/cars": answer });
     const out = await searchUsedCars(site, { priceMaxUsd: 10000.5, maxLitersPer100Km: 6.5 });

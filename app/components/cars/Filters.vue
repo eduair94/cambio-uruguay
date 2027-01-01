@@ -68,6 +68,41 @@
         />
       </template>
     </VSelect>
+    <!-- Varios a la vez, como «Tipo» en alquileres: quien quiere un eléctrico casi siempre
+         mira también los híbridos. -->
+    <VSelect
+      v-model="draft.fuel"
+      :items="fuelItems"
+      label="Combustible"
+      placeholder="Cualquier combustible"
+      persistent-placeholder
+      multiple
+      chips
+      closable-chips
+      clearable
+      density="comfortable"
+      variant="outlined"
+      hide-details
+      data-testid="car-filter-fuel"
+    />
+    <!-- Sólo la cumple un eléctrico con el dato: con otro combustible elegido no dejaría ninguno. -->
+    <VSelect
+      v-if="rangeApplies"
+      v-model="draft.autonomiaMin"
+      :items="rangeItems"
+      label="Autonomía, desde"
+      density="comfortable"
+      variant="outlined"
+      hide-details
+      data-testid="car-filter-range"
+    >
+      <template #append-inner>
+        <DirectoryFieldHelp
+          label="Autonomía"
+          text="Km con una carga, sólo en eléctricos: lo que dice el aviso o lo oficial de su versión. En uso real es menos"
+        />
+      </template>
+    </VSelect>
     <!-- Un 0 km no tiene años ni kilómetros que elegir, ni velocidad de venta medida: `onlyNew` saca
          esos campos (utils/cars.ts#normalizeCarsQuery los ignora). -->
     <DirectoryRangeFields
@@ -232,7 +267,7 @@
     </CollapsibleSection>
     <!--
       Marca, carrocería, año, precio y kilómetros son con los que se empieza. El resto vive acá
-      adentro para que el cajón de mobile se pueda recorrer de una: son doce campos más y
+      adentro para que el cajón de mobile se pueda recorrer de una: son once campos más y
       empujaban lo importante fuera de la primera pantalla. Se abre solo si ya hay alguno puesto,
       así un filtro vigente nunca queda escondido.
     -->
@@ -256,23 +291,6 @@
         </span>
       </template>
       <div class="car-filters__group-fields">
-        <!-- Varios a la vez, como «Tipo» en alquileres: quien quiere un eléctrico casi siempre
-             mira también los híbridos. -->
-        <VSelect
-          v-model="draft.fuel"
-          :items="fuelItems"
-          label="Combustible"
-          placeholder="Cualquier combustible"
-          persistent-placeholder
-          multiple
-          chips
-          closable-chips
-          clearable
-          density="comfortable"
-          variant="outlined"
-          hide-details
-          data-testid="car-filter-fuel"
-        />
         <VSelect
           v-model="draft.l100Max"
           :items="consumptionItems"
@@ -392,6 +410,7 @@ import {
   CAR_PARTS_EASE_LABELS,
 } from '~/utils/carParts'
 import { CAR_REVIEW_BANDS, CAR_REVIEW_BAND_LABELS } from '~/utils/carReviews'
+import { CAR_RANGE_STEPS } from '~/utils/carElectric'
 import { CAR_SIZES, CAR_SIZE_LABELS } from '~/utils/carSize'
 import {
   CAR_BODY_LABELS,
@@ -462,6 +481,7 @@ const toDraft = (query: CarsQuery) => ({
   priceMax: query.priceMax?.toString() ?? '',
   kmMax: query.kmMax?.toString() ?? '',
   l100Max: query.l100Max?.toString() ?? '',
+  autonomiaMin: query.autonomiaMin?.toString() ?? '',
   fuel: [...query.fuel] as string[],
   transmission: query.transmission as string,
   body: query.body as string,
@@ -504,7 +524,6 @@ watch(
 const moreCount = computed(
   () =>
     [
-      draft.fuel.length,
       draft.l100Max,
       draft.transmission,
       draft.doors,
@@ -606,13 +625,25 @@ const consumptionItems = computed(() => [
   })),
 ])
 /** Los escalones, más el valor de la URL si alguien lo escribió a mano: un filtro vigente se ve. */
-const steps = (values: readonly number[], current: string, label: (value: number) => string) => [
-  { title: 'Sin tope', value: '' },
+const steps = (
+  values: readonly number[],
+  current: string,
+  label: (value: number) => string,
+  none = 'Sin tope'
+) => [
+  { title: none, value: '' },
   ...[...new Set([...values, ...(current ? [Number(current)] : [])])]
     .sort((a, b) => a - b)
     .map(value => ({ title: label(value), value: String(value) })),
 ]
 const costMonthItems = computed(() => steps(CAR_COST_MONTH_STEPS, draft.costMax, formatCarUyu))
+const rangeItems = computed(() =>
+  steps(CAR_RANGE_STEPS, draft.autonomiaMin, value => `${value} km`, 'Cualquier autonomía')
+)
+const rangeApplies = computed(() => !draft.fuel?.length || draft.fuel.includes('electrico'))
+watch(rangeApplies, applies => {
+  if (!applies) draft.autonomiaMin = ''
+})
 const patenteItems = computed(() =>
   steps(CAR_PATENTE_STEPS, draft.patenteMax, value =>
     value === 0 ? 'No paga (hasta 1975)' : formatCarUyu(value)

@@ -335,6 +335,7 @@ const SORT_ITEMS: Array<{ title: string; value: CarSort; short: string }> = [
   { title: 'Menos kilómetros', value: 'km_asc', short: 'Menos km' },
   { title: 'Más nuevos', value: 'year_desc', short: 'Más nuevos' },
   { title: 'Menor consumo', value: 'consumption_asc', short: 'Menor consumo' },
+  { title: 'Eléctricos con más autonomía', value: 'range_desc', short: 'Más autonomía' },
   { title: 'Menor costo de tenerlo', value: 'cost_asc', short: 'Menor costo' },
   { title: 'Menor patente', value: 'patente_asc', short: 'Menor patente' },
   {

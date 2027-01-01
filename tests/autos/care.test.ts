@@ -97,11 +97,29 @@ describe("batería y autonomía de URSEA", () => {
     const map = electricByModel([
       { brand: "BYD", model: "YUAN PLUS EV LUX", batteryKwh: 61, rangeKm: 480 }, { brand: "BYD", model: "YUAN PLUS EV GL", batteryKwh: 50, rangeKm: 410 },
     ], BYD, "2026-12-03");
-    expect([...map]).toEqual([["byd-yuan-plus", { minKwh: 50, maxKwh: 61, minKm: 410, maxKm: 480, versions: 2, readAt: "2026-12-03" }]]);
+    expect([...map]).toEqual([["byd-yuan-plus", {
+      minKwh: 50, maxKwh: 61, minKm: 410, maxKm: 480, versions: 2, readAt: "2026-12-03",
+      list: [{ name: "YUAN PLUS EV LUX", kwh: 61, km: 480 }, { name: "YUAN PLUS EV GL", kwh: 50, km: 410 }],
+    }]]);
+  });
+  it("una batería que no cierra con la autonomía no se guarda, y la autonomía sí", () => {
+    const map = electricByModel([{ brand: "BYD", model: "YUAN PLUS", batteryKwh: 15, rangeKm: 480 }], BYD, "2026-12-31");
+    expect(map.get("byd-yuan-plus")).toMatchObject({ minKwh: null, maxKwh: null, minKm: 480, list: [{ kwh: null, km: 480 }] });
+  });
+  it("el nombre abreviado del registro encuentra su modelo", () => {
+    const map = electricByModel([{ brand: "GEELY", model: "GEOME E", batteryKwh: 39, rangeKm: 395 }],
+      [model("geely-geometry-e", "Geely", "Geometry E"), model("geely-ex5", "Geely", "EX5")], "2026-12-31");
+    expect([...map.keys()]).toEqual(["geely-geometry-e"]);
   });
 });
 
 describe("buildCareRecords", () => {
+  it("un eléctrico con pocos avisos entra sólo con su batería", () => {
+    const electric = { minKwh: 39, maxKwh: 39, minKm: 395, maxKm: 395, versions: 1, readAt: "2026-12-31", list: [] };
+    const services = { pack: new Map(), belt: new Map(), electric: new Map([["geely-geometry-e", electric]]), official: new Map() };
+    const records = buildCareRecords([], [], services, "2026-12-31", [model("geely-geometry-e", "Geely", "Geometry E"), model("fiat-uno", "Fiat", "Uno")]);
+    expect(records).toMatchObject([{ marketSlug: "geely-geometry-e", electric, recalls: [] }]);
+  });
   it("un nombre que junta varios autos no publica autonomía", () => {
     const electric = { minKwh: 80, maxKwh: 106, minKm: 580, maxKm: 835, versions: 28, readAt: "2026-12-03" };
     const both = new Map([["audi-e-tron", electric], ["tesla-model-3", electric]]);

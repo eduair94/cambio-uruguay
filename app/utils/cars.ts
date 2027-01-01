@@ -7,6 +7,7 @@ import {
   formatEconomyNumber,
   type CarEconomyUnit,
 } from './carEconomyUnits'
+import { CAR_RANGE_STEPS } from './carElectric'
 import type { CarInsight } from './carInsight'
 import { NEW_CAR_HOSTS, newCarPermalink, newCarPictureHost } from './carNewSites'
 import {
@@ -92,6 +93,7 @@ export const CAR_SORTS = [
   'km_asc',
   'year_desc',
   'consumption_asc',
+  'range_desc',
   'cost_asc',
   'patente_asc',
   'dealer_gap',
@@ -119,6 +121,7 @@ export const CAR_NEW_SORTS: readonly CarSort[] = [
   'price_asc',
   'price_desc',
   'consumption_asc',
+  'range_desc',
   'cost_asc',
   'patente_asc',
   'parts_easy',
@@ -341,6 +344,7 @@ export const CAR_TRACKED_VALUES: Readonly<Record<string, readonly string[]>> = {
   seller: CAR_SELLERS,
   source: CAR_SOURCES_PUBLIC,
   sinceDays: CAR_SINCE_STEPS.map(String),
+  autonomiaMin: CAR_RANGE_STEPS.map(String),
   // The defaults (12.000 km, SOA) never reach the URL: going back to them reads as «clear».
   costKm: CAR_COST_KM.filter(km => km !== CAR_COST_DEFAULT_KM).map(String),
   cover: CAR_COST_COVERS.filter(cover => cover !== 'soa'),
@@ -384,6 +388,8 @@ export interface CarsQuery {
   kmMax: number | null
   /** Consumo máximo en litros cada 100 km, del aviso o estimado por modelo. */
   l100Max: number | null
+  /** Autonomía mínima en km con una carga (utils/carElectric.ts): sólo la cumple un eléctrico con el dato. */
+  autonomiaMin: number | null
   priceMin: number | null
   priceMax: number | null
   /** Uno o varios: «eléctrico o híbrido». En la URL, separados por coma. */
@@ -656,6 +662,7 @@ function anyCarsQuery(input: Record<string, unknown>): CarsQuery {
     yearMax,
     kmMax: integer(input.kmMax, 1, 1_000_000),
     l100Max: integer(input.l100Max, 1, 30),
+    autonomiaMin: integer(input.autonomiaMin, 50, 1_000),
     priceMin,
     priceMax,
     fuel: listOf(input.fuel, CAR_FUELS),
@@ -738,6 +745,7 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
   }
   if (query.kmMax !== null) match.km = { $ne: null, $lte: query.kmMax }
   if (query.l100Max !== null) match['fuelEconomy.litersPer100Km'] = { $lte: query.l100Max }
+  if (query.autonomiaMin !== null) match['ev.range.km'] = { $gte: query.autonomiaMin }
   if (query.priceMin !== null || query.priceMax !== null) {
     match.priceUsd = {
       ...(query.priceMin !== null ? { $gte: query.priceMin } : {}),
@@ -821,6 +829,7 @@ export const carsListKey = (query: CarsQuery): string =>
 export function carsSortField(query: Pick<CarsQuery, 'sort' | 'costKm' | 'cover'>): string | null {
   if (query.sort === 'km_asc') return 'km'
   if (query.sort === 'consumption_asc') return 'fuelEconomy.litersPer100Km'
+  if (query.sort === 'range_desc') return 'ev.range.km'
   if (query.sort === 'cost_asc') return carCostField(query)
   if (query.sort === 'patente_asc') return 'ownership.patente.annualUyu'
   if (query.sort === 'dealer_gap') return 'dealerOffer.gap'
@@ -838,6 +847,7 @@ export function carsSort(
   if (sort === 'km_asc') return { km: 1, key: 1 }
   // De mayor a menor: primero los que más rápido se van.
   if (sort === 'sale_fast') return { 'saleSpeed.share': -1, priceUsd: 1, key: 1 }
+  if (sort === 'range_desc') return { 'ev.range.km': -1, priceUsd: 1, key: 1 }
   // Los repuestos más fáciles primero; a igual facilidad, los más baratos.
   if (sort === 'parts_easy')
     return { 'parts.easeRank': -1, 'parts.costIndex': 1, priceUsd: 1, key: 1 }
@@ -1165,6 +1175,8 @@ export function carsFilterChips(
 
   if (query.kmMax) add('kmMax', `Hasta ${query.kmMax.toLocaleString('es-UY')} km`, ['kmMax'])
   if (query.l100Max) add('l100Max', economyCapLabel(query.l100Max, economyUnit), ['l100Max'])
+  if (query.autonomiaMin)
+    add('autonomiaMin', `Autonomía desde ${query.autonomiaMin} km`, ['autonomiaMin'])
   if (query.costMax) add('costMax', `Hasta ${formatCarUyu(query.costMax)} por mes`, ['costMax'])
   if (query.patenteMax !== null)
     add('patenteMax', carPatenteCapName(query.patenteMax), ['patenteMax'])

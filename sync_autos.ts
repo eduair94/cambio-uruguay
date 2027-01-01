@@ -9,7 +9,9 @@ import { buildCarDictionary } from "./classes/autos/catalog/dictionary";
 import { guideKey, type CarGuideEntry } from "./classes/autos/catalog/guide";
 import { attachReferences, dedupeAcrossSources, referenceMedians, sourceCoverage } from "./classes/autos/dedupe";
 import { attachBodyType } from "./classes/autos/bodyType";
+import type { CareElectric } from "./classes/autos/care/electric";
 import { attachDimensions } from "./classes/autos/dimensions";
+import { attachElectric } from "./classes/autos/electric";
 import { keepWanted, wantedCopies } from "./classes/closedlistings/snapshots";
 import { readClosedNow } from "./classes/closedlistings/sources";
 import { stampCopies } from "./classes/closedlistings/stamp";
@@ -52,7 +54,7 @@ import { harvestWebSource, sourceEnabled, WEB_SOURCES } from "./classes/autos/so
 import type { WebCarContext } from "./classes/autos/sources/common";
 import { harvestMercadoLibreCars } from "./classes/autos/sources/mercadolibre";
 import {
-  CAR_CATALOG_COLLECTION, collapseRefusal, loadBranchSnapshots, loadCarsByKey, saveBranchSnapshots, sameMlCar, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
+  CAR_CATALOG_COLLECTION, collapseRefusal, loadBranchSnapshots, loadCarsByKey, saveBranchSnapshots, sameMlCar, loadCareElectric, loadCatalogMeta, loadContactOptOuts, loadCostClaims, loadCostReader, loadDealerContacts, loadGuideEntries, loadHarvestMeta, loadMlContacts, loadNcapSnapshot, loadOpportunityStats, loadPastCarsWithCosts,
   loadRetiredCarSpans, loadSaleSpeedObservations, loadSourceMetas, loadStoredCars,
   loadVocabularies, mergeVocabularies, publishCarCatalog, publishCarContacts, publishCarMarkets, publishedCarKeys, saveCarDetails, saveCarHarvest,
   loadCarPartsRecords, saveCarAdvisorSnapshot, saveCarPartsReports, saveCarOpportunitySnapshot, saveCarReportSnapshot, saveCarResaleSnapshot, saveCarRiskSnapshot, saveCostClaims, saveCostReader, saveDealerContacts, saveFbWanted, saveHarvestMeta, saveRefusal,
@@ -217,6 +219,11 @@ async function main(): Promise<void> {
   const guide: Map<string, CarGuideEntry> = dryRun ? new Map() : await loadGuideEntries();
   // Las estrellas de Latin NCAP: el listado lo lee una vez por semana sync_autos_ncap.ts.
   const ncap = dryRun ? null : await loadNcapSnapshot().catch(() => null);
+  // Lo que URSEA registra por modelo eléctrico (sync_autos_care.ts). Si no se lee, queda lo que dicen los avisos.
+  const electric: Map<string, CareElectric> = dryRun ? new Map() : await loadCareElectric().catch(error => {
+    console.error("[autos] registro de eléctricos no disponible; la autonomía sale sólo de los avisos:", error);
+    return new Map<string, CareElectric>();
+  });
   const sourceResults: CarSourceResult[] = [];
   let dealerRecords: DealerContactRecord[] = [];
   if (!analyzeOnly && !fast) {
@@ -286,7 +293,7 @@ async function main(): Promise<void> {
   // Fuel economy and body type last: an advert that states neither takes what the OTHER adverts of
   // its model state, so both need the whole catalogue (classes/autos/fuelEconomy.ts, ./bodyType.ts).
   const describe = (cars: CarListing[]): CarListing[] =>
-    attachSafety(attachSize(attachDimensions(attachModelFacts(attachBodyType(attachFuelEconomy(cars))))), ncap);
+    attachElectric(attachSafety(attachSize(attachDimensions(attachModelFacts(attachBodyType(attachFuelEconomy(cars))))), ncap), electric);
   // Y el ultimo paso saca los avisos cuyo precio no puede ser el de ese auto, ANTES del analisis,
   // para que el mismo veredicto valga para el catalogo, las oportunidades, el riesgo y el informe
   // (classes/autos/priceSanity.ts). Un precio que no es un precio tampoco es una cohorte ni un
@@ -592,6 +599,11 @@ async function main(): Promise<void> {
     reportedTotal: (lastFull?.reportedTotal as number | undefined) ?? harvest?.reportedTotal ?? null,
     sources: [],
   });
+  const ranged = (rows: ReadonlyArray<{ fuel: string | null; ev?: { range: unknown } | null }>): string => {
+    const own = rows.filter(row => row.fuel === "electrico");
+    return `${own.filter(row => row.ev?.range).length} de ${own.length}`;
+  };
+  console.log(`[autos] eléctricos con autonomía: ${ranged(catalog.listings)} usados, ${ranged(newCatalog?.listings ?? [])} 0 km (${electric.size} modelos registrados)`);
   catalog.meta.sources = sourceCoverage(catalog.listings, duplicates, metas);
   const snapshot = buildOpportunitySnapshot(analysis, { generatedAt, usdUyu, ownershipOf });
   const riskSnapshot = buildRiskSnapshot(riskAnalysis, { generatedAt, usdUyu, ownershipOf });
