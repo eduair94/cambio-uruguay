@@ -1234,8 +1234,13 @@ export const FIRST_HOUR: readonly FirstHourStep[] = Object.freeze([
     id: 'desconocer',
     title: 'Desconocé cada compra por escrito, una por una',
     detail:
-      'Por el canal que deje rastro (la app, el formulario, el correo del banco). El emisor tiene 15 días corridos para contestarte, y el reclamo escrito es lo que hace correr ese plazo.',
+      'Por el canal que deje rastro (la app, el formulario, el correo del banco). El emisor tiene 15 días corridos para contestarte, y el reclamo escrito es lo que hace correr ese plazo. Puede sumar hasta 15 días más, una sola vez, si te avisa por escrito y te dice el motivo.',
     sources: [
+      {
+        label: 'BCU, Circular 2524 — plazo de respuesta a un reclamo y su prórroga (art. 327)',
+        url: 'https://www.bcu.gub.uy/Circulares/seggci2524.pdf',
+        kind: 'norma',
+      },
       {
         label: 'Qué te tienen que devolver, artículo por artículo',
         url: 'https://cambio-uruguay.com/estafas-uruguay',
@@ -1348,6 +1353,17 @@ export const CARD_SECURITY_FAQ: readonly CardSecurityFaq[] = Object.freeze([
     question: '¿Conviene pagar con débito o con crédito para estar más cubierto?',
     answer:
       'La ley uruguaya no los distingue: la Ley 19.731 pone al débito, al crédito y al dinero electrónico en el mismo pie. La diferencia es de caja, no de derecho: en débito la plata ya salió de tu cuenta mientras se resuelve el reclamo, y en crédito se discute sobre un saldo que todavía no pagaste. Por eso, para internet, una prepaga que cargás al momento acota el daño mejor que cualquiera de las dos.',
+  },
+  {
+    id: 'cambios-julio-2027',
+    question: '¿Qué cambia en las compras por internet desde julio de 2027?',
+    answer:
+      'Tu emisor va a tener que comprobar que sos vos con dos controles distintos, cuando el comercio lo pida. Por ejemplo, después de cargar los datos de la tarjeta, vas a confirmar la compra desde tu celular.\n' +
+      'La norma es del Banco Central (Circulares 2521 y 2524) y rige desde el 1 de julio de 2027:\n' +
+      '- Alcance: tarjetas de crédito, de débito y prepagas, menos las de alimentación.\n' +
+      '- Suscripciones y débitos automáticos: se controla al contratar y si cambian las condiciones, no en cada cobro.\n' +
+      '- Reclamos que se investigan en el exterior: el emisor puede sumar hasta 45 días corridos al plazo de 15.\n' +
+      'Si el comercio no pide el control, la compra puede pasar sin él. El aviso por cada compra sigue haciendo falta.',
   },
   {
     id: 'alerta-paga',

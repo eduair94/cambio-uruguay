@@ -76,7 +76,7 @@ export const ISSUER_INCIDENTS: readonly IssuerIncident[] = Object.freeze([
     unconfirmedControls: ['aviso', 'bloqueoApp', 'limites'],
     status: 'open',
     startedAt: '2026-12-20',
-    updatedAt: '2026-12-31',
+    updatedAt: '2027-01-01',
     title: 'La app volvió sólo para ver el saldo y los movimientos',
     summary:
       'MiDinero sufrió un ciberataque y falla desde el 20 de diciembre de 2026. El 30 de diciembre la empresa informó que la app volvió para ver el saldo y los movimientos. Para entrar hay que cambiar la contraseña. El resto no tiene fecha. La empresa y el Banco Central dicen que los saldos no fueron afectados.',
@@ -90,6 +90,7 @@ export const ISSUER_INCIDENTS: readonly IssuerIncident[] = Object.freeze([
       'Pagar servicios en Redpagos con la tarjeta',
       'Recibir transferencias comunes, en hasta 24 horas hábiles',
       'Cobrar pagos del BPS',
+      'Cobrar el sueldo: la empresa dice que está acreditando los pagos y se disculpa por las demoras',
       'Pedir el desbloqueo al 2705 55 55 si desactivaste la tarjeta desde la app',
     ],
     down: [
@@ -122,6 +123,10 @@ export const ISSUER_INCIDENTS: readonly IssuerIncident[] = Object.freeze([
       {
         label: 'BPS: sus pagos no se ven afectados',
         url: 'https://www.bps.gub.uy/24954/el-pago-de-las-prestaciones-del-bps-no-se-vera-afectado-ante-el-incidente-reportado.html',
+      },
+      {
+        label: 'Telenoche: la app volvió, con contraseña nueva',
+        url: 'https://www.telenoche.com.uy/nacionales/midinero-restablecio-el-acceso-su-aplicacion-el-ciberataque-como-volver-ingresar-n5409288',
       },
       {
         label: 'CheckLeaked: seguimiento del caso',
