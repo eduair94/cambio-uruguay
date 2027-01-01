@@ -1,16 +1,41 @@
 import { describe, expect, it } from 'vitest'
+import { readFileSync } from 'node:fs'
 import {
   askingVerdict,
   estimatePeriodLabel,
   isPropertyEstimateAsked,
   propertyEstimateMoney,
   propertyEstimateParams,
+  estimateFromRentalAnalysis,
   propertyEstimateQueryOf,
   signedPct,
   weeksPortals,
   weeksTable,
 } from '../../utils/propertyEstimate'
-import { PROPERTY_ESTIMATE_EXAMPLES } from '../../utils/propertyEstimatePage'
+import {
+  PROPERTY_ESTIMATE_EXAMPLES,
+  PROPERTY_ESTIMATE_FAQS,
+} from '../../utils/propertyEstimatePage'
+
+it('explains the seasonal range separately and when the panel keeps an estimate', () => {
+  const page = readFileSync('pages/cuanto-vale-mi-propiedad-uruguay.vue', 'utf8')
+  expect(page).toContain('alquiler de todo el año y la venta')
+  expect(page).toContain('mitad central')
+  const data = PROPERTY_ESTIMATE_FAQS.find(faq => faq.id === 'datos')!
+  expect(data.answer).toContain('Guardar en mi panel')
+  expect(data.answer).toContain('dirección')
+})
+
+it('keeps the selected home before a neighborhood is chosen, without requesting a price', () => {
+  const home = { department: 'Montevideo', type: 'casa', bedrooms: 1, currency: 'USD' } as const
+  const link = estimateFromRentalAnalysis({ ...home, neighborhood: '' })
+  expect(link).toEqual({ ...home, operation: 'rent', bedrooms: '1' })
+  expect(isPropertyEstimateAsked(propertyEstimateQueryOf(link))).toBe(false)
+  expect(estimateFromRentalAnalysis({ ...home, neighborhood: 'Pocitos' })).toEqual({
+    ...link,
+    zone: 'Pocitos',
+  })
+})
 
 const asked = {
   operation: 'rent',

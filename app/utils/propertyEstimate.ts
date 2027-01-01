@@ -1,6 +1,7 @@
 // The question of the estimator in the address of its page, and the words of its answer. The figures
 // come from the API (`GET /property-estimate`, classes/propertypanel/estimator.ts). PURE: no Nuxt.
 import { formatNumber, formatUSD, formatUYU } from './format'
+import type { RentalAnalysisQuery } from './rentalAnalysis'
 
 export const PROPERTY_ESTIMATE_OPERATIONS = [
   { value: 'rent', label: 'Alquilar' },
@@ -70,6 +71,20 @@ export function propertyEstimateQueryOf(query: Record<string, unknown>): Propert
     asking: operation === 'season' ? null : numberIn(query.asking, lowAsking, highAsking),
     currency,
   }
+}
+
+/** Keep the home a reader chose even if the estimator still needs a neighborhood. */
+export function estimateFromRentalAnalysis(analysis: RentalAnalysisQuery): Record<string, string> {
+  const params = propertyEstimateParams({
+    ...propertyEstimateQueryOf({}),
+    department: analysis.department,
+    zone: analysis.neighborhood,
+    type: analysis.type === 'casa' ? 'casa' : 'apartamento',
+    bedrooms: analysis.bedrooms ?? 2,
+    currency: analysis.currency,
+  })
+  if (!params.zone) delete params.zone
+  return params
 }
 
 /** Back to the address: only what was said. The API takes the same names. */
