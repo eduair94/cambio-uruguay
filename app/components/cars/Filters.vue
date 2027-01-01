@@ -11,6 +11,8 @@
     <VTextField
       v-model="draft.q"
       label="Buscar en el título"
+      placeholder="Ej.: Onix LTZ"
+      persistent-placeholder
       density="comfortable"
       variant="outlined"
       hide-details
@@ -110,16 +112,22 @@
       v-model:min="draft.yearMin"
       v-model:max="draft.yearMax"
       label="Año"
+      from-example="Ej.: 2015"
+      to-example="Ej.: 2022"
     />
     <DirectoryRangeFields
       v-model:min="draft.priceMin"
       v-model:max="draft.priceMax"
       label="Precio en US$"
+      from-example="Ej.: 8000"
+      to-example="Ej.: 15000"
     />
     <VTextField
       v-if="!onlyNew"
       v-model="draft.kmMax"
       label="Km máximo"
+      placeholder="Ej.: 80000"
+      persistent-placeholder
       inputmode="numeric"
       density="comfortable"
       variant="outlined"

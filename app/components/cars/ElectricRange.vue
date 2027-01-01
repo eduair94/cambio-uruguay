@@ -85,7 +85,7 @@ const source = computed(() => carRangeFactSource(props.car, !!props.registered))
   font-variant-numeric: tabular-nums;
 }
 .car-electric__value small {
-  margin-left: 4px;
+  margin-inline-start: 4px;
   font-size: 0.875rem;
   font-weight: 600;
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
