@@ -327,7 +327,7 @@
               Antes de la seña, no después.
             </StepListItem>
           </StepList>
-          <div v-if="electricChecklist" class="cu-callout">
+          <div v-if="electricChecklist" class="cu-callout pa-4 pa-md-5">
             <p class="mb-3">
               <strong>Es eléctrico: mirá también la batería, el enchufe y dónde lo cargás.</strong>
               Tenés una lista para ir marcando.

@@ -14,6 +14,7 @@ const KIT_PAGES = [
   '/registro-alquiler-turistico-uruguay',
   '/planes-antel-uruguay',
   '/contrato-de-alquiler-uruguay',
+  '/que-revisar-al-comprar-un-auto-electrico-uruguay',
 ]
 const WITH_PIECES = ['/certificado-unico-dgi-uruguay', '/a-quien-le-reclamo-uruguay']
 
@@ -109,6 +110,34 @@ test('the signing list keeps its ticks, and a tick moves nothing around it', asy
   await expect(first).toBeChecked()
   await list.getByRole('button', { name: 'Desmarcar todo' }).click()
   await expect(first).not.toBeChecked()
+})
+
+test('the electric car list changes with the kind of car and forgets no tick', async ({ page }) => {
+  await page.goto('/que-revisar-al-comprar-un-auto-electrico-uruguay')
+  const list = page.locator('.tick-list')
+  const box = (name: RegExp) => list.getByRole('checkbox', { name })
+  const shared = box(/Qué enchufe trae/)
+  const onlyUsed = box(/segundo dueño/)
+  await expect(shared).toBeEnabled()
+  await shared.check()
+  await onlyUsed.check()
+  await expect(list.getByText(/^2 de \d+ revisadas$/)).toBeVisible()
+
+  await page.getByTestId('ev-check-condition').getByRole('button', { name: '0 km' }).click()
+  await expect(page).toHaveURL(/\?auto=0km/)
+  await expect(onlyUsed).toHaveCount(0)
+  await expect(shared).toBeChecked()
+  await expect(list.getByText(/^1 de \d+ revisadas$/)).toBeVisible()
+
+  await page.getByTestId('ev-check-condition').getByRole('button', { name: 'Usado' }).click()
+  await expect(onlyUsed).toBeChecked()
+
+  const battery = page.locator('#bateria')
+  await battery.getByLabel('Kilómetros').fill('100.000')
+  await battery.getByLabel('Salud (SoH)').fill('85')
+  await expect(page.getByTestId('ev-battery')).toContainText('Por debajo de lo esperado')
+  await battery.getByLabel('Salud (SoH)').fill('88,5')
+  await expect(page.getByTestId('ev-battery')).toContainText('Dentro de lo esperado')
 })
 
 for (const path of [...KIT_PAGES, ...WITH_PIECES])
