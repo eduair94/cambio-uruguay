@@ -1,6 +1,6 @@
 import { readFileSync } from 'node:fs'
 import { resolve } from 'node:path'
-import { describe, expect, it } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import {
   ASSISTANT_CTA_GROUP,
   ASSISTANT_FILTER_TOPICS,
@@ -52,6 +52,35 @@ describe('assistantFilterList', () => {
 })
 
 describe('assistantLink', () => {
+  it('hands the question to the chat before client navigation writes the new URL', async () => {
+    const page = read('pages/asistente-ia.vue')
+    expect(page).toContain("middleware: 'assistant-prompt'")
+    const pending = { value: undefined as unknown }
+    const useState = vi.fn((_key: string) => pending)
+    vi.stubGlobal('useState', useState)
+    vi.stubGlobal('defineNuxtRouteMiddleware', (guard: unknown) => guard)
+    try {
+      const guard = (await import('../../middleware/assistant-prompt')).default
+      const to = {
+        path: '/pt/asistente-ia',
+        query: { q: ['Busco  un auto', 'otra'], topic: 'autos', utm_source: 'guia' },
+        hash: '#chat',
+      }
+      const clean = { ...to, query: { topic: 'autos', utm_source: 'guia' } }
+      expect(guard(to as never, {} as never)).toEqual(clean)
+      const redirected = { ...clean, redirectedFrom: to }
+      expect(guard(redirected as never, {} as never)).toBeUndefined()
+      expect(readAssistantPrompt(pending.value)).toBe('Busco un auto')
+      // If a later guard cancels the redirect before the page mounts, a plain visit
+      // must never deliver that abandoned question to the chat.
+      expect(guard(clean as never, {} as never)).toBeUndefined()
+      expect(readAssistantPrompt(pending.value)).toBe('')
+      expect(page).toContain(`'${useState.mock.calls[0]?.[0]}'`)
+    } finally {
+      vi.unstubAllGlobals()
+    }
+  })
+
   it('carries the question only when there is one', () => {
     expect(assistantLink('Busco alquiler')).toEqual({
       path: ASSISTANT_PATH,

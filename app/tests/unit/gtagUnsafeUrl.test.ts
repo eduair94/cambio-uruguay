@@ -112,6 +112,22 @@ function boot(path: string, search: string, extraWindow: Record<string, unknown>
 }
 
 describe('gtag waits for a clean address bar', () => {
+  it('starts on the assistant only after the question has left the address', () => {
+    for (const path of [
+      '/asistente-ia',
+      '/en/asistente-ia/',
+      '/pt/asistente-ia',
+      '/Asistente-IA',
+    ]) {
+      const { state, window, tick } = boot(path, '?topic=autos&q=Una+pregunta')
+      expect(state.initialized).toBe(0)
+      window.location.search = '?topic=autos'
+      tick(250)
+      expect(state.initialized).toBe(1)
+    }
+    expect(boot('/autos-usados-uruguay', '?q=modelo').state.initialized).toBe(1)
+  })
+
   it('starts at once on an ordinary page', () => {
     expect(boot('/dolar-hoy', '?utm_source=x').state.initialized).toBe(1)
   })

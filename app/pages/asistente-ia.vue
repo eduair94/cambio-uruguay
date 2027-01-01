@@ -76,11 +76,23 @@ import { readAssistantPrompt, readAssistantTopic } from '~/utils/assistantPrompt
 import { ASSISTANT_DIRECTORIES } from '~/utils/assistantDirectories'
 import { assistantDirectoryMessages } from '~/utils/assistantDirectoryMessages'
 
+definePageMeta({ middleware: 'assistant-prompt' })
+
 const localePath = useLocalePath()
 const route = useRoute()
 const { t: directoryText } = useI18n({ useScope: 'local', messages: assistantDirectoryMessages })
-// A directory's «Preguntale a la IA» brings the question in ?q= (utils/assistantPrompt.ts).
-const initialPrompt = computed(() => readAssistantPrompt(route.query.q))
+// Receive each link once, including a second question while the chat is already open.
+const incoming = useState<unknown>('assistant:incoming')
+const initialPrompt = ref('')
+watch(
+  incoming,
+  value => {
+    if (value === undefined) return
+    initialPrompt.value = readAssistantPrompt(value)
+    incoming.value = undefined
+  },
+  { immediate: true }
+)
 const sourceTopic = computed(() => readAssistantTopic(route.query.topic))
 const sourceDirectory = computed(() =>
   sourceTopic.value ? ASSISTANT_DIRECTORIES[sourceTopic.value] : undefined
