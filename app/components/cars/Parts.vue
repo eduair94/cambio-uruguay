@@ -245,7 +245,12 @@ const items = computed(() =>
 .car-parts__where {
   display: flex;
   flex-wrap: wrap;
-  gap: 8px 16px;
+  column-gap: 16px;
+}
+/* Alto para el dedo sin abrir el renglón. */
+.car-parts__where .cu-link {
+  display: inline-block;
+  padding-block: 6px;
 }
 .car-parts__muted,
 .car-parts__note {
