@@ -669,8 +669,9 @@ $teal: var(--cu-footer-accent);
 
 .cu-footer__meta {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 0 10px;
   color: $faint;
 }
 
