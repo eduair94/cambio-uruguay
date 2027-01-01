@@ -165,7 +165,7 @@ export const MARCH_ROWS = bpsAsignacionRows(
 export const CHECK_STEPS = [
   {
     title: 'Entrá a bono.anep.edu.uy',
-    text: 'Es el buscador de la ANEP. No pide clave, ni cuenta bancaria, ni datos del adulto.',
+    text: `[Abrir el buscador de la ANEP](${SEARCH_URL}). No pide clave, ni cuenta bancaria, ni datos del adulto.`,
   },
   {
     title: 'Escribí la cédula del niño',
