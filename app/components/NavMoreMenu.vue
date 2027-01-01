@@ -104,6 +104,13 @@
         </a>
         <kbd v-if="shortcut" class="nav-more__kbd">{{ shortcut }}</kbd>
       </span>
+      <!-- The name is the law's (Ley 17.250 art. 16), never translated. -->
+      <a
+        :href="localePath(WITHDRAWAL_PATH)"
+        class="nav-more__foot-link cu-link"
+        data-cta="withdrawal_menu"
+        ><span lang="es" dir="ltr" translate="no">{{ WITHDRAWAL_LABEL }}</span></a
+      >
       <a :href="localePath('/mapa-del-sitio')" class="nav-more__foot-link cu-link">
         {{ t('nav.viewFullSitemap') }}
         <i class="mdi mdi-arrow-right" aria-hidden="true" />
@@ -117,6 +124,7 @@ import { sitePagesPath } from '~/utils/sitePages'
 import { menuSections, sectionOfPath, withCurrentEntry } from '~/utils/sectionPicks'
 import { NAV_CLUSTERS, NAV_SECTIONS } from '~/utils/siteNav'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
+import { WITHDRAWAL_LABEL, WITHDRAWAL_PATH } from '~/utils/withdrawal'
 
 const props = defineProps<{ open: boolean; searchHref: string }>()
 const emit = defineEmits<{ close: []; search: [event: MouseEvent] }>()

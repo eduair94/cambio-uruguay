@@ -21,6 +21,11 @@
               <!-- Trust signals: BCU source, coverage, freshness, Trustpilot -->
               <TrustBar class="hero-trust hero-anim" />
 
+              <!-- Ley 17.250 art. 16: in sight on the first access to the site. -->
+              <div class="hero-anim mb-6">
+                <WithdrawalLink place="home" />
+              </div>
+
               <!-- Live USD rate band: momentum chip + sparkline, the hero hook. The server
                    renders the card's skeleton in its place, so the card no longer pops in after
                    hydration and pushes the converter down. The entrance animation sits on this

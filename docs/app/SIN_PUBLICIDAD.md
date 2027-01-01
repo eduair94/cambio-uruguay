@@ -87,8 +87,9 @@ panel del proveedor; el webhook (`refunded` / `PAYMENT.CAPTURE.REFUNDED`) termin
 Un contracargo (`charged_back` / `REVERSED`) también. El admin recibe aviso por Telegram de cada
 aporte nuevo y de cada devolución.
 
-El comprador la pide con el «Botón de arrepentimiento» (`/boton-de-arrepentimiento`, enlazado bajo el
-logo en todas las páginas). Desde el 1/1/2027 la Ley 17.250, art. 16, obliga a mostrarlo con ese nombre
+El comprador la pide con el «Botón de arrepentimiento» (`/boton-de-arrepentimiento`). El enlace está
+arriba en la portada y en `/cuenta/sin-publicidad`, y en el menú y el pie de todas las páginas. No va en la
+barra: molestaba en todo el sitio (dueño, 31/12/2026). La ley no define «primer acceso»; se toma la portada. Desde el 1/1/2027 la Ley 17.250, art. 16, obliga a mostrarlo con ese nombre
 exacto, a la vista en el primer acceso. El pedido cuenta como medio fehaciente. El nombre no se traduce.
 
 1. `POST /api/arrepentimiento` guarda el pedido en `withdrawalrequests`, antes de mandar ningún correo.
