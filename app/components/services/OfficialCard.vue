@@ -56,10 +56,14 @@
         <span translate="no">{{ card.also.map(brand => brand.name).join(', ') }}</span>
       </p>
       <p class="os-card__seen text-medium-emphasis">
-        <a :href="card.url" target="_blank" rel="noopener nofollow">
-          La marca lo nombra
-          <span class="d-sr-only">: {{ card.name }}</span> </a
-        >, leído el <span>{{ formatIsoDay(card.seenAt, 'es') }}</span>
+        <a
+          :href="card.url"
+          target="_blank"
+          rel="noopener nofollow"
+          :aria-label="`La marca lo nombra: ${card.name}`"
+          >La marca lo nombra</a
+        >
+        · <time :datetime="card.seenAt">{{ seen }}</time>
       </p>
 
       <div class="os-card__foot">
@@ -92,7 +96,6 @@
 </template>
 
 <script setup lang="ts">
-import { formatIsoDay } from '~/utils/format'
 import { negocioPath, negocioPhotoPath } from '~/utils/negocios'
 import {
   OFFICIAL_WORKS,
@@ -118,6 +121,8 @@ const photo = computed(() =>
   props.card.listing?.photo ? negocioPhotoPath(WORKSHOPS, props.card.listing.slug) : null
 )
 const maps = computed(() => officialMapsUrl(props.card))
+/** `31/12/2026`: entra en el renglón. La fecha entera está en las fuentes de la página. */
+const seen = computed(() => props.card.seenAt.slice(0, 10).split('-').reverse().join('/'))
 </script>
 
 <style scoped>
@@ -173,14 +178,17 @@ const maps = computed(() => officialMapsUrl(props.card))
 }
 .os-card__foot {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8.25rem), 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: var(--cu-space-2);
   margin-top: auto;
   padding-top: var(--cu-space-2);
 }
 .os-card__foot > .v-btn {
   min-height: 44px;
-  padding-inline: 12px;
+  padding-inline: 8px;
+}
+.os-card__foot > :last-child:nth-child(odd) {
+  grid-column: 1 / -1;
 }
 .os-card--plain {
   grid-template-columns: minmax(0, 1fr);
