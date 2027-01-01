@@ -90,7 +90,7 @@ export function adFreeThanksEmail(opts: {
       {
         type: 'paragraph',
         content: [
-          'Te devolvemos el aporte completo. Pedilo con el ',
+          'Te devolvemos el aporte completo. Podés solicitar la devolución con el ',
           withdrawalLink(opts.pageUrl),
           ' o respondé este correo. Tenés 10 días corridos si pagaste desde el 1/1/2027, o 5 días hábiles si pagaste antes. Es tu derecho por la ',
           { text: 'Ley 17.250, artículo 16', href: WITHDRAWAL_LAW_URL },
@@ -191,7 +191,7 @@ export function adFreeActivateEmail(opts: {
         type: 'paragraph',
         tone: 'muted',
         content: [
-          'Si te arrepentiste del aporte, pedí la devolución con el ',
+          'Si te arrepentiste del aporte, podés solicitar la devolución con el ',
           withdrawalLink(opts.pageUrl),
           '. Tenés 10 días corridos si pagaste desde el 1/1/2027, o 5 días hábiles si pagaste antes.',
         ],
@@ -255,17 +255,17 @@ interface StoredRequest extends WithdrawalRequest {
 const COPY = {
   es: {
     dates: 'es-UY',
-    subject: 'Recibimos tu pedido de arrepentimiento',
-    title: 'Recibimos tu pedido',
-    intro: ['Usaste el ', ' de cambio-uruguay.com. Guardá este correo como constancia.'],
+    subject: 'Recibimos tu solicitud de devolución',
+    title: 'Recibimos tu solicitud de devolución',
+    intro: ['Usaste el ', ' de cambio-uruguay.com. Guardá este correo como comprobante.'],
     facts: ['Número', 'Fecha y hora (Uruguay)', 'Correo'],
-    next: 'Una persona va a buscar tu compra y hacer la devolución a mano. Si falta un dato, te escribimos a este correo.',
+    next: 'Una persona va a buscar tu compra y hacer el reembolso a mano. Si falta un dato, te escribimos a este correo.',
     monthly: [
-      'Este pedido no cancela solo un aporte mensual. Podés cancelarlo vos en ',
+      'Esta solicitud no cancela tu aporte mensual. Podés cancelarlo en ',
       'la página de tu aporte',
     ],
     limits:
-      'Esta constancia dice que recibimos el pedido. No dice si hay una compra con este correo. Si no lo pediste vos, escribinos desde la página de contacto del sitio.',
+      'Este comprobante dice que recibimos la solicitud. No dice si hay una compra con este correo. Si no la hiciste vos, escribinos desde la página de contacto del sitio.',
     reason:
       'Recibís este correo porque alguien pidió la devolución de una compra en cambio-uruguay.com con esta dirección.',
   },
@@ -345,7 +345,7 @@ export function withdrawalCopyEmail(request: StoredRequest, siteUrl: string): Tr
 export function withdrawalNoticeEmail(request: StoredRequest): TransactionalEmail {
   const { html, text } = renderEmail({
     lang: 'es',
-    preheader: `Pedido ${request.reference}: buscá el pago y hacé la devolución a mano.`,
+    preheader: `Solicitud ${request.reference}: buscá el pago y hacé la devolución a mano.`,
     title: 'Pidieron la devolución de una compra',
     blocks: [
       {
