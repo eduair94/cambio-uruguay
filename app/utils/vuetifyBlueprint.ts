@@ -24,6 +24,7 @@ import { defineComponent, h } from 'vue'
 import type { Blueprint } from 'vuetify'
 import { aliases as mdiAliases, mdi } from 'vuetify/iconsets/mdi'
 import colors from 'vuetify/util/colors'
+import { selectFilter } from './countedOptions'
 import { blockDialogScroll } from './dialogScroll'
 import { DEFAULT_THEME_MODE } from './theme'
 import { VUETIFY_DEFAULTS } from './vuetifyDefaults'
@@ -80,6 +81,10 @@ export const VUETIFY_BLUEPRINT: Blueprint = {
     // antes de bloquear. Una estrategia explícita de la página sigue teniendo prioridad.
     VDialog: { scrollStrategy: blockDialogScroll },
     VBottomSheet: { scrollStrategy: blockDialogScroll },
+    // Lo escrito en un buscador de opciones se compara sin tildes y sin el espacio que deja el teclado
+    // del teléfono. Un `custom-filter` de la página sigue teniendo prioridad.
+    VAutocomplete: { ...VUETIFY_DEFAULTS.VAutocomplete, customFilter: selectFilter },
+    VCombobox: { ...VUETIFY_DEFAULTS.VCombobox, customFilter: selectFilter },
   },
   display: { thresholds: { ...DISPLAY_THRESHOLDS } },
   icons: {

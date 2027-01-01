@@ -40,3 +40,17 @@ export function textMatcher(search: string): (text: string) => boolean {
     return words.every(word => haystack.includes(word))
   }
 }
+
+/**
+ * How every search select of the site compares what is typed (default of VAutocomplete and VCombobox).
+ * Vuetify's own filter takes the text literally: «pando » (phone keyboards leave that space), «cordon»
+ * and «bella union» found nothing. A single stretch is returned as a range, which Vuetify highlights.
+ */
+export function selectFilter(value: string, query: string): boolean | [number, number] {
+  const haystack = foldText(value)
+  const needle = foldText(query).trim()
+  const start = haystack.indexOf(needle)
+  // A letter that folds into two would shift the range: then it matches without highlight.
+  if (start >= 0 && haystack.length === value.length) return [start, start + needle.length]
+  return textMatcher(needle)(haystack)
+}
