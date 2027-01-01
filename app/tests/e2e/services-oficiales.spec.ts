@@ -39,12 +39,13 @@ for (const width of WIDTHS) {
     await brand.click()
     await brand.fill('fiat')
     await page.getByRole('option', { name: 'Fiat' }).click()
-    // Vuetify covers the input of a select with its own field: that is what a person presses.
+    // Vuetify covers the input of a select with its own field: that is what a person presses. Its
+    // list draws only the rows in sight, so the department is one near the top.
     await page.getByTestId('official-department').locator('.v-field').click()
-    await page.getByRole('option', { name: 'Salto' }).click()
+    await page.getByRole('option', { name: 'Florida' }).click()
     await page.getByRole('button', { name: 'Ver talleres' }).click()
-    await expect(page).toHaveURL(new RegExp(`${HUB}/fiat\\?departamento=salto$`))
-    await expect(page.getByTestId('official-count')).toContainText('en Salto')
+    await expect(page).toHaveURL(new RegExp(`${HUB}/fiat\\?departamento=florida$`))
+    await expect(page.getByTestId('official-count')).toContainText('en Florida')
   })
 
   test(`brand page at ${width}px: the cards, the phone and the department filter`, async ({
