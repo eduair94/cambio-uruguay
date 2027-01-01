@@ -15,6 +15,17 @@ const PAGE = readFileSync(
   'utf8'
 )
 
+// A 390 px «La canasta» subía de fila y se corría 216 px cuando llegaba Open Sans.
+it('en el celular caben dos acciones por fila, sin depender del ancho de la letra', () => {
+  const hero = PAGE.match(/<header\b[\s\S]*?<\/header>/)?.[0] ?? ''
+  expect(hero).toContain('cu-actions')
+  expect(hero.match(/<VBtn\b/g)).toHaveLength(4)
+  const phone = PAGE.split('@media (max-width: 599px)')[1] ?? ''
+  const actions = phone.match(/\.hero \.cu-actions > \.v-btn\s*\{([^}]+)\}/)?.[1] ?? ''
+  expect(actions).toContain('flex-basis: calc(50% - 4px)')
+  expect(actions).toContain('min-width: 0')
+})
+
 describe('/precios-de-supermercado-uruguay: el texto', () => {
   it('no vuelve a publicar lo que la fuente oficial desmiente', () => {
     expect(PAGE).not.toMatch(/no guarda/i)
