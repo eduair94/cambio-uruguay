@@ -138,6 +138,17 @@ describe('formatAmount', () => {
 })
 
 describe('parseAmount', () => {
+  it('keeps the decimal point when the amount is below one or pasted with comma groups', () => {
+    expect(parseAmount('0.125')).toBe(0.125)
+    expect(parseAmount('0.001')).toBe(0.001)
+    expect(parseAmount('1,234.56')).toBe(1234.56)
+    expect(parseMoneyText('US$ 1,000,000.50')).toBe(1000000.5)
+    expect(parseAmount('1,234')).toBe(1.234)
+    expect(parseAmount('1..2,50')).toBe(0)
+    expect(parseAmount('123.45,67')).toBe(0)
+    expect(parseAmount('12,34.56')).toBe(0)
+  })
+
   it('parses es-UY formatted strings back to numbers', () => {
     expect(parseAmount('1.000,50')).toBe(1000.5)
     expect(parseAmount('1.234.567,89')).toBe(1234567.89)

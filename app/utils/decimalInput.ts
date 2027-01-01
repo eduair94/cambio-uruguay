@@ -11,11 +11,22 @@
  *
  * - En un MONTO (`thousands`), «1.000», «15.000» y «1.000.000» son miles: un precio no lleva tres
  *   decimales. «12.05», «12,05» y «1.000,50» son lo que parecen. La regla es la de `parseAmount`
- *   del conversor (`utils/conversion.ts`), sin «0.125» como miles.
+ *   del conversor (`utils/conversion.ts`).
  * - En un porcentaje, una tasa o un peso, el punto y la coma son decimales: «12.125 %» es una tasa.
  */
 
 const THOUSANDS = /^[1-9]\d{0,2}(?:\.\d{3})+$/
+
+/** Un monto sin moneda, espacios ni signo. Con ambos separadores, exigimos grupos de tres
+ * antes del decimal. Un grupo mal formado queda ilegible en vez de cambiar de escala. */
+export function normalizeAmountSeparators(text: string): string {
+  if (text.includes(',') && text.includes('.')) {
+    if (/^\d{1,3}(?:,\d{3})+\.\d*$/.test(text)) return text.replace(/,/g, '')
+    if (!/^\d{1,3}(?:\.\d{3})+,\d*$/.test(text)) return text
+    return text.replace(/\./g, '').replace(',', '.')
+  }
+  return THOUSANDS.test(text) ? text.replace(/\./g, '') : text.replace(',', '.')
+}
 
 /**
  * Lo tecleado → número, o null si está vacío o no se lee como número. Un negativo se devuelve tal
@@ -33,16 +44,7 @@ export function parseDecimalInput(
   const negative = cleaned.startsWith('-')
   const text = negative ? cleaned.slice(1).trim() : cleaned
   if (!text) return null
-  let normalized: string
-  if (text.includes(',')) {
-    // Coma decimal: los puntos de antes son miles en un monto; en otro campo, «1.5,2» no es nada.
-    if (!thousands && text.includes('.')) return null
-    normalized = text.replace(/\./g, '').replace(',', '.')
-  } else if (thousands && THOUSANDS.test(text)) {
-    normalized = text.replace(/\./g, '')
-  } else {
-    normalized = text
-  }
+  const normalized = thousands ? normalizeAmountSeparators(text) : text.replace(',', '.')
   if (!/^\d*(?:\.\d*)?$/.test(normalized) || !/\d/.test(normalized)) return null
   const value = Number(normalized)
   if (!Number.isFinite(value)) return null

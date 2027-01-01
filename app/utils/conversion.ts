@@ -7,6 +7,7 @@
 // Types come from the shared API contract; imported relatively so this module
 // stays runtime-agnostic.
 import type { ExchangeRate } from '../types/api'
+import { normalizeAmountSeparators } from './decimalInput'
 import { offMarketSide, type QuoteSide } from './marketOutlier'
 
 /** Base currency of the market: every quote is expressed against UYU. */
@@ -265,7 +266,7 @@ export function amountFromQuery(raw: unknown): number | null {
  * A dot with no comma is ambiguous, and the reader decides it the Uruguayan way
  * only when it cannot be a decimal written by someone else: groups of exactly
  * three digits after a 1–3 digit head (`1.000`, `10.000`, `1.000.000`) are
- * thousands. Until 21/12/2026 every dot without a comma was a decimal, so
+ * thousands, except when the head starts with zero (`0.125`). Until 21/12/2026 every dot without a comma was a decimal, so
  * typing `1.000` (how the preset chips next to the field print one thousand)
  * converted ONE dollar, and `1.000.000` converted nothing.
  */
@@ -277,16 +278,7 @@ export function parseAmount(raw: string | number | null | undefined): number {
   const trimmed = raw.trim().replace(/(?<=\d)\s+(?=\d)/g, '')
   if (!trimmed) return 0
 
-  let normalized: string
-  if (trimmed.includes(',')) {
-    // The comma is the es-UY decimal separator: drop dot thousands, comma to dot.
-    normalized = trimmed.replace(/\./g, '').replace(',', '.')
-  } else if (/^\d{1,3}(?:\.\d{3})+$/.test(trimmed)) {
-    normalized = trimmed.replace(/\./g, '')
-  } else {
-    normalized = trimmed
-  }
-  const parsed = Number(normalized)
+  const parsed = Number(normalizeAmountSeparators(trimmed.replace(/^\+/, '')))
   return Number.isFinite(parsed) && parsed >= 0 ? parsed : 0
 }
 
