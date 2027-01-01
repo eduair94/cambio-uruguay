@@ -1798,7 +1798,9 @@ las fuentes de la autonomía (`range.basis`):
 
 1. `advert`: la fila «Autonomia de la batería» de la ficha propia, la descripción o el título. Una cifra que se
    aleja más de 25 % de lo registrado se descarta.
-2. `version`: lo registrado en URSEA para la versión que nombra el título o que tiene esa batería.
+2. `version`: lo registrado en URSEA para la versión que nombra el título o que tiene esa batería (±10 %). Una
+   versión que el aviso contradice no entra: otra batería, «Standard» contra «Long», «GS» contra «GS Plus», o un
+   número que ninguna tiene («GS 400»). `tests/autos/electric.test.ts` lo prueba con títulos reales.
 3. `model`: lo registrado para el modelo, sólo si todas sus versiones dan casi lo mismo (15 %).
 4. `sellers`: lo que declaran otros dos vendedores o más del mismo modelo, con hasta dos años de diferencia.
 
@@ -1806,8 +1808,8 @@ Con versiones muy distintas y un aviso que no dice cuál es, no se publica ningu
 del registro. El registro es de autos 0 km, así que no se usa en un auto anterior a 2023 (`OFFICIAL_FROM_YEAR`, con
 excepciones por modelo). Un híbrido rotulado como eléctrico no lleva nada.
 
-Medido el 31/12/2026 sobre el catálogo: 268 de 304 usados y 1.096 de 1.177 avisos 0 km tienen autonomía; en 171 y
-786 la dice el propio aviso. Para eso `carcares.electric` guarda la lista de versiones (`list`) y `sync_autos_care.ts`
+Medido el 31/12/2026 sobre el catálogo: 270 de 304 usados y 1.096 de 1.177 avisos 0 km tienen autonomía; en 185 y
+799 la dice el propio aviso. Para eso `carcares.electric` guarda la lista de versiones (`list`) y `sync_autos_care.ts`
 cruza el registro con todos los modelos del catálogo, no sólo los que tienen tabla de precios.
 
 En el app: filtro `autonomiaMin`, orden `range_desc` (deja afuera a los que no tienen el dato), línea de la tarjeta,

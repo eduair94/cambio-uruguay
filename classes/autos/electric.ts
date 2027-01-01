@@ -30,8 +30,8 @@ const OFFICIAL_FROM: Readonly<Record<string, number>> = {
 const OFFICIAL_MARGIN = 0.25;
 /** Lo mismo con la batería: «150 kWh» en un auto de 60 es otro dato. */
 const BATTERY_MARGIN = 0.18;
-/** Dos cifras de la misma batería: «60,22» del aviso y «60» del registro; 108,7 útiles de 113. */
-const SAME_BATTERY = 0.04;
+/** Dos cifras de la misma batería: «60,22» del aviso y «60» del registro; 69 brutos de 63 útiles. */
+const SAME_BATTERY = 0.1;
 /** Hasta acá, las versiones de un modelo «dan casi lo mismo» y se dice la menor. */
 const SAME_RANGE = 0.15;
 const CONSENSUS_SELLERS = 2;
@@ -43,11 +43,11 @@ const HYBRID = /hibrid|hybrid|\bphev\b|\bhev\b|\breev\b|e-?power|\bdm-?i\b|\bem-
 const numberOf = (text: string): number => Number(text.replace(",", "."));
 const within = (value: number, min: number, max: number): boolean => Number.isFinite(value) && value >= min && value <= max;
 
-// «Autonomía de hasta 436 km WLTP», «autonomia: 380km», «380km Autonomia», «rango de 400 km».
+// «Autonomía de hasta 436 km WLTP», «autonomia: 380km», «380km Autonomia», «rango de 400 km», «661 km WLTP».
 const RANGE_AFTER = /(?:autonom\w*|rango|alcance)\b([^.\n]{0,45}?)(?<![\d.,])(\d{2,3})\s*(?:kms?|kilometros)\b(?!\s*\/?\s*h)([^.\n]{0,20})/g;
-const RANGE_BEFORE = /(?<![\d.,])(\d{2,3})\s*(?:kms?|kilometros)\s*(?:reales\s*)?(?:de\s*)?autonom/g;
-// «Seagull Ev 400», «E2 Ev 405»: detrás de «Ev», tres cifras son la autonomía de la versión.
-const RANGE_VERSION = /\bev\s+(\d{3})\b(?!\s*(?:hp|cv|kw|cc))/;
+const RANGE_BEFORE = /(?<![\d.,])(?:(\d{2,3})\s*(?:kms?|kilometros)\s*(?:reales\s*)?(?:de\s*)?|(\d{3})\s*de\s*)autonom|(?<![\d.,])(\d{3})\s*kms?\s*(?:wltp|nedc|cltc)\b/g;
+// «Seagull Ev 400», «Ev300»: detrás de «Ev», tres cifras son la autonomía de la versión.
+const RANGE_VERSION = /\bev\s*(\d{3})\b(?!\s*(?:hp|cv|kw|cc))/;
 /** Habla de otra cosa: lo que recupera un rato de carga, o lo que le falta. */
 const PARTIAL_RANGE = /minuto|carga rapida|recupera|restante|recorrid|\ben \d+\s*min/;
 const CYCLES: ReadonlyArray<readonly [RegExp, PublicCarRangeCycle]> = [[/\bwltp\b/, "WLTP"], [/\bnedc\b/, "NEDC"], [/\bcltc\b/, "CLTC"]];
@@ -66,7 +66,7 @@ function statedRanges(listing: Pick<CarListing, "title" | "detail">): StatedRang
   const written: StatedRange[] = [];
   for (const match of text.matchAll(RANGE_AFTER))
     if (!PARTIAL_RANGE.test(match[1]!)) written.push({ km: Number(match[2]), cycle: cycleIn(`${match[1]} ${match[3]}`) });
-  for (const match of text.matchAll(RANGE_BEFORE)) written.push({ km: Number(match[1]), cycle: cycleIn(text.slice(match.index, match.index + 50)) });
+  for (const match of text.matchAll(RANGE_BEFORE)) written.push({ km: Number(match[1] ?? match[2] ?? match[3]), cycle: cycleIn(text.slice(match.index, match.index + 50)) });
   // La ficha no dice el ciclo; si la descripción escribe la misma cifra con el suyo, es ése.
   if (row) add(Number(row), written.find(item => item.km === Number(row))?.cycle ?? null);
   for (const item of written) add(item.km, item.cycle);
@@ -75,16 +75,20 @@ function statedRanges(listing: Pick<CarListing, "title" | "detail">): StatedRang
   return found;
 }
 
-/** «(60,22 Kwh)», «batería de 45 kWh». No el consumo («15 kWh/100 km») ni un cargador. */
-function statedBattery(listing: Pick<CarListing, "title" | "detail">): number | null {
+/** Kilovatios hora que no son la batería: los que da el cargador o los que gasta. */
+const OTHER_KWH = /cargador|carga|\b[ad]c\b|potencia|consum/;
+/** «(60,22 Kwh)», «batería de 45 kWh», en el orden en que se les cree. No el consumo («15 kWh/100 km») ni un cargador. */
+function statedBatteries(listing: Pick<CarListing, "title" | "detail">): number[] {
+  const found: number[] = [];
   for (const text of [fold(listing.title), fold(listing.detail?.description ?? "")]) {
-    for (const match of text.matchAll(/(?<![\d.,])(\d{2,3}(?:[.,]\d{1,2})?)\s*kwh?\b(?!\s*(?:\/|cada|x|por|a los)\s*100)/g)) {
-      if (!/kwh$/.test(match[0]) || /cargador|consum[^.\n]*$/.test(text.slice(Math.max(0, match.index - 25), match.index))) continue;
+    for (const match of text.matchAll(/(?<![\d.,])(\d{2,3}(?:[.,]\d{1,2})?)\s*kwh\b(?!\s*(?:\/|cada|x|por|a los)\s*100)/g)) {
+      // Lo que se dice desde la última pausa; si nombra la batería, vale lo que va detrás.
+      const before = text.slice(Math.max(0, match.index - 30), match.index).split(/[\n.,;:()]|\bbateria\b/).pop()!;
       const kwh = numberOf(match[1]!);
-      if (within(kwh, MIN_KWH, MAX_KWH)) return kwh;
+      if (!OTHER_KWH.test(before) && within(kwh, MIN_KWH, MAX_KWH)) found.push(kwh);
     }
   }
-  return null;
+  return found;
 }
 
 const CONNECTORS: ReadonlyArray<readonly [RegExp, PublicCarConnector]> = [
@@ -114,23 +118,68 @@ function registeredFor(listing: CarListing, official: ReadonlyMap<string, CareEl
   return official.get(listing.marketSlug) ?? null;
 }
 
-/** Las versiones registradas que pueden ser este auto, y si el aviso dice cuál. */
-function versionsFor(listing: CarListing, official: CareElectric | null, kwh: number | null): { list: CareElectricVersion[]; named: boolean } {
+const SYNONYMS: Readonly<Record<string, string>> = {
+  luxury: "lux", confort: "comfort", com: "comfort", std: "standard", str: "standard", estandar: "standard", standar: "standard", extended: "long",
+};
+/** Palabras que no dicen qué versión es: «Premium» y «Range» están en la Standard y en la Long Range. */
+const GENERIC = new Set(["range", "premium", "ev", "electric", "electrico", "electrica", "new", "del", "de", "con", "full", "m", "sport"]);
+/** Nombran otra versión: un aviso que dice «GS» no es, sin más, la «GS Plus». */
+const STEP_UP = new Set(["plus", "pro", "max", "ultra", "performance"]);
+
+/** Las palabras de una versión o de un título, escritas igual: «E2+» es «e2 plus» y «Gsi380», «gsi 380»; «580e», «580». */
+const versionWords = (text: string): string[] => electricWords(fold(text).replace(/\d+(?:[.,]\d+)?\s*kwh?\b/g, " ").replace(/\+/g, " plus ").replace(/([a-z])(?=\d{3}e?\b)/g, "$1 ").replace(/\b(\d{3})e\b/g, "$1"))
+  .map(word => SYNONYMS[word] ?? word);
+
+interface VersionMatch {
+  list: CareElectricVersion[];
+  /** El aviso dice cuál es, por su nombre, su autonomía o su batería. */
+  named: boolean;
+  /** El aviso dice algo que ninguna versión registrada tiene: no se le presta ninguna cifra del modelo. */
+  unknown: boolean;
+}
+const UNKNOWN_VERSION: VersionMatch = { list: [], named: false, unknown: true };
+
+/**
+ * Las versiones registradas que pueden ser este auto. Una que el aviso contradice no entra: otra batería,
+ * «Standard» contra «Long», «GS» contra «GS Plus», o un número («GS 400») que ninguna tiene.
+ */
+function versionsFor(listing: CarListing, official: CareElectric | null, kwh: number | null, stated: number | null): VersionMatch {
   const all = official?.list ?? [];
-  if (!all.length) return { list: [], named: false };
-  const title = electricWords(`${listing.title} ${listing.trimLabel ?? ""}`);
-  // «Gsi 380», «Ev 480»: la autonomía es el nombre de la versión.
-  const byKm = all.filter(version => title.includes(String(version.km)));
-  if (byKm.length) return { list: byKm, named: true };
-  const distance = (version: CareElectricVersion): number => (kwh === null || version.kwh === null ? Infinity : Math.abs(version.kwh - kwh) / kwh);
-  const nearest = Math.min(...all.map(distance));
-  const pool = nearest <= SAME_BATTERY ? all.filter(version => distance(version) <= nearest + 0.01) : all;
-  // Las palabras que distinguen una versión: ni las del modelo ni las que están en todas.
+  if (!all.length) return { list: [], named: false, unknown: false };
+  const title = versionWords(`${listing.title} ${listing.trimLabel ?? ""}`);
   const model = listing.marketSlug.replace(/-/g, "");
-  const names = pool.map(version => electricWords(version.name).filter(word => !model.includes(word)));
-  const scores = names.map(name => name.filter(word => title.includes(word) && !names.every(other => other.includes(word))).length);
-  const best = Math.max(...scores);
-  return best > 0 ? { list: pool.filter((_, index) => scores[index] === best), named: true } : { list: pool, named: nearest <= SAME_BATTERY };
+  const words = new Map(all.map(version => [version, versionWords(version.name).filter(word => !model.includes(word))]));
+  const has = (version: CareElectricVersion, word: string): boolean => words.get(version)!.includes(word);
+
+  const lengths = all.filter(version => !(title.includes("standard") && has(version, "long")) && !(title.includes("long") && has(version, "standard")));
+  // «Gsi 380», «Ev 480»: la autonomía es el nombre de la versión.
+  const numbers = title.filter((word, index) => /^[2-7]\d\d$/.test(word) && !/^(?:hp|cv|kw|km|kms|nm)$/.test(title[index + 1] ?? "")).map(Number);
+  const byKm = lengths.filter(version => numbers.some(value => Math.abs(value / version.km - 1) <= 0.01));
+  if (byKm.length) return { list: byKm, named: true, unknown: false };
+
+  // Con una sola batería registrada no hay nada que elegir: «60 kWh» brutos y 54 útiles son la misma.
+  const known = all.flatMap(version => version.kwh ?? []);
+  const choose = kwh !== null && known.length > 0 && 1 - Math.min(...known) / Math.max(...known) > SAME_BATTERY;
+  const pool = choose ? lengths.filter(version => version.kwh !== null && Math.abs(version.kwh - kwh) / kwh <= SAME_BATTERY) : lengths;
+  if (!pool.length) return UNKNOWN_VERSION;
+  const strange = !choose && numbers.some(value => !model.includes(String(value)) && !all.some(version => has(version, String(value))) &&
+    !(stated !== null && Math.abs(value / stated - 1) <= 0.1));
+  if (strange) return UNKNOWN_VERSION;
+
+  // Las palabras que distinguen una versión: ni las del modelo, ni las que están en todas, ni las que no dicen nada.
+  const shared = (word: string): boolean => pool.every(version => has(version, word));
+  const score = (version: CareElectricVersion): number => words.get(version)!.filter(word => title.includes(word) && !GENERIC.has(word) && !shared(word)).length;
+  const best = Math.max(...pool.map(score));
+  // Un grado que va detrás de lo que el título nombra y el título no dice. El «Pro» de «Vigo Pro E2» va antes: es el modelo.
+  const unsaid = (version: CareElectricVersion): boolean => {
+    const name = words.get(version)!;
+    return name.slice(name.findIndex(word => title.includes(word)) + 1).some(word => STEP_UP.has(word) && !shared(word) && !title.includes(word));
+  };
+  const nearest = pool.filter(version => score(version) === best);
+  const said = nearest.filter(version => !unsaid(version));
+  // Si todas las «AWD» llevan un grado («Pro», «Max»), el aviso que dice «AWD» es una de ellas.
+  const fits = said.length || nearest.length === 1 ? said : nearest;
+  return best > 0 && fits.length ? { list: fits, named: true, unknown: false } : { list: pool, named: pool.length < all.length, unknown: false };
 }
 
 const closeEnough = (values: readonly number[]): boolean => values.length > 0 && 1 - Math.min(...values) / Math.max(...values) <= SAME_RANGE;
@@ -150,13 +199,12 @@ export function attachElectric<T extends CarListing>(listings: readonly T[], off
   const reads = listings.map(listing => {
     if (listing.fuel !== "electrico" || HYBRID.test(fold(listing.title))) return null;
     const registered = registeredFor(listing, official);
-    const written = statedBattery(listing);
     const known = registered?.list?.flatMap(version => version.kwh ?? []) ?? [];
-    const kwh = written !== null && (!known.length || known.some(value => Math.abs(written / value - 1) <= BATTERY_MARGIN)) ? written : null;
+    const kwh = statedBatteries(listing).find(written => !known.length || known.some(value => Math.abs(written / value - 1) <= BATTERY_MARGIN)) ?? null;
     const stated = statedRanges(listing).find(item =>
       (!registered || within(item.km, registered.minKm * (1 - OFFICIAL_MARGIN), registered.maxKm * (1 + OFFICIAL_MARGIN))) &&
       (kwh === null || plausibleBattery(kwh, item.km))) ?? null;
-    return { stated, kwh, versions: versionsFor(listing, registered, kwh) };
+    return { stated, kwh, versions: versionsFor(listing, registered, kwh, stated?.km ?? null) };
   });
 
   // Lo que dicen los demás vendedores del modelo, una cifra por vendedor.
@@ -180,7 +228,7 @@ export function attachElectric<T extends CarListing>(listings: readonly T[], off
     const { stated, versions } = read;
     const kms = versions.list.map(version => version.km);
     const basis = versions.named ? "version" as const : "model" as const;
-    const fromOthers = stated || closeEnough(kms) ? null : consensus(listing);
+    const fromOthers = stated || versions.unknown || closeEnough(kms) ? null : consensus(listing);
     const range: PublicCarEv["range"] = stated ? { km: stated.km, basis: "advert", cycle: stated.cycle }
       : closeEnough(kms) ? { km: Math.min(...kms), basis, cycle: null }
         : fromOthers !== null ? { km: fromOthers, basis: "sellers", cycle: null } : null;
