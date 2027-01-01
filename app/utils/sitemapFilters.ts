@@ -32,6 +32,7 @@ export const SITEMAP_NOINDEX_PATHS: readonly string[] = Object.freeze([
   '/opinion-alquileres',
   '/opiniones-alquileres',
   '/opinion-detallada',
+  '/boton-de-arrepentimiento',
   '/oportunidades-reddit',
   '/descuentos-con-tarjeta-uruguay/cerca-de-mi',
   '/ranking-usuarios-charruadevs',

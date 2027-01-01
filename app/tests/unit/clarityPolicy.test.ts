@@ -87,6 +87,7 @@ describe('the routes Clarity never records', () => {
       '/opinion-alquileres',
       '/opiniones-alquileres',
       '/opinion-detallada',
+      '/boton-de-arrepentimiento',
       '/contactos-comerciales',
       '/estadisticas-de-busqueda',
       '/estadisticas-por-pagina',

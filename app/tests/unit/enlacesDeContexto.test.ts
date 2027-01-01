@@ -112,6 +112,7 @@ const SIN_LECTOR_QUE_LA_NECESITE = [
   '/opinion-alquileres', // la encuesta: se llega desde los correos y la pregunta, noindex
   '/opiniones-alquileres', // privada, requireAdmin
   '/opinion-detallada', // se llega por un enlace compartido, noindex
+  '/boton-de-arrepentimiento', // el formulario de la Ley 17.250, art. 16: lo enlaza la barra, noindex
   '/contactos-comerciales', // privada, requireAdmin
   '/oportunidades-reddit', // noindex, se comparte por enlace
   '/preguntas-frecuentes', // sobre el propio sitio

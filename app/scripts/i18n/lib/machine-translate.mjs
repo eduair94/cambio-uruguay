@@ -172,6 +172,9 @@ export const TOKEN_STYLES = [i => `ZQ${i}Z`, i => `X${i}X`, i => `[${i}]`]
  */
 export const PROTECTED_ACRONYMS = ['BCU', 'BROU', 'BPS', 'DGI', 'ANCAP']
 
+/** Names a law fixes word for word: a translated one is not the link that Ley 17.250 art. 16 asks for. */
+export const PROTECTED_LEGAL_NAMES = ['Botón de arrepentimiento', 'botón de arrepentimiento']
+
 /**
  * Currency signs, kept exactly as written. In Uruguay a bare "$" is the peso, and Google reads it
  * as the US dollar: "$ {1} por mes" came back as "US$ {1}" in Portuguese and "{1} đô la Mỹ" in

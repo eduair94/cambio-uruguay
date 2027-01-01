@@ -250,6 +250,8 @@ const NOINDEXED = [
   'bicicletas-electricas-uruguay/[modelo].vue',
   'bicicletas-electricas-uruguay/comparar.vue',
   'bicicletas-electricas-uruguay/index.vue',
+  // El formulario del «Botón de arrepentimiento»: es sólo para compras hechas en este sitio.
+  'boton-de-arrepentimiento.vue',
   'buscar.vue',
   // Casas contenedor y contenedores: la URL limpia se indexa y cada combinación de filtros se sale.
   'casas-contenedor-uruguay.vue',

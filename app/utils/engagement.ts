@@ -12,7 +12,14 @@ export type FollowUpKind = 'account' | 'newsletter'
 // Offer rate alerts where they answer the reader's current task. Other tools and
 // directories already have their own save/search-alert actions.
 const RATE_ROUTES = ['/', '/dolar-hoy', '/cotizacion', '/historico', '/dolar', '/casa']
-const NO_ASK = ['/privacidad', '/terminos', '/acerca', '/newsletter', '/contacto']
+const NO_ASK = [
+  '/privacidad',
+  '/terminos',
+  '/acerca',
+  '/newsletter',
+  '/contacto',
+  '/boton-de-arrepentimiento',
+]
 
 export function followUpForPath(path: string): FollowUpKind | null {
   const clean = normalizeAdPath(path)

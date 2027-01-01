@@ -711,8 +711,14 @@
         </li>
         <li>
           <VIcon size="16">mdi-cash-refund</VIcon>
-          Si te arrepentís, te lo devolvemos completo. Tenés 10 días corridos si pagaste desde el
-          1/1/2027, o 5 días hábiles si pagaste antes.
+          <span>
+            Si te arrepentís, te lo devolvemos completo. Tenés 10 días corridos si pagaste desde el
+            1/1/2027, o 5 días hábiles si pagaste antes. Pedilo con el
+            <!-- eslint-disable-next-line vue/max-attributes-per-line -->
+            <NuxtLink :to="localePath(WITHDRAWAL_PATH)" class="cu-link"
+              ><span lang="es" translate="no">{{ WITHDRAWAL_LABEL }}</span></NuxtLink
+            >.
+          </span>
         </li>
       </ul>
     </div>
@@ -812,6 +818,7 @@ import {
 } from '~/utils/adFreeClaim'
 import { emailDomainSuggestion } from '~/utils/emailTypo'
 import { serverMessage } from '~/utils/serverMessage'
+import { WITHDRAWAL_LABEL, WITHDRAWAL_PATH } from '~/utils/withdrawal'
 
 // Account plumbing under /cuenta: no ads, no edge cache, out of the sitemap and of Clarity by the
 // /cuenta prefix (utils/ads.ts, utils/edgeCache.ts, utils/sitemapFilters.ts, utils/clarityPolicy.ts).
@@ -957,9 +964,9 @@ const questions = computed<FaqInput[]>(() => [
   {
     question: '¿Me devuelven el aporte si me arrepiento?',
     answer:
-      'Sí. Escribinos y te lo devolvemos completo, como prevé la ley de relaciones de consumo (Ley 17.250, artículo 16). Tenés 10 días corridos si pagaste desde el 1/1/2027, o 5 días hábiles si pagaste antes.\n' +
-      'Al devolverlo, vuelven los anuncios.',
-    link: contactLink,
+      'Sí. Pedilo con el «Botón de arrepentimiento» y te lo devolvemos completo, como prevé la ley de relaciones de consumo (Ley 17.250, artículo 16). Tenés 10 días corridos si pagaste desde el 1/1/2027, o 5 días hábiles si pagaste antes.\n' +
+      'La devolución la hace una persona, a mano. Al devolverlo, vuelven los anuncios.',
+    link: { to: WITHDRAWAL_PATH, label: 'Pedir la devolución' },
   },
   {
     question: '¿Qué datos guardan?',

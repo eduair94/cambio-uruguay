@@ -1337,6 +1337,9 @@ export default defineNuxtConfig({
       // Cada 30 min (:17, :47): la lista de promociones de Brevo sigue a los permisos guardados.
       // Inerte sin la clave de Brevo que deja la CI (server/tasks/marketing/brevo-sync.ts).
       '17,47 * * * *': ['marketing:brevo-sync'],
+      // Cada 30 min (:11, :41): los correos del «Botón de arrepentimiento» que no salieron a la primera
+      // (server/tasks/withdrawal/notices.ts). Los dos workers la corren; cada pedido se reclama antes.
+      '11,41 * * * *': ['withdrawal:notices'],
     },
   },
 

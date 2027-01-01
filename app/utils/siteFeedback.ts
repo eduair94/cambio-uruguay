@@ -187,6 +187,8 @@ export interface FeedbackRecord {
 }
 
 const EMAIL_RE = /^[^\s@<>()[\]\\,;:"]+@[^\s@<>()[\]\\,;:"]+\.[a-z]{2,}$/i
+/** One bare address: no display name, list or quoting that a mail server would read as another one. */
+export const isPlainEmail = (value: string): boolean => EMAIL_RE.test(value)
 // Control characters except tab/newline: they have no business in a message and break mail clients.
 // eslint-disable-next-line no-control-regex
 const CONTROL_RE = /[\u0000-\u0008\v\f\u000E-\u001F\u007F]/g
@@ -252,7 +254,7 @@ export function sanitizeFeedback(
   let email: string | null = null
   if (typeof input.email === 'string' && input.email.trim()) {
     const value = input.email.trim().slice(0, EMAIL_MAX)
-    if (!EMAIL_RE.test(value)) return { error: 'email' }
+    if (!isPlainEmail(value)) return { error: 'email' }
     email = value.toLowerCase()
   }
 

@@ -6925,6 +6925,9 @@ export const EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   // La opinión detallada del sitio (con capturas): se llega por un enlace que se comparte con
   // quien dejó un comentario, noindex; no es contenido.
   '/opinion-detallada',
+  // The form of the «Botón de arrepentimiento» (Ley 17.250 art. 16): the site bar links it on every
+  // page, and it is noindex so nobody sends us the request of another shop.
+  '/boton-de-arrepentimiento',
   // Los hilos de Reddit para contestar: pública y para compartir por enlace, pero `noindex`. Es
   // casi entera texto de Reddit citado, y eso no tiene lugar en el menú ni en el sitemap.
   '/oportunidades-reddit',

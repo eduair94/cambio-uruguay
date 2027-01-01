@@ -70,6 +70,8 @@ const NO_ADS = [
   '/buscar-con-ia',
   '/asistente-ia',
   '/contacto',
+  // The withdrawal form of Ley 17.250 art. 16.
+  '/boton-de-arrepentimiento',
   // El registro de mejoras: una página de confianza, no una superficie para anuncios.
   '/novedades',
   // Presents the four sites of the family as equals; ads would make it look like one.
