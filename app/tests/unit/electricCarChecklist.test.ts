@@ -119,6 +119,12 @@ describe('los autos en venta', () => {
     expect(tiles[0]!.href).toBe('/pt/autos-usados-uruguay/a')
   })
 
+  it('una entrega publicada como precio deja el lugar al aviso siguiente', () => {
+    const cars = ['seagull', '3', '4', '5'].map(slug => car(slug, slug, { priceUsd: 16_000 }))
+    const deposit = car('entrega', 'seagull', { priceUsd: 6_000 })
+    expect(evTiles([deposit, ...cars], link)[0]!.key).toBe('seagull')
+  })
+
   it('un usado sin kilómetros no es un 0 km', () => {
     const notes = (extra: object) =>
       evTiles(

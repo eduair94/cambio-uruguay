@@ -3,9 +3,9 @@
   straight line between them. It answers in words, and where ADAC has no value it says so.
 -->
 <template>
-  <VRow>
-    <VCol cols="12" md="6">
-      <SurfaceCard stretch accent>
+  <SurfaceCard accent>
+    <VRow>
+      <VCol cols="12" md="6">
         <VRow>
           <VCol cols="6">
             <DecimalField
@@ -62,12 +62,13 @@
             Escribí los dos números: los kilómetros del tablero y el porcentaje del informe.
           </p>
         </div>
-      </SurfaceCard>
-    </VCol>
-    <VCol cols="12" md="6">
-      <FactTable :headers="HEADERS" :items="rows" caption="Salud mínima esperada por kilómetros" />
-    </VCol>
-  </VRow>
+      </VCol>
+      <VCol cols="12" md="6">
+        <p class="font-weight-bold mb-3">Salud mínima esperada</p>
+        <FactsGrid :facts="EXPECTED" />
+      </VCol>
+    </VRow>
+  </SurfaceCard>
 </template>
 
 <script setup lang="ts">
@@ -78,11 +79,10 @@ import {
   type BatteryVerdict,
 } from '~/utils/electricCarChecklist'
 
-const HEADERS = [
-  { key: 'km', title: 'Kilómetros' },
-  { key: 'soh', title: 'Salud mínima esperada' },
-]
-const rows = ADAC_BATTERY_HEALTH.map(row => ({ km: formatCarKm(row.km), soh: `${row.soh} %` }))
+const EXPECTED = ADAC_BATTERY_HEALTH.map(row => ({
+  label: `A los ${formatCarKm(row.km)}`,
+  value: `${row.soh} %`,
+}))
 
 const VERDICTS: Record<BatteryVerdict, { title: string; icon: string; tone: string }> = {
   bien: { title: 'Dentro de lo esperado', icon: 'mdi-check-circle-outline', tone: 'success' },

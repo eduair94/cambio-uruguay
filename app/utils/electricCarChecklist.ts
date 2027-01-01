@@ -359,15 +359,22 @@ type TileCar = Pick<
   'key' | 'title' | 'year' | 'km' | 'priceUsd' | 'picture' | 'marketSlug' | 'condition'
 >
 
-/** One advert per model, in the order the directory gives them, and only with a photo. */
+/**
+ * One advert per model, in the order the directory gives them, and only with a photo. A price under
+ * half of the dearest advert of its model is most often a down payment: the next advert goes in.
+ */
 export function evTiles(
   cars: readonly TileCar[],
   link: (path: string) => string,
   max = 8
 ): PhotoTile[] {
+  const dearest = new Map<string, number>()
+  for (const { marketSlug, priceUsd } of cars)
+    dearest.set(marketSlug, Math.max(priceUsd, dearest.get(marketSlug) ?? 0))
   const seen = new Set<string>()
   const picked = cars.filter(car => {
     if (!car.picture || seen.has(car.marketSlug)) return false
+    if (car.priceUsd < dearest.get(car.marketSlug)! / 2) return false
     seen.add(car.marketSlug)
     return true
   })

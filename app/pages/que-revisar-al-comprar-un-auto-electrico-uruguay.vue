@@ -43,26 +43,19 @@
 
     <PageSection id="no-senar" title="Cuándo no señarlo todavía">
       <KeyNote icon="mdi-hand-back-right-outline" tone="warning" title="Con una sola, esperá">
-        <template #block><BulletList :items="EV_STOP_SIGNS" /></template>
+        <template #block><BulletList :items="EV_STOP_SIGNS" class="ev-stop-signs" /></template>
       </KeyNote>
     </PageSection>
 
     <PageSection
       id="en-venta"
       :title="condition === '0km' ? 'Eléctricos 0 km en venta' : 'Eléctricos usados en venta'"
+      intro="Abrí la ficha de cada auto: precio contra otros iguales, patente, costo por mes y avisos de retiro."
     >
-      <p>
-        Abrí la ficha de cada auto: precio contra otros iguales, patente, costo por mes y avisos de
-        retiro.
-      </p>
       <PhotoTiles v-if="tiles?.length" :items="tiles" icon="mdi-car-electric" proper />
-      <div class="d-flex flex-wrap ga-3">
+      <div class="cu-actions">
         <VBtn color="primary" prepend-icon="mdi-car-electric" :to="localePath(directory)">
-          {{
-            condition === '0km'
-              ? 'Ver todos los eléctricos 0 km'
-              : 'Ver todos los eléctricos usados'
-          }}
+          {{ condition === '0km' ? 'Ver los eléctricos 0 km' : 'Ver los eléctricos usados' }}
         </VBtn>
         <VBtn
           variant="tonal"
@@ -123,3 +116,17 @@ const { data: tiles } = await useFetch('/api/cars', {
   retry: 0,
 })
 </script>
+
+<style scoped>
+/* Two columns on a desktop: in one, the right half of the note was empty. */
+@media (min-width: 960px) {
+  .ev-stop-signs {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: var(--cu-space-2) var(--cu-space-6);
+  }
+  .ev-stop-signs :deep(li) {
+    margin-block: 0;
+  }
+}
+</style>

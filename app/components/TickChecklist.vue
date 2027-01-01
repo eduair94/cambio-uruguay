@@ -81,7 +81,9 @@
 
     <!-- Under the list: above it, the first tick would push down what the reader is ticking. -->
     <div v-if="done">
-      <VBtn variant="text" class="cu-btn-flush" @click="list.clear(checklistIds(groups))">Desmarcar todo</VBtn>
+      <VBtn variant="text" class="cu-btn-flush" @click="list.clear(checklistIds(groups))"
+        >Desmarcar todo</VBtn
+      >
     </div>
     <p v-if="list.storageFailed.value" class="text-body-2 text-medium-emphasis">
       Este navegador no deja guardar datos (¿modo privado?): las marcas se pierden al cerrar.
