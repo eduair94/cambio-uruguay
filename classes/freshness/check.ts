@@ -66,13 +66,17 @@ export function staleInside({ rates }: Pick<LoanRatesDoc, "rates">, table: Pick<
 
 /** The official page is read every week: a month without finding any list there means it moved. */
 const LIST_DAYS = 40;
+/**
+ * A yearly list ends on 31 December and the next one takes weeks: the Faculty uploaded the one of 2026 on 20
+ * January. Meanwhile the page says that it ended, and a newer edition is reported the week it appears.
+ */
+const NEXT_EDITION_DAYS = 60;
 
 /** The official price lists of the dentist guide are typed by hand: say when there is a newer one or ours ended. */
 export function staleLists(lists: readonly ListCheck[], now: Date): string[] {
-  const today = now.toISOString().slice(0, 10);
   return lists.flatMap(({ label, newer, validTo, seenAt }) => {
     if (newer) return [`${label}: hay una edición más nueva, ${newer}`];
-    if (validTo && today > validTo) return [`${label}: la que usamos regía hasta el ${validTo}`];
+    if (validTo && now.getTime() - Date.parse(validTo) > NEXT_EDITION_DAYS * DAY_MS) return [`${label}: la que usamos regía hasta el ${validTo}`];
     return seenAt && now.getTime() - Date.parse(seenAt) <= LIST_DAYS * DAY_MS ? [] : [`${label}: ya no la encontramos en su página oficial`];
   });
 }
