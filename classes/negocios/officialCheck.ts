@@ -32,6 +32,8 @@ export interface OfficialSources {
   places: string[];
   /** Los que se pueden volver a buscar sin un navegador. */
   points: OfficialPoint[];
+  /** La lectura a mano más vieja entre las marcas que nadie vuelve a leer solo. */
+  byHandAt: string | null;
 }
 export interface OfficialPointCheck {
   id: string;
@@ -45,17 +47,19 @@ export interface OfficialCheckDoc {
   checkedAt: string;
   places: string[];
   points: OfficialPointCheck[];
+  /** La vigila `currency-data-freshness`: esas marcas las relee una persona. */
+  byHandAt: string | null;
 }
 
 const isText = (value: unknown): value is string => typeof value === "string" && !!value;
 /** Una respuesta sin services es una ruta rota, no un registro vacío. */
 export function parseOfficialSources(raw: unknown): OfficialSources {
-  const data = (raw ?? {}) as Partial<Record<keyof OfficialSources, any[]>>;
-  const rows = (name: keyof OfficialSources): any[] => (Array.isArray(data[name]) ? data[name] : []);
+  const data = (raw ?? {}) as Partial<Record<keyof OfficialSources, unknown>>;
+  const rows = (name: "places" | "points"): any[] => (Array.isArray(data[name]) ? (data[name] as any[]) : []);
   const places = rows("places").filter(isText);
   const points = rows("points").filter(one => isText(one?.id) && isText(one.brand) && isText(one.written) && publicUrl(one.url));
   if (!places.length || !points.length) throw new Error("services oficiales: la respuesta no trae ninguno");
-  return { places, points };
+  return { places, points, byHandAt: isText(data.byHandAt) ? data.byHandAt : null };
 }
 export const fetchOfficialSources = async (): Promise<OfficialSources> =>
   parseOfficialSources((await axios.get(`${siteBaseUrl()}/api/services-oficiales/fuentes`, { timeout: 20_000, headers: { "User-Agent": NEGOCIOS_UA } })).data);
@@ -81,7 +85,7 @@ export interface OfficialCheckOptions {
   now: Date;
   fetchPage?: SiteFetch["page"];
   wait?: number;
-  /** Hora límite para pedir otra página: lo que falte se pide mañana. */
+  /** Hora límite para pedir otra página: la marca que no se leyó entera sigue pendiente para mañana. */
   until?: number;
 }
 
@@ -100,10 +104,13 @@ export async function checkOfficialServices({ store, sources, day, now, fetchPag
   const isDue = ({ id }: OfficialPoint): boolean => !last.has(id) || daysBetween(last.get(id)!.askedAt, day) >= EVERY_DAYS;
   // Por marca y no por página: una lista de a cuatro por página corre a todos cuando entra uno nuevo.
   const found = new Map<string, boolean | null>();
-  for (const brand of new Set(sources.points.filter(isDue).map(point => point.brand))) {
+  brands: for (const brand of new Set(sources.points.filter(isDue).map(point => point.brand))) {
     const own = sources.points.filter(point => point.brand === brand);
     const bodies: (string | null)[] = [];
-    for (const url of new Set(own.map(point => point.url))) bodies.push(Date.now() < until ? await bodyOf(url) : null);
+    for (const url of new Set(own.map(point => point.url))) {
+      if (Date.now() >= until) break brands;
+      bodies.push(await bodyOf(url));
+    }
     const pages = bodies.flatMap(body => (body ? [flat(body)] : []));
     const named = new Map(own.map(point => [point.id, pages.some(page => page.includes(` ${fold(point.written)} `))]));
     // Faltar en una página que no contestó, o en un sitio que ya no nombra a ninguno porque cambió de forma, no prueba nada.
@@ -118,7 +125,7 @@ export async function checkOfficialServices({ store, sources, day, now, fetchPag
     if (named) return [{ id: point.id, askedAt: day, okAt: day, misses: 0 }];
     return [{ id: point.id, askedAt: day, okAt, misses: named === null || !okAt ? misses : misses + 1 }];
   });
-  await store.saveOfficialCheck({ checkedAt: now.toISOString(), places: sources.places, points });
+  await store.saveOfficialCheck({ checkedAt: now.toISOString(), places: sources.places, points, byHandAt: sources.byHandAt });
   const asked = points.filter(point => point.askedAt === day);
   return `services oficiales: ${asked.length} revisados, ${asked.filter(point => point.okAt === day).length} siguen, ${points.filter(point => point.misses).length} ya no están en la página de su marca`;
 }

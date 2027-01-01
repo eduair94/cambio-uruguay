@@ -67,7 +67,7 @@ export const LLMS_DIRECTORIO_FRESHNESS: Readonly<Record<string, string>> = Objec
   // currency-desarmaderos: el 1 y el 15 de cada mes.
   desarmaderos: 'fichas de Google Maps releídas cada quince días',
   // currency-negocios, una vez por semana (classes/negocios/officialCheck.ts).
-  'services-oficiales':
+  services:
     'la página de cada marca, releída una vez por semana si se puede leer sola; cada taller dice de qué día es',
   // currency-cortacesped: una corrida diaria de todas las fuentes.
   cortacesped: 'una lectura completa de Mercado Libre, Facebook Marketplace y las tiendas por día',
@@ -134,7 +134,7 @@ export const LLMS_STABLE_PATTERNS: ReadonlyArray<{
     what: 'un residencial: qué lista oficial lo nombra, dirección, teléfono y lo que ofrece según su sitio',
   },
   {
-    directorio: 'services-oficiales',
+    directorio: 'services',
     pattern: '/services-oficiales-de-autos-uruguay/<marca>',
     what: 'los talleres que una marca de autos nombra como suyos en Uruguay, con dirección, teléfono y mapa',
   },

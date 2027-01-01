@@ -196,7 +196,7 @@ const GRUPOS: Readonly<Record<string, readonly GrupoDef[]>> = {
       ],
     },
   ],
-  'services-oficiales': [
+  services: [
     {
       labelKey: 'familiaNav.grupos.antesDeComprar',
       links: [

@@ -358,7 +358,7 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
     fuente: 'relevado',
   },
   {
-    id: 'services-oficiales',
+    id: 'services',
     to: '/services-oficiales-de-autos-uruguay',
     familia: 'vehiculos',
     titulo: 'Services oficiales de autos',

@@ -24,6 +24,7 @@ import * as vehicleCosts from '../../utils/vehicleCosts'
 import * as closedPages from '../../utils/closedPages'
 import * as closedScope from '../../utils/closedScope'
 import * as facebookItem from '../../utils/facebookItem'
+import * as officialServices from '../../utils/officialServices'
 import { publishedDay } from '../../utils/publishedAgo'
 import type { FacebookItemView } from '../../utils/facebookItem'
 
@@ -138,6 +139,7 @@ async function setupPage(scenario: Scenario) {
         '~/utils/closedPages': closedPages,
         '~/utils/closedScope': closedScope,
         '~/utils/facebookItem': facebookItem,
+        '~/utils/officialServices': officialServices,
       }
       if (name in modules) return modules[name]
       throw new Error(`Unexpected module ${name}`)

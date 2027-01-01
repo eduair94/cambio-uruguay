@@ -81,6 +81,7 @@ const OfficialServiceCheckSchema = new Schema(
     checkedAt: { type: String, required: true },
     places: { type: [String], default: [] },
     points: { type: [Mixed], default: [] },
+    byHandAt: { type: String, default: null },
   },
   { timestamps: true }
 );

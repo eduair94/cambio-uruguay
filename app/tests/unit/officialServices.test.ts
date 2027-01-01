@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import registryJson from '~/server/data/servicesOficiales.json'
+import { formatIsoDay } from '~/utils/format'
 import type { NegocioEntry, NegociosSnapshot } from '~/utils/negocios'
 import {
   OFFICIAL_BRAND_SLUGS,
@@ -116,6 +117,11 @@ const entry = (placeId: string) =>
 describe('the registry', () => {
   it('names known brands, once per workshop, with the page that names it', () => {
     const brands = new Set(registry.brands.map(brand => brand.slug))
+    // The pages print it on every card: without a day they do not render.
+    for (const { slug, readAt } of registry.brands) {
+      expect(readAt, slug).toMatch(/^20\d{2}-\d{2}-\d{2}$/)
+      expect(formatIsoDay(readAt), slug).toBeTruthy()
+    }
     const ids = registry.points.map(point => point.id)
     expect(new Set(ids).size).toBe(ids.length)
     const places = registry.points.flatMap(point => point.placeId ?? [])
@@ -156,7 +162,8 @@ describe('the registry', () => {
 
 describe('the weekly check', () => {
   it('asks only for what can be read again without a browser', () => {
-    const { places, points } = officialSources(TINY)
+    const { places, points, byHandAt } = officialSources(TINY)
+    expect(byHandAt).toBe('2026-12-30')
     expect(places).toEqual(['place-uno'])
     expect(points.map(point => point.id)).toEqual([
       'fiat:taller-uno-salto',

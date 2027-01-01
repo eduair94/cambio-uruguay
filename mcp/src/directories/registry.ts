@@ -593,7 +593,7 @@ export const DIRECTORIES_BY_KEY = {
     }),
     note: "El teléfono de cada uno se ve en la página del directorio.",
   },
-  "services-oficiales": {
+  services: {
     label: "Services oficiales de autos: los talleres que nombra cada marca",
     api: "/api/services-oficiales",
     page: "/services-oficiales-de-autos-uruguay",

@@ -299,6 +299,8 @@ async function main() {
     one.plain = !!found
     if (found) one.written = found
   }
+  const undated = research.filter(brand => !/^\d{4}-\d{2}-\d{2}$/.test(brand.readAt ?? ''))
+  if (undated.length) throw new Error(`falta readAt (AAAA-MM-DD, el día en que se leyó) en: ${undated.map(brand => brand.brand).join(', ')}`)
   // Lo que ya estaba de las marcas que no se relevaron ahora.
   for (const point of before.points) {
     const kept = point.brands.filter(one => !fresh.has(one.brand))

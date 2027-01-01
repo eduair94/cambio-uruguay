@@ -26,7 +26,7 @@ De dónde sale cada dato: docs/app/SERVICES_OFICIALES.md.
 
     <LoadError v-if="!hub" @retry="refresh()" />
     <template v-else>
-      <VForm class="os-pick" @submit.prevent="go">
+      <form class="os-pick" @submit.prevent="go">
         <VAutocomplete
           v-model="brand"
           :items="brandItems"
@@ -51,7 +51,7 @@ De dónde sale cada dato: docs/app/SERVICES_OFICIALES.md.
         <VBtn type="submit" color="primary" size="large" :disabled="!brand" class="os-pick__go">
           Ver talleres
         </VBtn>
-      </VForm>
+      </form>
 
       <div class="cu-gap-above" @click="onSpaClick">
         <PageSection id="marcas" title="Por marca" free>
@@ -122,6 +122,7 @@ De dónde sale cada dato: docs/app/SERVICES_OFICIALES.md.
 </template>
 
 <script setup lang="ts">
+import { VAutocomplete } from 'vuetify/components'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import {
   OFFICIAL_SERVICES_PATH,

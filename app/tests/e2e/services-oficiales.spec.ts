@@ -1,10 +1,11 @@
 import { expect, test, type Page } from '@playwright/test'
-import { OFFICIAL_SERVICES_PATH, officialBrandPath } from '../../utils/officialServices'
 
 // Official car workshops, one page per brand. The registry is a file of the app, so the pages render on the
 // server of the CI without a database. With `TABLE_AUDIT_SHOTS=1` every width is captured.
 const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
 const WIDTHS = [375, 1280] as const
+/** Written out: utils/officialServices.ts imports a JSON that Playwright's own loader refuses. */
+const HUB = '/services-oficiales-de-autos-uruguay'
 
 test.setTimeout(120_000)
 test.use({ serviceWorkers: 'block', extraHTTPHeaders: { 'Accept-Language': 'es-UY,es;q=0.9' } })
@@ -26,7 +27,7 @@ for (const width of WIDTHS) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto(OFFICIAL_SERVICES_PATH)
+    await page.goto(HUB)
     await ready(page)
     await expect(page.getByRole('heading', { level: 1 })).toHaveText(
       'Services oficiales de autos en Uruguay'
@@ -41,7 +42,7 @@ for (const width of WIDTHS) {
     await page.getByTestId('official-department').getByRole('combobox').click()
     await page.getByRole('option', { name: 'Salto' }).click()
     await page.getByRole('button', { name: 'Ver talleres' }).click()
-    await expect(page).toHaveURL(new RegExp(`${officialBrandPath('fiat')}\\?departamento=salto$`))
+    await expect(page).toHaveURL(new RegExp(`${HUB}/fiat\\?departamento=salto$`))
     await expect(page.getByTestId('official-count')).toContainText('en Salto')
   })
 
@@ -49,7 +50,7 @@ for (const width of WIDTHS) {
     page,
   }) => {
     await page.setViewportSize({ width, height: 900 })
-    await page.goto(officialBrandPath('suzuki'))
+    await page.goto(`${HUB}/suzuki`)
     await ready(page)
     const cards = page.getByTestId('official-service')
     const all = await cards.count()
@@ -64,7 +65,7 @@ for (const width of WIDTHS) {
     expect(await overflow(page)).toBeLessThanOrEqual(0)
     await shot(page, `marca-${width}`)
 
-    await page.goto(`${officialBrandPath('suzuki')}?departamento=salto,rivera`)
+    await page.goto(`${HUB}/suzuki?departamento=salto,rivera`)
     await ready(page)
     const some = await cards.count()
     expect(some).toBeGreaterThan(0)
@@ -74,7 +75,7 @@ for (const width of WIDTHS) {
 }
 
 test('a brand without a page answers 404 and offers the others', async ({ page }) => {
-  const response = await page.goto(officialBrandPath('nadie'))
+  const response = await page.goto(`${HUB}/nadie`)
   expect(response?.status()).toBe(404)
   await expect(page.getByRole('link', { name: 'Ver las demás marcas' })).toBeVisible()
 })

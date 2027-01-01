@@ -101,7 +101,9 @@ const partsFilters = keys(
   'q tipo modelo anio sistema pieza estado lado posicion precioMin precioMax vendedor orden pagina'
 )
 const careHomeFilters = keys('q departamento lugar estado tiene orden vista pagina')
-const businessFilters = keys('q departamento lugar servicio abre tiene orden vista pagina')
+const businessFilters = keys(
+  'q departamento lugar marca servicio opinan abre tiene orden vista pagina'
+)
 const landFilters = keys(
   'q departamento zona tipo preciomin preciomax supmin supmax m2min m2max tiene mar frente suelo vende inmobiliaria oportunidades motivo firmes debajo bajo libre seco fotos dias fuente claves orden vista pagina'
 )

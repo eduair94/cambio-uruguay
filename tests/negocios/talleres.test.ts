@@ -107,6 +107,17 @@ describe("un service oficial entra aunque su nombre no diga que es un taller", (
       expect(published(store)).toEqual(["t1"]);
     }
   });
+  it("si Google no contesta, o se acabó el tiempo, no pregunta por todos", async () => {
+    const official = Array.from({ length: 40 }, (_, index) => `oficial-${index}`);
+    for (const [until, most] of [
+      [Date.now() + 60_000, 6],
+      [0, 0],
+    ]) {
+      let asked = 0;
+      await runNegocios(options(memoryStore(), { official, until, place: async () => (asked++, null) }));
+      expect(asked).toBe(most);
+    }
+  });
   it("no toca los otros rubros", async () => {
     const store = memoryStore();
     await runNegocios(options(store, { only: "gomerias", ask: () => async () => ({ results: [raw("g1", "Gomería Uno")], next: null }) }));
@@ -118,6 +129,7 @@ describe("un service oficial entra aunque su nombre no diga que es un taller", (
 describe("la revisión semanal de los services oficiales", () => {
   const URL_A = "https://marca.uy/talleres";
   const SOURCES: OfficialSources = {
+    byHandAt: "2026-12-31",
     places: ["a", "b"],
     points: [
       { id: "marca:a", brand: "marca", url: URL_A, written: "Bvar. Artigas 4596" },
@@ -127,9 +139,9 @@ describe("la revisión semanal de los services oficiales", () => {
   const setup = () => {
     const site: Record<string, string | undefined> = {};
     const store = memoryStore();
-    const run = async (day: string, sources = SOURCES) => {
+    const run = async (day: string, sources = SOURCES, until?: number) => {
       const fetchPage = async (url: string) => (site[url] === undefined ? null : { status: 200, body: site[url]!, finalUrl: url });
-      await checkOfficialServices({ store, sources, day, now: new Date(`${day}T12:00:00Z`), fetchPage, wait: 0 });
+      await checkOfficialServices({ store, sources, day, now: new Date(`${day}T12:00:00Z`), fetchPage, wait: 0, until });
       return Object.fromEntries((await store.officialCheck())!.points.map(({ id, ...rest }) => [id, rest]));
     };
     return { site, store, run };
@@ -176,6 +188,14 @@ describe("la revisión semanal de los services oficiales", () => {
     expect((await run("2027-01-08", sources))["marca:b"]).toMatchObject({ okAt: "2027-01-08", misses: 0 });
     Object.assign(site, { [URL_A]: "Bvar. Artigas 4596", [second]: undefined });
     expect((await run("2027-01-15", sources))["marca:b"]).toMatchObject({ okAt: "2027-01-08", misses: 0 });
+  });
+  it("una marca que no se alcanzó a leer sigue pendiente, y se lee al otro día", async () => {
+    const { site, run, store } = setup();
+    site[URL_A] = "Bvar. Artigas 4596 · José E. Rodó 1420";
+    expect(await run("2027-01-01", SOURCES, 0)).toEqual({});
+    expect((await run("2027-01-02"))["marca:a"]).toEqual({ askedAt: "2027-01-02", okAt: "2027-01-02", misses: 0 });
+    expect((await run("2027-01-09", SOURCES, 0))["marca:a"].askedAt).toBe("2027-01-02");
+    expect((await store.officialCheck())!.byHandAt).toBe("2026-12-31");
   });
   it("el que se sacó del registro no queda en la revisión, y una respuesta rota no es un registro vacío", async () => {
     const { site, run } = setup();

@@ -52,7 +52,10 @@ rediseñado no borra a nadie. El resultado va a `officialservicechecks` (APP DB,
 dice qué día la marca lo nombraba.
 
 Audi, Chevrolet, Citroën, Fiat, Ford, Jeep, Nissan, Renault y Volvo no se pueden leer solas, y de Peugeot,
-Opel y Subaru sólo una parte. Ésas conservan la fecha de la lectura a mano: hay que releerlas.
+Opel y Subaru sólo una parte. Ésas conservan la fecha de la lectura a mano: las relee una
+persona. `currency-data-freshness` avisa por Telegram cuando la más vieja pasa de 120 días (`byHandAt`).
+
+La revisión tiene 10 minutos por corrida. Una marca que no alcanzó a leerse entera queda para el día siguiente.
 
 ## Garantía
 
@@ -67,4 +70,4 @@ página manda a leer el manual y a pedir la respuesta por escrito. No escribir o
 - Autos 0 km, repuestos, el menú y los directorios
 
 Todo sale de `officialServicesLink(slug)`: si la marca
-no tiene página, lleva a la portada. En el MCP es el directorio `services-oficiales`.
+no tiene página, lleva a la portada. En el MCP es el directorio `services`.

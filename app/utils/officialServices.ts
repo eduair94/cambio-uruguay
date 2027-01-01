@@ -92,7 +92,7 @@ export function officialServicesLink(slug: string | null | undefined): {
 }
 
 /** Lo que pregunta el backend: qué fichas de Google traer y qué direcciones volver a buscar. */
-export const officialSources = ({ points }: OfficialRegistry) => ({
+export const officialSources = ({ brands, points }: OfficialRegistry) => ({
   places: points.flatMap(point => point.placeId ?? []),
   points: points.flatMap(point =>
     point.brands
@@ -104,6 +104,14 @@ export const officialSources = ({ points }: OfficialRegistry) => ({
         written: one.written,
       }))
   ),
+  /** La lectura más vieja entre las marcas con algún taller que sólo una persona puede volver a leer. */
+  byHandAt:
+    brands
+      .filter(({ slug }) =>
+        points.some(point => point.brands.some(one => one.brand === slug && !one.plain))
+      )
+      .map(brand => brand.readAt)
+      .sort()[0] ?? null,
 })
 
 export interface OfficialSeen extends OfficialPointBrand {

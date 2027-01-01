@@ -1747,6 +1747,8 @@
   "nav.panelesSolaresEquipos": "0af6226c",
   "nav.repuestosAutos": "d08ccbc7",
   "nav.desarmaderos": "13114946",
+  "nav.servicesOficiales": "09b5c169",
+  "nav.talleresMecanicos": "40f9135c",
   "nav.computadorasUsadas": "d6782b66",
   "nav.laptopsUsadas": "cbc82e15",
   "nav.preciosComponentesPc": "85605a3f",
@@ -2434,6 +2436,5 @@
   "pcParts.psu": "aa991fe9",
   "pcParts.case": "451cf140",
   "pcParts.change": "e4d54f63",
-  "pcParts.choose": "5912c359",
-  "nav.propertyEstimatePage": "c6a3d841"
+  "pcParts.choose": "5912c359"
 }

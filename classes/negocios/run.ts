@@ -121,10 +121,15 @@ async function addOfficial(options: RunOptions, log: (line: string) => void): Pr
   const ask = options.place ?? ((placeId: string) => readPlace(options.googleBase, placeId));
   const sweep = (await store.state(OFFICIAL_RUBRO)).startedAt ?? day;
   let added = 0;
+  let silent = 0;
   for (const placeId of official) {
     const before = known.get(placeId);
     if (before && before.status !== "ajeno") continue;
-    const facts = placeFacts(await ask(placeId), rubroOf(OFFICIAL_RUBRO)!, options.locate, day, official);
+    // Los que falten entran mañana: el rubro del día no espera a un Google que no contesta.
+    if (silent >= OUTAGE || Date.now() >= options.until) break;
+    const raw = await ask(placeId);
+    silent = raw ? 0 : silent + 1;
+    const facts = placeFacts(raw, rubroOf(OFFICIAL_RUBRO)!, options.locate, day, official);
     // Google le cambió el id: queda afuera hasta corregir el registro, y no se guarda dos veces.
     if (!facts || facts.placeId !== placeId) continue;
     await store.savePlaces([refreshed(before, facts, taken, sweep)]);

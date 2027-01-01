@@ -304,15 +304,18 @@ const { canonicalUrl } = usePageSeo(() => {
 </script>
 
 <style scoped>
+@layer vuetify-overrides.cu-reset {
+  .os-group > :is(h2, p),
+  .os-tools__count {
+    margin: 0;
+  }
+}
 .os-tools {
   display: grid;
   grid-template-columns: minmax(0, 1fr);
   gap: var(--cu-space-2) var(--cu-space-4);
   align-items: center;
   margin-bottom: var(--cu-space-4);
-}
-.os-tools__count {
-  margin: 0;
 }
 @media (min-width: 600px) {
   .os-tools {
@@ -333,8 +336,5 @@ const { canonicalUrl } = usePageSeo(() => {
   display: grid;
   gap: var(--cu-space-3);
   margin-top: var(--cu-space-6);
-}
-.os-group > :is(h2, p) {
-  margin: 0;
 }
 </style>
