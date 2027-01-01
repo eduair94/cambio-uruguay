@@ -973,6 +973,254 @@ export const NEGOCIO_ECONOMIA: readonly RubroEconomia[] = [
       'El margen del alimento es una estimación: con cinco puntos menos, la ganancia de la clínica media desaparece.',
   },
   {
+    rubro: 'talleres-mecanicos',
+    format:
+      'Taller de un elevador: service, frenos, tren delantero y diagnóstico, con el dueño y un ayudante',
+    m2: {
+      low: 60,
+      mid: 110,
+      high: 220,
+    },
+    sales: {
+      low: 180000,
+      mid: 449000,
+      high: 900000,
+    },
+    drivers: [
+      {
+        what: 'Service con aceite y filtros, sin alineación',
+        ticketUyu: 6000,
+        units: 22,
+      },
+      {
+        what: 'Frenos: pastillas, o discos y pastillas, con repuestos',
+        ticketUyu: 6500,
+        units: 11,
+      },
+      {
+        what: 'Diagnóstico con escáner',
+        ticketUyu: 1900,
+        units: 14,
+      },
+      {
+        what: 'Tren delantero y amortiguadores, con repuestos',
+        ticketUyu: 9000,
+        units: 8,
+      },
+      {
+        what: 'Embrague o distribución, con repuestos',
+        ticketUyu: 20000,
+        units: 4,
+      },
+      {
+        what: 'Otros arreglos por hora, de tres horas cada uno',
+        ticketUyu: 4200,
+        units: 16,
+      },
+    ],
+    rampMonths: 12,
+    vatRate: 22,
+    goodsVatRate: 22,
+    literalE: true,
+    goodsPct: {
+      low: 30,
+      mid: 40,
+      high: 50,
+    },
+    staff: [
+      {
+        role: 'Medio oficial mecánico',
+        count: {
+          low: 0,
+          mid: 1,
+          high: 3,
+        },
+        nominalUyu: 45382,
+      },
+    ],
+    owner: {
+      role: 'Diagnostica, repara, presupuesta y cobra',
+      payUyu: 57610,
+      feeUyu: null,
+    },
+    professional: null,
+    energyKwh: {
+      low: 250,
+      mid: 500,
+      high: 1100,
+    },
+    other: [
+      {
+        what: 'Seguro contra incendio, robo y responsabilidad civil, con los autos en custodia',
+        monthlyUyu: 5000,
+      },
+      {
+        what: 'Agua, teléfono, internet y limpieza',
+        monthlyUyu: 4500,
+      },
+      {
+        what: 'Mantenimiento del elevador y del compresor, herramientas que se rompen y ropa de trabajo',
+        monthlyUyu: 5000,
+      },
+      {
+        what: 'Retiro de aceite usado, filtros y trapos',
+        monthlyUyu: 2000,
+      },
+    ],
+    equipment: [
+      {
+        what: 'Elevador de dos columnas y 4 toneladas, monofásico',
+        qty: 1,
+        usd: 2720,
+      },
+      {
+        what: 'Compresor de 200 litros y 4 HP',
+        qty: 1,
+        usd: 790,
+      },
+      {
+        what: 'Escáner multimarca',
+        qty: 1,
+        usd: 902,
+      },
+      {
+        what: 'Carro con 328 herramientas',
+        qty: 1,
+        usd: 1429,
+      },
+      {
+        what: 'Prensa hidráulica de 20 toneladas',
+        qty: 1,
+        usd: 461,
+      },
+      {
+        what: 'Guinche plegable para motores, de 2 toneladas',
+        qty: 1,
+        usd: 370,
+      },
+      {
+        what: 'Gato de carro de 3 toneladas',
+        qty: 1,
+        usd: 312,
+      },
+      {
+        what: 'Recolector de aceite usado',
+        qty: 1,
+        usd: 290,
+      },
+      {
+        what: 'Caballetes, llave de impacto, torquímetro, extractores y manguera',
+        qty: 1,
+        usd: 900,
+      },
+      {
+        what: 'Banco, morsa, computadora y lector de tarjetas',
+        qty: 1,
+        usd: 500,
+      },
+    ],
+    equipmentUsd: {
+      low: 4500,
+      mid: 8674,
+      high: 20000,
+    },
+    fitOutUsdM2: {
+      low: 30,
+      mid: 80,
+      high: 180,
+    },
+    stockUsd: {
+      low: 500,
+      mid: 1500,
+      high: 5000,
+    },
+    permitsUsd: {
+      low: 400,
+      mid: 1200,
+      high: 3000,
+    },
+    permits: [
+      {
+        what: 'Habilitación edilicia de local comercial o industrial',
+        who: 'Intendencia',
+        url: 'https://tramites.montevideo.gub.uy/tramites-y-tributos/solicitud/habilitaci%C3%B3n-edilicia-de-local-comercial-y/o-industrial',
+      },
+      {
+        what: 'Plan o declaración jurada de residuos: el taller responde por el aceite usado, los filtros y los trapos',
+        who: 'Intendencia',
+        url: 'https://montevideo.gub.uy/areas-tematicas/ambiente/limpieza-y-gestion-de-residuos/normativa-para-empresas-comercios-e-instituciones',
+      },
+      {
+        what: 'Habilitación de Bomberos',
+        who: 'Dirección Nacional de Bomberos',
+        url: 'https://www.impo.com.uy/bases/decretos/372-2023',
+      },
+    ],
+    elasticity: 0.5,
+    premises:
+      'Galpón o local con entrada para autos, techo de unos 4 metros para el elevador y piso de hormigón. Antes de firmar, consultar si la zona admite un taller.',
+    sources: [
+      {
+        label:
+          'Laudo del grupo 8, talleres mecánicos: medio oficial $ 45.382 y oficial $ 57.610 desde julio de 2026',
+        url: 'https://www.gub.uy/ministerio-trabajo-seguridad-social/sites/ministerio-trabajo-seguridad-social/files/2026-08/G8%20s5%20c1.pdf',
+      },
+      {
+        label:
+          'Autocentro Soriano: mantenimiento de 10.000 km de un auto, $ 9.840 de lista y $ 6.888 con descuento',
+        url: 'https://www.sorianoautocentro.com.uy/catalogo?grp=14',
+      },
+      {
+        label: 'Autocentro Soriano: revisión con escáner y borrado de fallas, $ 1.900 de lista',
+        url: 'https://www.sorianoautocentro.com.uy/catalogo?grp=13',
+      },
+      {
+        label: 'Taller BND: hora de taller desde $ 1.400',
+        url: 'https://tallerbnd.com.uy/especiales/',
+      },
+      {
+        label:
+          'Mecánicos: cambio de discos y pastillas delanteros con mano de obra, $ 10.528 a $ 18.863',
+        url: 'https://mecanicos.com.uy/blog/reparacion-de-frenos-cuanto-cuesta-uruguay/',
+      },
+      {
+        label: 'Mecánicos: kit de distribución colocado, $ 21.200 y $ 25.600',
+        url: 'https://mecanicos.com.uy/blog/cuanto-cuesta-service-del-auto-uruguay/',
+      },
+      {
+        label: 'Mecánicos: kit de embrague colocado, $ 16.698 a $ 26.760',
+        url: 'https://mecanicos.com.uy/blog/cuanto-cobra-mecanico-a-domicilio-uruguay/',
+      },
+      {
+        label: 'Mecánicos: 4 litros de aceite, $ 2.460 a $ 3.396, y filtro, $ 108 a $ 219',
+        url: 'https://mecanicos.com.uy/blog/cuanto-cuesta-cambio-de-aceite-uruguay/',
+      },
+      {
+        label:
+          'INE: las reparaciones mecánicas de vehículos son el 0,40 % del gasto de los hogares de Montevideo en la canasta del IPC',
+        url: 'https://www5.ine.gub.uy/documents/Estad%C3%ADsticasecon%C3%B3micas/PDF/IPC/2022/Metodolog%C3%ADa%20IPC%202022.pdf',
+      },
+      {
+        label: 'Multishop: elevador de dos columnas y 4.000 kg, $ 112.750',
+        url: 'https://www.multishop.com.uy/products/elevador-electrico-2-columnas-monofasico-3500-kilos',
+      },
+      {
+        label: 'Mercado Libre: escáner Autel MX900, US$ 902,50',
+        url: 'https://www.mercadolibre.com.uy/escaner-automotriz-multimarca-autel-maxicheck-mx900-obd2/up/MLUU2446436404',
+      },
+      {
+        label: 'Mercado Libre: carro de taller con 328 herramientas, US$ 1.429',
+        url: 'https://www.mercadolibre.com.uy/gabinete-carro-de-taller-con-328-herramientas-ingco-naranja-claro/p/MLU55827777',
+      },
+      {
+        label: 'Mercado Libre: compresor de 200 litros y 4 HP, US$ 790',
+        url: 'https://www.mercadolibre.com.uy/compresor-4hp-equus-200-lts-a-correa-monofasica/p/MLU57494815',
+      },
+    ],
+    caveat:
+      'Cuántos trabajos entran por mes es una estimación: no encontramos una cifra uruguaya publicada. También es estimado el margen de los repuestos.',
+  },
+  {
     rubro: 'gomerias',
     format: 'Gomería de un puesto: pinchazos, montaje, balanceo y algunas cubiertas',
     m2: {

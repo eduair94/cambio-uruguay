@@ -26,6 +26,13 @@ export function nearbyAsker(base: string, rubro: Rubro): AskNearby {
   };
 }
 
+/** La ficha con lo mismo que trae una búsqueda, para el que ninguna búsqueda muestra. null si no contestó o no existe. */
+export async function readPlace(base: string, placeId: string): Promise<unknown> {
+  const fields = "place_id,name,types,business_status,geometry,plus_code,vicinity,rating,user_ratings_total,international_phone_number";
+  const answer = await ask(base, "placeDetails", { place_id: placeId, fields });
+  return answer?.status === "OK" ? (answer.result ?? null) : null;
+}
+
 const DETAIL_FIELDS = "place_id,name,types,business_status,website,opening_hours,international_phone_number,photos";
 /** Las opiniones sólo se piden si alcanzan para contar algo. */
 const WITH_REVIEWS = `${DETAIL_FIELDS},reviews`;

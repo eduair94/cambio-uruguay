@@ -92,7 +92,7 @@
       <PageSection v-if="data.others.length" id="otras-marcas" title="Otras marcas" free>
         <CarsBrandGrid :brands="data.others" />
       </PageSection>
-      <PageNextSteps :links="NEXT_STEPS" class="cu-gap-below" />
+      <PageNextSteps :links="nextSteps" class="cu-gap-below" />
     </template>
   </VContainer>
 </template>
@@ -117,6 +117,7 @@ import { CAR_MODELS_PATH, carModelAdverts, carModelTile } from '~/utils/carModel
 import { CAR_VALUATION_PATH } from '~/utils/carsValuation'
 import { CARS_PATH, carMarketPath, formatCarDate, formatCarUsd } from '~/utils/cars'
 import type { PublicCarBodyType } from '~/utils/carsPublic'
+import { officialServicesLink } from '~/utils/officialServices'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 
 const NEXT_STEPS = [
@@ -153,6 +154,11 @@ if (import.meta.server && !data.value) {
   if (event) setResponseStatus(event, failureCode.value)
   useResponseHeader('cache-control').value = 'no-store, max-age=0'
 }
+
+const nextSteps = computed(() => [
+  ...NEXT_STEPS,
+  { ...officialServicesLink(slug.value), note: 'Los talleres que nombra la marca, con teléfono' },
+])
 
 const name = computed(() => data.value?.brand.name ?? 'Marca')
 const total = computed(() => (data.value?.brand.listings ?? 0).toLocaleString('es-UY'))

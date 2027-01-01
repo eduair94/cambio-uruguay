@@ -307,7 +307,10 @@
             </StepListItem>
             <StepListItem :n="3" title="Leé la garantía">
               Cuántos años o kilómetros cubre y qué services tenés que hacer en la red oficial para
-              no perderla. Más, en la
+              no perderla. Mirá dónde están los
+              <NuxtLink :to="localePath(officialServicesLink(car.brandSlug).to)"
+                >services oficiales</NuxtLink
+              >. Más, en la
               <NuxtLink :to="localePath('/guias/comprar-auto-0km-o-usado-uruguay')"
                 >guía para elegir entre 0 km y usado</NuxtLink
               >.
@@ -324,7 +327,11 @@
               >.
             </StepListItem>
             <StepListItem :n="3" title="Llevalo a un mecánico de confianza">
-              Antes de la seña, no después.
+              Antes de la seña, no después. Si no tenés uno, buscá entre los
+              <NuxtLink :to="localePath(WORKSHOPS_PATH)">talleres mecánicos</NuxtLink> o los
+              <NuxtLink :to="localePath(officialServicesLink(car.brandSlug).to)"
+                >services oficiales de la marca</NuxtLink
+              >.
             </StepListItem>
           </StepList>
           <div v-if="electricChecklist" class="cu-callout pa-4 pa-md-5">
@@ -564,6 +571,7 @@
 </template>
 
 <script setup lang="ts">
+import { WORKSHOPS_PATH, officialServicesLink } from '~/utils/officialServices'
 import { carRivalsLocation, carRivalsName, carRivalsText } from '~/utils/carRivals'
 import { carSheetSections, joinFigures } from '~/utils/carSheetSections'
 import { CAR_COST_DEFAULT } from '~/utils/carOwnership'

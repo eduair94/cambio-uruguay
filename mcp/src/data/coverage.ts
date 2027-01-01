@@ -24,9 +24,9 @@ export const NOT_IN_MCP: Readonly<Record<string, readonly string[]>> = {
   "A file or a piece of a page: images, sitemap, menus, texts to translate": [
     "/api/__sitemap__/**", "/api/apps-hechas/shot/**", "/api/negocios/*/foto/*", "/api/og-rate", "/api/widget-rates", "/api/auto-translate/**", "/api/content/**", "/api/site-pages", "/api/site/suggest",
     "/api/datos/openapi.json", "/api/creator-videos", "/api/locations", "/api/motos/tasar-opciones", "/api/rentals/barrios", "/api/rentals/service-filters", "/api/rentals/zone-boundaries",
-    "/api/guides-index", "/api/guides-most-read", "/api/dentista/precios/fuentes", "/api/repuestos/resumen", "/api/scraper-health", "/api/useful-apps/stores",
+    "/api/guides-index", "/api/guides-most-read", "/api/dentista/precios/fuentes", "/api/services-oficiales/fuentes", "/api/repuestos/resumen", "/api/scraper-health", "/api/useful-apps/stores",
   ],
-  "Read by search_directory, which adds the trade to the address": ["/api/negocios/*"],
+  "Read by search_directory, which adds the trade or the brand to the address": ["/api/negocios/*", "/api/services-oficiales/*"],
   "Points or cards of a list that a tool already gives": [
     "/api/land/mapa", "/api/land/tarjetas", "/api/negocio-locales/mapa", "/api/negocio-locales/local/*", "/api/negocios/*/mapa", "/api/property-sales/mapa", "/api/property-sales/vendidas/mapa", "/api/property-sales/vendidas/tarjetas",
     "/api/rentals/mapa", "/api/rentals/alquilados/mapa", "/api/residenciales/mapa", "/api/bankos/discounts", "/api/bankos/addresses", "/api/bankos/terms", "/api/bankos/brand-info/**", "/api/bankos/location/*",

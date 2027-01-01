@@ -1,4 +1,4 @@
-<!-- Las marcas con su logo y cuántos avisos tienen hoy, cada una a su página. -->
+<!-- Las marcas con su logo y cuántos avisos (o `note`) tienen, cada una a su página. -->
 <template>
   <div class="brand-grid" @click="onLinkClick">
     <template v-for="group in groups" :key="group.id">
@@ -9,10 +9,10 @@
       >
         <ul class="brand-grid__list cu-list-reset">
           <li v-for="brand in group.brands" :key="brand.slug">
-            <a :href="localePath(carBrandPath(brand.slug))" class="cu-surface brand-tile">
+            <a :href="localePath(pathOf(brand.slug))" class="cu-surface brand-tile">
               <CarsBrandMark :slug="brand.slug" />
               <span class="brand-tile__name" translate="no">{{ brand.name }}</span>
-              <span class="brand-tile__count">{{ carModelAdverts(brand.listings) }}</span>
+              <span v-if="noteOf(brand)" class="brand-tile__count">{{ noteOf(brand) }}</span>
             </a>
           </li>
         </ul>
@@ -23,18 +23,33 @@
 
 <script setup lang="ts">
 import CollapsibleSection from '~/components/CollapsibleSection.vue'
-import { carBrandPath, type CarBrandSummary } from '~/utils/carBrandPage'
+import { carBrandPath } from '~/utils/carBrandPage'
 import { carModelAdverts } from '~/utils/carModelPage'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
 
-/** Cuatro filas de tres en el teléfono y dos de seis en el escritorio. */
-const IN_SIGHT = 12
-
-const props = defineProps<{ brands: readonly CarBrandSummary[] }>()
+interface BrandTile {
+  slug: string
+  name: string
+  listings?: number
+  /** Lo que va debajo del nombre en lugar de los avisos. */
+  note?: string
+}
+const props = withDefaults(
+  defineProps<{
+    brands: readonly BrandTile[]
+    /** La página de cada marca: por defecto, la de sus autos usados. */
+    pathOf?: (slug: string) => string
+    /** Cuántas se ven sin abrir nada. 12: cuatro filas de tres en el teléfono y dos de seis en el escritorio. */
+    inSight?: number
+  }>(),
+  { pathOf: carBrandPath, inSight: 12 }
+)
+const noteOf = ({ note, listings }: BrandTile): string =>
+  note ?? (listings === undefined ? '' : carModelAdverts(listings))
 const localePath = useLocalePath()
 const groups = computed(() => [
-  { id: 'shown', folded: false, brands: props.brands.slice(0, IN_SIGHT) },
-  { id: 'folded', folded: true, brands: props.brands.slice(IN_SIGHT) },
+  { id: 'shown', folded: false, brands: props.brands.slice(0, props.inSight) },
+  { id: 'folded', folded: true, brands: props.brands.slice(props.inSight) },
 ])
 const onLinkClick = createSpaLinkHandler(path => navigateTo(path))
 </script>

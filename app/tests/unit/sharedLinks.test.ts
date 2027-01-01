@@ -18,6 +18,9 @@ describe('public share targets', () => {
     expect(
       normalizeSharePath('/motos-usadas-uruguay?marca=honda&cilindrada=125&precioMaxUsd=3000')
     ).toBe('/motos-usadas-uruguay?cilindrada=125&marca=honda&precioMaxUsd=3000')
+    expect(
+      normalizeSharePath('/negocios-uruguay/talleres-mecanicos?marca=fiat&departamento=salto')
+    ).toBe('/negocios-uruguay/talleres-mecanicos?departamento=salto&marca=fiat')
   })
 
   it('retains rental filters while removing personal reference points and tracking', () => {

@@ -92,6 +92,8 @@ export const WATCHED: readonly Watched[] = [
   ...RUBROS.map(({ key }): Watched => ({ ...app(66, "businessdirectories", key, `${key} de Google Maps`, "sweptAt"), filling: true })),
   app(3, "businessniches", "uy", "dónde falta cada rubro"),
   app(3, "dentalpricechecks", "uy", "revisión de los precios de dentista", "checkedAt"),
+  { ...app(3, "officialservicechecks", "uy", "revisión de los services oficiales", "checkedAt"), filling: true },
+  { ...app(120, "officialservicechecks", "uy", "services oficiales que hay que releer a mano", "byHandAt"), filling: true },
   app(10, "usefulappssnapshots", "uy", "apps útiles"),
   app(10, "incubatedprojectmetas", "uy", "ideas para retomar"),
   app(2, "emprendimientometas", "current", "emprendimientos de Instagram"),

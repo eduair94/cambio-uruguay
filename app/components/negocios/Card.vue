@@ -54,6 +54,14 @@
           <strong v-if="km !== null" class="ng-card__km"> · {{ distanceLabel(km * 1000) }}</strong>
         </span>
       </p>
+      <p v-if="entry.official" class="ng-card__line ng-card__official">
+        <VIcon size="18" aria-hidden="true">mdi-certificate-outline</VIcon>
+        <span>
+          Service oficial de
+          <span translate="no">{{ officialNames }}</span
+          ><template v-if="officialMore"> y {{ officialMore }} más</template>
+        </span>
+      </p>
       <p v-if="entry.closed" class="ng-card__line ng-card__bad">
         <VIcon size="18" aria-hidden="true">mdi-alert-outline</VIcon>
         <span>Google Maps lo marca como cerrado por ahora</span>
@@ -200,6 +208,16 @@ const localePath = useLocalePath()
 const path = computed(() => localePath(negocioPath(props.rubro, props.entry.id)))
 const opens = computed(() => negocioOpens(props.entry))
 
+/** Un taller puede serlo de doce marcas: las demás están en su página. */
+const BRANDS_SHOWN = 4
+const officialNames = computed(() =>
+  (props.entry.official ?? [])
+    .slice(0, BRANDS_SHOWN)
+    .map(({ name }) => name)
+    .join(', ')
+)
+const officialMore = computed(() => Math.max(0, (props.entry.official?.length ?? 0) - BRANDS_SHOWN))
+
 /** Los que se ven sin tocar nada. Uno solo de más no se esconde: el botón ocuparía lo mismo. */
 const SHOWN = 4
 const tagsId = useId()
@@ -259,6 +277,10 @@ watch(
 .ng-card__whatsapp {
   font-weight: 600;
   color: var(--cu-success-ink);
+}
+.ng-card__official {
+  font-weight: 600;
+  color: var(--cu-primary-ink);
 }
 .ng-card__bad {
   color: var(--cu-warning-ink);

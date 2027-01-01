@@ -1,6 +1,7 @@
 // Dónde guarda el job. `Store` es lo único que `run.ts` conoce de la base: los tests usan `memoryStore`.
-import { BusinessDirectoryModel, BusinessMetaModel, BusinessPlaceModel, DentalPriceCheckModel } from "../models/BusinessDirectory";
+import { BusinessDirectoryModel, BusinessMetaModel, BusinessPlaceModel, DentalPriceCheckModel, OfficialServiceCheckModel } from "../models/BusinessDirectory";
 import type { DentalCheckDoc } from "./dentalCheck";
+import type { OfficialCheckDoc } from "./officialCheck";
 import type { BusinessMeta, BusinessPlace, NegociosSnapshot, RubroState } from "./types";
 
 export const blankState = (): RubroState => ({ sweptAt: null, sweptFrom: null, found: 0, startedAt: null, state: null, plan: [], thin: null });
@@ -16,6 +17,9 @@ export interface Store {
   /** La última revisión de los precios de dentista cargados a mano (dentalCheck.ts). */
   dentalCheck(): Promise<DentalCheckDoc | null>;
   saveDentalCheck(doc: DentalCheckDoc): Promise<void>;
+  /** La última revisión de los services oficiales de cada marca (officialCheck.ts). */
+  officialCheck(): Promise<OfficialCheckDoc | null>;
+  saveOfficialCheck(doc: OfficialCheckDoc): Promise<void>;
 }
 
 const KEY = "uy";
@@ -72,6 +76,10 @@ export const mongoStore: Store = {
   async saveDentalCheck(doc) {
     await DentalPriceCheckModel.updateOne({ key: KEY }, { $set: doc }, { upsert: true });
   },
+  officialCheck: () => OfficialServiceCheckModel.findOne({ key: KEY }).lean<OfficialCheckDoc>().exec(),
+  async saveOfficialCheck(doc) {
+    await OfficialServiceCheckModel.updateOne({ key: KEY }, { $set: doc }, { upsert: true });
+  },
 };
 
 /** El mismo contrato en memoria, para `--dry-run` y los tests. */
@@ -83,6 +91,7 @@ export function memoryStore(
   const counters = new Map<string, number>();
   const published = new Map<string, NegociosSnapshot>();
   let checked: DentalCheckDoc | null = null;
+  let official: OfficialCheckDoc | null = null;
   return {
     saved,
     counters,
@@ -98,5 +107,7 @@ export function memoryStore(
     publish: async snapshot => void published.set(snapshot.key, structuredClone(snapshot)),
     dentalCheck: async () => structuredClone(checked),
     saveDentalCheck: async doc => void (checked = structuredClone(doc)),
+    officialCheck: async () => structuredClone(official),
+    saveOfficialCheck: async doc => void (official = structuredClone(doc)),
   };
 }

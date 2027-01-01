@@ -53,15 +53,15 @@ export function belongsTo(rubro: Rubro, name: string, types: readonly string[]):
   return (!!rubro.type && types.includes(rubro.type)) || (rubro.accept.test(key) && !OTHER_TRADE.test(key) && (!!rubro.food || !FOOD_TRADE.test(key)));
 }
 
-/** null si no es de Uruguay o no es de este rubro. */
-export function placeFacts(raw: unknown, rubro: Rubro, locate: LocateBarrio, day: string): PlaceFacts | null {
+/** null si no es de Uruguay o no es de este rubro. Un service oficial (`official`) es del rubro aunque su nombre no lo diga. */
+export function placeFacts(raw: unknown, rubro: Rubro, locate: LocateBarrio, day: string, official?: ReadonlySet<string>): PlaceFacts | null {
   const place = (raw ?? {}) as Record<string, any>;
   const placeId = text(place.place_id);
   const written = text(place.name);
   const lat = number(place.geometry?.location?.lat);
   const lng = number(place.geometry?.location?.lng);
   if (!placeId || !written || lat === null || lng === null) return null;
-  if (!belongsTo(rubro, written, Array.isArray(place.types) ? place.types : [])) return null;
+  if (!official?.has(placeId) && !belongsTo(rubro, written, Array.isArray(place.types) ? place.types : [])) return null;
   const where = whereIs(place, lat, lng);
   if (!where) return null;
   const { street } = addressParts(`${text(place.vicinity) ?? ""}, `);

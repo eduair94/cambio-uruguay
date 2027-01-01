@@ -110,6 +110,11 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
             repasa garantía, financiación y costos ocultos.
           </li>
           <li>
+            Mirá cuántos
+            <NuxtLink :to="localePath(OFFICIAL_SERVICES_PATH)">services oficiales</NuxtLink> tiene
+            la marca y si hay uno cerca. Ahí te pueden pedir que hagas los de la garantía.
+          </li>
+          <li>
             Un auto nuevo pierde valor desde el primer año. Cuánto pierde cada modelo está en el
             <NuxtLink :to="localePath(CAR_REPORT_PATH)">informe del mercado</NuxtLink>, y lo que
             sale de patente, en la
@@ -126,6 +131,7 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
 </template>
 
 <script setup lang="ts">
+import { OFFICIAL_SERVICES_PATH } from '~/utils/officialServices'
 import { CAR_REPORT_PATH } from '~/utils/carsReport'
 import {
   carNewFaq,

@@ -101,7 +101,9 @@ const partsFilters = keys(
   'q tipo modelo anio sistema pieza estado lado posicion precioMin precioMax vendedor orden pagina'
 )
 const careHomeFilters = keys('q departamento lugar estado tiene orden vista pagina')
-const businessFilters = keys('q departamento lugar servicio abre tiene orden vista pagina')
+const businessFilters = keys(
+  'q departamento lugar marca servicio opinan abre tiene orden vista pagina'
+)
 const landFilters = keys(
   'q departamento zona tipo preciomin preciomax supmin supmax m2min m2max tiene mar frente suelo vende inmobiliaria oportunidades motivo firmes debajo bajo libre seco fotos dias fuente claves orden vista pagina'
 )
@@ -226,6 +228,7 @@ function allowedQueryKeys(path: string): Set<string> | undefined {
   if (path.startsWith('/componentes-pc-uruguay/')) return keys('q marca estado zocalo ddr orden')
   if (path.startsWith('/residenciales-para-adultos-mayores-uruguay/')) return careHomeFilters
   if (path.startsWith('/negocios-uruguay/')) return businessFilters
+  if (path.startsWith('/services-oficiales-de-autos-uruguay/')) return keys('departamento')
   if (path === '/historico' || path.startsWith('/historico/'))
     return keys('currency type period origin')
   if (path.startsWith('/precio/')) return keys('depto local viejos ofertas orden dir')

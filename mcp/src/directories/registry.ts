@@ -66,6 +66,8 @@ export interface Directory {
   label: string;
   api: string;
   page: string;
+  /** The filter that is a path of its own (`/negocios-uruguay/dentistas`): one per search, and required. */
+  path?: string;
   /** Filters fixed by the directory itself: sent to the API, never shown in the link. */
   fixed?: Record<string, QueryValue>;
   /** Accepted filters, by the name they have in the URL. */
@@ -181,7 +183,9 @@ const tech = (
   }),
 });
 const STORAGE = ["64", "128", "256", "512", "1tb", "2tb"] as const;
-const BUSINESS_TYPES = ["dentistas", "ferreterias", "farmacias", "veterinarias", "gomerias", "cerrajerias", "opticas", "gimnasios", "peluquerias", "barberias", "carnicerias", "restaurantes", "parrilladas", "pizzerias", "hamburgueserias", "cafeterias", "panaderias", "heladerias", "fabricas-de-pastas", "rotiserias", "sushi", "bares"] as const;
+const BUSINESS_TYPES = ["dentistas", "ferreterias", "farmacias", "veterinarias", "gomerias", "talleres-mecanicos", "cerrajerias", "opticas", "gimnasios", "peluquerias", "barberias", "carnicerias", "restaurantes", "parrilladas", "pizzerias", "hamburgueserias", "cafeterias", "panaderias", "heladerias", "fabricas-de-pastas", "rotiserias", "sushi", "bares"] as const;
+/** The brands with a page of official workshops: app/utils/officialServiceBrands.json (app/tests/unit/mcpDirectories.test.ts). */
+const OFFICIAL_SERVICE_BRANDS = ["audi", "baic", "bestune", "bmw", "byd", "changan", "chery", "chevrolet", "citroen", "dfsk", "dodge", "dongfeng", "faw", "fiat", "ford", "gac", "geely", "gwm", "honda", "hyundai", "jac", "jaecoo", "jaguar", "jeep", "jetour", "jmc", "karry", "land-rover", "lynk-co", "maxus", "mazda", "mercedes-benz", "mg", "mini", "mitsubishi", "nissan", "omoda", "opel", "peugeot", "porsche", "ram", "renault", "riddara", "seat", "smart", "subaru", "suzuki", "toyota", "volkswagen", "volvo", "wuling", "zxauto"] as const;
 
 function depositRow(raw: Raw): DirectoryRow {
   return {
@@ -445,8 +449,8 @@ export const DIRECTORIES_BY_KEY = {
     note: "La habilitación es la que publican el MSP y el MIDES; confirmala antes de decidir. Las cuotas casi nunca se publican.",
   },
   negocios: {
-    label: "Comercios y locales de comida de cada zona: dentistas, ferreterías, farmacias, peluquerías, restaurantes…",
-    // `rubro` is part of the path: see `routeOf`.
+    label: "Comercios y locales de comida de cada zona: dentistas, ferreterías, farmacias, talleres mecánicos, peluquerías, restaurantes…",
+    path: "rubro",
     api: "/api/negocios",
     page: "/negocios-uruguay",
     filters: {
@@ -468,6 +472,7 @@ export const DIRECTORIES_BY_KEY = {
       place: words(raw.address, raw.place).join(", "),
       facts: words(
         raw.rating && `${fmt(raw.rating, 1)}★ (${fmt(raw.reviews ?? 0)} opiniones en Google)`,
+        Array.isArray(raw.official) && raw.official.length && `service oficial de ${raw.official.map((brand: Raw) => brand.name).join(", ")}`,
         Array.isArray(raw.services) && raw.services.length ? raw.services.slice(0, 6).join(", ") : undefined,
         ...(Array.isArray(raw.prices) ? raw.prices : []).slice(0, 4).map((price: Raw) => `${price.service}: ${price.amount > 0 ? `${PRICE_KIND[price.kind] ?? ""}${money(price.amount, price.currency)}` : "sin costo"}`)
       ),
@@ -587,6 +592,34 @@ export const DIRECTORIES_BY_KEY = {
       facts: words(raw.kind, raw.rating?.value && `${fmt(raw.rating.value, 1)}★ (${fmt(raw.rating.count ?? 0)} opiniones en Google)`),
     }),
     note: "El teléfono de cada uno se ve en la página del directorio.",
+  },
+  services: {
+    label: "Services oficiales de autos: los talleres que nombra cada marca",
+    api: "/api/services-oficiales",
+    page: "/services-oficiales-de-autos-uruguay",
+    path: "marca",
+    filters: { marca: OFFICIAL_SERVICE_BRANDS },
+    text: "q",
+    department: { key: "departamento", as: "slug" },
+    items: "cards",
+    local: {
+      haystack: (raw) => words(raw.name, raw.address, raw.locality, raw.department).join(" "),
+      match: { departamento: (raw, value) => deptSlug(raw.department) === value },
+      link: ["departamento"],
+    },
+    row: (raw) => ({
+      title: raw.name,
+      place: words(raw.address, raw.locality === raw.department ? undefined : raw.locality, raw.department).join(", "),
+      facts: words(
+        ({ mecanica: "mecánica", chapa: "sólo chapa y pintura, no hace el service", ambos: "mecánica, chapa y pintura" } as Record<string, string>)[raw.work],
+        Array.isArray(raw.phones) && raw.phones.length && `tel. ${raw.phones.slice(0, 2).join(" / ")}`,
+        raw.listing?.rating && `${fmt(raw.listing.rating, 1)}★ (${fmt(raw.listing.reviews ?? 0)} opiniones en Google)`,
+        raw.seenAt && `la marca lo nombraba el ${raw.seenAt}`
+      ),
+      url: raw.url,
+      siteUrl: raw.listing?.slug ? site(`/negocios-uruguay/talleres-mecanicos/local/${seg(raw.listing.slug)}`) : undefined,
+    }),
+    note: "«Oficial» quiere decir que la marca lo nombra en su sitio de Uruguay; no es una recomendación. Para otros talleres usá negocios con rubro=talleres-mecanicos.",
   },
   cortacesped: {
     label: "Cortadoras de césped, tractores y robots",
@@ -1028,12 +1061,12 @@ export type DirectoryKey = keyof typeof DIRECTORIES_BY_KEY;
 export const DIRECTORY_KEYS = Object.keys(DIRECTORIES_BY_KEY) as [DirectoryKey, ...DirectoryKey[]];
 export const directoryOf = (key: DirectoryKey): Directory => DIRECTORIES_BY_KEY[key];
 
-/** A business type is a path of its own (`/negocios-uruguay/dentistas`), not a filter in the URL. */
+/** A filter that is a path of its own (`/negocios-uruguay/dentistas`), not one of the URL. */
 export function routeOf(key: DirectoryKey, params: Record<string, QueryValue>): { api: string; page: string; params: Record<string, QueryValue> } {
   const directory = directoryOf(key);
-  if (key !== "negocios") return { api: directory.api, page: directory.page, params };
-  const { rubro, ...rest } = params;
-  return { api: `${directory.api}/${seg(rubro)}`, page: `${directory.page}/${seg(rubro)}`, params: rest };
+  if (!directory.path) return { api: directory.api, page: directory.page, params };
+  const { [directory.path]: segment, ...rest } = params;
+  return { api: `${directory.api}/${seg(segment)}`, page: `${directory.page}/${seg(segment)}`, params: rest };
 }
 
 /** A row ready to travel: no empty fields, and only photos and links a client may use. */

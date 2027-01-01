@@ -1138,6 +1138,12 @@ const hubs: readonly GuideHub[] = [
         to: '/desarmaderos-de-autos-uruguay',
       },
       {
+        label: 'Services oficiales de autos',
+        description:
+          'Los talleres que cada marca nombra como suyos, por departamento, con teléfono.',
+        to: '/services-oficiales-de-autos-uruguay',
+      },
+      {
         label: 'El mercado de autos usados',
         description:
           'Qué se ofrece, cuánto pierde cada modelo por año y qué comprás con cada presupuesto.',

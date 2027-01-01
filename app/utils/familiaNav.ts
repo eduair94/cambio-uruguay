@@ -188,10 +188,22 @@ const GRUPOS: Readonly<Record<string, readonly GrupoDef[]>> = {
       links: [
         // Si la pieza no está publicada, a quién llamar.
         { to: '/desarmaderos-de-autos-uruguay' },
+        { to: '/services-oficiales-de-autos-uruguay' },
         { to: '/autos-usados-uruguay' },
         { to: '/que-auto-comprar-uruguay' },
         { to: '/autos-chocados-y-con-deuda-uruguay' },
         { to: '/comprar-auto-con-deuda-uruguay', labelKey: 'familiaNav.preguntas.antesDeSenar' },
+      ],
+    },
+  ],
+  services: [
+    {
+      labelKey: 'familiaNav.grupos.antesDeComprar',
+      links: [
+        { to: '/negocios-uruguay/talleres-mecanicos', labelKey: 'nav.talleresMecanicos' },
+        { to: '/repuestos-de-autos-uruguay' },
+        { to: '/desarmaderos-de-autos-uruguay' },
+        { to: '/autos-usados-uruguay' },
       ],
     },
   ],

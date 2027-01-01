@@ -390,6 +390,8 @@ const NOINDEXED = [
   'residenciales-para-adultos-mayores-uruguay/residencial/[slug].vue',
   // Los enlaces guardados de Compartir: selecciones del lector, nunca contenido propio.
   's/[id].vue',
+  // Services oficiales (1/1/2027): cada marca con talleres se indexa; una marca sin página contesta 404.
+  'services-oficiales-de-autos-uruguay/[marca].vue',
   // La página de un local del SIPC: indexable con 30 precios vigentes o más, como su entrada del
   // sitemap; con menos existe (la abre la tabla del hub) pero no promete una comparación.
   'supermercado/[slug].vue',

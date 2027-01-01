@@ -112,6 +112,7 @@ const LANDING_DIRECTORIES: ReadonlyArray<readonly [RegExp, string]> = [
     '/residenciales-para-adultos-mayores-uruguay',
   ],
   [/^\/negocios-uruguay\/[^/]+(?:\/[^/]+)?$/, '/negocios-uruguay'],
+  [/^\/services-oficiales-de-autos-uruguay\/[^/]+$/, '/services-oficiales-de-autos-uruguay'],
 ]
 
 /** The directory behind a search page, or `path` itself: for rules written per directory. */
