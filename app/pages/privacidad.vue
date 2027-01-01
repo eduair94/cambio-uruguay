@@ -203,6 +203,15 @@
                 un aviso privado por Telegram.
               </li>
               <li>
+                <strong>Pedidos de devolución («Botón de arrepentimiento»):</strong> el correo que
+                escribís, la referencia del pago y el comentario si los dejás, el idioma, la fecha y
+                la hora. Los usamos sólo para tu pedido y los guardamos como constancia. Nos llegan
+                por correo electrónico y te mandamos una copia con el número, la fecha y la hora. Tu
+                dirección IP no se guarda: el servidor la usa sólo en su memoria para limitar los
+                envíos. Para no mandar muchas copias a una misma dirección, guardamos por dos días
+                un contador con un código calculado a partir del correo.
+              </li>
+              <li>
                 <strong
                   >Sugerencias, reportes de error y «¿Te sirvió esta página?» (opcional):</strong
                 >
@@ -587,7 +596,7 @@
 const { t, locale } = useI18n()
 const localePath = useLocalePath()
 
-const LAST_UPDATED = '2026-12-22'
+const LAST_UPDATED = '2026-12-31'
 const rentalAlertPrivacy = computed(() => {
   if (locale.value.startsWith('en'))
     return 'Search alerts (rentals, homes for sale, used cars and motorcycles) are optional. We store your chosen filters, frequency, channels, whether you want price drops, your verified email address and delivery records to avoid repeating notifications. To detect price drops we keep the last and lowest price of each public listing, with no data about you. Push uses a device registration identifier. You can pause or delete an alert in your account; deleting it also removes its delivery history. Each email includes a link to unsubscribe from that alert’s emails independently of push notifications.'

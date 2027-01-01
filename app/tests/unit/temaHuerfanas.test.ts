@@ -49,6 +49,7 @@ const FUERA_DE_TEMA_POR_DISENO = [
   '/buscar', // noindex
   '/buscar-con-ia', // sobre el propio sitio
   '/conectar', // área de cuenta
+  '/boton-de-arrepentimiento', // el formulario de la ley, noindex
   '/contacto',
   '/datos-abiertos-uruguay', // referencia para desarrolladores
   '/mcp-ine-uruguay', // referencia para desarrolladores: el MCP del INE

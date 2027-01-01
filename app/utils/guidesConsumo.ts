@@ -33,7 +33,7 @@ export const consumoGuides: readonly Guide[] = [
             items: [
               '**Política de cambios:** decide tu caso la que el propio comercio anunció. Suele jugar más a tu favor de lo que parece.',
               '**Garantía legal:** también decide, si el producto sale fallado, y también suele jugar más a tu favor de lo que parece.',
-              '**Si compraste online:** esta guía no es la tuya. Ahí sí podés arrepentirte, con las excepciones que enumera el artículo 16 bis. Tenés 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes.',
+              '**Si compraste online:** esta guía no es la tuya. Ahí sí podés arrepentirte, con las excepciones que enumera el artículo 16 bis. Tenés 10 días corridos si compraste desde el 1/1/2027, o 5 días hábiles si compraste antes. Desde esa fecha, la tienda online tiene que mostrar un «Botón de arrepentimiento» para pedirlo.',
             ],
           },
         ],

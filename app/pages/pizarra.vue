@@ -3,6 +3,7 @@
     <div class="pz-wrap">
       <header class="pz-head">
         <NuxtLink :to="localePath('/')" class="pz-brand cu-target">cambio-uruguay.com</NuxtLink>
+        <WithdrawalLink />
         <span class="pz-date" data-testid="pizarra-date">{{ boardDate }}</span>
       </header>
 

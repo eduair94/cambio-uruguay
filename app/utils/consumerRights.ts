@@ -296,7 +296,8 @@ export const CONSUMER_SCENARIOS: readonly ConsumerScenario[] = Object.freeze([
       'derecho (ipso jure) y sin responsabilidad: no necesitás el permiso del vendedor ni dar motivo. El ' +
       'contrato queda sin efecto y deben devolverte todo lo pagado de inmediato, anulándose además las ' +
       'cuotas pactadas con tarjeta. Una cláusula que diga "no se aceptan cancelaciones" es NULA por abusiva ' +
-      'si recorta este derecho.',
+      'si recorta este derecho.\n' +
+      'Desde el 1/1/2027, quien vende por internet tiene que mostrar un enlace llamado «Botón de arrepentimiento». Si lo usás, vale como aviso fehaciente (art. 16).',
     articles: [
       'Ley 17.250 art. 16 — rescisión "ipso jure" dentro del plazo, sin causa ni penalidad',
       'Ley 17.250 art. 31 — la cláusula que impide arrepentirte es abusiva y se tiene por no puesta',
@@ -1104,7 +1105,8 @@ export const CONSUMER_RIGHTS: readonly ConsumerRight[] = Object.freeze([
     articles: ['Ley 17.250 art. 16', 'Ley 20.531 art. 108'],
     practical:
       'Comunicá tu arrepentimiento por un medio fehaciente (mail verificable, WhatsApp con constancia, ' +
-      'telegrama colacionado o carta con acuse). Contás el plazo desde que firmaste el contrato o desde que ' +
+      'telegrama colacionado o carta con acuse). Desde el 1/1/2027 también vale el «Botón de arrepentimiento» ' +
+      'del sitio de la tienda. Contás el plazo desde que firmaste el contrato o desde que ' +
       'recibiste el producto, lo que te convenga. Devolvés el producto sin uso; podés haber abierto el paquete ' +
       'para revisarlo.',
   },
@@ -1287,7 +1289,16 @@ export const CONSUMER_FAQS: readonly Faq[] = Object.freeze([
   },
   {
     q: '¿Tengo que explicar por qué me arrepiento?',
-    a: 'No. El arrepentimiento no requiere causa ni justificación y opera de pleno derecho, sin ninguna multa ni penalidad para vos. Solo tenés que comunicarlo por un medio fehaciente.',
+    a: 'No. El arrepentimiento no requiere causa ni justificación y opera de pleno derecho, sin ninguna multa ni penalidad para vos. Solo tenés que comunicarlo por un medio fehaciente. Desde el 1/1/2027, el «Botón de arrepentimiento» de la tienda es uno.',
+  },
+  {
+    q: '¿Qué es el «Botón de arrepentimiento»?',
+    a:
+      'Es un enlace para pedir que se cancele tu compra. Desde el 1 de enero de 2027, quien vende productos o servicios por internet tiene que mostrarlo. La ley pide tres cosas:\n' +
+      '- Que se llame «Botón de arrepentimiento».\n' +
+      '- Que esté visible, en un lugar destacado y en el primer acceso.\n' +
+      '- Que un pedido hecho ahí valga como aviso fehaciente.\n' +
+      'Lo dice el art. 16 de la Ley 17.250, con el texto que le dio el art. 108 de la Ley 20.531. Guardá la constancia o una captura con la fecha. Si la tienda no tiene el botón, avisale por correo o por otro medio fehaciente.',
   },
   {
     q: '¿Quién paga el flete de la devolución si me arrepiento?',

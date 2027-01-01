@@ -87,17 +87,30 @@ panel del proveedor; el webhook (`refunded` / `PAYMENT.CAPTURE.REFUNDED`) termin
 Un contracargo (`charged_back` / `REVERSED`) también. El admin recibe aviso por Telegram de cada
 aporte nuevo y de cada devolución.
 
+El comprador la pide con el «Botón de arrepentimiento» (`/boton-de-arrepentimiento`, enlazado bajo el
+logo en todas las páginas). Desde el 1/1/2027 la Ley 17.250, art. 16, obliga a mostrarlo con ese nombre
+exacto, a la vista en el primer acceso. El pedido cuenta como medio fehaciente. El nombre no se traduce.
+
+1. `POST /api/arrepentimiento` guarda el pedido en `withdrawalrequests`, antes de mandar ningún correo.
+2. Salen dos correos: la constancia al comprador, con número, fecha y hora, y el aviso al dueño
+   (`feedback.to`, más Telegram sin datos personales).
+3. Lo que no salió lo reintenta la tarea `withdrawal:notices`, cada 30 minutos: la constancia un día, el
+   aviso 30 días (`server/utils/withdrawalDelivery.ts`).
+
+El sitio no devuelve plata, no cancela suscripciones y no cambia planes: lo hace el dueño a mano. La
+respuesta nunca dice si un correo tiene una compra.
+
 ## Planes (desde el 9/12/2026)
 
 Los pagos únicos se encadenan por períodos de 12 meses. También se puede contratar el plan
 mensual, detallado más abajo. La tabla toma los mínimos de pago único de `AD_FREE_PLAN_MIN`
 en `app/utils/adFree.ts`.
 
-| Plan | Pesos | Dólares | Nivel (`tier`) | Da |
-|---|---|---|---|---|
-| Lector | $ 199 | US$ 5 | `aporte` | Sin anuncios en todos los dispositivos (es el mínimo) |
-| Completo | $ 590 | US$ 15 | `completo` | + teléfonos completos y descargas de las mesas de contactos, 3 avisos diarios |
-| Empresa | $ 2.000 | US$ 50 | `empresa` | + plan `business` de la API, 20.000 filas por descarga, 20 avisos |
+| Plan     | Pesos   | Dólares | Nivel (`tier`) | Da                                                                            |
+| -------- | ------- | ------- | -------------- | ----------------------------------------------------------------------------- |
+| Lector   | $ 199   | US$ 5   | `aporte`       | Sin anuncios en todos los dispositivos (es el mínimo)                         |
+| Completo | $ 590   | US$ 15  | `completo`     | + teléfonos completos y descargas de las mesas de contactos, 3 avisos diarios |
+| Empresa  | $ 2.000 | US$ 50  | `empresa`      | + plan `business` de la API, 20.000 filas por descarga, 20 avisos             |
 
 Los pagos únicos aprobados se suman por moneda durante 12 meses (`tierUntil`, `completoUntil`,
 `empresaUntil`). Los cobros mensuales dan el plan contratado durante su período y no se suman. Los

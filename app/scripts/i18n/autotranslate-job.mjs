@@ -44,7 +44,12 @@ import {
   translationOrder,
 } from './lib/autotranslate-plan.mjs'
 import { sourceText } from './lib/interface-text.mjs'
-import { CURRENCY_SIGNS, PROTECTED_ACRONYMS, createTranslator } from './lib/machine-translate.mjs'
+import {
+  CURRENCY_SIGNS,
+  PROTECTED_ACRONYMS,
+  PROTECTED_LEGAL_NAMES,
+  createTranslator,
+} from './lib/machine-translate.mjs'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 if (existsSync(resolve(APP, '.env'))) process.loadEnvFile(resolve(APP, '.env'))
@@ -351,6 +356,7 @@ async function main() {
         'cambio-uruguay.com',
         'Cambio Uruguay',
         'Cambio UY',
+        ...PROTECTED_LEGAL_NAMES,
         ...PROTECTED_ACRONYMS,
         ...CURRENCY_SIGNS,
         ...CASAS_REPUTATION.map(casa => casa.name),

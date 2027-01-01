@@ -176,6 +176,14 @@
           <button type="button" class="cu-footer__cookies" @click="reopenConsent">
             {{ $t('consent.settings') }}
           </button>
+          <span class="cu-footer__dot" aria-hidden="true">·</span>
+          <a
+            :href="localePath(WITHDRAWAL_PATH)"
+            class="cu-footer__cookies"
+            data-cta="withdrawal_footer"
+          >
+            <span lang="es" translate="no">{{ WITHDRAWAL_LABEL }}</span>
+          </a>
         </div>
 
         <!-- One message per sentence, with the names as slots: each language puts them where its
@@ -217,6 +225,7 @@ import { sitePagesPath } from '~/utils/sitePages'
 import { INSTAGRAM_URL, TIKTOK_URL, YOUTUBE_CHANNEL_URL } from '~/utils/organizationProfiles'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
 import { siteFeedbackMessages } from '~/utils/siteFeedbackMessages'
+import { WITHDRAWAL_LABEL, WITHDRAWAL_PATH } from '~/utils/withdrawal'
 
 /** The same breakpoint the stylesheet folds the directory at. */
 const FOOTER_COMPACT_QUERY = '(max-width: 599.98px)'

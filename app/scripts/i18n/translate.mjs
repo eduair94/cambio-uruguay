@@ -18,7 +18,12 @@ import { mkdirSync, readFileSync, writeFileSync, existsSync } from 'node:fs'
 import { dirname, resolve } from 'node:path'
 import { fileURLToPath } from 'node:url'
 import { createJiti } from 'jiti'
-import { PROTECTED_ACRONYMS, createTranslator, escapeForVueI18n } from './lib/machine-translate.mjs'
+import {
+  PROTECTED_ACRONYMS,
+  PROTECTED_LEGAL_NAMES,
+  createTranslator,
+  escapeForVueI18n,
+} from './lib/machine-translate.mjs'
 
 const APP = resolve(dirname(fileURLToPath(import.meta.url)), '../..')
 const jiti = createJiti(import.meta.url, { alias: { '~': APP, '@': APP } })
@@ -41,7 +46,13 @@ const SOURCES_DIR = resolve(APP, 'i18n/translation-sources')
 const CONTENT_DIR = resolve(APP, 'i18n/content')
 
 // Names Google would translate ("Cambio Uruguay" → "乌拉圭变迁"). Longest first.
-const PROTECTED_TERMS = ['cambio-uruguay.com', 'Cambio Uruguay', 'Cambio UY', ...PROTECTED_ACRONYMS]
+const PROTECTED_TERMS = [
+  'cambio-uruguay.com',
+  'Cambio Uruguay',
+  'Cambio UY',
+  ...PROTECTED_LEGAL_NAMES,
+  ...PROTECTED_ACRONYMS,
+]
 
 const translator = createTranslator({ protectedTerms: PROTECTED_TERMS, clean: escapeForVueI18n })
 

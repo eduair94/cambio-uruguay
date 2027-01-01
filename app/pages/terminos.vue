@@ -103,10 +103,18 @@
               </li>
             </BulletList>
             <p class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
-              El pago lo procesan Mercado Pago o PayPal con sus propios términos. Podés pedir la
-              devolución completa escribiendo a contacto (Ley 17.250, artículo 16). Tenés 10 días
-              corridos si pagaste desde el 1/1/2027, o 5 días hábiles si pagaste antes. Un aporte
-              devuelto o desconocido ante el banco termina su período.
+              El pago lo procesan Mercado Pago o PayPal con sus propios términos. Un aporte devuelto
+              o desconocido ante el banco termina su período.
+            </p>
+            <p id="arrepentimiento" class="legal-prose text-body-1 text-grey-lighten-1 mt-3">
+              <strong>Si te arrepentís.</strong> Podés pedir la devolución completa con el
+              <!-- eslint-disable-next-line vue/max-attributes-per-line -->
+              <NuxtLink :to="localePath(WITHDRAWAL_PATH)" class="legal-link cu-link"
+                ><span lang="es" translate="no">{{ WITHDRAWAL_LABEL }}</span></NuxtLink
+              >
+              o escribiendo a contacto (Ley 17.250, artículo 16). Tenés 10 días corridos si pagaste
+              desde el 1/1/2027, o 5 días hábiles si pagaste antes. Una persona revisa el pedido y
+              hace la devolución a mano.
             </p>
           </section>
 
@@ -136,6 +144,7 @@
 
 <script setup lang="ts">
 import { AD_FREE_FOUNDER_ONCE, AD_FREE_MONTHS } from '~/utils/adFree'
+import { WITHDRAWAL_LABEL, WITHDRAWAL_PATH } from '~/utils/withdrawal'
 
 const { t, locale } = useI18n()
 const localePath = useLocalePath()

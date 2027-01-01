@@ -521,7 +521,7 @@ export const CLOTHING_START_FAQS: readonly FaqItem[] = [
     id: 'devoluciones',
     question: '¿Tengo que aceptar devoluciones?',
     answer:
-      'Si vendés a distancia, sí. Hasta el 31 de diciembre de 2026 el comprador tiene 5 días hábiles para arrepentirse. Desde el 1 de enero de 2027 tiene 10 días corridos, con la prenda sin uso. Informá este derecho por escrito: si no, el comprador puede arrepentirse en cualquier momento.',
+      'Si vendés a distancia, sí. Hasta el 31 de diciembre de 2026 el comprador tiene 5 días hábiles para arrepentirse. Desde el 1 de enero de 2027 tiene 10 días corridos, con la prenda sin uso. Informá este derecho por escrito: si no, el comprador puede arrepentirse en cualquier momento.\nSi vendés por internet, desde esa fecha tu sitio tiene que mostrar un enlace llamado «Botón de arrepentimiento», visible y en el primer acceso.',
   },
   {
     id: 'etiqueta',
