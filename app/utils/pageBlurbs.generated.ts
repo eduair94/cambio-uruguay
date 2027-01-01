@@ -498,7 +498,7 @@ export const PAGE_BLURBS: Readonly<Record<string, string>> = {
   '/plan-de-vida-uruguay':
     'No es el 50/30/20: es un orden. Pagar la deuda de consumo rinde más que colocar la plata, y cada paso lleva su tasa pública y fechada del BCU.',
   '/planes-antel-uruguay':
-    'Celular desde $ 635 por 40 GB y fibra desde $ 665 por 250 GB: todos los planes de Antel, qué trae cada uno y cuál alcanza según lo que usás.',
+    'Celular desde $ 667 por 40 GB y fibra desde $ 698 por 250 GB: todos los planes de Antel, qué trae cada uno y cuál alcanza según lo que usás.',
   '/por-que-el-bcu-quiere-mas-pesos':
     'Cerca de 7 de cada 10 depósitos y 1 de cada 2 créditos están en dólares (FMI): qué busca la desdolarización del BCU, sus riesgos y sus fuentes.',
   '/por-que-no-baja-el-alquiler-uruguay':

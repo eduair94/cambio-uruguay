@@ -103,6 +103,13 @@ export const ANTEL_DEUDA_SOURCES: readonly FuenteAntel[] = Object.freeze([
     seenOn: SEEN,
   },
   {
+    id: 'tarifario-datos-2027',
+    label: 'Precios generales Datos 2027 (PDF)',
+    publisher: 'Antel',
+    url: 'https://antel.com.uy/documents/37544/151022/precios-generales-datos-2027-v2.pdf',
+    seenOn: '2027-01-01',
+  },
+  {
     id: 'tarifarios-2026',
     label:
       'Antel actualiza sus tarifas a partir del 1.º de enero de 2026 (comunicado con los tres tarifarios)',
@@ -141,7 +148,8 @@ export const ANTEL_DEUDA_SOURCES: readonly FuenteAntel[] = Object.freeze([
   },
   {
     id: 'rae',
-    label: 'Régimen Activo Especial para servicios de telefonía móvil (setiembre 2020 – mayo 2023)',
+    label:
+      'Régimen Activo Especial para servicios de telefonía móvil (setiembre 2020 – mayo 2023). Antel la retiró: da 404 el 01/01/2027',
     publisher: 'Antel',
     url: 'https://antel.com.uy/personas/novedades/regimen-activo-especial-para-servicios-de-telefonia-movil',
     seenOn: SEEN,
@@ -502,7 +510,7 @@ export interface PlazoContratoAntel {
   id: string
   plan: string
   plazo: string
-  /** Mensualidad publicada en el tarifario Datos 2026, si figura. */
+  /** Mensualidad publicada en el tarifario Datos 2027, si figura. */
   precio: string
   fuenteIds: readonly string[]
 }
@@ -510,31 +518,31 @@ export interface PlazoContratoAntel {
 export const PLAZOS_CONTRATO: readonly PlazoContratoAntel[] = Object.freeze([
   {
     id: 'fibra-basico',
-    plan: 'Fibra Básico (400/30 Mbps, 500 GB)',
+    plan: 'Fibra Básico (400/100 Mbps, 500 GB)',
     plazo: '2 años',
-    precio: '$\u00A01.650 por mes; $\u00A01.729 desde el 1.º de enero de 2027',
-    fuenteIds: ['tienda-fibra-basico', 'tarifario-datos'],
+    precio: '$\u00A01.729 por mes',
+    fuenteIds: ['tienda-fibra-basico', 'tarifario-datos-2027'],
   },
   {
     id: 'fibra-plus',
-    plan: 'Fibra Plus (550/40 Mbps, 650 GB)',
+    plan: 'Fibra Plus (550/150 Mbps, 650 GB)',
     plazo: '2 años',
-    precio: '$\u00A02.138 por mes',
-    fuenteIds: ['tarifario-datos'],
+    precio: '$\u00A02.248 por mes',
+    fuenteIds: ['tarifario-datos-2027'],
   },
   {
     id: 'fibra-temporada',
     plan: 'Fibra Temporada',
     plazo: '12 meses',
-    precio: 'según la tienda',
-    fuenteIds: ['tienda-fibra-temporada'],
+    precio: '$\u00A0908 por mes',
+    fuenteIds: ['tienda-fibra-temporada', 'tarifario-datos-2027'],
   },
   {
     id: 'fibra-limite',
     plan: 'Fibra en tu hogar con límite 1',
     plazo: '24 meses',
-    precio: 'según la tienda',
-    fuenteIds: ['tienda-fibra-limite'],
+    precio: '$\u00A0698 por mes',
+    fuenteIds: ['tienda-fibra-limite', 'tarifario-datos-2027'],
   },
   {
     id: 'movil-40-gigas',
@@ -591,9 +599,11 @@ export const CONTRATO: readonly HechoAntel[] = Object.freeze([
   {
     pregunta: 'Los dos cargos por cambiar de plan que sí están publicados',
     respuesta:
-      'El tarifario Datos 2026 lista "Cambio de producto" a $\u00A0778, que aplica "para cambios hacia planes de menor valor desde contratos vigentes habiendo sido alcanzados por las promociones de renovación", y "Cambio de producto Renovación" a $\u00A05.500. La regla exacta de ese segundo cargo no se puede leer: remite a una nota (***) que el PDF no imprime. El monto está publicado; la condición, no.',
-    fuente: 'Precios generales Datos 2026, "Otras tarifas"',
-    fuenteIds: ['tarifario-datos'],
+      'Los dos son por pasar a un plan de menor valor con el contrato vigente, según el tarifario Datos 2027:\n' +
+      '- "Cambio de producto": $\u00A0817.\n' +
+      '- "Cambio de producto Renovación": $\u00A05.775, si ya te habían beneficiado las promociones de renovación.',
+    fuente: 'Precios generales Datos 2027, "Otras tarifas"',
+    fuenteIds: ['tarifario-datos-2027'],
   },
   {
     pregunta: 'Si el contrato se renovó solo',
@@ -619,9 +629,9 @@ export const RESCISION: readonly HechoAntel[] = Object.freeze([
   {
     pregunta: 'Internet: más la conexión que no pagaste al contratar',
     respuesta:
-      'Si elegiste no abonar los gastos de conexión al contratar, se pagan en la rescisión, sin importar cuánto tiempo pasó. El tarifario Datos 2026 los pone en $\u00A01.556 (conexión de servicio de datos), $\u00A00 si contrataste por canales digitales y $\u00A0778 si ya tenías teléfono fijo y pediste datos en la misma tecnología.',
-    fuente: 'Condiciones de internet, cláusula 11.2; Precios generales Datos 2026',
-    fuenteIds: ['cond-internet', 'tarifario-datos'],
+      'Si elegiste no abonar los gastos de conexión al contratar, se pagan en la rescisión, sin importar cuánto tiempo pasó. En el tarifario Datos 2027 la conexión cuesta $\u00A00. En el de 2026 costaba $\u00A01.556, $\u00A00 por canales digitales y $\u00A0778 si ya tenías teléfono fijo y pediste datos en la misma tecnología.',
+    fuente: 'Condiciones de internet, cláusula 11.2; Precios generales Datos 2026 y 2027',
+    fuenteIds: ['cond-internet', 'tarifario-datos', 'tarifario-datos-2027'],
   },
   {
     pregunta: 'Internet: la baja es presencial y con el equipo',
@@ -833,7 +843,7 @@ export const ANTEL_DEUDA_FAQ: readonly FaqEntryAntel[] = Object.freeze([
     answer:
       'En tu copia del contrato: fecha de firma más el plazo.\n' +
       'Los plazos cambian según el plan:\n' +
-      '- Fibra Básico, Fibra Plus y el plan móvil 40 Gigas con límite: se venden "a 2 años" (tienda y tarifario Datos 2026).\n' +
+      '- Fibra Básico, Fibra Plus y el plan móvil 40 Gigas con límite: se venden "a 2 años" (tienda y tarifario Datos 2027).\n' +
       '- Fibra Temporada: a 12 meses.\n' +
       '- Fibra con límite 1: a 24 meses.\n' +
       'URSEC dice que tenés derecho a exigir tu ejemplar y, si lo perdiste, a que te lo exhiban en un local.\n' +
@@ -846,7 +856,7 @@ export const ANTEL_DEUDA_FAQ: readonly FaqEntryAntel[] = Object.freeze([
     answer:
       'En internet, la totalidad de las mensualidades que resten hasta el fin del plazo (cláusula 11.1). En móvil, los meses restantes multiplicados por la tarifa mensual con todos los conceptos fijos (apartado X).\n' +
       'A eso se le puede sumar otro cargo:\n' +
-      '- En internet: los gastos de conexión si no los pagaste al contratar ($\u00A01.556 en el tarifario Datos 2026, $\u00A00 si contrataste en línea).\n' +
+      '- En internet: los gastos de conexión si no los pagaste al contratar ($\u00A00 en el tarifario Datos 2027; $\u00A01.556 en el de 2026, salvo que contrataras en línea).\n' +
       '- En móvil: la parte no amortizada del descuento del equipo si fue bonificado (apartado XI).\n' +
       'La baja de internet es presencial en un Centro Comercial devolviendo el módem, con 30 días corridos para entregarlo o se cobra el 100 % del precio de reposición.',
   },

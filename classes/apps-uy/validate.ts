@@ -45,6 +45,7 @@ const STUDIOS: readonly { publisher: string; games: readonly string[] }[] = [
   { publisher: "Dragon Dropper, según su web", games: ["beast-dungeon", "into-the-inferno"] },
   { publisher: "Gauchito Game Labs, según su ficha de Google Play", games: ["lunar-base-corp"] },
   { publisher: "Blackhawk Studios, según su web", games: ["global-command"] },
+  { publisher: "Magestican Studios, según su web", games: ["te-vi"] },
 ];
 
 /** Quién puede aparecer como "lo publica": marcas u organizaciones que el propio proyecto declara. */

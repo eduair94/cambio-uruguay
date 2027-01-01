@@ -1,0 +1,78 @@
+{
+  "slug": "te-vi",
+  "status": "published",
+  "name": "Te Vi",
+  "url": "https://magesticanstudios.com/play/te-vi/",
+  "platforms": ["web"],
+  "category": "juegos",
+  "genre": "cartas",
+  "summary": "Truco uruguayo con muestra, en pareja y contra la computadora, en el que le pasás las señas a tu compañera con tu propia cara frente a la cámara, sin que el rival te vea.",
+  "tagline": "truco uruguayo en el que las señas van con la cara",
+  "howItWorks": [
+    {
+      "title": "Elegí cómo hacer las señas",
+      "text": "Con la cara, delante de la cámara, o tocando un botón. También se puede practicar antes de jugar."
+    },
+    {
+      "title": "Esperá a que Rubén no mire",
+      "text": "Está sentado al lado tuyo. Si te ve hacer la seña, te dice «te vi» y ya sabe qué carta tenés."
+    },
+    {
+      "title": "Pasale la carta a Teresa",
+      "text": "Hay diez señas: por ejemplo, guiñar el ojo derecho es tener el 11 de la muestra. Teresa juega con ese dato."
+    },
+    {
+      "title": "Jugá la mano",
+      "text": "Con envido, flor y truco. Gana la primera pareja que llega a 40 puntos."
+    }
+  ],
+  "features": [
+    "Diez señas del truco, con una pantalla para practicarlas",
+    "Se puede mentir con una seña falsa",
+    "También podés descubrir las señas del rival",
+    "Sin descarga y sin cuenta",
+    "Se puede jugar sin cámara",
+    "Un solo jugador, contra la computadora"
+  ],
+  "audience": "Para quien ya juega al truco y para quien quiere aprender las señas.",
+  "price": "Gratis, según su web.",
+  "priceKind": "gratis",
+  "publisher": "Magestican Studios, según su web",
+  "uruguayBy": "para-uruguay",
+  "origin": "Su web lo presenta como truco de Uruguay, con muestra y señas, y ubica al estudio en Australia; llegó por la invitación de esta página.",
+  "originSource": "https://magesticanstudios.com/te-vi.html",
+  "note": "Quien lo hizo nos contó que las caras y las voces de los personajes están hechas con inteligencia artificial.",
+  "faq": [
+    {
+      "q": "¿Qué pasa con la imagen de la cámara?",
+      "a": "Según su web, la cámara sólo lee los gestos de la cara y la imagen no sale de tu teléfono ni de tu computadora. Si no querés usarla, las señas se hacen con botones."
+    },
+    {
+      "q": "¿Se puede jugar con amigos?",
+      "a": "No: por ahora es para una sola persona, contra la computadora."
+    }
+  ],
+  "sources": [
+    {
+      "label": "El juego",
+      "url": "https://magesticanstudios.com/play/te-vi/",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "Cómo se juega, en la web del estudio",
+      "url": "https://magesticanstudios.com/te-vi.html",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "Quién es Magestican Studios",
+      "url": "https://magesticanstudios.com/about.html",
+      "readAt": "2027-01-01"
+    },
+    {
+      "label": "Política de privacidad",
+      "url": "https://magesticanstudios.com/privacy.html",
+      "readAt": "2027-01-01"
+    }
+  ],
+  "verifiedAt": "2027-01-01"
+}

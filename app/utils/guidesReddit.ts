@@ -12098,7 +12098,7 @@ export const redditGuides: readonly Guide[] = [
     slug: 'salario-minimo-uruguay-cuanto-es',
     title: 'Salario mínimo 2027 en Uruguay: $ 26.300',
     description:
-      'Es $ 26.300 por mes desde el 1.º de enero de 2027 y $ 27.150 desde julio. En 2026 es $ 25.383. Tu mínimo lo fija el laudo de tu categoría.',
+      'Es $ 26.300 por mes desde el 1.º de enero de 2027 y $ 27.150 desde julio. En 2026 fue $ 25.383. Tu mínimo lo fija el laudo de tu categoría.',
     tag: 'SALARIO',
     updatedAt: '2026-12-25',
     sections: [
@@ -12115,7 +12115,7 @@ export const redditGuides: readonly Guide[] = [
             items: [
               '**Qué es:** el piso legal de un sueldo por la jornada completa en Uruguay.',
               '**Aumentos:** 3,6 % en enero y 3,2 % en julio.',
-              `**Hasta el 31 de diciembre de 2026:** rige el valor anterior, ${smnPesos(smnJulio26.mensual)}.`,
+              `**Hasta el 31 de diciembre de 2026:** rigió el valor anterior, ${smnPesos(smnJulio26.mensual)}.`,
               '**Norma que lo fija:** Decreto 333/026, publicado en el Diario Oficial el 23 de diciembre de 2026.',
             ],
           },
@@ -12210,7 +12210,7 @@ export const redditGuides: readonly Guide[] = [
       },
       {
         q: '¿Cuánto es el salario mínimo en Uruguay en 2026?',
-        a: 'Fue de $ 24.572 desde enero de 2026 y es de $ 25.383 desde julio, hasta el 31 de diciembre (un jornal de $ 1.015,32 y $ 126,92 la hora). Lo fijó el Decreto 319/025.',
+        a: 'Fue de $ 24.572 desde enero de 2026 y de $ 25.383 desde julio hasta el 31 de diciembre (un jornal de $ 1.015,32 y $ 126,92 la hora). Lo fijó el Decreto 319/025.',
       },
       {
         q: '¿El mínimo de mi categoría es el SMN?',

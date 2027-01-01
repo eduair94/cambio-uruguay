@@ -8,6 +8,7 @@
 // bloqueo. La segunda lectura (2026-09-22) la refutó en parte: no publica DÍAS salvo uno (los 30
 // días del tarifario de fija), pero sí publica FACTURAS en tres documentos. Este archivo fija esa
 // corrección para que no vuelva la versión vieja.
+import { ANTEL_HOME_PLANS } from '../../utils/antelPlans'
 import { describe, expect, it } from 'vitest'
 import {
   A_FAVOR_DEL_CLIENTE,
@@ -191,12 +192,12 @@ describe('las afirmaciones refutadas o sin fuente no vuelven', () => {
     }
   })
 
-  it('el cargo de $5.500 va con su tarifario y con la condición marcada como no impresa', () => {
-    const hecho = CONTRATO.find(c => /5\.500/.test(c.respuesta))
+  it('los cargos por bajar de plan son los del tarifario 2027, con la condición de cada uno', () => {
+    const hecho = CONTRATO.find(c => /5\.775/.test(c.respuesta))
     expect(hecho, 'falta el cargo de cambio de producto por renovación').toBeTruthy()
-    expect(hecho!.fuenteIds).toContain('tarifario-datos')
-    expect(hecho!.respuesta).toMatch(/no imprime|no se puede leer/i)
-    expect(hecho!.respuesta).toMatch(/778/)
+    expect(hecho!.fuenteIds).toContain('tarifario-datos-2027')
+    expect(hecho!.respuesta).toMatch(/promociones de renovación/)
+    expect(hecho!.respuesta).toMatch(/817/)
   })
 
   it('la baja "sin cargo con 6 meses de aviso" no aparece (sale de un comentario de Reddit)', () => {
@@ -264,8 +265,17 @@ describe('los plazos que sí están publicados', () => {
     expect(plazos).toContain('12 meses')
     expect(plazos).toContain('24 meses')
     const basico = PLAZOS_CONTRATO.find(p => p.id === 'fibra-basico')!
-    expect(basico.precio).toMatch(/1\.650/)
-    expect(basico.fuenteIds).toContain('tarifario-datos')
+    expect(basico.precio).toMatch(/1\.729/)
+    expect(basico.fuenteIds).toContain('tarifario-datos-2027')
+    // Los mismos precios que publica /planes-antel-uruguay.
+    for (const [plazo, plan] of [
+      ['fibra-basico', 'basico'],
+      ['fibra-plus', 'plus'],
+      ['fibra-limite', 'limite1'],
+    ]) {
+      const precio = PLAZOS_CONTRATO.find(p => p.id === plazo)!.precio.replace(/\D/g, '')
+      expect(Number(precio), plazo).toBe(ANTEL_HOME_PLANS.find(p => p.id === plan)!.price)
+    }
   })
 
   it('rescisión anticipada: la totalidad de las mensualidades, no un porcentaje', () => {
