@@ -12,6 +12,8 @@
       <VTextField
         :model-value="min"
         :label="fromLabel"
+        :placeholder="fromExample"
+        :persistent-placeholder="!!fromExample"
         :inputmode="inputmode"
         density="comfortable"
         variant="outlined"
@@ -22,6 +24,8 @@
       <VTextField
         :model-value="max"
         :label="toLabel"
+        :placeholder="toExample"
+        :persistent-placeholder="!!toExample"
         :inputmode="inputmode"
         density="comfortable"
         variant="outlined"
@@ -42,10 +46,20 @@ withDefaults(
     max: string
     fromLabel?: string
     toLabel?: string
+    /** Un valor de ejemplo para cada extremo, a la vista con el campo vacío: «Ej.: 2015». */
+    fromExample?: string
+    toExample?: string
     inputmode?: 'numeric' | 'decimal'
     testid?: string
   }>(),
-  { fromLabel: 'Desde', toLabel: 'Hasta', inputmode: 'numeric', testid: undefined }
+  {
+    fromLabel: 'Desde',
+    toLabel: 'Hasta',
+    fromExample: undefined,
+    toExample: undefined,
+    inputmode: 'numeric',
+    testid: undefined,
+  }
 )
 const emit = defineEmits<{ 'update:min': [value: string]; 'update:max': [value: string] }>()
 </script>

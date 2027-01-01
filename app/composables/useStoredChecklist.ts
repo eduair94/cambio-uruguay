@@ -42,8 +42,9 @@ export function useStoredChecklist(storageKey: string, sanitize: (raw: unknown) 
     )
   }
 
-  function clear() {
-    if (ready.value) save([])
+  /** Unticks those ids, or everything without a list. */
+  function clear(ids?: readonly string[]) {
+    if (ready.value) save(ids ? checked.value.filter(id => !ids.includes(id)) : [])
   }
 
   return { checked, ready, storageFailed, toggle, clear }

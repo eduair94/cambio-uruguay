@@ -23,6 +23,7 @@ import * as carsSpecs from '../../utils/carsSpecs'
 import * as vehicleCosts from '../../utils/vehicleCosts'
 import * as closedPages from '../../utils/closedPages'
 import * as closedScope from '../../utils/closedScope'
+import * as electricCarChecklistLink from '../../utils/electricCarChecklistLink'
 import * as facebookItem from '../../utils/facebookItem'
 import * as officialServices from '../../utils/officialServices'
 import { publishedDay } from '../../utils/publishedAgo'
@@ -138,6 +139,7 @@ async function setupPage(scenario: Scenario) {
         '~/utils/vehicleCosts': vehicleCosts,
         '~/utils/closedPages': closedPages,
         '~/utils/closedScope': closedScope,
+        '~/utils/electricCarChecklistLink': electricCarChecklistLink,
         '~/utils/facebookItem': facebookItem,
         '~/utils/officialServices': officialServices,
       }

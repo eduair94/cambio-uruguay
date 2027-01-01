@@ -1331,6 +1331,12 @@ const hubs: readonly GuideHub[] = [
           'Yuan Plus, Aion V, ORA 5 y EX5 lado a lado: precio, autonomía medida, patente y lo bueno y lo malo de cada uno.',
         to: '/comparar-autos-electricos-uruguay',
       },
+      {
+        label: 'Qué revisar en un auto eléctrico',
+        description:
+          'Lista para marcar, 0 km o usado: batería, enchufe, garantía, carga en tu casa y papeles.',
+        to: '/que-revisar-al-comprar-un-auto-electrico-uruguay',
+      },
     ],
     terms: ['imesi', 'tasa-efectiva-anual', 'arancel-aduanero'],
     relatedHubs: ['deudas-y-credito-uruguay', 'finanzas-personales-y-jubilacion-uruguay'],

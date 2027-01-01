@@ -16,7 +16,13 @@
       intro="Cinco momentos, en orden. Lo que marcás queda guardado en este navegador, no en nuestros servidores."
       free
     >
-      <RentalContractChecklist />
+      <TickChecklist
+        :groups="RENTAL_CHECKLIST"
+        :storage-key="RENTAL_CHECKLIST_STORAGE"
+        open="visita"
+        copy-heading="Me falta revisar antes de firmar el alquiler:"
+        :path="RENTAL_CONTRACT_PAGE.path"
+      />
     </PageSection>
 
     <PageSection
@@ -170,6 +176,8 @@ import {
   REGIME_HEADERS,
   REGIME_ROWS,
   REGIME_SOURCES,
+  RENTAL_CHECKLIST,
+  RENTAL_CHECKLIST_STORAGE,
   RENTAL_CONTRACT_PAGE,
   SCAM_SIGNS,
   SCAM_SOURCE,

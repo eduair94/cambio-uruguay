@@ -97,7 +97,10 @@ FAMILY: Sólo español, como autos, motos y computadoras: el canonical es litera
             ¿Dudás entre el Yuan Plus, el Aion V, el ORA 5 y el EX5? Están
             <NuxtLink :to="localePath('/comparar-autos-electricos-uruguay')"
               >comparados lado a lado</NuxtLink
-            >, con lo bueno y lo malo de cada uno.
+            >, con lo bueno y lo malo de cada uno. Antes de señar, llevá la
+            <NuxtLink :to="localePath(evChecklistLocation('0km'))"
+              >lista de qué revisar en un eléctrico</NuxtLink
+            >.
           </li>
           <li>
             Si todavía dudás, la
@@ -147,6 +150,7 @@ import {
   formatCarUsd,
 } from '~/utils/cars'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
+import { evChecklistLocation } from '~/utils/electricCarChecklistLink'
 import { ROBOTS_INDEXABLE } from '~/utils/robotsMeta'
 import type { DataTableToolsHeader } from '~/utils/tableTools'
 

@@ -217,6 +217,7 @@ export const DIRECTORIOS: readonly DirectorioEntry[] = Object.freeze([
       '/que-auto-comprar-uruguay',
       '/comparar-autos-usados-uruguay',
       '/comparar-autos-electricos-uruguay',
+      '/que-revisar-al-comprar-un-auto-electrico-uruguay',
       '/mejores-autos-para-revender-uruguay',
       '/autos-usados-uruguay/preguntas',
       '/vender-mi-auto-uruguay',

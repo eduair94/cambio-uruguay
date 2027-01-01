@@ -457,7 +457,15 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/autos-usados-uruguay/precios',
     '/calculadora-de-patente-uruguay',
   ],
+  '/que-revisar-al-comprar-un-auto-electrico-uruguay': [
+    '/comparar-autos-electricos-uruguay',
+    '/autos-usados-uruguay',
+    '/autos-0km-uruguay',
+    '/comprar-auto-con-deuda-uruguay',
+    '/calculadora-de-patente-uruguay',
+  ],
   '/comparar-autos-electricos-uruguay': [
+    '/que-revisar-al-comprar-un-auto-electrico-uruguay',
     '/autos-0km-uruguay',
     '/impuesto-autos-electricos-uruguay',
     '/calculadora-de-patente-uruguay',

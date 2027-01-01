@@ -815,6 +815,8 @@ export const CONTENIDO_PATHS = new Set([
   "/web-para-tu-casa-uruguay",
   // 2026-12-30: página nueva, clasificada en el mismo commit que la publica.
   "/emprendimiento-de-ropa-uruguay",
+  // 2026-12-31: página nueva, clasificada en el mismo commit que la publica.
+  "/que-revisar-al-comprar-un-auto-electrico-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {
