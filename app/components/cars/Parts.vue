@@ -87,12 +87,20 @@
     </p>
     <ul class="cu-list-reset car-parts__where">
       <li>
-        <a :href="searchUrl" target="_blank" rel="noopener nofollow" class="cu-link">
+        <a
+          :href="searchUrl"
+          target="_blank"
+          rel="noopener nofollow"
+          class="cu-link car-parts__find"
+        >
           Buscarlos en Mercado Libre
         </a>
       </li>
       <li>
-        <NuxtLink :to="localePath('/desarmaderos-de-autos-uruguay')" class="cu-link">
+        <NuxtLink
+          :to="localePath('/desarmaderos-de-autos-uruguay')"
+          class="cu-link car-parts__find"
+        >
           Desarmaderos por zona
         </NuxtLink>
       </li>
@@ -248,7 +256,7 @@ const items = computed(() =>
   column-gap: 16px;
 }
 /* Alto para el dedo sin abrir el renglón. */
-.car-parts__where .cu-link {
+.car-parts__find {
   display: inline-block;
   padding-block: 6px;
 }
