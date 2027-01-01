@@ -113,7 +113,7 @@
   },
   {
     "id": "midinero",
-    "checkedOn": "2026-12-31",
+    "checkedOn": "2027-01-01",
     "company": {
       "text": "La emite Findarin S.A., que en 2022 recibió de Nummi S.A. la actividad de dinero electrónico de Midinero.",
       "url": "https://www.bcu.gub.uy/Comunicados/ssggco22040.pdf",
@@ -208,6 +208,12 @@
         "a": "Sí, las transferencias comunes, en 24 horas hábiles.",
         "url": "https://www.midinero.com.uy/",
         "quote": "Las transferencias estándar se reciben en 24 horas hábiles."
+      },
+      {
+        "q": "¿Me acreditan el sueldo?",
+        "a": "Sí, puede llegar con demora: la empresa se disculpa por los atrasos. Mirá tus movimientos en la app o en un TuCajero de Redpagos.",
+        "url": "https://www.midinero.com.uy/",
+        "quote": "El proceso de recepción y acreditación de sueldos y haberes se mantiene operativo."
       }
     ],
     "notFound": [
