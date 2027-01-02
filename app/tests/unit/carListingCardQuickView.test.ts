@@ -6,6 +6,7 @@ import { compileScript, parse } from '@vue/compiler-sfc'
 import ts from 'typescript'
 import * as vue from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
+import * as advertFacts from '../../utils/advertFacts'
 import * as carsUtils from '../../utils/cars'
 import * as carElectric from '../../utils/carElectric'
 import * as carOwnershipUtils from '../../utils/carOwnership'
@@ -45,6 +46,7 @@ function loadCard(): vue.Component {
       if (name === '~/utils/carElectric') return carElectric
       if (name === '~/utils/carSafety') return carSafety
       if (name === '~/utils/carSaleSpeed') return carSaleSpeed
+      if (name === '~/utils/advertFacts') return advertFacts
       if (name === '~/utils/carParts') return carParts
       if (name === '~/utils/carReviews') return carReviews
       throw new Error(`Unexpected module ${name}`)

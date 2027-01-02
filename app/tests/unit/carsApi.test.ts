@@ -332,11 +332,12 @@ describe('used-car APIs', () => {
     aggregate.mockClear()
     await listHandler({} as never)
     for (const [pipeline] of aggregate.mock.calls) {
-      const stages = (pipeline as Array<Record<string, unknown>>).map(
-        stage => Object.keys(stage)[0]
+      // Lo que dice el aviso es una lista: se cuenta cada dicho.
+      const stages = (pipeline as Array<Record<string, unknown>>).filter(
+        stage => stage.$unwind !== '$advert.says'
       )
-      expect(stages).toEqual(['$match', '$group', '$match'])
-      expect(pipeline[2]).toEqual({ $match: { _id: { $nin: [null, ''] } } })
+      expect(stages.map(stage => Object.keys(stage)[0])).toEqual(['$match', '$group', '$match'])
+      expect(stages[2]).toEqual({ $match: { _id: { $nin: [null, ''] } } })
     }
   })
   it('una faceta trae las opciones con más avisos, hasta su tope', async () => {
