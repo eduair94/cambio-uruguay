@@ -1,6 +1,7 @@
 import { ComputerCatalogModel } from '../../../models/ComputerCatalog'
 import { ComputerMetaModel } from '../../../models/ComputerMeta'
 import { ComputerPartModel } from '../../../models/ComputerPart'
+import { descriptionForFicha } from '../../../utils/advertDescription'
 import { findClosedCopy } from '../../../utils/closedCopy'
 import { connectDb } from '../../../utils/db'
 import { withFacebookCovers } from '../../../utils/facebookCovers'
@@ -121,7 +122,7 @@ export default defineEventHandler(async (event): Promise<ComputerAvisoResponse> 
   const subject = computer
   const floor = computerFreshFloor(new Date().toISOString().slice(0, 10), freshDays)
   const partSlugs = computerAvisoPartSlugs(subject)
-  const [partRows, similarRows, facebook] = await Promise.all([
+  const [partRows, similarRows, facebook, description] = await Promise.all([
     partSlugs.length
       ? ComputerPartModel.find({ slug: { $in: partSlugs } })
           .select(COMPUTER_PART_PROJECTION)
@@ -136,6 +137,7 @@ export default defineEventHandler(async (event): Promise<ComputerAvisoResponse> 
       .lean()
       .catch(() => []),
     facebookItemForFicha(subject.url),
+    descriptionForFicha({ key: subject.slug, closed: subject.closed }),
   ])
 
   setResponseHeader(event, 'cache-control', 'public, max-age=60, s-maxage=120')
@@ -147,6 +149,7 @@ export default defineEventHandler(async (event): Promise<ComputerAvisoResponse> 
       { link: 'url', photo: 'image' }
     ),
     facebook,
+    description,
     generatedAt,
     usdUyu,
   }

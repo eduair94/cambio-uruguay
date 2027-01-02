@@ -135,7 +135,8 @@ export function depositoFigures(reading: DepositoReading, kind: DepositoKind, us
 }
 const round = (value: number): number => (value < 100 ? Math.round(value * 10) / 10 : Math.round(value));
 
-const DESCRIPTION_MAX = 900;
+/** The quick view shows the text whole (app: /api/avisos/descripcion); the list serves its beginning. */
+const DESCRIPTION_MAX = 6_000;
 /** Lines that say who to call and what the agency charges, not what the place is like. */
 const SIGNATURE = /^\W*(?:(?:inmobiliaria|xintel)\b.*|lo \d+|.*\b(?:propiedades|negocios inmobiliarios|bienes raices|inmobiliaria)\b\W*(?:ofrece|vende|alquila|presenta)?)\W*$/;
 const NOT_THE_PLACE = /\b(?:corredor|contacto|contact[ae]|whats ?app|tel(?:efono)?s?|cel(?:ular)?|asesor[ae]?|agente|comision|honorarios|colegas|consult[ae]s?|coordin[ae]|visit[ae]s?|eximiend|exime a|codigo|cod|ref)\b/;

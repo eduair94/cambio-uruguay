@@ -64,6 +64,7 @@ export const WATCHED: readonly Watched[] = [
   app(3, "computermetas", "uy-computadoras-eeuu", "precios de componentes en EE.UU."),
   app(2, "computermetas", "uy-computadoras-armados", "armados de PC"),
   app(100, "pcgames", undefined, "requisitos de los juegos de PC", "readAt"),
+  { ...app(2, "advertdescriptions", undefined, "textos de los avisos", "seenAt"), filling: true },
   app(2, "closedlistingmetas", "uy", "avisos vendidos y retirados"),
   app(3, "closedlistingmetas", "uy", "bajas que contesta InfoCasas", "answeredAt.infocasas"),
   app(3, "closedlistingmetas", "uy", "bajas que contesta Casasweb", "answeredAt.casasweb"),

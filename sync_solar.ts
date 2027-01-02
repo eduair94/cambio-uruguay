@@ -20,6 +20,7 @@ dotenv.config({ path: "app/.env", quiet: true });
 
 import { writeFileSync } from "node:fs";
 import { appConnection, appDbConfigured } from "./classes/appdb";
+import { recordStoreDescriptions } from "./classes/advertdescriptions/store";
 import { fetchUsdUyuRate } from "./classes/chairs/catalog";
 import { specsFor } from "./classes/equipar/classify";
 import { buildEquiparListings } from "./classes/equipar/listings";
@@ -123,6 +124,7 @@ export async function main(): Promise<void> {
     throw new Error(`[solar] sólo ${published.length} avisos contra ${freshCount} vigentes — se conserva el directorio anterior`);
   }
 
+  await recordStoreDescriptions(plausible, "solar");
   const saved = await saveSolarListings(rows, today);
   console.log(`[solar] avisos: ${saved.written} escritos, ${saved.pruned} podados`);
   await saveSolarMeta(meta);

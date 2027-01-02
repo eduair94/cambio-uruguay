@@ -17,6 +17,7 @@
     v-bind="view"
     :review="review.feed"
     :watch-feed="closed ? null : review.feed"
+    :text-of="textOf"
     :saved="review.isSaved(review.keyOf(item))"
     :saved-count="review.savedCount.value"
     :last-action="review.lastAction.value"
@@ -95,6 +96,16 @@ const interest = computed(() =>
     ? null
     : mostViewedFeed(props.review.feed, item.value)
 )
+/** Un aviso que su dueño retiró no muestra lo que había escrito. */
+const textOf = computed(() => {
+  if (item.value === null) return null
+  const row = item.value as MaybeClosed & { category?: unknown }
+  const source = { feed: props.review.feed, id: props.review.keyOf(item.value) }
+  return row.closed?.state !== 'removed' &&
+    descriptionExpected(source.feed, source.id, row.category)
+    ? source
+    : null
+})
 const view = computed(() => {
   if (item.value === null) return null
   const model = props.model(item.value)

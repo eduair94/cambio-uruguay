@@ -283,7 +283,7 @@ describe("the text of a Mercado Libre rental item page", () => {
     expect(description).toContain("Garantías aceptadas: Anda o Contaduría.");
     expect(description).toContain("Cochera para un auto.");
     expect(description).not.toMatch(/099|123 456|@|ejemplo/);
-    expect(description.length).toBeLessThanOrEqual(2_400);
+    expect(description.length).toBeLessThanOrEqual(8_000);
   });
 
   it("abstains on a page with no description, or one with nothing left after the contacts", () => {
@@ -398,12 +398,14 @@ describe("putting the page's text back on the advert", () => {
 
   it("asks the database for the descriptions only when it will publish them", async () => {
     db.docs = [detail as unknown as Record<string, unknown>];
+    vi.stubEnv("RENTALS_ML_DETAIL_TEXT", "0");
     const off = card();
     await applyMlDetails([off], 40);
     expect(db.finds[0]!.projection).toEqual({ _id: 0, description: 0 });
     expect(off).toMatchObject({ publishedAt: "2026-10-09", sellerName: "Remax Único" });
     expect(off.details).toBeUndefined();
-    vi.stubEnv("RENTALS_ML_DETAIL_TEXT", "1");
+    // On by default since 2027-01-01: only an explicit "0" turns it off.
+    vi.stubEnv("RENTALS_ML_DETAIL_TEXT", undefined);
     const on = card();
     await applyMlDetails([on], 40);
     expect(db.finds[1]!.projection).toEqual({ _id: 0 });

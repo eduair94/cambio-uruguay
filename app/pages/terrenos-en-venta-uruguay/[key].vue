@@ -199,7 +199,11 @@
       <div class="land-page__sections">
         <section id="descripcion" class="land-page__section">
           <h2 class="cu-block-title">Descripción del aviso</h2>
-          <PropertyDescription v-if="land.description" :text="land.description" />
+          <ListingDescription
+            v-if="land.description"
+            :text="land.description"
+            :source="landSourceName(land.source)"
+          />
           <p v-else>El aviso no trae descripción.</p>
         </section>
 

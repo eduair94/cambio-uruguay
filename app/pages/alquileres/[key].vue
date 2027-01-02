@@ -1019,16 +1019,14 @@ useHead(() => ({
         />
         <section class="rental-page__section" aria-labelledby="rental-description-title">
           <h2 id="rental-description-title" class="cu-block-title">{{ t('descriptionShort') }}</h2>
-          <PropertyDescription
+          <ListingDescription
             v-if="selectedOffer.details?.description"
             :text="selectedOffer.details.description"
+            :source="source(selectedOffer)"
             class="rental-page__description"
             data-testid="rental-source-description"
           />
           <p v-else>{{ t('descriptionEmpty') }}</p>
-          <p v-if="selectedOffer.details?.description" class="rental-page__note">
-            {{ t('descriptionSource', { source: source(selectedOffer) }) }}
-          </p>
         </section>
         <!-- La unidad intermedia de la ficha, en el primer corte después de lo que la persona vino
              a ver (las características y la descripción). La ficha es densidad normal: con el

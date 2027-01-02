@@ -7,6 +7,8 @@ import type { PublicCarDealerOffer } from './carsPublic'
 import { listingSections, type ListingSection } from './listingSections'
 
 export interface CarSheetSectionsInput {
+  /** El aviso trae texto del vendedor. */
+  description?: boolean
   price: { verdict: string | null; cheaper: number } | null
   /** Un 0 km: ni papeles que revisar ni automotora que lo tome. */
   isNew?: boolean
@@ -57,6 +59,12 @@ export function carSheetSections(input: CarSheetSectionsInput): ListingSection[]
       : null,
   ].filter(Boolean)
   return listingSections([
+    input.description && {
+      href: '#descripcion',
+      label: 'Descripción',
+      icon: 'mdi-text-long',
+      note: 'Lo que escribió el vendedor',
+    },
     price && {
       href: '#precio',
       label: 'Precio',

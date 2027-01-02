@@ -18,6 +18,7 @@ dotenv.config({ path: "app/.env", quiet: true });
 
 import { writeFileSync } from "node:fs";
 import { recordTitleContacts } from "./classes/advertcontacts/harvest";
+import { recordStoreDescriptions } from "./classes/advertdescriptions/store";
 import { appConnection, appDbConfigured } from "./classes/appdb";
 import { fetchUsdUyuRate } from "./classes/chairs/catalog";
 import { PART_STORES } from "./classes/computadoras/sources/stores";
@@ -144,6 +145,7 @@ export async function main(): Promise<void> {
   }
 
   await recordTitleContacts(listings, "tecnologia");
+  await recordStoreDescriptions(listings, "tecnologia");
   const saved = await saveTecnologiaListings(rows, today);
   console.log(`[tecnologia] avisos: ${saved.written} escritos, ${saved.pruned} podados`);
   // Saving unmarked the rows kept; the ones dropped get their verdict back (fbphotos/unavailable.ts).

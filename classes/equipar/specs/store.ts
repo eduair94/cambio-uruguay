@@ -21,17 +21,19 @@ export function equiparFichaUpdate(
   triedAt: string
 ): EquiparFichaUpdate {
   const base = { listingId: target.listingId, url: target.url, category: target.category, lastTriedAt: triedAt };
+  // What the seller wrote, as read (classes/advertdescriptions cleans it): a read without one leaves what was stored.
+  const text = read.ok && read.description ? { description: read.description } : {};
   const hasRows = Object.keys(read.rows).length > 0;
   if (read.ok && hasRows) {
     return {
-      $set: { ...base, ok: true, gone: false, failures: 0, readAt: triedAt, rows: read.rows, brand: read.brand, model: read.model },
+      $set: { ...base, ok: true, gone: false, failures: 0, readAt: triedAt, rows: read.rows, brand: read.brand, model: read.model, ...text },
     };
   }
   if (read.ok) {
     // La página contestó sin tabla: cuenta como leída (no vuelve a la cola por 45 días) y lo que estaba
     // guardado sigue ahí.
     return {
-      $set: { ...base, ok: true, gone: false, failures: 0, readAt: triedAt },
+      $set: { ...base, ok: true, gone: false, failures: 0, readAt: triedAt, ...text },
       $setOnInsert: { rows: null, brand: null, model: null },
     };
   }

@@ -26,7 +26,7 @@ describe("original advert detail, without executable content or contacts", () =>
     expect(rentalDescription("Escribir a agente\u200B@example.com. 2 dormitorios")).toBe("Escribir a . 2 dormitorios");
     expect(rentalDescription({ phone: "099123456" })).toBe("");
     expect(rentalDescription("x".repeat(20_000))).toHaveLength(8_000);
-    expect(rentalOfferDetails({ description: "x".repeat(20_000) }).description).toHaveLength(2_400);
+    expect(rentalOfferDetails({ description: "x".repeat(20_000) }).description).toHaveLength(8_000);
   });
 
   it.each([

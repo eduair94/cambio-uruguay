@@ -208,6 +208,15 @@ las fotos, lo que dice el aviso; después el desglose pieza por pieza y las pare
         <div class="pc-page__detail">
           <FactsGrid :facts="advertFacts" data-testid="pc-advert-facts" />
 
+          <!-- Las palabras del vendedor primero; abajo, lo que leímos de ellas. -->
+          <section v-if="sellerText" class="pc-page__specs" data-testid="pc-description">
+            <h2 class="cu-block-title mb-4">Descripción del aviso</h2>
+            <ListingDescription
+              :text="sellerText"
+              :source="COMPUTER_SOURCE_LABEL[computer.source]"
+            />
+          </section>
+
           <!-- La unidad intermedia, en el primer corte después de lo que la persona vino a ver (foto,
                precio, datos), como en la ficha de motos. -->
           <AdSlot placement="in-article" />
@@ -477,6 +486,8 @@ const facebook = useFacebookItem(
   () => true,
   () => data.value?.facebook
 )
+/** Lo que escribió el vendedor: el de un aviso de Facebook llega con sus fotos. */
+const sellerText = computed(() => data.value?.description || facebook.value?.description || null)
 /**
  * Sólo Facebook dice cuándo se publicó. Sin ese dato la fila repite en `publishedAt` el día en que la
  * vimos primero (classes/computadoras/catalog.ts), que no es lo mismo: ahí se dice «visto».

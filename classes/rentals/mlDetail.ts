@@ -38,12 +38,13 @@
 // eso: el 40 % de las fichas no tenía descripción, y como la fecha del aviso era null el orden "Más
 // recientes" (freshAt = el día que lo vimos primero) subía a la portada avisos de ML de hace un mes.
 // Sin pedidos de más: es la misma página. La fecha y la tienda se publican siempre; la descripción
-// sólo con `RENTALS_ML_DETAIL_TEXT=1`, porque hace pasar la guarda de calidad a más fichas.
+// salvo con `RENTALS_ML_DETAIL_TEXT=0`; hace pasar la guarda de calidad a más fichas.
 import * as cheerio from "cheerio";
 import { appConnection } from "../appdb";
 import { applyGallery, writeOfferGallery } from "./detailImages";
 import { inUruguay, type RentalPin } from "./detailPins";
-import { rentalDescription, rentalImages, rentalOfferDetails } from "./details";
+import { ADVERT_TEXT_MAX, rentalDescription, rentalImages, rentalOfferDetails } from "./details";
+import { writeOfferDescription } from "./detailText";
 import { guaranteesFromText, mergeGuarantees } from "./guarantees";
 import { parseCurrency, parseMoney } from "./normalize";
 import type { RawRental, RentalCurrency } from "./types";
@@ -54,11 +55,14 @@ export const ML_DETAIL_REFRESH_DAYS = 30;
 /** What an advert keeps in `sellerName` when neither its search card nor its page names a store. */
 export const ML_SELLER_PLACEHOLDER = "Mercado Libre";
 /** The published excerpt's length (`rentalOfferDetails`): nothing longer is ever shown. */
-const ML_DESCRIPTION_LIMIT = 2_400;
+const ML_DESCRIPTION_LIMIT = ADVERT_TEXT_MAX;
 
-/** `RENTALS_ML_DETAIL_TEXT=1` publishes the page's description on the advert. Read per call: off by default. */
+/**
+ * Publishes the page's description on the advert. On since 2027-01-01: it waited for the measurement
+ * window that closed on 2026-12-06. `RENTALS_ML_DETAIL_TEXT=0` turns it off. Read per call.
+ */
 export function mlDetailTextEnabled(): boolean {
-  return process.env.RENTALS_ML_DETAIL_TEXT === "1";
+  return process.env.RENTALS_ML_DETAIL_TEXT !== "0";
 }
 
 export interface MlRentalDetail {
@@ -513,7 +517,7 @@ export function officialStoreSeller(row: Pick<RawRental, "sellerType">): Pick<Ra
  * Puts what the stored item pages stated back on the raw adverts, only in EMPTY fields: the card
  * arrives again every hour with no common expenses, bedrooms, photos, publication day, store or
  * description. The publication day and the official store always; the description only with
- * `text` (`RENTALS_ML_DETAIL_TEXT=1`), and with it the guarantees it names, the way every portal's
+ * `text` (`mlDetailTextEnabled`), and with it the guarantees it names, the way every portal's
  * description adds them. Furniture, periods and (RENTALS_GC_FROM_TEXT) gastos comunes are read from
  * it afterwards, with every portal's (`applyRentalTextFacts`, sources/index.ts). Pure.
  */
@@ -702,24 +706,8 @@ export async function writeMlDetailSeller(target: Pick<MlDetailTarget, "key" | "
 
 /**
  * The page's description on the stored advert, right away, only while it shows none. Call it only
- * with `RENTALS_ML_DETAIL_TEXT=1`; the harvest adds the guarantees it names when it next reads it.
+ * with `mlDetailTextEnabled()`; the harvest adds the guarantees it names when it next reads it.
  */
 export async function writeMlDetailDescription(target: Pick<MlDetailTarget, "key" | "listingId">, description: string): Promise<boolean> {
-  if (!description) return false;
-  const row = await listings().findOne({ key: target.key }, { projection: { "offers.listingId": 1, "offers.details.description": 1 } });
-  const offers: Array<{ listingId?: unknown; details?: { description?: unknown } }> = row && Array.isArray(row.offers) ? row.offers : [];
-  const offer = offers.find(item => item?.listingId === target.listingId);
-  if (!offer || (typeof offer.details?.description === "string" && offer.details.description)) return false;
-  const result = offer.details
-    ? await listings().updateOne(
-        { key: target.key },
-        { $set: { "offers.$[o].details.description": rentalDescription(description, ML_DESCRIPTION_LIMIT) } },
-        { arrayFilters: [{ "o.listingId": target.listingId, "o.details": { $type: "object" }, "o.details.description": { $in: ["", null] } }] }
-      )
-    : await listings().updateOne(
-        { key: target.key },
-        { $set: { "offers.$[o].details": rentalOfferDetails({ description }) } },
-        { arrayFilters: [{ "o.listingId": target.listingId, "o.details": { $exists: false } }] }
-      );
-  return result.modifiedCount > 0;
+  return writeOfferDescription(target, description);
 }

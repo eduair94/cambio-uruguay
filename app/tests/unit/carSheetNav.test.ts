@@ -12,6 +12,7 @@ import { compileComponent, evaluateComponent, registerStubs } from './helpers/sf
 
 const APP = join(__dirname, '..', '..')
 const FULL: CarSheetSectionsInput = {
+  description: true,
   price: { verdict: 'Por encima del mercado', cheaper: 8 },
   check: { declared: ['Deuda'], recalls: 1 },
   costs: { monthlyUyu: 14_337 },
@@ -47,6 +48,7 @@ describe('qué lleva el índice de la ficha', () => {
   it('sin un dato no lo inventa, y la sección que no está no figura', () => {
     const bare = carSheetSections({
       ...FULL,
+      description: false,
       price: null,
       check: { declared: [], recalls: 0 },
       costs: { monthlyUyu: null },

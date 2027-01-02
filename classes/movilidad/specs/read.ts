@@ -30,6 +30,8 @@ export interface FichaRead {
   specs: MonopatinSpecs | null;
   brand: string | null;
   model: string | null;
+  /** El texto del aviso, sin limpiar; sólo cuando la fuente lo entrega aparte de la página. */
+  description?: string;
   failure?: string;
 }
 
@@ -145,7 +147,7 @@ async function readMlFromBridge(target: FichaTarget, fetcher: Fetcher): Promise<
     specsFromRows(read.rows, target.category),
     specsFromText(read.description, "descripcion", target.category)
   );
-  return { ok: true, gone: false, specs: withSpecs(specs), brand: read.brand, model: read.model };
+  return { ok: true, gone: false, specs: withSpecs(specs), brand: read.brand, model: read.model, description: read.description };
 }
 
 export async function readFicha(target: FichaTarget, fetcher: Fetcher = fetchText): Promise<FichaRead> {
@@ -159,7 +161,7 @@ export async function readFicha(target: FichaTarget, fetcher: Fetcher = fetchTex
     try {
       const product = (JSON.parse(body) as { product?: { body_html?: string; vendor?: string } }).product;
       const specs = specsFromText(pageText(product?.body_html ?? ""), "descripcion", target.category);
-      return { ok: true, gone: false, specs: withSpecs(specs), brand: product?.vendor?.trim() || null, model: null };
+      return { ok: true, gone: false, specs: withSpecs(specs), brand: product?.vendor?.trim() || null, model: null, description: product?.body_html };
     } catch {
       return nothing({ failure: "cuerpo ilegible" });
     }

@@ -69,6 +69,7 @@ describe("the data list of a Casasweb rental page", () => {
       bathrooms: 1,
       bedrooms: 1,
       images: [],
+      description: "",
     });
     expect(readCasaswebDetail(own(facts("U$S 150", "2", "3")), "casasweb:CW249120")).toMatchObject({
       expenses: { amount: 150, currency: "USD" },
@@ -81,6 +82,20 @@ describe("the data list of a Casasweb rental page", () => {
     expect(readCasaswebDetail(own(facts("$0")), "casasweb:CW249120")?.expenses).toBeNull();
     expect(readCasaswebDetail(own(""), "casasweb:CW249120")).toMatchObject({ expenses: null, bathrooms: null, bedrooms: null });
     expect(readCasaswebDetail(own(facts("$6.000")), "casasweb:CW100001")).toBeUndefined();
+  });
+});
+
+describe("the agency's text on a Casasweb rental page", () => {
+  const block = (text: string) => page("CW249120", "") + `<div><h3>Descripción</h3>${text}</div><div><h3>Ubicación</h3><p>Mapa</p></div>`;
+
+  it("keeps its lines and its figures, and drops the phone", () => {
+    const text = readCasaswebDetail(block("<p>Apartamento al frente.<br>Gastos comunes $ 6.000.</p><p>Consultas al 099 123 456</p>"), "casasweb:CW249120")!.description;
+    expect(text).toMatch(/^Apartamento al frente\.\nGastos comunes \$ 6\.000\./);
+    expect(text).not.toMatch(/123|Ubicación|Mapa|Descripción/);
+  });
+
+  it("has nothing to say when the page has no such block", () => {
+    expect(readCasaswebDetail(page("CW249120", ""), "casasweb:CW249120")!.description).toBe("");
   });
 });
 
