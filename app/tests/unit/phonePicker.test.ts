@@ -286,6 +286,22 @@ describe('VSelect on a phone', () => {
     expect(router.currentRoute.value.path).toBe('/')
   })
 
+  it('does not block the next link when another guard fails during that Back', async () => {
+    await router.push('/')
+    await router.push('/lista')
+    const stop = router.beforeEach(() => {
+      throw new Error('chunk')
+    })
+    router.onError(() => {})
+    await mount('VSelect', { label: 'x', items: ['a'], modelValue: null })
+    await openField()
+    router.back()
+    await settle()
+    stop()
+    await router.push('/?otra')
+    expect(router.currentRoute.value.fullPath).toBe('/?otra')
+  })
+
   it('lets the page change its own address while it is open', async () => {
     await router.push('/lista')
     await mount('VSelect', { label: 'x', items: ['a', 'b'], modelValue: [], multiple: '' })
@@ -315,6 +331,20 @@ describe('VAutocomplete on a phone', () => {
     option('Pocitos').click()
     await settle()
     expect(state.modelValue).toBe('Pocitos')
+  })
+
+  it('shows a cross to clear the search, and it brings the whole list back', async () => {
+    await mount('VAutocomplete', { label: 'Barrio', items, modelValue: null })
+    await openField()
+    const clear = () =>
+      document.querySelector<HTMLElement>('.cu-picker__search .v-field__clearable')!
+    expect(clear().style.display).toBe('none')
+    await type('poc')
+    expect(clear().style.display).toBe('')
+    clear().querySelector<HTMLElement>('.v-icon')!.click()
+    await settle()
+    expect(options()).toEqual(items)
+    expect(isOpen()).toBe(true)
   })
 
   it('opens on the whole list with an empty search when something is already chosen', async () => {

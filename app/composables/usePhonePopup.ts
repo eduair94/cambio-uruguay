@@ -119,11 +119,13 @@ export function usePhonePopup(
     // El router avisa acá en el mismo turno del `popstate`, antes de correr sus guardas.
     stopListening = router.options.history.listen((_to, _from, { direction }) => {
       if (direction !== 'back') return
-      const unblock = router.beforeEach(() => false)
-      const done = router.afterEach(() => {
-        unblock()
-        done()
-      })
+      // Vale por esta vuelta: se va al terminar, también si otra guarda falla.
+      const stops = [
+        router.beforeEach(() => false),
+        router.afterEach(() => unblock()),
+        router.onError(() => unblock()),
+      ]
+      const unblock = () => stops.forEach(stop => stop())
       dismiss()
     })
     const { CloseWatcher } = window as CloseWatcherWindow

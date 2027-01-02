@@ -129,6 +129,7 @@ for (const theme of ['light', 'dark'] as const)
     await expect.poll(() => options.count()).toBeLessThan(all)
     // La caja no cambia de alto mientras se escribe.
     expect((await popup(page).boundingBox())!.height).toBe(height)
+    await settled(popup(page))
     await shot(page, `buscador-escrito-${theme}`)
 
     // Cerrado sin elegir, el campo conserva su valor y no la búsqueda.
