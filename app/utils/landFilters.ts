@@ -1,5 +1,6 @@
 // The filters of the land directory as the reader sees them: the chips of a search and the options of
 // each menu. PURE module, in Spanish; the same rules as landText.ts for a sentence with a figure.
+import { advertEntryCapLabel } from './advertFacts'
 import { slugifyDepartment } from './departments'
 import {
   LAND_FEATURES,
@@ -167,6 +168,7 @@ export function landFilterChips(
   list('zona', 'o', true)
   list('tipo')
   range('preciomin', 'preciomax', priceLabel)
+  if (isNumber(query.entregamax)) add('entregamax', advertEntryCapLabel(query.entregamax))
   range('supmin', 'supmax', surfaceLabel)
   range('m2min', 'm2max', unitLabel)
   if (query.mar) add('mar', LAND_SEA.find(({ id }) => id === query.mar)!.label)

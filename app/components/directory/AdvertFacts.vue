@@ -6,7 +6,7 @@
   -->
   <CarsFigureBlock
     v-if="plans.length || sayings.length"
-    :title="plans.length ? 'Cómo se paga, según el aviso' : 'Lo que dice el aviso'"
+    :title="plans.length ? 'Cómo se paga, según el aviso' : 'Del texto del aviso'"
     :icon="plans.length ? 'mdi-cash-multiple' : 'mdi-text-box-check-outline'"
     :heading-tag="headingTag"
     data-testid="advert-facts"

@@ -170,6 +170,11 @@
           </div>
 
           <LandFacts :land="land" />
+          <DirectoryAdvertFacts
+            :facts="land.advert"
+            :hidden="LAND_ADVERT_LISTED"
+            heading-tag="h2"
+          />
 
           <dl class="land-page__seller">
             <div v-if="land.sellerName">
@@ -376,6 +381,7 @@ import { carVideoThumbnail } from '~/utils/carModelInfo'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import { formatIsoDay } from '~/utils/format'
 import {
+  LAND_ADVERT_LISTED,
   LAND_PATH,
   LAND_SELLERS,
   landPath,

@@ -62,6 +62,22 @@
       label="Precio en US$"
       testid="land-price"
     />
+    <VTextField
+      v-model="draft.entregamax"
+      label="Entrega hasta, en US$"
+      placeholder="Ej.: 10.000"
+      persistent-placeholder
+      inputmode="numeric"
+      v-bind="FIELD"
+      data-testid="land-entry"
+    >
+      <template #append-inner>
+        <DirectoryFieldHelp
+          label="Entrega hasta"
+          text="Lo que hay que pagar de entrada: la cifra del aviso, o la parte del precio que no financia. Si el aviso no da ninguna, no aparece"
+        />
+      </template>
+    </VTextField>
     <DirectoryRangeFields
       v-model:min="draft.supmin"
       v-model:max="draft.supmax"
@@ -234,6 +250,7 @@ function toDraft(query: LandQuery) {
     tipo,
     preciomin: typed(query.preciomin),
     preciomax: typed(query.preciomax),
+    entregamax: typed(query.entregamax),
     /** The unit the two surface fields are written in. */
     hectares,
     supmin: surface(query.supmin, hectares),
@@ -329,6 +346,7 @@ function apply() {
       q: draft.q ?? '',
       preciomin: amount(draft.preciomin),
       preciomax: amount(draft.preciomax),
+      entregamax: amount(draft.entregamax),
       supmin: metres(draft.supmin, hectares),
       supmax: metres(draft.supmax, hectares),
       m2min: amount(draft.m2min),

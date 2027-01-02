@@ -105,7 +105,7 @@ const businessFilters = keys(
   'q departamento lugar marca servicio opinan abre tiene orden vista pagina'
 )
 const landFilters = keys(
-  'q departamento zona tipo preciomin preciomax supmin supmax m2min m2max tiene mar frente suelo vende inmobiliaria oportunidades motivo firmes debajo bajo libre seco fotos dias fuente claves orden vista pagina'
+  'q departamento zona tipo preciomin preciomax entregamax supmin supmax m2min m2max tiene mar frente suelo vende inmobiliaria oportunidades motivo firmes debajo bajo libre seco fotos dias fuente claves orden vista pagina'
 )
 const containerFilters = keys(
   'q op tipo dormitorios tamano uso estado incluye terreno departamento vende precioMinUsd precioMaxUsd m2Min m2Max orden pagina'

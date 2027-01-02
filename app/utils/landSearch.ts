@@ -1,5 +1,6 @@
 // A search over the whole land directory, in memory: ~10.000 light rows, one pass.
 // The server keeps the rows (server/utils/landIndex.ts); this decides. PURE module.
+import { advertEntryFits, type AdvertClaim } from './advertFacts'
 import { multiFilterList } from './multiFilter'
 import {
   LAND_FEATURES,
@@ -64,6 +65,11 @@ function conditions(
   add('tipo', kinds.size > 0, card => kinds.has(card.kind))
   add('preciomin', query.preciomin !== null || query.preciomax !== null, card =>
     between(card.price.usd, query.preciomin, query.preciomax)
+  )
+  // «Financia quien vende» asks for the down payment of that credit, not of the bank's.
+  const credit: AdvertClaim[] = set(query.tiene).has('financia-casa') ? ['financia_casa'] : []
+  add('entregamax', query.entregamax !== null, card =>
+    advertEntryFits(card.advert, query.entregamax!, credit)
   )
   add('supmin', query.supmin !== null || query.supmax !== null, card =>
     between(card.area?.m2 ?? null, query.supmin, query.supmax)
