@@ -11,6 +11,7 @@ import { loadBriefing } from "./classes/banks/store";
 import BCU_Details from "./classes/bcu_details";
 import { cambio_info, NoHistoricalDataError } from "./classes/cambioInfo";
 import CambioFortex from "./classes/cambios/fortex";
+import CambioBCU from "./classes/cambios/bcu";
 import CambioPando from "./classes/cambios/cambio_pando";
 import { fortexRows } from "./classes/cambios/fortex";
 import CambioPrex from "./classes/cambios/prex";
@@ -2471,6 +2472,7 @@ const main = async () => {
     parsers: {
       cambio_pando: (html) => new CambioPando("cambio_pando").parse_board(html),
       fortex: fortexRows,
+      bcu: (html) => new CambioBCU("bcu").page_rows(html),
     },
   });
 

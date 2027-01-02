@@ -5,6 +5,7 @@ import { CambioObj } from "../../interfaces/Cambio";
 import { fetchCurrentCotizaciones } from "../bcu_soap";
 import { bcuAgent } from "../bcurates/refresh";
 import { Cambio } from "../cambio";
+import { loadPushedPage } from "../pushedpages/store";
 class CambioBCU extends Cambio {
   name = "Banco Central del Uruguay";
   website = "https://www.bcu.gub.uy/Estadisticas-e-Indicadores/Paginas/Cotizaciones.aspx";
@@ -76,13 +77,23 @@ class CambioBCU extends Cambio {
     return this.get_data_html();
   }
 
+  /**
+   * Since 2027-01-01 the BCU drops every connection from outside Uruguay, the VPS included, and
+   * answers a home one: the mini PC pushes the page (scripts/casa-push) and that copy goes first.
+   */
   async get_data_html(): Promise<CambioObj[]> {
-    const web_data = await axios.get(this.website, { httpsAgent: bcuAgent() }).then((res) => res.data);
-    const $ = load(web_data);
+    const pushed = await loadPushedPage(this.origin);
+    const html = pushed ?? (await axios.get(this.website, { httpsAgent: bcuAgent() }).then((res) => res.data));
+    return this.today_rows(this.page_rows(html));
+  }
+
+  /** Every quote on the page with its own date, today's or not: POST /rates/page/bcu checks with this. */
+  page_rows(html: string): Array<CambioObj & { fecha: string }> {
+    const $ = load(html);
     // 2025 redesign: rows live in tbody[id*='lstCotizaciones'] with class-based cells
     // (td.Moneda / td.Fecha / td.Venta / td.Compra / td.Arbitraje). Select by the
     // presence of td.Moneda so it survives container/id changes.
-    const result = $("tr")
+    return $("tr")
       .filter((i: number, el) => $(el).find("td.Moneda").length > 0)
       .map((i: number, element) => ({
         moneda: $(element).find("td.Moneda").text().trim(),
@@ -91,7 +102,17 @@ class CambioBCU extends Cambio {
         compra: this.fix_money($(element).find("td.Compra").text().trim()),
       }))
       .get()
-      .filter((el) => this.conversions[el.moneda]);
+      .filter((el) => this.conversions[el.moneda])
+      .map((el) => ({
+        ...this.conversions[el.moneda],
+        name: el.moneda,
+        buy: el.compra,
+        sell: el.venta,
+        fecha: el.fecha,
+      }));
+  }
+
+  private today_rows(result: Array<CambioObj & { fecha: string }>): CambioObj[] {
     // The page keeps showing the last closing until the BCU publishes the new one, in the evening,
     // and sync_data stamps every row with today: without this check yesterday's dollar was stored
     // as today's (30/12/2026), and on a holiday nothing would ever overwrite it.
@@ -100,17 +121,7 @@ class CambioBCU extends Cambio {
     if (result.length > 0 && current.length === 0) {
       throw new Error(`BCU page has no quotes for ${today} (latest: ${result[0]!.fecha})`);
     }
-    const f = current.map((el) => {
-      const { code, type } = this.conversions[el.moneda];
-      return {
-        code,
-        type,
-        name: el.moneda,
-        buy: el.compra,
-        sell: el.venta,
-      };
-    });
-    return f;
+    return current.map(({ fecha, ...row }) => row);
   }
 }
 
