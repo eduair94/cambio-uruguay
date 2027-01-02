@@ -81,7 +81,9 @@ export interface VideoPage extends Omit<VideoSource, "title" | "description">, O
   summarizedAt: Date;
   /** Cuándo la plataforma dijo por última vez que el video existe. */
   checkedAt: Date | null;
-  /** Cuándo la plataforma dijo que ya no está. La página deja de mostrarse. */
+  /** Desde cuándo la plataforma contesta que no está. Con una sola respuesta no se saca nada. */
+  missingSince: Date | null;
+  /** Cuándo lo contestó por segunda vez, otro día. La página deja de mostrarse. */
   goneAt: Date | null;
 }
 

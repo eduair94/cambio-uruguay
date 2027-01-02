@@ -21,7 +21,8 @@ import { VideoWeeklyModel } from '../models/VideoWeekly'
 import { connectDb } from './db'
 
 const QUERY_MS = 5_000
-const MORE = 6
+/** Dos filas de videos anchos, o una de clips. */
+const MORE_ROW = { youtube: 8, tiktok: 6 } as const
 const WEEK_COVERS = 4
 
 interface Preview {
@@ -50,6 +51,7 @@ export async function loadVideoPage(slug: string): Promise<VideoPageView | null>
   if (!doc) return null
 
   // Del mismo tema: la sección de un clip, o alguno de los temas del video. Sin tema, los del canal.
+  const limit = MORE_ROW[doc.platform]
   const same = doc.section
     ? { section: doc.section }
     : doc.topics.length
@@ -72,7 +74,7 @@ export async function loadVideoPage(slug: string): Promise<VideoPageView | null>
     : await Promise.all([
         VideoPageModel.find({ ...same, slug: { $ne: slug }, goneAt: null, indexable: true })
           .sort({ publishedAt: -1 })
-          .limit(MORE)
+          .limit(limit)
           .select(VIDEO_CARD_FIELDS)
           .maxTimeMS(QUERY_MS)
           .lean<VideoCardDoc[]>(),
@@ -85,7 +87,7 @@ export async function loadVideoPage(slug: string): Promise<VideoPageView | null>
   const shown = [slug, ...more.map(page => page.slug)]
   const { platform: samePlatform } = doc
   const latest: VideoCardDoc[] =
-    more.length >= MORE
+    more.length >= limit
       ? []
       : preview
         ? preview.pages
@@ -98,7 +100,7 @@ export async function loadVideoPage(slug: string): Promise<VideoPageView | null>
             indexable: true,
           })
             .sort({ publishedAt: -1 })
-            .limit(MORE - more.length)
+            .limit(limit - more.length)
             .select(VIDEO_CARD_FIELDS)
             .maxTimeMS(QUERY_MS)
             .lean<VideoCardDoc[]>()
@@ -125,7 +127,7 @@ export async function loadVideoPage(slug: string): Promise<VideoPageView | null>
     relatedPage: doc.relatedPage,
     indexable: doc.indexable,
     summarizedAt: iso(doc.summarizedAt),
-    more: [...more, ...latest].slice(0, MORE).map(videoItem),
+    more: [...more, ...latest].slice(0, limit).map(videoItem),
     week: week && weekLink(week),
   }
 }

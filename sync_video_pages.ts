@@ -22,7 +22,7 @@ async function main(): Promise<void> {
   const log = (line: string): void => console.log(`[video-pages] ${line}`);
   const show = async (what: unknown): Promise<void> => log(`DRY RUN ${JSON.stringify(what)}`);
   const summary = await refreshVideoPages({
-    store: dryRun ? { ...videoPagesStore, countFailure: async () => undefined, updatePage: async () => undefined, addPage: show, addWeek: show } : videoPagesStore,
+    store: dryRun ? { ...videoPagesStore, countFailure: async () => undefined, updatePage: async () => undefined, addPage: show, addWeek: show, countWeekFailure: async () => undefined } : videoPagesStore,
     ask: async question => (await askWork({ ...question, model: "sonnet", web: false }))?.value ?? null,
     stillThere,
     now: () => new Date(),

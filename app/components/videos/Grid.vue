@@ -13,8 +13,8 @@ defineProps<{ vertical?: boolean }>()
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
   gap: var(--cu-card-gap);
 }
-/* Two columns on a 360 px phone, as many 200 px columns as fit above that. */
+/* Two columns on a 360 px phone, as many 180 px columns as fit above that. */
 .videos-grid--vertical {
-  grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 0.5rem), 200px), 1fr));
+  grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 0.5rem), 180px), 1fr));
 }
 </style>

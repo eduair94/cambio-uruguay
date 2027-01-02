@@ -154,11 +154,10 @@ const chips = computed(() =>
 const viewsLabel = computed(() => {
   const n = props.video.views
   if (!n || n < 100) return ''
-  const unit = isTiktok.value ? 'reproducciones' : 'vistas'
   if (n >= 1_000_000)
-    return `${(n / 1_000_000).toFixed(1).replace('.', ',').replace(',0', '')}\u00A0M de ${unit}`
-  if (n >= 1000) return `${Math.round(n / 1000)}\u00A0mil ${unit}`
-  return `${n} ${unit}`
+    return `${(n / 1_000_000).toFixed(1).replace('.', ',').replace(',0', '')}\u00A0M de vistas`
+  if (n >= 1000) return `${Math.round(n / 1000)}\u00A0mil vistas`
+  return `${n} vistas`
 })
 </script>
 
@@ -255,6 +254,16 @@ const viewsLabel = computed(() => {
 
 .video-card--vertical .video-card__title {
   font-size: 0.95rem;
+}
+
+/* Two clips per row leave 120 px for the words of a title. */
+@media (max-width: 599px) {
+  .video-card--vertical .video-card__title {
+    font-size: 0.875rem;
+  }
+  .video-card--vertical .video-card__body {
+    padding-inline: 0.75rem;
+  }
 }
 
 .video-card__chips {

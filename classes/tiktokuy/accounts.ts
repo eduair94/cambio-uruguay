@@ -3,8 +3,8 @@ import type { TiktokAccount } from "./types";
 
 const HOUR = 3_600_000;
 const DAY = 24 * HOUR;
-/** Una cuenta activa publica una vez por día o menos: cuatro lecturas no se pierden nada. */
-const ACTIVE = 6 * HOUR;
+/** Una cuenta activa se lee en cada corrida, cada seis horas. Con seis justas, los minutos de la lectura la saltean. */
+const ACTIVE = 5 * HOUR;
 /** Con tantos clips juzgados y casi ninguno aceptado, lo que publica no es para esta página. */
 const ENOUGH_JUDGED = 8;
 const MIN_SHARE = 0.1;

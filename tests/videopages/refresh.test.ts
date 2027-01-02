@@ -18,6 +18,7 @@ const WEEK_REPLY = {
 
 function setup(sources: VideoSource[], more: Partial<VideoPagesDeps> = {}, texts = new Map(sources.map(row => [row.ref, TEXT]))) {
   const pages: VideoPage[] = [], weeks: VideoWeekly[] = [], failures: string[] = [], questions: string[] = [];
+  const tries = new Map<string, { tries: number; lastAt: Date }>();
   const deps: VideoPagesDeps = {
     store: {
       sources: async () => sources,
@@ -29,6 +30,8 @@ function setup(sources: VideoSource[], more: Partial<VideoPagesDeps> = {}, texts
       updatePage: async (ref, fields) => void Object.assign(pages.find(page => page.ref === ref)!, fields),
       weeks: async () => weeks.map(week => week.week),
       addWeek: async week => void weeks.push(week),
+      weekTries: async () => new Map(tries),
+      countWeekFailure: async (week, at) => void tries.set(week, { tries: (tries.get(week)?.tries ?? 0) + 1, lastAt: at }),
     },
     ask: async ({ system, prompt }) => {
       questions.push(prompt);
@@ -74,14 +77,55 @@ describe("currency-video-pages", () => {
     expect(pages[0]!.videoId).toBe("uy");
     expect(pages[1]!.indexable).toBe(false);
   });
-  it("esconde el video borrado, y una plataforma que no contesta no borra nada", async () => {
+  it("esconde el video borrado a la segunda respuesta de otro día, y una plataforma que no contesta no borra nada", async () => {
     for (const [answer, gone] of [[false, true], [null, false]] as const) {
-      const { deps, pages } = setup([source("a")], { stillThere: async () => answer });
+      let now = NOW;
+      const { deps, pages } = setup([source("a")], { stillThere: async () => answer, now: () => now });
       await refreshVideoPages(deps);
       pages[0]!.checkedAt = new Date("2026-12-01T00:00:00Z");
       await refreshVideoPages(deps);
+      await refreshVideoPages(deps);
+      expect(pages[0]!.goneAt).toBeNull();
+      now = new Date(NOW.getTime() + 86_400_000);
+      await refreshVideoPages(deps);
       expect(pages[0]!.goneAt !== null).toBe(gone);
     }
+  });
+  it("si de golpe casi ninguno está, no saca ninguno", async () => {
+    let now = NOW;
+    const { deps, pages } = setup(Array.from({ length: 8 }, (_, index) => source(`v${index}`)), { stillThere: async () => false, now: () => now });
+    await refreshVideoPages(deps);
+    for (let day = 8; day < 12; day++) {
+      now = new Date(NOW.getTime() + day * 86_400_000);
+      await refreshVideoPages(deps);
+    }
+    expect(pages.filter(page => page.goneAt)).toHaveLength(0);
+  });
+  it("recién arrancado espera los textos que faltan antes de escribir una semana vieja", async () => {
+    let now = new Date("2027-01-12T15:00:00Z");
+    const sources = Array.from({ length: 20 }, (_, index) => source(`v${index}`));
+    const texts = new Map(sources.slice(0, 5).map(row => [row.ref, TEXT]));
+    const { deps, weeks } = setup(sources, { now: () => now }, texts);
+    await refreshVideoPages(deps);
+    expect(weeks).toHaveLength(0);
+    for (const row of sources) texts.set(row.ref, TEXT);
+    for (let run = 0; run < 3; run++) await refreshVideoPages(deps);
+    expect(weeks[0]!.videos).toHaveLength(20);
+    const partial = setup(sources, { now: () => now }, new Map(sources.slice(0, 5).map(row => [row.ref, TEXT])));
+    await refreshVideoPages(partial.deps);
+    now = new Date(now.getTime() + 8 * 86_400_000);
+    await refreshVideoPages(partial.deps);
+    expect(partial.weeks[0]!.videos).toHaveLength(5);
+  });
+  it("una semana rechazada se pregunta una vez por día, tres veces", async () => {
+    let now = NOW;
+    const weekly: string[] = [];
+    const { deps } = setup(["a", "b", "c", "d", "e"].map(id => source(id)), { now: () => now, ask: async ({ system, prompt }) => (system.includes("resumen semanal") ? (weekly.push(prompt), { title: "" }) : summaries(prompt)) });
+    for (let run = 0; run < 48; run++) {
+      await refreshVideoPages(deps);
+      now = new Date(now.getTime() + 3 * 3_600_000);
+    }
+    expect(weekly).toHaveLength(3);
   });
   it("actualiza las vistas sin tocar el resumen ni la dirección", async () => {
     const row = source("a");

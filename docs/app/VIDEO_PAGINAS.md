@@ -64,20 +64,26 @@ respuesta) y 1 sin texto suficiente.
 
 ## Un video que su autor borró
 
-El job revisa 40 páginas por corrida con el oEmbed de cada plataforma. Si el video no está, anota `goneAt`:
-la página contesta 404 y sale del sitemap. Una plataforma que no contesta no prueba nada.
+El job revisa 40 páginas por corrida con el oEmbed de cada plataforma. Hacen falta dos respuestas de
+«no está» en días distintos (`missingSince`, `goneAt`). Ahí la página contesta 404 y sale del sitemap.
+
+Una plataforma que no contesta no prueba nada. Si de golpe falta más de la mitad de los revisados, el job no
+saca ninguno.
 
 ## La semana
 
 De lunes a domingo, hora de Montevideo. Se escribe desde el lunes, cuando el 80 % de sus videos uruguayos
-tiene página. Como mucho, espera dos días más. Con menos de cinco videos no hay resumen.
+tiene página. Como mucho, espera dos días más.
+
+En los primeros siete días del job no hay ese apuro: los textos de YouTube llegan de a cinco por hora. Con menos de cinco videos no hay resumen.
 
 Cada tema cita los
-videos de los que sale y pasa por los mismos controles. Una semana publicada no se reescribe.
+videos de los que sale y pasa por los mismos controles. Una semana publicada no se reescribe. Una rechazada se
+pregunta una vez por día, tres veces (`videoweektries`).
 
 ## Costo
 
-Hasta 3 preguntas por corrida, 24 por día, del cupo de 120 que comparten los jobs
+Hasta 3 preguntas de videos y una de semana por corrida, del cupo de 120 que comparten los jobs
 (`docs/analytics/CLAUDE_OMEN15.md`). Cada resumen se guarda apenas vuelve: una corrida cortada no pregunta
 dos veces.
 

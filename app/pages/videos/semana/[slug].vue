@@ -101,10 +101,16 @@ const lists = computed(() => {
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
   gap: var(--cu-card-gap);
 }
-.week-themes :is(h3, p) {
+.week-themes h3 {
   margin: 0;
 }
 .week-themes__text {
   margin-block: var(--cu-space-2) var(--cu-space-4);
+}
+/* An odd theme at the end takes the whole row. */
+@media (min-width: 960px) {
+  .week-themes > :last-child:nth-child(odd) {
+    grid-column: 1 / -1;
+  }
 }
 </style>

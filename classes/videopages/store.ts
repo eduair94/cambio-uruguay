@@ -2,6 +2,7 @@ import { TiktokClipModel } from "../models/TiktokClip";
 import { VideoPageModel } from "../models/VideoPage";
 import { VideosSnapshotModel } from "../models/VideosSnapshot";
 import { VideoTranscriptModel } from "../models/VideoTranscript";
+import { VideoWeekTryModel } from "../models/VideoWeekTry";
 import { VideoWeeklyModel } from "../models/VideoWeekly";
 import { CLIP_MAX_AGE_DAYS } from "../tiktokuy/refresh";
 import type { TiktokClip } from "../tiktokuy/types";
@@ -74,6 +75,8 @@ export const videoPagesStore: VideoPagesStore = {
 
   async updatePage(ref, fields) {
     await VideoPageModel.updateOne({ ref }, { $set: fields });
+    // Un clip borrado sale además de /videos-de-tiktok-uruguay.
+    if (fields.goneAt && ref.startsWith("tt-")) await TiktokClipModel.updateOne({ videoId: ref.slice(3) }, { $set: { goneAt: fields.goneAt } });
   },
 
   async weeks() {
@@ -83,5 +86,14 @@ export const videoPagesStore: VideoPagesStore = {
 
   async addWeek(week) {
     await VideoWeeklyModel.create(week);
+  },
+
+  async weekTries() {
+    const rows = await VideoWeekTryModel.find().lean().exec();
+    return new Map(rows.map(({ week, tries, lastAt }) => [week, { tries, lastAt }]));
+  },
+
+  async countWeekFailure(week, at) {
+    await VideoWeekTryModel.updateOne({ week }, { $inc: { tries: 1 }, $set: { lastAt: at } }, { upsert: true });
   },
 };

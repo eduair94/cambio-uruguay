@@ -30,6 +30,7 @@ const VideoPageSchema = new Schema(
     summaryVersion: { type: Number, required: true },
     summarizedAt: { type: Date, required: true },
     checkedAt: { type: Date, default: null },
+    missingSince: { type: Date, default: null },
     goneAt: { type: Date, default: null },
   },
   { timestamps: true }

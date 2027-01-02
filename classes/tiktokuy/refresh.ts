@@ -15,6 +15,8 @@ export const CLIP_MAX_AGE_DAYS = 60;
 export const TIKTOK_UY_LIMITS = Object.freeze({ accounts: 250, questions: 3, mentions: 20, minutes: 100, pauseMs: 400 });
 /** De una cuenta que nadie miró, unos pocos clips alcanzan para saber si sirve. */
 const FIRST_LOOK = 6;
+/** TikTok contestó, y la que no está es la cuenta. */
+const NO_ACCOUNT = /^(la cuenta no existe|usuario inválido|HTTP 404)$/;
 
 export interface TiktokUyStore {
   dueAccounts(now: Date, limit: number): Promise<TiktokAccount[]>;
@@ -24,7 +26,7 @@ export interface TiktokUyStore {
   knownClips(videoIds: readonly string[]): Promise<Map<string, { ok: boolean; thumbnail: string }>>;
   saveClips(clips: readonly TiktokClip[]): Promise<void>;
   /** Reproducciones del día y portada, de un clip ya publicado. */
-  updateClips(rows: readonly { videoId: string; views: number | null; thumbnail?: string }[]): Promise<void>;
+  updateClips(rows: readonly { videoId: string; views?: number; thumbnail?: string }[]): Promise<void>;
 }
 
 export interface TiktokUyDeps {
@@ -53,6 +55,16 @@ export async function refreshTiktokUy(deps: TiktokUyDeps, limits: typeof TIKTOK_
   const settled = new Map<string, TiktokAccount>();
   const covers = new Map<string, string>();
 
+  // Las que no se leyeron se anotan recién cuando está claro que TikTok contesta.
+  const unread: TiktokAccount[] = [];
+  let silent = 0;
+  const saveUnread = async (): Promise<void> => {
+    for (const account of unread.splice(0)) {
+      const failures = account.failures + 1;
+      await store.saveAccount(account.handle, { failures, readAt: deps.now(), nextReadAt: nextRead({ ...account, failures }, deps.now()) });
+    }
+  };
+
   for (const account of accounts) {
     if (deps.now().getTime() > deadline) break;
     const read = await deps.read(account.handle);
@@ -60,13 +72,14 @@ export async function refreshTiktokUy(deps: TiktokUyDeps, limits: typeof TIKTOK_
     summary.accounts++;
     if (read.failure) {
       summary.unread++;
-      // Las primeras diez sin una sola lectura: el que no contesta es TikTok, y ninguna cuenta tiene la culpa.
-      if (summary.accounts === 10 && summary.unread === 10) {
+      if (!NO_ACCOUNT.test(read.failure)) silent++;
+      unread.push(account);
+      // Diez sin una sola lectura, y la mitad ni contestó: el que falla es TikTok, y ninguna cuenta tiene la culpa.
+      if (summary.accounts === 10 && summary.unread === 10 && silent >= 5) {
         summary.tiktokDown = true;
         return summary;
       }
-      const failures = account.failures + 1;
-      await store.saveAccount(account.handle, { failures, readAt: deps.now(), nextReadAt: nextRead({ ...account, failures }, deps.now()) });
+      if (summary.accounts >= 10 || summary.unread < summary.accounts) await saveUnread();
       continue;
     }
     const now = deps.now();
@@ -86,12 +99,13 @@ export async function refreshTiktokUy(deps: TiktokUyDeps, limits: typeof TIKTOK_
     }
     const recent = read.videos.filter(video => now.getTime() - video.createTime * 1000 <= CLIP_MAX_AGE_DAYS * 86_400_000);
     const known = await store.knownClips(recent.map(video => video.id));
-    const published: { videoId: string; views: number | null; thumbnail?: string }[] = [];
+    const published: { videoId: string; views?: number; thumbnail?: string }[] = [];
     for (const video of recent) {
       const clip = known.get(video.id);
       if (!clip?.ok) continue;
       const thumbnail = clip.thumbnail || !video.cover ? null : await deps.mirrorCover(video.id, video.cover);
-      published.push({ videoId: video.id, views: video.plays, ...(thumbnail ? { thumbnail } : {}) });
+      const fields = { ...(video.plays === null ? {} : { views: video.plays }), ...(thumbnail ? { thumbnail } : {}) };
+      if (Object.keys(fields).length) published.push({ videoId: video.id, ...fields });
     }
     if (published.length) await store.updateClips(published);
     // Una leyenda sin texto no se juzga ni se guarda: su autor la puede completar, y leerla de nuevo no cuesta nada.
@@ -101,6 +115,7 @@ export async function refreshTiktokUy(deps: TiktokUyDeps, limits: typeof TIKTOK_
       pending.push({ account: current, nickname: current.name, video });
     }
   }
+  await saveUnread();
   summary.clips = pending.length;
 
   const waiting = new Set(pending.map(row => row.account.handle));

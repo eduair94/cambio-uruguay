@@ -54,7 +54,7 @@ describe("currency-tiktok-uy", () => {
     expect(first).toMatchObject({ judged: 1, accepted: 1, questions: 1 });
     expect(clips.get("1")).toMatchObject({ ok: true, section: "lugares", thumbnail: "https://fotos/1.jpg", name: "rocha Uruguay" });
     expect(saved.get("rocha")).toMatchObject({ judged: 10, accepted: 6, name: "rocha Uruguay" });
-    expect(saved.get("rocha")!.nextReadAt.getTime()).toBe(NOW.getTime() + 6 * 3_600_000);
+    expect(saved.get("rocha")!.nextReadAt.getTime()).toBe(NOW.getTime() + 5 * 3_600_000);
 
     saved.get("rocha")!.nextReadAt = new Date(0);
     await refreshTiktokUy(deps);
@@ -97,7 +97,27 @@ describe("currency-tiktok-uy", () => {
     const { deps, saved } = setup(accounts, {});
     const summary = await refreshTiktokUy(deps);
     expect(summary).toMatchObject({ tiktokDown: true, accounts: 10 });
-    expect(saved.get("c11")!.failures).toBe(0);
+    expect([...saved.values()].every(row => row.failures === 0)).toBe(true);
+  });
+
+  it("diez cuentas que no existen no son TikTok caído: se anotan y se sigue", async () => {
+    const accounts = [...Array.from({ length: 10 }, (_, index) => account(`c${index}`)), account("rocha", { judged: 9, accepted: 9 })];
+    const { deps, saved, clips } = setup(accounts, { rocha: [video("1", "Qué hacer en Rocha este verano")] });
+    const read = deps.read;
+    deps.read = async handle => (handle === "rocha" ? read(handle) : { videos: [], nickname: "", failure: "la cuenta no existe" });
+    expect(await refreshTiktokUy(deps)).toMatchObject({ tiktokDown: false, unread: 10, judged: 1 });
+    expect(clips.size).toBe(1);
+    expect(saved.get("c0")!.failures).toBe(1);
+  });
+
+  it("una lectura sin reproducciones no borra las guardadas", async () => {
+    const clip = video("1", "Qué hacer en Rocha este verano");
+    const { deps, saved, updates } = setup([account("rocha", { judged: 9, accepted: 9 })], { rocha: [clip] });
+    await refreshTiktokUy(deps);
+    Object.assign(clip, { plays: null });
+    saved.get("rocha")!.nextReadAt = new Date(0);
+    await refreshTiktokUy(deps);
+    expect(updates).toEqual([]);
   });
 
   it("suma como candidata a la cuenta que nombra un clip aceptado", async () => {
