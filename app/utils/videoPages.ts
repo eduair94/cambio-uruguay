@@ -268,7 +268,7 @@ const MONTHS =
 export const VIDEO_PLAYER_SOURCES = Object.freeze({
   tiktok: {
     label: 'El reproductor para otros sitios',
-    url: 'https://developers.tiktok.com/doc/embed-player',
+    url: 'https://developers.tiktok.com/docs/en/embed-player',
     publisher: 'TikTok',
   },
   youtube: {
@@ -282,7 +282,7 @@ export const VIDEO_WEEKS_PAGE: ContentPageMeta = Object.freeze({
   path: VIDEO_WEEKS_PATH,
   title: 'Resumen semanal de videos de Uruguay',
   description:
-    'Qué dijeron los videos uruguayos de cada semana sobre el dólar, los sueldos, los precios y los trámites, resumido por tema y con el enlace a cada video.',
+    'Un resumen por semana de los videos uruguayos sobre el dólar, los sueldos, los precios y los trámites. Por tema, con el enlace a cada video.',
   crumb: 'Semana a semana',
   parents: [{ label: 'Videos de economía', path: VIDEOS_HUB_PATH }],
   type: 'website',

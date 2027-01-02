@@ -60,11 +60,11 @@
       </nav>
 
       <RowList class="mb-8">
-        <RowItem :to="localePath(VIDEO_WEEKS_PATH)" icon="mdi-calendar-week">
+        <RowItem :to="localePath('/videos/semana')" icon="mdi-calendar-week">
           El resumen de cada semana
           <template #subtitle>Qué dijeron los videos uruguayos, tema por tema</template>
         </RowItem>
-        <RowItem :to="localePath(TIKTOK_UY_PATH)" icon="mdi-cellphone-play">
+        <RowItem :to="localePath('/videos-de-tiktok-uruguay')" icon="mdi-cellphone-play">
           Los TikTok que explican Uruguay
           <template #subtitle>Precios, trámites, trabajo, lugares e historia</template>
         </RowItem>
@@ -299,7 +299,6 @@
 <script setup lang="ts">
 import type { VideoItem, VideosSnapshotDoc } from '~/server/models/VideosSnapshot'
 import { OWN_CHANNEL, currentOwnVideos } from '~/utils/ownVideos'
-import { TIKTOK_UY_PATH, VIDEO_WEEKS_PATH } from '~/utils/videoPages'
 import { buildVideoPageSchema, SITE_URL } from '~/utils/videoSchema'
 import { VIDEO_TOPIC_PAGES } from '~/utils/videoTopics'
 
