@@ -6963,6 +6963,19 @@
         "donde publicar mi app"
       ],
       "hypothesis": "Pagina nueva, pedida por el dueno el 1/1/2027: ser el directorio donde se publican las apps uruguayas. Hasta hoy el formulario estaba al pie de /apps-hechas-en-uruguay, sin direccion propia que se pudiera compartir en un hilo. No se midio el volumen de la consulta. A los 28 dias se mira cuantos envios llegan al buzon con la ruta /publicar-app-uruguaya y cuantos terminan en una ficha."
+    },
+    {
+      "id": "videos-tiktok-y-resumen-semanal",
+      "shippedOn": "2027-01-01",
+      "routes": [
+        "/videos-de-tiktok-uruguay",
+        "/videos/semana"
+      ],
+      "queries": [
+        "tiktok uruguay",
+        "videos de uruguay"
+      ],
+      "hypothesis": "Paginas nuevas. La lista de TikTok junta clips de mas de cien cuentas uruguayas por tema, y cada semana sale un resumen de los videos con enlace a la pagina de cada uno. Las paginas de video (/videos/<direccion>) nacen solas y no se declaran: todavia no existe ninguna. A los 28 dias se espera que las dos rutas tengan impresiones."
     }
   ]
 }

@@ -21,6 +21,7 @@ import { propertyEstimateQueryOf } from '~/utils/propertyEstimate'
 import { normalizePropertySalesQuery } from '~/utils/propertySales'
 import { normalizeRentalBudgetQuery } from '~/utils/rentalBudget'
 import { normalizeRentalQuery } from '~/utils/rentals'
+import { tiktokUyNormalizeQuery } from '~/utils/tiktokUy'
 
 // RULE OF THE OWNER (2026-12-31): every service of the site is also in the MCP. A new route of
 // `server/api` goes in a tool, in mcp/src/data/registry.ts (one line, `get_site_data` does the rest) or
@@ -150,6 +151,7 @@ describe('the data registry', () => {
     'autos-vendidos': normalizeCarsQuery,
     'motos-vendidas': motoNormalizeQuery,
     'computadoras-vendidas': computerNormalizeQuery,
+    'videos-tiktok': tiktokUyNormalizeQuery,
   }
   /** Those whose route answers with the `query` it understood. */
   const ECHO = new Set<string>([
@@ -170,6 +172,7 @@ describe('the data registry', () => {
     neighborhood: 'Pocitos',
     dormitorios: '3',
     bedrooms: '3',
+    seccion: 'bolsillo',
     bathrooms: '2',
     garage: '1',
     furnished: '1',

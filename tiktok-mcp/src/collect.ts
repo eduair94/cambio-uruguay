@@ -18,10 +18,10 @@ import { fetchTranscript } from "../../classes/tiktok/transcript";
 import { TIKTOK_CHANNELS } from "../../classes/videos/tiktokChannels";
 import { collect, type CollectedVideo, type CollectorState } from "./collector";
 import { transcribeAudio } from "./speech";
+import { ingestToken } from "./token";
 
 const INGEST_URL = process.env.TIKTOK_INGEST_URL || "https://cambio-uruguay.com/api/tiktok-demand/ingest";
 const STATE_FILE = process.env.TIKTOK_COLLECTOR_STATE || join(homedir(), ".tiktok-demand", "state.json");
-const TOKEN_FILE = process.env.TIKTOK_INGEST_TOKEN_FILE || join(homedir(), ".secrets", "tiktok-ingest.token");
 /** Below the route's 100 per post, and small enough that one bad batch loses little. */
 const BATCH = 40;
 /**
@@ -40,12 +40,6 @@ async function readState(): Promise<CollectorState> {
   }
 }
 
-async function token(): Promise<string> {
-  const value = (process.env.TIKTOK_INGEST_TOKEN || (await readFile(TOKEN_FILE, "utf8").catch(() => ""))).trim();
-  if (!/^[a-f0-9]{64}$/.test(value)) throw new Error(`sin token de ingesta (TIKTOK_INGEST_TOKEN o ${TOKEN_FILE})`);
-  return value;
-}
-
 async function post(body: object, secret: string): Promise<void> {
   const response = await fetch(INGEST_URL, {
     method: "POST",
@@ -58,7 +52,7 @@ async function post(body: object, secret: string): Promise<void> {
 
 async function main(): Promise<void> {
   const dryRun = process.argv.includes("--dry-run");
-  const secret = dryRun ? "" : await token();
+  const secret = dryRun ? "" : await ingestToken();
   const started = Date.now();
   let whisperCalls = 0;
   let whisperHeard = 0;

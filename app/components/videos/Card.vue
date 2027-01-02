@@ -1,9 +1,10 @@
 <!--
   One video in the list.
 
-  The heading is a link to YouTube and the player is the facade below it: somebody who wants to
-  watch here presses play, somebody who wants the channel's page clicks through. Both are offered
-  because a listing that traps the visitor is the kind of page Google demotes.
+  A video with a page of this site (`video.page`, /videos/<slug>) leads there, with our title and the
+  first line of its summary. Any other leads to the platform. The player is the facade above: somebody
+  who wants to watch here presses play, and the channel's name always links to the channel, because a
+  listing that traps the visitor is the kind of page Google demotes.
 
   The date is always visible and never softened into "hace un tiempo". The feeds this page reads
   reach back four months, so a card with no date would let a February explainer read as today's.
@@ -24,10 +25,11 @@
 
     <div class="video-card__body">
       <h3 class="video-card__title">
-        <a :href="video.url" target="_blank" rel="noopener noreferrer">{{ video.title }}</a>
+        <NuxtLink v-if="ownPage" :to="ownPage.to">{{ ownPage.title }}</NuxtLink>
+        <a v-else :href="video.url" target="_blank" rel="noopener noreferrer">{{ video.title }}</a>
       </h3>
 
-      <p class="video-card__meta">
+      <p class="video-card__meta video-card__by">
         <a
           v-if="channelUrl"
           class="video-card__channel"
@@ -37,15 +39,20 @@
           >{{ video.channelName }}</a
         >
         <span v-else class="video-card__channel">{{ video.channelName }}</span>
-        <span class="video-card__sep">·</span>
-        <time class="text-no-wrap" :datetime="video.publishedAt">{{ publishedLabel }}</time>
-        <template v-if="viewsLabel">
-          <span class="video-card__sep">·</span>
-          <span class="text-no-wrap">{{ viewsLabel }}</span>
-        </template>
+      </p>
+      <p class="video-card__meta">
+        <time class="text-no-wrap" :datetime="video.publishedAt">{{
+          videoDay(video.publishedAt)
+        }}</time>
+        <span v-if="viewsLabel" class="text-no-wrap">{{ viewsLabel }}</span>
       </p>
 
-      <p v-if="video.description" class="video-card__desc">{{ video.description }}</p>
+      <p v-if="text" class="video-card__desc">{{ text }}</p>
+
+      <p v-if="ownPage" class="video-card__related">
+        <VIcon icon="mdi-text-short" size="16" aria-hidden="true" />
+        <NuxtLink :to="ownPage.to" class="cu-link">Leer el resumen</NuxtLink>
+      </p>
 
       <!-- TikTok only: the page of this site that answers the same thing in full (found by the
            site's own index, classes/videos/related.ts). A 40-second clip rarely answers it whole. -->
@@ -59,7 +66,17 @@
         </span>
       </p>
 
-      <div v-if="chips.length" class="video-card__chips">
+      <div v-if="chips.length || section" class="video-card__chips">
+        <VChip
+          v-if="section"
+          :to="localePath({ path: TIKTOK_UY_PATH, query: { seccion: section.key } })"
+          :prepend-icon="section.icon"
+          size="small"
+          variant="tonal"
+          color="primary"
+        >
+          {{ section.label }}
+        </VChip>
         <VChip
           v-for="chip in chips"
           :key="chip.slug"
@@ -70,7 +87,13 @@
         >
           {{ chip.label }}
         </VChip>
-        <VChip v-if="video.channelCountry === 'UY'" size="small" variant="tonal" color="success">
+        <!-- A clip with a section comes from a list that is all Uruguay. -->
+        <VChip
+          v-if="video.channelCountry === 'UY' && !section"
+          size="small"
+          variant="tonal"
+          color="success"
+        >
           Uruguay
         </VChip>
       </div>
@@ -80,6 +103,8 @@
 
 <script setup lang="ts">
 import type { VideoItem } from '~/server/models/VideosSnapshot'
+import { TIKTOK_UY_SECTIONS } from '~/utils/tiktokUySections'
+import { TIKTOK_UY_PATH, videoDay, videoPath } from '~/utils/videoPages'
 import { getVideoTopicPage } from '~/utils/videoTopics'
 
 const props = withDefaults(
@@ -108,27 +133,18 @@ const channelUrl = computed(() => {
   return isTiktok.value ? `https://www.tiktok.com/${handle}` : `https://www.youtube.com/${handle}`
 })
 
+const ownPage = computed(() => {
+  const { page } = props.video
+  return page ? { title: page.title, to: localePath(videoPath(page.slug)) } : null
+})
+const text = computed(() => props.video.page?.lead ?? props.video.description)
+const section = computed(() => TIKTOK_UY_SECTIONS.find(({ key }) => key === props.video.section))
+
 const chips = computed(() =>
   props.video.topics
     .filter(slug => slug !== props.hideTopic)
     .map(slug => ({ slug, label: getVideoTopicPage(slug)?.label ?? slug }))
     .slice(0, 2)
-)
-
-/**
- * The publish date, in Montevideo time.
- *
- * Pinned to the zone and not to the renderer: the server formats in UTC and the browser in the
- * reader's zone, which for a Uruguayan page is both the wrong day near midnight and a hydration
- * mismatch — the exact bug the trends page already shipped once.
- */
-const publishedLabel = computed(() =>
-  new Date(props.video.publishedAt).toLocaleDateString('es-UY', {
-    timeZone: 'America/Montevideo',
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  })
 )
 
 /**
@@ -138,11 +154,10 @@ const publishedLabel = computed(() =>
 const viewsLabel = computed(() => {
   const n = props.video.views
   if (!n || n < 100) return ''
-  const unit = isTiktok.value ? 'reproducciones' : 'vistas'
   if (n >= 1_000_000)
-    return `${(n / 1_000_000).toFixed(1).replace('.', ',').replace(',0', '')}\u00A0M de ${unit}`
-  if (n >= 1000) return `${Math.round(n / 1000)}\u00A0mil ${unit}`
-  return `${n} ${unit}`
+    return `${(n / 1_000_000).toFixed(1).replace('.', ',').replace(',0', '')}\u00A0M de vistas`
+  if (n >= 1000) return `${Math.round(n / 1000)}\u00A0mil vistas`
+  return `${n} vistas`
 })
 </script>
 
@@ -161,6 +176,7 @@ const viewsLabel = computed(() => {
 
 .video-card__body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 0.4rem;
   padding: 0.9rem 1rem 1rem;
@@ -173,6 +189,7 @@ const viewsLabel = computed(() => {
   font-weight: 700;
   line-height: 1.3;
   margin: 0;
+  hyphens: auto;
 }
 
 .video-card__title a {
@@ -186,6 +203,9 @@ const viewsLabel = computed(() => {
 }
 
 .video-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
   margin: 0;
   font-size: 0.8rem;
   line-height: 1.4;
@@ -202,8 +222,8 @@ const viewsLabel = computed(() => {
   text-decoration: var(--cu-link-hover, underline);
 }
 
-.video-card__sep {
-  margin: 0 0.35rem;
+.video-card__by {
+  margin-bottom: -0.3rem;
 }
 
 .video-card__desc {
@@ -235,6 +255,16 @@ const viewsLabel = computed(() => {
 
 .video-card--vertical .video-card__title {
   font-size: 0.95rem;
+}
+
+/* Two clips per row leave 120 px for the words of a title. */
+@media (max-width: 599px) {
+  .video-card--vertical .video-card__title {
+    font-size: 0.875rem;
+  }
+  .video-card--vertical .video-card__body {
+    padding-inline: 0.75rem;
+  }
 }
 
 .video-card__chips {

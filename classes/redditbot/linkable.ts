@@ -60,6 +60,8 @@ export const NEVER_LINKED_PREFIXES: readonly string[] = Object.freeze([
   "/blog",
   "/newsletter",
   "/videos-de-economia-uruguay",
+  "/videos-de-tiktok-uruguay",
+  "/videos",
 ]);
 
 /** ¿Se puede enlazar esta ruta en un comentario? */
