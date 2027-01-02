@@ -5681,6 +5681,23 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'ayuda para gente sin casa',
         ],
       },
+      {
+        to: '/tiempos-de-espera-mutualista-uruguay',
+        labelKey: 'nav.healthWaitTimes',
+        icon: 'mdi-clock-alert-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'tiempos de espera mutualista',
+          'decreto 44/026',
+          'plazo maximo consulta especialista',
+          'reclamo mutualista demora',
+          'cuanto demora un especialista mutualista',
+          'tiempo de espera cirugia uruguay',
+          'reclamo asse demora',
+          'decreto 359/007',
+        ],
+      },
     ],
   },
   {

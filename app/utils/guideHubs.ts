@@ -1702,6 +1702,12 @@ const hubs: readonly GuideHub[] = [
         description: 'Cómo ven el trabajo en software en r/CharruaDevs.',
         to: '/mercado-it-uruguay',
       },
+      {
+        label: 'Tiempos de espera en salud',
+        description:
+          'Poné las dos fechas: si la mutualista se pasó del plazo, sale el reclamo escrito.',
+        to: '/tiempos-de-espera-mutualista-uruguay',
+      },
     ],
     terms: [
       'irpf',

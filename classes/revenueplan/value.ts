@@ -819,6 +819,8 @@ export const CONTENIDO_PATHS = new Set([
   "/que-revisar-al-comprar-un-auto-electrico-uruguay",
   // 2027-01-01: página nueva, clasificada en el mismo commit que la publica.
   "/publicar-app-uruguaya",
+  // 2027-01-01: página nueva, clasificada en el mismo commit que la publica.
+  "/tiempos-de-espera-mutualista-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {
