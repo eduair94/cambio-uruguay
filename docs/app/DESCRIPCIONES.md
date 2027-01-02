@@ -19,6 +19,8 @@ Sólo los datos de contacto: teléfonos, correos, enlaces y usuarios de redes (`
   cifras que no eran teléfonos se conservan, y el extractor de contactos no encuentra ningún número en el resultado.
 - Un texto limpio queda igual si se limpia otra vez: algunos se limpian al leerlos y al guardarlos. Lo que el limpiador
   saca y lo que `phonesInText` guarda parten de la misma lectura (`joinedPhones`).
+- Un teléfono escrito como un precio («99.123.456») sale del texto y queda en el contacto del aviso, con el mismo botón,
+  la misma consulta de WhatsApp y las mismas bajas que los demás (`docs/app/AUTOS_CONTACTOS.md`, «Extracción»).
 - El tope es de 8.000 caracteres (`ADVERT_TEXT_MAX`). Antes cortaba en 2.000 o 2.400.
 
 ## Dónde está cada texto

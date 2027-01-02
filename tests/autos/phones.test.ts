@@ -12,8 +12,27 @@ describe("phonesInText", () => {
     expect(values("59891234567")).toEqual(["+59891234567"]);
   });
 
-  it("needs a contact word for a bare mobile or a landline", () => {
-    expect(values("vendo 99123456")).toEqual([]);
+  // Until 2027-01-01 a bare mobile needed a contact word; the cleaner took it out of the text and nobody kept it.
+  it("reads a mobile written like a price, and leaves the prices and the part numbers", () => {
+    for (const text of ["vendo 99123456", "Cel 99.123.456", "Somos de las piedras 99 123 456 Vendo", "Permuto.\n99.123.456", "precio 17.000 dólares. 99 123 456"])
+      expect(values(text), text).toEqual(["+59899123456"]);
+    for (const text of ["$ 99.123.456", "precio: 99123456", "95.500.000", "99123456 pesos", "Cooler Intel E97379-003", "Código: 93366123 (Bosch)", "Modelo E 97 379 003", "99.123.456.789"])
+      expect(values(text), text).toEqual([]);
+  });
+
+  it("reads the landline its sign or its label announces", () => {
+    for (const text of ["📞 2219 0123", "☎️22190123", "📞: 2219 0123\n🌎 Bvar. José", "T 2219 0123 /C 097 406", "¡Contactanos al 2219 0123", "llamanos al 2219 0123.", "Tel ; 221 90123", "☎️ 221 90 123", "tel fijo2219-01-23 en dólares 7000", "Tel2219 0123"])
+      expect(values(text), text).toEqual(["+59822190123"]);
+    expect(values("📲 Gol 2014 1600")).toEqual([]);
+    expect(values("Kit 2219 0123")).toEqual([]);
+  });
+
+  it("reads the zero written as a letter, or spread out", () => {
+    for (const text of ["O99 123 456", "🅾️99123456", "0 99123456", "09 9123456 AÑO 2012", "0..9..9..1..2..3..4..5..6"])
+      expect(values(text), text).toEqual(["+59899123456"]);
+  });
+
+  it("needs a contact word for a landline", () => {
     expect(values("whatsapp 99123456")).toEqual(["+59899123456"]);
     expect(values("oficina 2901 2345")).toEqual([]);
     expect(values("tel 2901 2345")).toEqual(["+59829012345"]);

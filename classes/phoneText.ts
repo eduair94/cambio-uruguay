@@ -17,9 +17,9 @@ const MOBILE = new RegExp(
 );
 /** The same without its zero: «99 123 456». A price («95.500.000») and «98.000 120» are not. */
 const MOBILE_BARE = /(?<!\d)(?<!\d[.,])(?!9\d\.\d{3}(?:\s|\.\d{3}))9[1-9][ .\-]?\d{3}[ .\-]?\d{3}(?!\d)(?![.,]\d)/g;
-/** «2901 2345», «4 712 34 56», «+598 2901 23 45», «(02) 901 2345»; «2014 1600» is a year and an engine. */
+/** «2901 2345», «4 712 34 56», «+598 2901 23 45», «(02) 901 2345»; «2014 1600» and «2500 2014» are a year and an engine. */
 const LANDLINE = new RegExp(
-  `(?<!\\d)(?<!\\d[.,])(?:\\(?\\+?(?:00)?598${SEP}*)?\\(?(?:2[1-9]\\d{2}|2 [1-9]\\d{2}|4[2-7]\\d{2}|4 [2-7]\\d{2})\\)?[ .\\-]{0,3}\\d{2}[ .\\-]?\\d{2}(?!\\d)(?![.,]\\d)`,
+  `(?<!\\d)(?<!\\d[.,])(?:\\(?\\+?(?:00)?598${SEP}*)?(?!(?:2[1-9]|4[2-7])00 (?:19[5-9]|20[0-3])\\d(?!\\d))\\(?(?:2[1-9]\\d{2}|2 [1-9]\\d{2}|4[2-7]\\d{2}|4 [2-7]\\d{2})\\)?[ .\\-]{0,3}\\d{2}[ .\\-]?\\d{2}(?!\\d)(?![.,]\\d)`,
   "g"
 );
 /**
@@ -131,8 +131,12 @@ const CONTACT_PHONE = new RegExp(
   `((?<!\\p{L})(?:${CONTACT})(?!\\p{L})[ \\t:.\\-]{0,5})((?:9[1-9]|2\\d|4[2-7])(?:\\.\\d{3}\\.(?!000)\\d{3}|[\\/_*·|,]\\d{3}[\\/_*·|,]\\d{3}|\\d{2}[\\/_*·|,]\\d{4}))(?!\\d)(?![.,]\\d)(?!\\s*(?:\\$|u\\$?s|usd|uyu|pesos|d[oó]lares))`,
   "giu"
 );
+/** «O99 123 456», «🅾️94123456»: the zero written as a letter, by sellers whose portal hides phones. */
+const LETTER_ZERO = /(?<![\p{L}\p{N}])(?:[oO]|🅾\uFE0F?|⭕\uFE0F?)(?=9[1-9](?:[ .\-]?\d){6}(?!\d))/gu;
+/** «0 99123456», «09 9123456» and «0..9..9..1..2..3..4..5..6», also to get past that filter. */
+const SPREAD_MOBILE = /(?<![\d.,/])(?:0[ .\-]9[1-9]\d{6}|09[ .\-][1-9]\d{6}|0(?:[\s.,\-]{1,3})9(?:[\s.,\-]{1,3}\d){7})(?!\d)/g;
 export const joinedPhones = (text: string): string =>
-  text.replace(ODD_MOBILE, (phone) => phone.replace(/\D/g, "")).replace(CONTACT_PHONE, (_, word: string, phone: string) => word + phone.replace(/\D/g, ""));
+  text.replace(LETTER_ZERO, "0").replace(SPREAD_MOBILE, (phone) => phone.replace(/\D/g, "")).replace(ODD_MOBILE, (phone) => phone.replace(/\D/g, "")).replace(CONTACT_PHONE, (_, word: string, phone: string) => word + phone.replace(/\D/g, ""));
 
 /**
  * The text without its phone numbers; every other figure stays where the seller wrote it. Some texts are

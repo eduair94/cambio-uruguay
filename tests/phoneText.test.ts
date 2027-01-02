@@ -15,6 +15,8 @@ describe("withoutPhones", () => {
     "Medidas 200 120 75 40",
     "entre 60 70 80 90 m2",
     "US$ 95.500.000",
+    "Kia K2500 2014 usado",
+    "Ram 2500 2019",
     "Precio: $ 24.350.500",
     "Vale 24.500.000 pesos",
     "2 dormitorios, 1 baño, 60 m²",
@@ -83,7 +85,7 @@ describe("withoutPhones", () => {
     expect(withoutPhones(text)).toBe(text);
   });
 
-  it.each(["cel 099/123/456", "cel 099*123*456", "cel 099. 123. 456", "099_123_456", "Cel 24.001.234", "WhatsApp: 99.123.456"])(
+  it.each(["cel 099/123/456", "cel 099*123*456", "cel 099. 123. 456", "099_123_456", "Cel 24.001.234", "WhatsApp: 99.123.456", "Somos de las piedras 99 123 456", "Permuto 99.123.456", "O99 123 456", "🅾️99123456", "0 99123456", "0..9..9..1..2..3..4..5..6", "📞 2219 0123", "☎️ 472 36123"])(
     "what it takes out, the contact reader saves: %s",
     (text) => {
       expect(withoutPhones(text).replace(/\D/g, "")).toBe("");

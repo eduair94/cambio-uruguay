@@ -132,10 +132,18 @@ nuevo puede reducir el resultado. Ver `classes/autos/contacts/dealerWeb.ts` y
 ## Extracción (`classes/autos/contacts/phones.ts`)
 
 Precisión antes que cobertura. Celular con el `0` o el `598`, en cualquier agrupación
-(`099 123 456`, `(094) 44 22 99`, `+598 99 123 456`). Sin el `0` ni el `598` (`99123456`) y los
-fijos (`2901 2345`) sólo cuentan con una palabra de contacto cerca ("cel", "tel", "whatsapp", "wsp",
-"llamar", "consultas"…) y nunca detrás de una moneda, porque ocho dígitos también son un monto en
-pesos. Para un fijo agrupado 4-2-2 o 1-3-2-2 se exige «teléfono», «tel.» o «fijo» justo antes.
+(`099 123 456`, `(094) 44 22 99`, `+598 99 123 456`). Los fijos (`2901 2345`) sólo cuentan con una
+palabra de contacto cerca ("cel", "tel", "whatsapp", "wsp", "llamar", "consultas"…) o con 📞, 📱, 📲 o
+☎️ justo antes, y nunca detrás de una moneda, porque ocho dígitos también son un monto en pesos. Un
+fijo con otra agrupación (4-2-2, 1-3-2-2, 3-5) exige el ícono, «teléfono», «tel.», «T» o «fijo» justo antes.
+
+**Un celular escrito como un precio** (`99.123.456`, `99123456`, `99 123 456`, sin el `0`) cuenta también
+sin palabra de contacto desde el 1/1/2027. No cuenta si termina en `000`, si lo nombra una moneda o si es
+el código de una pieza («Intel E97379-003», «Código: …»). Se leen además el cero escrito como letra
+(`O99 123 456`, `🅾️99123456`) y el número separado dígito por dígito. El limpiador del texto publicado ya
+sacaba esos números y nadie los guardaba. Medido ese día sobre 415.000 textos guardados: 774 textos ganan
+un teléfono, son 51 números distintos, los 51 revisados a ojo son teléfonos y ninguno de los de antes se pierde.
+
 La ficha HTML de ML se lee en el bloque de descripción del aviso y se descartan las etiquetas y los
 atributos. Nunca un par de años. Los 0800 se aceptan siempre. Máximo 3 por aviso; más de 5 distintos en
 un mismo texto es una lista y no se publica ninguno. Contra 100 avisos reales de Clasiautos: 18
