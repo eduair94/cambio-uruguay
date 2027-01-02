@@ -36,7 +36,7 @@ export const RENTAL_CLAIMS = ["servicios_incluidos", "contrato_1_ano", "estudian
 
 /** Only what the id does not say by itself. */
 export const CLAIMS_HINT =
-  "Lo que dice el texto del aviso, todo a la vez (financia_casa = crédito de quien vende; clearing = aunque esté en el Clearing).";
+  "Lo que dice su texto, todo a la vez (financia_casa = quien vende; clearing = aunque estés en él).";
 
 /** The site's words for a claim (app/utils/advertFacts.ts), lower case: they go inside a line. */
 const LABEL: Record<string, string> = {
