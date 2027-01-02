@@ -29,9 +29,18 @@ $trigger = New-ScheduledTaskTrigger -Daily -At '06:30'
 $settings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Hours 1) `
   -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
 # The real account name: over ssh USERDOMAIN reads WORKGROUP, which the scheduler cannot map.
-# S4U runs the task with nobody logged on (it needs no password and reaches the internet).
+# Only with the user logged on (owner's rule for this box): never S4U.
 $user = [System.Security.Principal.WindowsIdentity]::GetCurrent().Name
-$principal = New-ScheduledTaskPrincipal -UserId $user -LogonType S4U -RunLevel Limited
+$principal = New-ScheduledTaskPrincipal -UserId $user -LogonType Interactive -RunLevel Limited
 Register-ScheduledTask -TaskName 'TikTok-Demand-Collect' -Action $action -Trigger $trigger `
   -Settings $settings -Principal $principal -Force | Out-Null
-Write-Output "TikTok-Demand-Collect registrada; clon en $repo"
+
+# Hourly: what each video says, for the video pages.
+$textsAction = New-ScheduledTaskAction -Execute 'conhost.exe' `
+  -Argument "--headless powershell -NoProfile -ExecutionPolicy Bypass -File `"$runner`" -Entry texts.ts"
+$textsTrigger = New-ScheduledTaskTrigger -Once -At '00:40' -RepetitionInterval (New-TimeSpan -Hours 1)
+$textsSettings = New-ScheduledTaskSettingsSet -StartWhenAvailable -ExecutionTimeLimit (New-TimeSpan -Minutes 30) `
+  -MultipleInstances IgnoreNew -AllowStartIfOnBatteries -DontStopIfGoingOnBatteries
+Register-ScheduledTask -TaskName 'TikTok-Video-Texts' -Action $textsAction -Trigger $textsTrigger `
+  -Settings $textsSettings -Principal $principal -Force | Out-Null
+Write-Output "TikTok-Demand-Collect y TikTok-Video-Texts registradas; clon en $repo"

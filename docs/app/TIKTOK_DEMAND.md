@@ -85,3 +85,9 @@ página nueva, integrar, cubierto; dentro, por puntaje. Umbrales de cobertura: �
 - Las cuentas son las de `classes/videos/tiktokChannels.ts` (las mismas del hub de videos, #735):
   sumar una ahí la suma a los dos.
 - Para un análisis a mano de un video o una cuenta, el MCP privado (`tiktok-mcp/README.md`).
+
+## La otra tarea de la misma carpeta
+
+`omen-setup.ps1` registra además `TikTok-Video-Texts` (cada hora, `omen-run.ps1 -Entry texts.ts`): trae lo que
+se dice en cada video para `VIDEO_PAGINAS.md` y busca cuentas nuevas para `TIKTOK_URUGUAY.md`. Usa el mismo
+clon y el mismo token. Las búsquedas piden `~\.secrets\tiktok-api.key`; sin ese archivo sólo trae textos.

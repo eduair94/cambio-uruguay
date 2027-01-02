@@ -37,6 +37,10 @@ export interface VideoItem {
   score: number
   /** TikTok only, when the site's index found a page close enough. */
   relatedPage?: VideoRelatedPage | null
+  /** Its own page, /videos/<slug>, once the video has a summary. Added when serving, never stored here. */
+  page?: { slug: string; title: string; lead: string } | null
+  /** The section of /videos-de-tiktok-uruguay, only in that list. */
+  section?: string | null
 }
 
 export interface VideoChannelStatus {

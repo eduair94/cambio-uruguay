@@ -539,6 +539,11 @@ const hubs: readonly GuideHub[] = [
       },
       { label: 'Noticias', description: 'Actualidad del dólar y la economía.', to: '/noticias' },
       {
+        label: 'TikTok de Uruguay',
+        description: 'Videos cortos que explican precios, trámites y trabajo.',
+        to: '/videos-de-tiktok-uruguay',
+      },
+      {
         label: 'Advertencias del BCU',
         description: 'Entidades no autorizadas.',
         to: '/advertencias-bcu',

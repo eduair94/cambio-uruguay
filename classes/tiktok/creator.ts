@@ -24,6 +24,8 @@ export interface ChannelVideo {
 export interface ChannelRead {
   videos: ChannelVideo[];
   nickname: string;
+  /** La presentación de la cuenta; falta si no se pudo leer. */
+  bio?: string;
   /** null = se leyó; si no, por qué no. */
   failure: string | null;
 }
@@ -69,7 +71,7 @@ export function parseChannelEmbed(html: string, handle: string): ChannelRead {
       plays,
     });
   }
-  return { videos, nickname: text(user.nickname, 120), failure: null };
+  return { videos, nickname: text(user.nickname, 120), bio: text(user.signature, 400), failure: null };
 }
 
 export async function readChannel(handle: string, fetchImpl: typeof fetch = fetch): Promise<ChannelRead> {

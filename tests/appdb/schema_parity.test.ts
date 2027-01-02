@@ -80,6 +80,11 @@ import { EmprendimientoSuggestionModel } from "../../classes/models/Emprendimien
 import { EmprendimientoOptOutModel } from "../../classes/models/EmprendimientoOptOut";
 import { AppUyModel } from "../../classes/models/AppUy";
 import { AppUyShotModel } from "../../classes/models/AppUyShot";
+import { TiktokAccountModel } from "../../classes/models/TiktokAccount";
+import { TiktokClipModel } from "../../classes/models/TiktokClip";
+import { VideoPageModel } from "../../classes/models/VideoPage";
+import { VideoTranscriptModel } from "../../classes/models/VideoTranscript";
+import { VideoWeeklyModel } from "../../classes/models/VideoWeekly";
 import { TiktokDemandVideoModel } from "../../classes/models/TiktokDemandVideo";
 import { TiktokDemandQueueModel } from "../../classes/models/TiktokDemandQueue";
 import { TiktokDemandMetaModel } from "../../classes/models/TiktokDemandMeta";
@@ -634,6 +639,22 @@ describe("app-Mongo schema parity", () => {
       [TiktokDemandVideoModel, "TiktokDemandVideo", "tiktokdemandvideos"],
       [TiktokDemandQueueModel, "TiktokDemandQueue", "tiktokdemandqueues"],
       [TiktokDemandMetaModel, "TiktokDemandMeta", "tiktokdemandmetas"],
+    ] as const) {
+      expect(Object.keys(model.schema.obj).sort()).toEqual(appFields(appModel(name)).sort());
+      expect(model.collection.name).toBe(collection);
+      expect(appModel(name)).toContain(`'${collection}'`);
+    }
+  });
+
+  // Las páginas de los videos y la lista de TikTok: el job escribe, el app lee, y el app guarda los textos
+  // que manda la OMEN 15 (docs/app/VIDEO_PAGINAS.md, docs/app/TIKTOK_URUGUAY.md).
+  it("las cinco colecciones de los videos declaran exactamente los campos del app", () => {
+    for (const [model, name, collection] of [
+      [VideoPageModel, "VideoPage", "videopages"],
+      [VideoTranscriptModel, "VideoTranscript", "videotranscripts"],
+      [VideoWeeklyModel, "VideoWeekly", "videoweeklies"],
+      [TiktokClipModel, "TiktokClip", "tiktokclips"],
+      [TiktokAccountModel, "TiktokAccount", "tiktokaccounts"],
     ] as const) {
       expect(Object.keys(model.schema.obj).sort()).toEqual(appFields(appModel(name)).sort());
       expect(model.collection.name).toBe(collection);
