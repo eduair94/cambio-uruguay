@@ -42,12 +42,7 @@ export interface DescriptionSource {
 }
 
 /** Directorios cuyos avisos no traen un texto que mostrar. */
-const WITHOUT_TEXT = new Set([
-  'repuestos',
-  'locales-comida',
-  'casas-contenedor',
-  'contenedores',
-])
+const WITHOUT_TEXT = new Set(['repuestos', 'locales-comida', 'casas-contenedor', 'contenedores'])
 /** Los negocios tienen una lista por rubro (`negocios-dentistas`). */
 export const feedHasDescriptions = (feed: string): boolean =>
   !WITHOUT_TEXT.has(feed) && !feed.startsWith('negocios')
