@@ -1,8 +1,12 @@
 // @vitest-environment jsdom
 import { createApp, h, nextTick, reactive, type App, type Component } from 'vue'
+import { createMemoryHistory, createRouter, type Router } from 'vue-router'
 import { createVuetify } from 'vuetify'
 import * as components from 'vuetify/components'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
+import { VAutocomplete } from '../../pickers/VAutocomplete'
+import { VCombobox } from '../../pickers/VCombobox'
+import { VSelect } from '../../pickers/VSelect'
 
 // The site's VSelect, VAutocomplete and VCombobox (pickers/): Vuetify's own, whose list opens as a
 // popup on a phone (composables/usePhonePopup.ts). These tests mount the REAL Vuetify components:
@@ -24,8 +28,15 @@ vi.mock('~/components/DialogHeader.vue', () => ({
   },
 }))
 
-let phone = true
+// One screen for the whole file, as in the browser: `phoneScreen()` listens to it once.
+const screenListeners = new Set<(event: { matches: boolean }) => void>()
+const screen = { matches: true }
+function setPhone(matches: boolean) {
+  screen.matches = matches
+  for (const listen of screenListeners) listen({ matches })
+}
 let app: App | null = null
+let router: Router
 
 function stubBrowser() {
   const g = globalThis as any
@@ -40,8 +51,10 @@ function stubBrowser() {
   g.ResizeObserver ??= Observer
   g.IntersectionObserver ??= Observer
   window.matchMedia = ((query: string) => ({
-    matches: phone && query.includes('599.98px'),
-    addEventListener() {},
+    matches: screen.matches && query.includes('599.98px'),
+    addEventListener: (_: string, listen: (event: { matches: boolean }) => void) => {
+      if (query.includes('599.98px')) screenListeners.add(listen)
+    },
     removeEventListener() {},
   })) as any
   const view: any = new EventTarget()
@@ -51,8 +64,12 @@ function stubBrowser() {
 }
 
 beforeEach(() => {
-  phone = true
-  vi.resetModules()
+  setPhone(true)
+  router = createRouter({
+    history: createMemoryHistory(),
+    routes: ['/', '/lista'].map(path => ({ path, component: { render: () => null } })),
+  })
+  vi.stubGlobal('useRouter', () => router)
   vi.stubGlobal('useI18n', () => ({ t: (key: string) => key }))
   stubBrowser()
 })
@@ -70,14 +87,9 @@ const settle = async () => {
   }
 }
 
-async function mount(name: 'VSelect' | 'VAutocomplete' | 'VCombobox', props: Record<string, any>) {
-  const Picker = (
-    name === 'VSelect'
-      ? (await import('../../pickers/VSelect')).VSelect
-      : name === 'VAutocomplete'
-        ? (await import('../../pickers/VAutocomplete')).VAutocomplete
-        : (await import('../../pickers/VCombobox')).VCombobox
-  ) as Component
+const PICKERS = { VSelect, VAutocomplete, VCombobox }
+async function mount(name: keyof typeof PICKERS, props: Record<string, any>) {
+  const Picker = PICKERS[name] as Component
   const state = reactive<Record<string, any>>({ ...props })
   const host = document.createElement('div')
   document.body.appendChild(host)
@@ -111,6 +123,9 @@ async function openField() {
   document
     .querySelector('.v-field')!
     .dispatchEvent(new MouseEvent('mousedown', { bubbles: true, cancelable: true }))
+  await vi.waitFor(() =>
+    expect(document.querySelector('.v-overlay--active .v-list')).not.toBeNull()
+  )
   await settle()
 }
 async function type(text: string) {
@@ -231,25 +246,55 @@ describe('VSelect on a phone', () => {
   })
 
   it('stays the popup until it closes when the phone is turned', async () => {
-    let turn = () => {}
-    window.matchMedia = (() => ({
-      matches: true,
-      addEventListener: (_: string, listen: (event: { matches: boolean }) => void) => {
-        turn = () => listen({ matches: false })
-      },
-      removeEventListener() {},
-    })) as any
     await mount('VSelect', { label: 'x', items: ['a'], modelValue: null })
     await openField()
-    turn()
+    setPhone(false)
     await settle()
     expect(isOpen()).toBe(true)
-    option('a').click()
+    popup()!.querySelector<HTMLElement>('.close')!.click()
     await settle()
-    expect(isOpen()).toBe(false)
+    expect(document.querySelector('.v-overlay--active')).toBeNull()
     await openField()
     expect(popup()).toBeNull()
     expect(options()).toEqual(['a'])
+  })
+
+  it('still opens when the phone is turned after it closed', async () => {
+    await mount('VSelect', { label: 'x', items: ['a'], modelValue: null })
+    await openField()
+    option('a').click()
+    await settle()
+    setPhone(false)
+    await settle()
+    await openField()
+    expect(popup()).toBeNull()
+    expect(options()).toEqual(['a'])
+  })
+
+  // Safari and Firefox have no CloseWatcher, and Back there is a navigation.
+  it('closes with Back and stays on the page, and only that once', async () => {
+    await router.push('/')
+    await router.push('/lista')
+    await mount('VSelect', { label: 'x', items: ['a'], modelValue: null })
+    await openField()
+    router.back()
+    await settle()
+    expect(isOpen()).toBe(false)
+    expect(router.currentRoute.value.path).toBe('/lista')
+    router.back()
+    await settle()
+    expect(router.currentRoute.value.path).toBe('/')
+  })
+
+  it('lets the page change its own address while it is open', async () => {
+    await router.push('/lista')
+    await mount('VSelect', { label: 'x', items: ['a', 'b'], modelValue: [], multiple: '' })
+    await openField()
+    option('a').click()
+    await router.replace('/lista?casas=a')
+    await settle()
+    expect(isOpen()).toBe(true)
+    expect(router.currentRoute.value.fullPath).toBe('/lista?casas=a')
   })
 })
 
@@ -310,7 +355,7 @@ describe('VCombobox on a phone', () => {
 
 describe('on a larger screen', () => {
   it('leaves the anchored menu of Vuetify as it was', async () => {
-    phone = false
+    setPhone(false)
     const { host } = await mount('VAutocomplete', {
       label: 'x',
       items: ['a', 'b'],

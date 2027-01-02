@@ -9,8 +9,11 @@ import { blockDialogScroll } from '~/utils/dialogScroll'
  *
  * No lleva entrada en el historial (`useOverlayHistory`): muchas páginas escriben la dirección con
  * cada elección, con la lista todavía abierta. La elección caía sobre esa entrada y se perdía al
- * cerrar, y una lista de varias opciones se cerraba con la primera. Atrás lo atiende `CloseWatcher`,
- * el mismo aviso que cierra un `<select>`; sin él (Safari, Firefox), el `closeOnBack` de Vuetify.
+ * cerrar, y una lista de varias opciones se cerraba con la primera. Atrás lo atienden dos:
+ *  - `CloseWatcher`, el aviso con el que Android cierra un `<select>`: el historial no se mueve;
+ *  - donde no existe (Safari, Firefox), el router: la vuelta se cancela y cierra el popup. No ve la
+ *    que sale del sitio, y con un cajón abierto debajo se cierran los dos. El `closeOnBack` de
+ *    Vuetify no sirve: ignora la vuelta a la entrada de aterrizaje (utils/overlayHistory.ts).
  *
  * Lo usan los campos con lista (`pickers/`) y los VMenu que son un selector (fecha, idioma):
  *
@@ -105,19 +108,36 @@ export function usePhonePopup(
     window.visualViewport?.removeEventListener('resize', measure)
     window.visualViewport?.removeEventListener('scroll', measure)
   }
+  const dismiss = () => {
+    if (close) close()
+    else if (isRef(open)) open.value = false
+  }
+  const router = useRouter()
+  let stopListening: (() => void) | null = null
   let watcher: CloseWatcherLike | null = null
   function watchBack() {
+    // El router avisa acá en el mismo turno del `popstate`, antes de correr sus guardas.
+    stopListening = router.options.history.listen((_to, _from, { direction }) => {
+      if (direction !== 'back') return
+      const unblock = router.beforeEach(() => false)
+      const done = router.afterEach(() => {
+        unblock()
+        done()
+      })
+      dismiss()
+    })
     const { CloseWatcher } = window as CloseWatcherWindow
     if (!CloseWatcher) return
     watcher = new CloseWatcher()
     watcher.onclose = () => {
       watcher = null
-      if (close) close()
-      else if (isRef(open)) open.value = false
+      dismiss()
     }
   }
   function release() {
     stopMeasuring()
+    stopListening?.()
+    stopListening = null
     watcher?.destroy()
     watcher = null
   }
@@ -137,7 +157,12 @@ export function usePhonePopup(
   }
 
   const popupProps = computed(() =>
-    phone.value ? phonePopupMenuProps({ label: label(), search, style: room.value }) : undefined
+    phone.value
+      ? {
+          ...phonePopupMenuProps({ label: label(), search, style: room.value }),
+          closeOnBack: false,
+        }
+      : undefined
   )
   return { phone: computed(() => phone.value) as ComputedRef<boolean>, popupProps }
 }

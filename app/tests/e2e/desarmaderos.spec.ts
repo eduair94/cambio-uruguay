@@ -200,7 +200,7 @@ test('a phone picks several values in a popup, and the URL keeps them', async ({
   await expect(page.getByTestId('car-sort-trigger')).toContainText('Por nombre')
 })
 
-// Without CloseWatcher (Safari, Firefox) Back is Vuetify's own: it closes the popup and stays.
+// Without CloseWatcher (Safari, Firefox) Back is a navigation: the popup cancels it and closes.
 test('Back closes the popup and stays on the page in a browser without CloseWatcher', async ({
   page,
 }) => {
@@ -214,6 +214,8 @@ test('Back closes the popup and stays on the page in a browser without CloseWatc
   await expect(picker).toHaveCount(0)
   await expect(page).toHaveURL(new RegExp(PATH))
   await expect(page.locator('h1')).toContainText('Desarmaderos de autos en Uruguay')
+  await page.evaluate(() => window.history.back())
+  await expect(page).toHaveURL(/\/acerca$/)
 })
 
 test('the deregistration guide opens and its table fits a phone', async ({ page }) => {

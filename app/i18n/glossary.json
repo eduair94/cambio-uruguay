@@ -771,6 +771,9 @@
     "it": "Appartamenti su carta",
     "nl": "Nieuwbouwappartementen in aanbouw"
   },
+  "chairMarket.sortLabel": {
+    "ro": "Sortează după"
+  },
   "picker.done": {
     "ar": "تم",
     "bg": "Готово",

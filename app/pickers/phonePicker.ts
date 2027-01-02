@@ -151,6 +151,7 @@ export function withPhonePicker<T extends Component>(Base: T, kind: PickerKind):
               enterkeyhint: kind.freeText ? 'done' : 'search',
               autocomplete: 'off',
               clearable: true,
+              persistentClear: true,
               hideDetails: true,
             }),
         ]
@@ -160,7 +161,6 @@ export function withPhonePicker<T extends Component>(Base: T, kind: PickerKind):
         const menu = (own.menuProps ?? {}) as Record<string, unknown>
         const popup = popupProps.value!
         return {
-          menu: open.value,
           itemColor: own.itemColor ?? 'primary',
           ...(kind.search && { inputmode: 'none', hideNoData: false }),
           menuProps: {
@@ -215,12 +215,19 @@ export function withPhonePicker<T extends Component>(Base: T, kind: PickerKind):
             if (!value) query.value = ''
           },
         }
-        if (!phone.value) return h(Base as Component, mergeProps(attrs, listeners), slots)
+        // `menu` va siempre: si aparece y desaparece con el giro de la pantalla, Vuetify se queda con el
+        // valor viejo y el campo no vuelve a abrir.
+        if (!phone.value)
+          return h(Base as Component, mergeProps(attrs, listeners, { menu: open.value }), slots)
         const own = camelized(attrs)
-        return h(Base as Component, mergeProps(own, listeners, phoneProps(own)), {
-          ...slots,
-          ...phoneSlots(own),
-        })
+        return h(
+          Base as Component,
+          mergeProps(own, listeners, { menu: open.value }, phoneProps(own)),
+          {
+            ...slots,
+            ...phoneSlots(own),
+          }
+        )
       }
     },
   })
