@@ -2888,5 +2888,13 @@
     "case": "Caixa d'ordinador",
     "change": "Substitueix",
     "choose": "Trieu: {part}"
+  },
+  "picker": {
+    "choose": "Trieu una opció",
+    "typeToSearch": "Escriu per cercar",
+    "searchOrType": "Cerca o escriu el teu propi",
+    "searching": "Cercant…",
+    "useTyped": "Toca \"Fet\" per utilitzar el que has escrit.",
+    "done": "Fet"
   }
 }

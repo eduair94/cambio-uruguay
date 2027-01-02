@@ -151,7 +151,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import {
   isPropertyEstimateAsked,
   PROPERTY_ESTIMATE_LIMITS,

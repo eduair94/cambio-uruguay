@@ -35,6 +35,7 @@ Una cuenta con 8 clips juzgados y menos del 10 % aceptado deja de leerse por 60 
 ## Qué no hace
 
 - No baja ni vuelve a publicar videos: se ven en el reproductor de TikTok, que carga al tocarlos.
+  Se abre en un popup (`VideosClipDialog`): en la tarjeta de un teléfono, de 145 px, encimaba sus botones.
 - No dice que lo que muestra un clip sea cierto.
 
 ## Agregar o sacar una cuenta

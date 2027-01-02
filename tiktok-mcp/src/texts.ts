@@ -6,8 +6,8 @@
 //
 // Env: TIKTOK_INGEST_TOKEN or TIKTOK_INGEST_TOKEN_FILE (default ~/.secrets/tiktok-ingest.token), SITE_URL (default
 // https://cambio-uruguay.com), TIKTOK_API_KEY_FILE (default ~/.secrets/tiktok-api.key; without it no account is searched).
-import { readFile } from "node:fs/promises";
-import { homedir } from "node:os";
+import { readFile, stat, writeFile } from "node:fs/promises";
+import { homedir, tmpdir } from "node:os";
 import { join } from "node:path";
 import { readVideoDetail } from "../../classes/tiktok/detail";
 import { fetchTranscript } from "../../classes/tiktok/transcript";
@@ -20,6 +20,9 @@ const API = "https://tiktok-api.checkleaked.cc/v1/search";
 const API_KEY_FILE = process.env.TIKTOK_API_KEY_FILE || join(homedir(), ".secrets", "tiktok-api.key");
 /** YouTube cuts a home address off after a few dozen tracks in a row, for hours: one every ten seconds. */
 const YOUTUBE_PAUSE_MS = 10_000;
+/** After a cut nobody knocks for a while: measured 2027-01-01, an hour later it still answered 429. */
+const YOUTUBE_HOLD_MS = 4 * 3_600_000;
+const YOUTUBE_CUT_FILE = join(tmpdir(), "video-texts-youtube-cut");
 const TIKTOK_PAUSE_MS = 1_500;
 const SEARCHES_PER_RUN = 4;
 
@@ -48,10 +51,15 @@ async function call<T>(path: string, secret: string, body?: object): Promise<T> 
 
 /** Each text is posted on its own: a run that is cut short loses nothing it already read. */
 async function youtube(ids: readonly string[], post: (row: TextRow) => Promise<void>): Promise<void> {
+  const cutAt = await stat(YOUTUBE_CUT_FILE).then(file => file.mtimeMs, () => 0);
+  if (ids.length && Date.now() - cutAt < YOUTUBE_HOLD_MS) return log("YouTube cortó hace menos de 4 h: no se le pide nada");
   for (const [index, videoId] of ids.entries()) {
     if (index) await sleep(YOUTUBE_PAUSE_MS);
     const read = await readYoutubeCaptions(videoId);
-    if (read.status === "blocked") return log(`YouTube cortó en el ${index + 1} de ${ids.length}: sigue la próxima corrida`);
+    if (read.status === "blocked") {
+      await writeFile(YOUTUBE_CUT_FILE, videoId);
+      return log(`YouTube cortó en el ${index + 1} de ${ids.length}: se vuelve a pedir en 4 h`);
+    }
     await post({ platform: "youtube", videoId, status: read.status, language: read.language, text: markedText(read.cues, 20), durationSec: read.durationSec });
   }
 }

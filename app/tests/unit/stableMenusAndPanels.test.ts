@@ -45,7 +45,7 @@ describe('select menus keep one width', () => {
     // The child of the overlay content (the sheet that holds the list) contributes a fixed
     // floor to the menu's shrink-to-fit width and stretches to the field's width (Vuetify's inline
     // min-width) when the field is wider.
-    const box = declarations(css, '> *')
+    const box = declarations(css, '__content) > *')
     expect(box.width).toMatch(/rem$/)
     expect(box['min-width']).toBe('100%')
   })

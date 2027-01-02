@@ -106,7 +106,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { CAR_RESALE_IRPF, resaleBudget, resaleModelName } from '~/utils/carResale'
 import { carReportPercent } from '~/utils/carsReport'
 import { formatCarUsd } from '~/utils/cars'

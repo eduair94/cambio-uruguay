@@ -2888,5 +2888,13 @@
     "case": "Ohišje za računalnik",
     "change": "Zamenjaj",
     "choose": "Izberite: {part}"
+  },
+  "picker": {
+    "choose": "Izberite možnost",
+    "typeToSearch": "Vtipkajte za iskanje",
+    "searchOrType": "Išči ali vtipkaj svoje",
+    "searching": "Iskanje …",
+    "useTyped": "Dotaknite se »Končano«, da uporabite vneseno besedilo.",
+    "done": "Končano"
   }
 }

@@ -2888,5 +2888,13 @@
     "case": "Arvuti korpus",
     "change": "Asenda",
     "choose": "Vali: {part}"
+  },
+  "picker": {
+    "choose": "Valige suvand",
+    "typeToSearch": "Tippige otsimiseks",
+    "searchOrType": "Otsi või kirjuta ise",
+    "searching": "Otsitakse…",
+    "useTyped": "Kirjutatu kasutamiseks puudutage nuppu „Valmis“.",
+    "done": "Valmis"
   }
 }

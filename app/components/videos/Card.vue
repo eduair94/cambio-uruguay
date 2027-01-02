@@ -3,8 +3,9 @@
 
   A video with a page of this site (`video.page`, /videos/<slug>) leads there, with our title and the
   first line of its summary. Any other leads to the platform. The player is the facade above: somebody
-  who wants to watch here presses play, and the channel's name always links to the channel, because a
-  listing that traps the visitor is the kind of page Google demotes.
+  who wants to watch here presses play (a clip opens in a popup, `VideosClipDialog`), and the channel's
+  name always links to the channel, because a listing that traps the visitor is the kind of page
+  Google demotes.
 
   The date is always visible and never softened into "hace un tiempo". The feeds this page reads
   reach back four months, so a card with no date would let a February explainer read as today's.
@@ -21,6 +22,15 @@
       :thumbnail="video.thumbnail"
       :platform="isTiktok ? 'tiktok' : 'youtube'"
       :label="video.channelName"
+      :popup="isTiktok"
+      @play="playing = isTiktok"
+    />
+    <VideosClipDialog
+      v-if="playing"
+      :video="video"
+      :title="ownPage?.title ?? video.title"
+      :page-to="ownPage?.to"
+      @closed="playing = false"
     />
 
     <div class="video-card__body">
@@ -125,6 +135,8 @@ const props = withDefaults(
 const localePath = useLocalePath()
 
 const isTiktok = computed(() => props.video.platform === 'tiktok')
+/** A clip plays in a popup: its card is too narrow for TikTok's player. */
+const playing = ref(false)
 
 /** The channel's own page: the handle is `@name` on both platforms. */
 const channelUrl = computed(() => {

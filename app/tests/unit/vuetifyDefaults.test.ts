@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from 'node:fs'
 import { join, relative } from 'node:path'
 import { describe, expect, it } from 'vitest'
 import { selectFilter } from '../../utils/countedOptions'
-import { VUETIFY_BLUEPRINT } from '../../utils/vuetifyBlueprint'
+import { TABLE_ROWS_MENU, TABLE_SORT_MENU, VUETIFY_BLUEPRINT } from '../../utils/vuetifyBlueprint'
 import { VUETIFY_DEFAULTS, VUETIFY_FACTORY_VALUES } from '../../utils/vuetifyDefaults'
 
 /**
@@ -50,16 +50,21 @@ function vueFiles(dir: string): string[] {
 describe('valores por defecto de Vuetify', () => {
   // El blueprint llega a createVuetify por el plugin: eso lo fija tests/unit/vuetifyBlueprint.test.ts.
   it('el blueprint del sitio los lleva', () => {
-    // Las dos adaptaciones de comportamiento: esperar al montaje antes de bloquear el scroll de un
-    // diálogo (dialogScroll.test.ts) y comparar lo escrito en un buscador de opciones sin tildes ni
-    // espacios de más (selectFilter.test.ts).
+    // Las tres adaptaciones de comportamiento: esperar al montaje antes de bloquear el scroll de un
+    // diálogo (dialogScroll.test.ts), comparar lo escrito en un buscador de opciones sin tildes ni
+    // espacios de más (selectFilter.test.ts) y abrir en un popup, en el teléfono, los dos selectores
+    // que Vuetify dibuja dentro de una tabla (phonePicker.test.ts).
     expect(VUETIFY_BLUEPRINT.defaults).toEqual({
       ...VUETIFY_DEFAULTS,
       VDialog: { scrollStrategy: expect.any(Function) },
       VBottomSheet: { scrollStrategy: expect.any(Function) },
       VAutocomplete: { ...VUETIFY_DEFAULTS.VAutocomplete, customFilter: selectFilter },
       VCombobox: { ...VUETIFY_DEFAULTS.VCombobox, customFilter: selectFilter },
+      VDataTableHeaders: { VSelect: { variant: 'outlined', menuProps: TABLE_SORT_MENU } },
+      VDataTableFooter: { VSelect: { menuProps: TABLE_ROWS_MENU } },
     })
+    // Vacías hasta que el navegador dice que es un teléfono: en el servidor y el escritorio, nada.
+    expect([TABLE_SORT_MENU, TABLE_ROWS_MENU]).toEqual([{}, {}])
   })
 
   it('son los del sitio', () => {

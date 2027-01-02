@@ -27,3 +27,98 @@
   /* Vuetify hyphenates list titles: «pa-garía» on a two-line option reads as a typo. */
   hyphens: manual;
 }
+
+/*
+ * On a phone the list is not anchored to its field: it is a centred popup over a scrim, like the
+ * system's own <select> (composables/usePhonePopup.ts, pickers/phonePicker.ts). VMenu is always
+ * `absolute`, which would leave the popup at the top of the document.
+ */
+.v-overlay.cu-picker-overlay {
+  position: fixed;
+}
+
+.cu-picker-overlay > .cu-picker {
+  display: flex;
+  flex-direction: column;
+  width: min(100% - 32px, 28rem);
+  /* `--cu-picker-room`: what the keyboard leaves free (visualViewport). */
+  max-height: calc(var(--cu-picker-room, 100dvh) - 32px);
+  overflow: hidden;
+  background: rgb(var(--v-theme-surface));
+  border-radius: 16px;
+}
+
+/* With a search box it stays at the top and keeps its height: the keyboard does not cover it and
+ * the list does not jump while the reader types. */
+.cu-picker-overlay > .cu-picker--search {
+  height: min(36rem, var(--cu-picker-room, 100dvh) - 32px);
+  margin-top: calc(var(--cu-picker-top, 0px) + 16px);
+}
+
+.cu-picker > * {
+  flex: 0 1 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 0;
+  /* The box is the popup's: a list or a sheet brings its own corners and shadow. */
+  border-radius: 0;
+  box-shadow: none;
+}
+
+.cu-picker--search > .v-sheet {
+  flex: 1 1 auto;
+}
+
+.cu-picker > .v-sheet > :is(header, footer) {
+  flex: none;
+}
+
+.cu-picker .v-list {
+  flex: 0 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+/* Few matches, or none, leave «Listo» at the foot of the popup. */
+.cu-picker--search .v-list {
+  flex-grow: 1;
+}
+
+.cu-picker .v-list-item {
+  min-height: 48px;
+}
+
+.cu-picker > .v-picker {
+  overflow-y: auto;
+}
+
+.cu-picker__search {
+  padding: 12px 16px 4px;
+}
+
+/* Vuetify's placeholder is 38 % ink, and here it is the only name the field shows. */
+.cu-picker__search input::placeholder {
+  color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+  opacity: 1;
+}
+
+.cu-picker > .v-sheet > footer {
+  padding: 8px 16px max(8px, env(safe-area-inset-bottom));
+  border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
+}
+
+/* The focus ring of a row that goes from side to side is cut by the box: it is drawn inside. */
+.cu-picker .v-list-item:focus-visible {
+  outline-offset: -2px;
+}
+
+/* The «Sort by» list of a stacked table is drawn by Vuetify, with no slot for a header: its name is
+ * the popup's own label. */
+.cu-picker--named::before {
+  flex: none;
+  padding: 14px 16px;
+  font-weight: 700;
+  content: attr(aria-label);
+  background: var(--cu-dialog-tone);
+}

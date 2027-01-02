@@ -2888,5 +2888,13 @@
     "case": "Casing PC",
     "change": "Ganti",
     "choose": "Pilih: {part}"
+  },
+  "picker": {
+    "choose": "Pilih salah satu opsi.",
+    "typeToSearch": "Ketik untuk mencari",
+    "searchOrType": "Cari atau ketik sendiri",
+    "searching": "Sedang mencari…",
+    "useTyped": "Ketuk “Selesai” untuk menggunakan apa yang Anda ketik.",
+    "done": "Selesai"
   }
 }

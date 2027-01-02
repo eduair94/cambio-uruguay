@@ -2888,5 +2888,13 @@
     "case": "PC-kabinet",
     "change": "Erstat",
     "choose": "Vælg: {part}"
+  },
+  "picker": {
+    "choose": "Vælg en mulighed",
+    "typeToSearch": "Skriv for at søge",
+    "searchOrType": "Søg eller skriv din egen",
+    "searching": "Søger…",
+    "useTyped": "Tryk på “Udført” for at bruge det, du har skrevet.",
+    "done": "Udført"
   }
 }

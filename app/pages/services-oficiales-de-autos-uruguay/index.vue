@@ -122,7 +122,7 @@ De dónde sale cada dato: docs/app/SERVICES_OFICIALES.md.
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import {
   OFFICIAL_SERVICES_PATH,

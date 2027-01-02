@@ -326,7 +326,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { CAR_VALUATION_PATH } from '~/utils/carsValuation'
 import {
   MOTOS_COMPARADOR_PATH,

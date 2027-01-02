@@ -289,11 +289,9 @@ describe('el control de selección múltiple', () => {
     compileComponent('components/directory/ManySelect.vue', 'pc-many'),
     {},
     {
-      'vuetify/components': {
-        VSelect: list('select'),
-        VAutocomplete: list('autocomplete'),
-        VChip: chip,
-      },
+      'vuetify/components': { VChip: chip },
+      '~/pickers/VSelect': { VSelect: list('select') },
+      '~/pickers/VAutocomplete': { VAutocomplete: list('autocomplete') },
     }
   )
   const ITEMS: Item[] = [

@@ -203,7 +203,7 @@
 
 <script setup lang="ts">
 import { computed, ref, watch } from 'vue'
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import type { RentalAnalysisResponse } from '~/utils/rentalAnalysis'
 import type { RentalZoneResponse, RentalZoneServiceCategory } from '~/utils/rentalZoneTypes'
 import {

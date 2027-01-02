@@ -2888,5 +2888,13 @@
     "case": "PC skriňa",
     "change": "Nahradiť",
     "choose": "Vyberte: {part}"
+  },
+  "picker": {
+    "choose": "Vyberte možnosť",
+    "typeToSearch": "Zadajte text pre vyhľadávanie",
+    "searchOrType": "Vyhľadajte alebo napíšte vlastný",
+    "searching": "Hľadá sa…",
+    "useTyped": "Klepnite na „Hotovo“ a použite zadaný text.",
+    "done": "Hotovo"
   }
 }

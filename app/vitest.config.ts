@@ -22,5 +22,8 @@ export default defineConfig({
     include: ['tests/unit/**/*.{test,spec}.ts'],
     environment: 'node',
     globals: true,
+    // `vuetify/components` importa su CSS, que Node no sabe leer: pasa por Vite. Lo necesitan las
+    // pruebas que montan componentes de Vuetify de verdad (phonePicker.test.ts).
+    server: { deps: { inline: ['vuetify'] } },
   },
 })

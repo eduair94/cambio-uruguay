@@ -131,13 +131,8 @@
 
 <script setup lang="ts">
 import { rentalAvailabilityCopy } from '~/utils/rentalAvailabilityMessages'
-import {
-  VAutocomplete,
-  VDialog,
-  VExpansionPanel,
-  VExpansionPanels,
-  VExpansionPanelText,
-} from 'vuetify/components'
+import { VDialog, VExpansionPanel, VExpansionPanels, VExpansionPanelText } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { propertyOpportunityMessages } from '~/utils/propertyOpportunityMessages'
 import { normalizeOpportunityQuery, type OpportunityQuery } from '~/utils/propertyOpportunityQuery'
 

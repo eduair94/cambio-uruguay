@@ -247,7 +247,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { DEBIT_CARDS, KIND_LABELS, type CardKind } from '~/utils/debitCards'
 import { dedupeDepartmentNames } from '~/utils/departments'
 import {

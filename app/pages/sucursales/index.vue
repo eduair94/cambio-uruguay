@@ -243,7 +243,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { dedupeDepartmentNames, departmentsInclude } from '~/utils/departments'
 
 // Composables

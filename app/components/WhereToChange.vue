@@ -161,7 +161,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import DOMPurify from 'isomorphic-dompurify'
 import { marked } from 'marked'
 import { computed, ref, watch } from 'vue'

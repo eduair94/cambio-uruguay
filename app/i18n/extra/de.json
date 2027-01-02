@@ -2888,5 +2888,13 @@
     "case": "PC-Gehäuse",
     "change": "Ersetzen",
     "choose": "Wählen Sie: {part}"
+  },
+  "picker": {
+    "choose": "Wählen Sie eine Option",
+    "typeToSearch": "Geben Sie Ihren Suchbegriff ein.",
+    "searchOrType": "Suchen oder geben Sie Ihren eigenen Suchbegriff ein",
+    "searching": "Suche…",
+    "useTyped": "Tippen Sie auf „Fertig“, um Ihre Eingabe zu übernehmen.",
+    "done": "Fertig"
   }
 }

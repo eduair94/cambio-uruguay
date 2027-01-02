@@ -2888,5 +2888,13 @@
     "case": "Kućište za računalo",
     "change": "Zamijeni",
     "choose": "Odaberite: {part}"
+  },
+  "picker": {
+    "choose": "Odaberite opciju",
+    "typeToSearch": "Upišite za pretraživanje",
+    "searchOrType": "Pretražite ili upišite svoje",
+    "searching": "Pretraživanje…",
+    "useTyped": "Dodirnite \"Gotovo\" da biste koristili ono što ste upisali.",
+    "done": "Gotovo"
   }
 }
