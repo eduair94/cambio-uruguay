@@ -51,6 +51,9 @@ y de depósito. Dos portales pueden decir cosas distintas de la misma vivienda.
 
 Las alertas «Avisarme», los enlaces compartidos y el MCP llevan los mismos parámetros.
 
+El registro de cada alerta cambia de versión (`+advert`) cuando el job escribe estos datos por primera vez.
+La alerta arranca de cero ese día y no envía por correo los avisos que ya estaban publicados.
+
 ## Lo que se midió (1/1/2027, textos publicados, sólo lectura)
 
 | Directorio | Textos | Tiempo | Dicen |
