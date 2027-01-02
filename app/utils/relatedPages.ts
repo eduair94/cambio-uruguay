@@ -605,6 +605,7 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
   // tienen su sección de comunidad) y cómo ve la comunidad el trabajo en software.
   '/apps-hechas-en-uruguay': [
     '/publicar-app-uruguaya',
+    '/nichos-de-apps-uruguay',
     '/juegos-hechos-en-uruguay',
     '/apps-utiles-uruguay',
     '/apps-economia-uruguay',
