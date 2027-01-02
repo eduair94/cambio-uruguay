@@ -3,6 +3,7 @@
 // publishes its common expenses: mixing one portal's rent with another's
 // expenses would produce a figure no advert offers.
 
+import { advertSaid, advertSaidLine, type AdvertSaid } from "../advertFacts.js";
 import { compact, fmt, isoDay, money, PUBLIC_SITE, safeImage } from "../format.js";
 import { GUARANTEE_LABEL, SOURCE_LABEL, type RawOffer, type RawRental } from "./types.js";
 
@@ -28,6 +29,8 @@ export interface CompactRental {
   furnished?: boolean;
   /** Contract periods the advert offers: "anual", "invernal" (March–December). */
   terms?: string[];
+  /** What else the text of the shown advert says: contract, deposit, services included. */
+  advertSays?: AdvertSaid;
   sources?: string[];
   advertiser?: { name?: string; type?: string };
   listingUrl?: string;
@@ -82,6 +85,7 @@ export function compactRental(p: RawRental, usdUyu = 0): CompactRental {
     // The shown advert's own statement first: another portal's advert may say otherwise.
     furnished: bool(offer?.furnished) ?? bool(p.furnished),
     terms: offer?.terms?.length ? offer.terms : p.terms?.length ? p.terms : undefined,
+    advertSays: advertSaid(offer?.advert),
     sources: p.sources,
     advertiser: offer?.sellerName ? compact({ name: offer.sellerName, type: offer.sellerType }) : undefined,
     listingUrl: offer?.url,
@@ -136,6 +140,7 @@ export function rentalLine(r: CompactRental): string {
     r.furnished === true ? "amueblado" : r.furnished === false ? "sin muebles" : "",
     r.terms?.includes("invernal") ? (r.terms.includes("anual") ? "contrato anual o invernal" : "invernal (marzo a diciembre)") : "",
     r.guarantees?.length ? `garantía: ${r.guarantees.map((g) => GUARANTEE_LABEL[g] ?? g).join(", ")}` : "",
+    advertSaidLine(r.advertSays),
     r.advertiser?.type === "particular" ? "publica un particular" : "",
     r.reported ? "⚠ reportado como no disponible" : "",
     (r.sources ?? []).map((s) => SOURCE_LABEL[s] ?? s).join("/"),

@@ -7,6 +7,7 @@
 // (search.ts), and why app/tests/unit/mcpDirectories.test.ts runs every one of them through the
 // site's own normaliser: a filter renamed in the app breaks that test, not somebody's search.
 
+import { advertLine, MOTO_CLAIMS, SALE_CLAIMS } from "../advertFacts.js";
 import { DEPARTMENTS } from "../register/departments.js";
 import { compact, fmt, money, PUBLIC_SITE, safeImage, slugify, type QueryValue } from "../format.js";
 
@@ -43,6 +44,7 @@ export const FILTER_MEANING: Record<string, string> = {
   hpMin: "potencia mínima en HP",
   experiencia: "no = no la exige o no lo dice",
   libreta: "no = no la exige o no lo dice",
+  dice: "lo que dice el texto del aviso, todo a la vez (financia_casa = crédito de quien vende; clearing = aunque esté en el Clearing)",
   corte: "ancho de corte: chico hasta 35 cm, medio 36 a 45, grande 46 a 60, tractor 61 o más",
 };
 
@@ -111,6 +113,7 @@ const num = (hint: string, min: number, max: number): ShapedFilter => ({ hint, n
 const M2_MIN = num("m² mínimos", 1, 1e7);
 const M2_MAX = num("m² máximos", 1, 1e7);
 const BRAND = (hint: string): ShapedFilter => ({ hint, slug: true, named: true });
+const ENTRY_MAX = num("entrega inicial máxima en US$, si el texto del aviso la dice", 1, 5e5);
 const YEAR = (hint: string) => num(hint, 1950, new Date().getUTCFullYear() + 1);
 const site = (path: string) => `${PUBLIC_SITE}${path}`;
 const seg = (value: unknown) => encodeURIComponent(String(value));
@@ -277,6 +280,8 @@ export const DIRECTORIES_BY_KEY = {
       bathrooms: num("baños, mínimo", 1, 20),
       minArea: M2_MIN,
       maxArea: M2_MAX,
+      dice: SALE_CLAIMS,
+      entregaMax: ENTRY_MAX,
       parking: FLAG,
       furnished: FLAG,
       amenity: ["pool", "gym", "terrace", "garden", "barbecue", "elevator"],
@@ -302,7 +307,8 @@ export const DIRECTORIES_BY_KEY = {
         raw.bedrooms === 0 ? "monoambiente" : raw.bedrooms && `${raw.bedrooms} dorm.`,
         raw.areas?.built && `${fmt(raw.areas.built)} m²`,
         raw.expenses?.amount && `gastos comunes ${money(raw.expenses.amount, raw.expenses.currency)}`,
-        raw.deal?.pct && `pide ${fmt(raw.deal.pct)} % menos que ${raw.deal.n} parecidos`
+        raw.deal?.pct && `pide ${fmt(raw.deal.pct)} % menos que ${raw.deal.n} parecidos`,
+        advertLine(raw.advert)
       ),
       url: raw.url,
       siteUrl: ficha("/venta-viviendas-uruguay", raw.key),
@@ -321,7 +327,7 @@ export const DIRECTORIES_BY_KEY = {
       zona: { hint: 'clave "departamento/zona" ("maldonado/la-barra"); un departamento entero va en department', pattern: /^[a-z-]+\/[a-z0-9-]+$/ },
       supmin: M2_MIN,
       supmax: M2_MAX,
-      entregamax: num("entrega inicial máxima en US$, la que dice el texto del aviso", 1, 5e5),
+      entregamax: ENTRY_MAX,
       tiene: ["agua", "luz", "saneamiento", "pozo", "calle", "cercado", "barrio-privado", "esquina", "vista-al-mar", "financia", "financia-casa", "financia-banco", "permuta", "negociable", "divisible"],
       mar: ["frente", "200", "500", "1000"],
       suelo: ["urbano", "suburbano", "rural"],
@@ -357,7 +363,8 @@ export const DIRECTORIES_BY_KEY = {
         raw.area?.m2 && `${fmt(raw.area.m2)} m²`,
         raw.usdM2 && `US$ ${fmt(raw.usdM2, 1)} por m²`,
         raw.soil?.category && `suelo ${raw.soil.category}`,
-        raw.compare?.gapPct > 0 && `pide ${fmt(raw.compare.gapPct)} % menos que ${raw.compare.n} parecidos`
+        raw.compare?.gapPct > 0 && `pide ${fmt(raw.compare.gapPct)} % menos que ${raw.compare.n} parecidos`,
+        advertLine(raw.advert)
       ),
       url: raw.url,
       siteUrl: ficha("/terrenos-en-venta-uruguay", raw.key),
@@ -497,6 +504,8 @@ export const DIRECTORIES_BY_KEY = {
       anioDesde: YEAR("año mínimo"),
       anioHasta: YEAR("año máximo"),
       kmMax: num("kilómetros máximos", 0, 1e6),
+      dice: MOTO_CLAIMS,
+      entregaMax: ENTRY_MAX,
       color: ["negro", "blanco", "rojo", "azul", "gris", "plata", "verde", "naranja", "amarillo", "celeste", "bordo", "beige", "marron", "dorado", "violeta"],
       dias: ["1", "3", "7", "30"],
       bajo: FLAG,
@@ -521,7 +530,8 @@ export const DIRECTORIES_BY_KEY = {
         typeof raw.km === "number" ? `${fmt(raw.km)} km` : undefined,
         raw.displacement && `${raw.displacement} cc`,
         raw.fuel === "nafta" ? undefined : raw.fuel,
-        Array.isArray(raw.risks) && raw.risks.length ? "el aviso declara un riesgo" : undefined
+        Array.isArray(raw.risks) && raw.risks.length ? "el aviso declara un riesgo" : undefined,
+        advertLine(raw.advert)
       ),
       url: raw.permalink,
       siteUrl: ficha("/motos-usadas-uruguay/aviso", raw.key),

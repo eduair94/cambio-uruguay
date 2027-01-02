@@ -7,6 +7,9 @@ marca) y `/oportunidades-autos-usados-uruguay`. Diseño y mediciones:
 `docs/superpowers/specs/2026-09-16-autos-usados-directorio-y-oportunidades-design.md` (v1, sólo ML) y
 `docs/superpowers/specs/2026-09-17-autos-fuentes-adicionales-design.md` (fuentes, catálogo, guía).
 
+Lo que el vendedor escribe en el texto (financiación, entrega, permuta y otros) sale de `classes/advertfacts/`: ver
+`docs/app/DATOS_DEL_AVISO.md`.
+
 ## Fuentes
 
 | fuente | clave | contrato | usados (17/9) | lectura |

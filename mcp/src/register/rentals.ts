@@ -9,6 +9,7 @@ import { safe } from "../output.js";
 import { rankRentalsForHousehold } from "../rentals/household.js";
 import { compareNeighborhoods, estimateFairRent, rentalMarketStats } from "../rentals/market.js";
 import { findPropertyOpportunities } from "../rentals/opportunities.js";
+import { RENTAL_CLAIMS } from "../advertFacts.js";
 import { getRental } from "../rentals/detail.js";
 import { geocodeAddress, searchRentals } from "../rentals/search.js";
 import { NEIGHBORHOOD_QUALITY, RENTAL_AMENITIES, RENTAL_GUARANTEES, RENTAL_SORTS, RENTAL_SOURCES, RENTAL_TYPES } from "../rentals/types.js";
@@ -82,6 +83,7 @@ export function registerRentals(server: McpServer, site: SiteApi): void {
         term: z.enum(["anual", "invernal"]).optional().describe("invernal = sólo marzo–diciembre; anual = el resto."),
         guarantees: z.array(z.enum(RENTAL_GUARANTEES)).optional().describe("Acepta alguna (contaduria = CGN, propietaria = fiador)."),
         amenities: z.array(z.enum(RENTAL_AMENITIES)).optional().describe("Debe tener todas."),
+        says: z.array(z.enum(RENTAL_CLAIMS)).optional().describe("Lo que dice el texto del aviso, todo a la vez."),
         ownerDirect: z.boolean().optional().describe("Sin inmobiliaria."),
         text: z.string().max(80).optional().describe('Texto en título o descripción: "terraza".'),
         near: z.string().min(3).max(180).optional().describe('Ordena por cercanía a una dirección, lugar o "lat,lng": "Tres Cruces", "-34.91,-56.16".'),

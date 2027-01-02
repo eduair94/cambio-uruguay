@@ -2,6 +2,7 @@
 
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
+import { CAR_CLAIMS, CLAIMS_HINT } from "../advertFacts.js";
 import { CAR_RISK_CATEGORIES, carDeclaredRisks, carMarketReport, carModelPrices, findCarOpportunities, getCar } from "../cars/market.js";
 import { CAR_CONDITIONS, searchUsedCars } from "../cars/search.js";
 import { safe } from "../output.js";
@@ -34,7 +35,7 @@ export function registerCars(server: McpServer, site: SiteApi): void {
       title: "Buscar autos usados y 0 km en Uruguay",
       description:
         "Busca autos en todo Uruguay: Mercado Libre, Facebook Marketplace, Dueño Directo, Clasiautos, automotoras y, para 0 km, las webs de marcas y concesionarias. Por defecto sólo usados: condition=new da 0 km y all los compara juntos. " +
-        "Cada auto trae versión, motor, consumo (o autonomía y batería si es eléctrico), facilidad de repuestos, si es oportunidad frente a autos iguales, precio de la guía de ML, riesgos que el vendedor declara (con su frase) y links.",
+        "Cada auto trae versión, motor, consumo (o autonomía y batería si es eléctrico), facilidad de repuestos, si es oportunidad frente a autos iguales, precio de la guía de ML, cómo se financia según su texto, riesgos que el vendedor declara (con su frase) y links.",
       inputSchema: {
         condition: z.enum(CAR_CONDITIONS).optional().describe("used (default), new = 0 km, all = los dos."),
         text: z.string().max(80).optional().describe('Texto libre: "4x4", "full", "cuero".'),
@@ -45,6 +46,8 @@ export function registerCars(server: McpServer, site: SiteApi): void {
         kmMax: subject.kmMax,
         priceMinUsd: z.number().positive().optional().describe("Precio mínimo en dólares."),
         priceMaxUsd: subject.priceMaxUsd,
+        says: z.array(z.enum(CAR_CLAIMS)).optional().describe(CLAIMS_HINT),
+        downPaymentMaxUsd: z.number().positive().optional().describe("Entrega inicial máxima en dólares, si el aviso la dice."),
         maxLitersPer100Km: subject.maxLitersPer100Km,
         minRangeKm: z.number().int().min(50).max(1000).optional().describe("Autonomía mínima en km con una carga (sólo eléctricos)."),
         partsEase: z.enum(["facil", "regular", "dificil"]).optional().describe("Qué tan fácil se consiguen los repuestos de su modelo y año."),

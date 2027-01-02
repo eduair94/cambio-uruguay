@@ -34,6 +34,8 @@ export interface RentalSearchInput {
   term?: "anual" | "invernal";
   guarantees?: string[];
   amenities?: string[];
+  /** What the text of one advert says, all of it at once. */
+  says?: string[];
   ownerDirect?: boolean;
   text?: string;
   /** Address, intersection, place name or "lat,lng"; sorts by distance to it. */
@@ -240,6 +242,7 @@ export function rentalSearchParams(
     plazo: input.term,
     garantia: input.guarantees,
     comodidades: input.amenities,
+    dice: input.says,
     dueno: input.ownerDirect,
     q: input.text,
     servicios: input.neighborhoodQuality,

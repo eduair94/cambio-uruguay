@@ -3,6 +3,9 @@
 `/terrenos-en-venta-uruguay` (lista, mapa y ficha) y `/oportunidades-terrenos-uruguay`. Diseño y nicho:
 `docs/superpowers/specs/2026-12-26-terrenos-en-venta-design.md`.
 
+Lo que el vendedor escribe en el texto (financiación, entrega, permuta y otros) sale de `classes/advertfacts/`: ver
+`docs/app/DATOS_DEL_AVISO.md`.
+
 ## De dónde sale
 
 `sync_terrenos.ts` (`currency-terrenos`, a los :32 de las 0, 8, 12, 16 y 20 UTC). Cada lista de cada portal (38 de

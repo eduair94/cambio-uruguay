@@ -2,6 +2,9 @@
 
 Orden por defecto desde el 23/12/2026: «Mejor oportunidad», en [MEJOR_OPORTUNIDAD.md](MEJOR_OPORTUNIDAD.md).
 
+Lo que el vendedor escribe en el texto (financiación, entrega, permuta y otros) sale de `classes/advertfacts/`: ver
+`docs/app/DATOS_DEL_AVISO.md`.
+
 ## Lo que se firma por barrio, según el INE — 23 de diciembre de 2026
 
 `/alquiler/montevideo/<barrio>` mostraba sólo lo que se pide. Ahora suma el promedio de los
