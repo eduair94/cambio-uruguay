@@ -2888,5 +2888,13 @@
     "case": "Vỏ máy tính",
     "change": "Thay thế",
     "choose": "Chọn: {part}"
+  },
+  "picker": {
+    "choose": "Chọn một tùy chọn",
+    "typeToSearch": "Nhập để tìm kiếm",
+    "searchOrType": "Tìm kiếm hoặc nhập thông tin của bạn",
+    "searching": "Đang tìm kiếm…",
+    "useTyped": "Nhấn “Xong” để sử dụng những gì bạn đã nhập.",
+    "done": "Xong"
   }
 }

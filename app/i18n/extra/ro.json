@@ -2264,7 +2264,7 @@
     "statSellers": "Vânzători",
     "statUpdated": "Actualizat",
     "searchLabel": "Căutare după marcă sau model",
-    "sortLabel": "Filtrează după",
+    "sortLabel": "Sortează după",
     "brandLabel": "Marca",
     "allBrands": "Toate mărcile",
     "categoryLabel": "Tipul scaunului",
@@ -2888,5 +2888,13 @@
     "case": "Carcasă PC",
     "change": "Înlocuiește",
     "choose": "Alege: {part}"
+  },
+  "picker": {
+    "choose": "Alegeți o opțiune",
+    "typeToSearch": "Tastați pentru a căuta",
+    "searchOrType": "Căutați sau introduceți propriul text",
+    "searching": "Se caută…",
+    "useTyped": "Atingeți „Gata” pentru a folosi ceea ce ați tastat.",
+    "done": "Gata"
   }
 }

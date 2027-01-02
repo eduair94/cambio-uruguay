@@ -501,7 +501,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { CAR_PATENTE_DEFAULT_FACTOR } from '~/utils/carOwnership'
 import { PATENTE_2026 } from '~/utils/carAdvisorFigures'
 import { CARS_PATH, carMarketPath } from '~/utils/cars'

@@ -27,7 +27,9 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete, VChip, VSelect } from 'vuetify/components'
+import { VChip } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
+import { VSelect } from '~/pickers/VSelect'
 
 // Un ítem es `{ title, value, label? }`: `title` es lo que se lee en la lista (con el conteo, si
 // hay) y `label` el nombre solo, que es lo que lleva la ficha. Sin `label`, la ficha muestra el

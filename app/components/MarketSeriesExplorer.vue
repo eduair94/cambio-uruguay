@@ -366,7 +366,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { Chart, LineController, LineElement, PointElement } from 'chart.js'
 import {
   carSeriesKey,

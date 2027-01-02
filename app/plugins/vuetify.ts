@@ -1,8 +1,10 @@
 import { createVuetify } from 'vuetify'
-import { VUETIFY_BLUEPRINT } from '~/utils/vuetifyBlueprint'
+import { TABLE_ROWS_MENU, TABLE_SORT_MENU, VUETIFY_BLUEPRINT } from '~/utils/vuetifyBlueprint'
 import { darkPrepaintCss } from '~/utils/theme'
 import { RTL_LOCALE_CODES } from '~/utils/locales'
 import { VUETIFY_DATE_LOCALES, followRouteLocale, vuetifyLocaleFor } from '~/utils/vuetifyLocale'
+import { VSelect } from '~/pickers/VSelect'
+import { phonePopupMenuProps, phoneScreen } from '~/composables/usePhonePopup'
 import { en, es, pt } from 'vuetify/locale'
 import {
   VAlert,
@@ -56,7 +58,6 @@ import {
   VRadio,
   VRadioGroup,
   VRow,
-  VSelect,
   VSheet,
   VSkeletonLoader,
   VSnackbar,
@@ -185,6 +186,23 @@ export default defineNuxtPlugin(nuxtApp => {
   if (import.meta.server)
     useHead({
       style: [{ key: 'cu-theme-prepaint', innerHTML: darkPrepaintCss(vuetify.theme.styles.value) }],
+    })
+  // The two selects Vuetify draws inside a table («Sort by», «Items per page») are its own VSelect,
+  // not pickers/VSelect.ts: on a phone they get the same popup through their menu props.
+  if (import.meta.client)
+    nuxtApp.hook('app:mounted', () => {
+      const phone = phoneScreen()
+      watchEffect(() => {
+        for (const [menu, text] of [
+          [TABLE_SORT_MENU, '$vuetify.dataTable.sortBy'],
+          [TABLE_ROWS_MENU, '$vuetify.dataFooter.itemsPerPageText'],
+        ] as const) {
+          const look = phonePopupMenuProps({ label: vuetify.locale.t(text) })
+          const props = { ...look, contentClass: [look.contentClass, 'cu-picker--named'] }
+          if (phone.value) Object.assign(menu, props)
+          else for (const key of Object.keys(props)) Reflect.deleteProperty(menu, key)
+        }
+      })
     })
   // es ↔ en ↔ pt switch without a reload: the locale read above would stay behind.
   if (import.meta.client) followRouteLocale(useRouter(), vuetify.locale.current)

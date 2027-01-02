@@ -2888,5 +2888,13 @@
     "case": "Boîtier PC",
     "change": "Remplacer",
     "choose": "Choisissez : {part}"
+  },
+  "picker": {
+    "choose": "Choisissez une option",
+    "typeToSearch": "Saisissez votre recherche",
+    "searchOrType": "Recherchez ou saisissez votre propre nom",
+    "searching": "Recherche…",
+    "useTyped": "Appuyez sur « Terminé » pour utiliser ce que vous avez saisi.",
+    "done": "Terminé"
   }
 }

@@ -62,7 +62,7 @@
 
 <script setup lang="ts">
 // VAutocomplete no está en el registro global de plugins/vuetify.ts (pesa): se importa donde se usa.
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import {
   ARMADOR_ITEMS,
   ARMADOR_SOURCES,

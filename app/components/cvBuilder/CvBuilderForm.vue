@@ -126,7 +126,7 @@
 </template>
 
 <script setup lang="ts">
-import { VCombobox } from 'vuetify/components/VCombobox'
+import { VCombobox } from '~/pickers/VCombobox'
 import {
   CV_AVAILABILITY,
   CV_PAPERS,

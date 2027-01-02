@@ -105,6 +105,7 @@ async function setup(name: 'sales' | 'opportunities' | 'budget', mobile = true) 
         return { ...vue, withAsyncContext: (fn: () => unknown) => [fn(), () => {}] }
       if (path === 'vuetify') return { useDisplay: () => ({ smAndDown }) }
       if (path === 'vuetify/components') return { VDialog: {} }
+      if (path === '~/pickers/VAutocomplete') return { VAutocomplete: {} }
       if (path in imports) return imports[path]
       throw new Error(`Unexpected import: ${path}`)
     },

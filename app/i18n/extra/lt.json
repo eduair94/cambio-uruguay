@@ -2888,5 +2888,13 @@
     "case": "Kompiuterio korpusas",
     "change": "Pakeisti",
     "choose": "Pasirinkite: {part}"
+  },
+  "picker": {
+    "choose": "Pasirinkite parinktį",
+    "typeToSearch": "Įveskite, kad ieškotumėte",
+    "searchOrType": "Ieškokite arba įveskite savo",
+    "searching": "Ieškoma…",
+    "useTyped": "Norėdami naudoti įvestą tekstą, palieskite „Atlikta“.",
+    "done": "Atlikta"
   }
 }

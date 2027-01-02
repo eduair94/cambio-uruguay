@@ -2888,5 +2888,13 @@
     "case": "PC-kotelo",
     "change": "Vaihda",
     "choose": "Valitse: {part}"
+  },
+  "picker": {
+    "choose": "Valitse vaihtoehto",
+    "typeToSearch": "Kirjoita hakeaksesi",
+    "searchOrType": "Hae tai kirjoita oma",
+    "searching": "Haetaan…",
+    "useTyped": "Napauta ”Valmis” käyttääksesi kirjoittamaasi.",
+    "done": "Valmis"
   }
 }
