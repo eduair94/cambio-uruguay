@@ -4,7 +4,8 @@
 // casa", "a sola firma", "propia") or nobody in particular. A dealer writes both in one advert
 // ("bancaria hasta el 100 % en 60 cuotas · de la casa con 50 % de entrega"), so a figure goes to the
 // lender of its clause and never to the other. What does not fit the price is dropped, not corrected.
-import { denied, plain, readNumber } from "../terrenos/text";
+import { plain, readNumber } from "../terrenos/text";
+import { denied, lineBefore } from "./denied";
 import type { AdvertAmount, AdvertClaim, AdvertCurrency, AdvertFinancing, AdvertPrice, FinancingPlan, WorksPlan } from "./types";
 
 type Lender = "bank" | "house" | "other";
@@ -24,14 +25,23 @@ const CREDIT = /\bfinanci|\bcreditos?\b|\bprestamos?\b|\bsola firma\b|\bfacilida
 /**
  * The seller refuses it: "no admite financiación bancaria", "no aceptamos permutas ni financiación". Only
  * words that belong to a refusal may stand between: "sin entrega financiamos" and "no pedimos recibo,
- * financiación propia" are offers.
+ * financiación propia" are offers. Another thing that is refused reaches the credit only through a link:
+ * "no acepto permutas ni financiación", and not "no acepto permutas financiación propia".
  */
-const REFUSES_BEFORE = /\b(?:no|sin|ni|tampoco|nunca)(?: (?:se|nos|es|son|esta|admit\w+|acept\w+|ofre[cz]\w+|ha(?:ce|cemos|cen|go|y)|tien\w+|ten(?:go|emos)|cuent\w+|contamos|dispon\w+|trabaj\w+|permit\w+|pued\w+|posib\w+|viable|opcion|corresponde|apt[oa]s?|recib\w+|tom\w+|brind\w+|otorg\w+|da(?:mos)?|doy|realiz\w+|ningun\w*|tipo|pagos?|formas?|permutas?|creditos?|prestamos?|bancos?|bancari\w+|hipotecari\w+|financi\w+|mediante|con|por|para|a|al|de|del|en|el|la|los|las|un|una|y|o|ni))*\s*$/;
+const REFUSAL_WORD = String.raw`se|nos|ser|compra|comprar|venta|es|son|esta|estoy|estamos|interesad\w+|pregunt\w+|admit\w+|acept\w+|ofre[cz]\w+|ha(?:ce|cemos|cen|go|y)|tien\w+|ten(?:go|emos)|cuent\w+|contamos|dispon\w+|trabaj\w+|permit\w+|pued\w+|posib\w+|viable|opcion|corresponde|apt[oa]s?|recib(?:e|en|imos)|tom\w+|brind\w+|otorg\w+|da(?:mos)?|doy|realiz\w+|ningun\w*|tipo|pagos?|mediante|con|por|para|a|al|de|del|en|el|la|los|las|un|una|y|o|ni`;
+const REFUSED_THING = String.raw`formas?|permutas?|creditos?|prestamos?|bancos?|bancari\w+|hipotecari\w+|financi\w+`;
+const REFUSES_BEFORE = new RegExp(String.raw`\b(?:no|sin|ni|tampoco|nunca)(?: (?:${REFUSAL_WORD}|(?:${REFUSED_THING})(?: (?:${REFUSED_THING}))* (?:mediante|con|por|para|a|al|de|del|en|y|o|ni)))*\s*$`);
+/** "Sin banco financiamos nosotros": a verb is refused only by the word next to it. */
+const OFFER_VERB = /^financi(?:o|a|an|amos)$/;
+const REFUSES_VERB = /\b(?:no|sin|ni|tampoco|nunca)(?: (?:se|nos|lo|la|te|pregunt\w+ si))?\s*$/;
 /** "Financiación: no", "financiación bancaria no disponible". «Financiación: no estar en el clearing» is a condition. */
 const REFUSES_AFTER = /^\w*(?: (?:bancari[oa]s?|hipotecari[oa]s?|propi[oa]s?|directa|de la casa|con bancos?|de bancos?))* ?[:=\-–]? ?(?:no(?= ?(?:$|[\n.,;!)/|]|(?:esta )?disponible|(?:se )?(?:acept|admit|ofrec|hace|realiza|hay|corresponde|aplica|es posible)\w* ?(?:$|[\n.,;!)])))|sin posibilidad)/;
+/** "Financiación propia no, bancaria sí": one lender is refused and the other offered. */
+const SAYS_YES = /\b(?:bancari[oa]|(?:con |por )?bancos?|propi[oa]|directa|de la casa) ?[:=]? ?si(?= ?(?:$|[\n.,;!)]))/;
 const refusedAt = (text: string, match: RegExpMatchArray): boolean => {
   const at = match.index!, end = at + match[0].length;
-  return denied(text, at) || REFUSES_BEFORE.test(text.slice(Math.max(0, at - 90), at)) || REFUSES_AFTER.test(text.slice(end, end + 60));
+  const before = lineBefore(text, at).slice(-90);
+  return denied(text, at) || (OFFER_VERB.test(match[0]) ? REFUSES_VERB : REFUSES_BEFORE).test(before) || REFUSES_AFTER.test(text.slice(end, end + 60));
 };
 const CASH_ONLY = /\b(?:solo|unicamente|solamente|exclusivamente)(?: se vende| vendo| venta)?(?: al| de| en)? contado\b|\bcontado (?:unicamente|solamente|exclusivamente|sin financi)|\bprecio (?:es )?(?:al )?contado,? (?:no|sin) financi/;
 
@@ -112,6 +122,8 @@ const DOWN_LABELS: ReadonlyArray<readonly [keyof WorksPlan, RegExp]> = [
   ["duringPct", /\bobra\b|\bcuotas\b|\bpagos\b(?! de)|\bavance\b|\bsaldo\b(?! contra)/],
   ["deliveryPct", /\bentrega\b|\bcontra ?entrega\b|\bocupacion\b|\bposesion\b|\bllaves?\b|\bal ocupar\b/],
 ];
+/** The same shares on a finished home are a credit of the seller. */
+const UNBUILT = /\b(?:obras?|pozo|construccion|construirse|preventa|ocupacion|a estrenar|al ocupar|llaves?|torre|desarrollo|proyecto|emprendimiento)\b|\bentrega:? (?:estimada|prevista|en )?\D{0,20}20[23]\d\b/;
 /** "reserva 10 %, compromiso 20 %, 60 % en cuotas durante la obra, 10 % a la ocupación": only if it adds up to 100. */
 export function readWorksPlan(text: string): WorksPlan | null {
   const flat = text.replace(/\n/g, " ; ");
@@ -132,6 +144,8 @@ export function readWorksPlan(text: string): WorksPlan | null {
       const named = (part: string) => DOWN_LABELS.find(([, pattern]) => pattern.test(part));
       const opens = (label: ReturnType<typeof named>) => label?.[0] === "reservePct" || label?.[0] === "commitmentPct";
       const label = index === start && !opens(named(head)) ? named(tail) : named(head) ?? named(tail);
+      // "70 % financiado por el propietario", "saldo del 80 % mediante banco": a credit, not payments to the works.
+      if (label?.[0] === "duringPct" && /\b(?:banc(?:o|ari)|hipotec|prestamo|credito|propietario|dueno|vendedor)/.test(`${head} ${tail}`)) break;
       if (!label || plan[label[0]] !== undefined || (index === start && label[0] !== "reservePct" && label[0] !== "commitmentPct")) break;
       const withReserve = label[0] === "commitmentPct" && /^\s*\(\s*\d{1,2} ?% ?\+ ?\d{1,2} ?% de la reserva/.test(flat.slice(mark.end, mark.end + 50));
       const value = withReserve ? mark.value - (plan.reservePct ?? 0) : mark.value;
@@ -139,7 +153,7 @@ export function readWorksPlan(text: string): WorksPlan | null {
       total += value;
       if (total >= 100) break;
     }
-    if (total === 100 && plan.duringPct && (plan.commitmentPct || plan.reservePct))
+    if (total === 100 && plan.duringPct && (plan.commitmentPct || plan.reservePct) && (plan.deliveryPct || UNBUILT.test(text)))
       return { reservePct: plan.reservePct ?? 0, commitmentPct: plan.commitmentPct ?? 0, duringPct: plan.duringPct, deliveryPct: plan.deliveryPct ?? 0 };
   }
   return null;
@@ -152,11 +166,14 @@ export interface FinancingReading { claims: AdvertClaim[]; financing: AdvertFina
 export interface FinancingOptions { /** Longest term that is believable for what is sold. */ maxMonths: number; home?: boolean }
 
 export function readFinancing(title: string, description: string, price: AdvertPrice, options: FinancingOptions): FinancingReading {
-  const text = plain(`${title}\n${description}`).replace(/\bcl(?:e|ea|ia)rin[gs]?\b/g, "clearing");
+  const text = plain(`${title}\n${description}`).replace(/\bcl(?:e|ea|ia)rin[gs]?\b/g, "clearing")
+    // The legal footer of the agencies: "prevención del lavado de activos y financiamiento del terrorismo".
+    .replace(/\bfinanci(?:amiento|acion) (?:del?|al) (?:terrorismo|la proliferacion)\b/g, " ");
   const offers = [...text.matchAll(OFFERS)].filter(match => !refusedAt(text, match));
   // "No acepta financiación bancaria" closes the bank, not the seller's own plan.
-  const refusals = offers.length ? [] : [...text.matchAll(OFFERS)].map(match => text.slice(match.index!, match.index! + match[0].length + 50).split(/[.,;\n]/)[0]!);
-  const refused = !offers.length && (CASH_ONLY.test(text) || refusals.some(words => !/banc|credito|prestamo|bhu|hipotec/.test(words)));
+  const offering = offers.length > 0 || (text.search(OFFERS) >= 0 && SAYS_YES.test(text));
+  const refusals = offering ? [] : [...text.matchAll(OFFERS)].map(match => text.slice(match.index!, match.index! + match[0].length + 50).split(/[.,;\n]/)[0]!);
+  const refused = !offering && (CASH_ONLY.test(text) || refusals.some(words => !/banc|credito|prestamo|bhu|hipotec/.test(words)));
   const plans: Record<Lender, FinancingPlan> = { bank: emptyPlan(), house: emptyPlan(), other: emptyPlan() };
   const named: Record<Lender, boolean> = { bank: false, house: false, other: false };
   const priceUsd = price.priceUsd && price.priceUsd > 0 ? price.priceUsd : null;
@@ -178,8 +195,11 @@ export function readFinancing(title: string, description: string, price: AdvertP
     if (!money && !lenders.length && !inMoney && !/\bentrega|anticipo|cuotas/.test(clause)) continue;
     // A heading for whoever asks: what follows is not of the last lender named.
     if (!lenders.length && /\brequisitos (?:para|de)(?: \w+)? financiacion\b/.test(clause)) carried = "other";
+    const offersHere = lenders.length ? [...clause.matchAll(OFFERS)].filter(match => !refusedAt(clause, match)).map(match => match.index!) : [];
     const live = lenders.filter(item => {
-      const no = denied(clause, item.at) || /\bno (?:(?!pero |si |sino |solo )\w+ ){0,7}$/.test(clause.slice(0, item.at));
+      const not = clause.slice(0, item.at).match(/\bno (?:(?!pero |si |sino |solo |dud\w+ |olvid\w+ )\w+ ){0,7}$/);
+      // "No dude en consultar por financiación bancaria": the offer stands after the "no".
+      const no = denied(clause, item.at) || (!!not && !offersHere.some(at => at > not.index! && at <= item.at)) || /^ ?:? ?no(?= ?(?:$|,))/.test(clause.slice(item.end));
       if (no && item.lender === "bank") bankDenied = true;
       return !no;
     });
@@ -254,7 +274,7 @@ export function readFinancing(title: string, description: string, price: AdvertP
   }
 
   const works = options.home ? readWorksPlan(text) : null;
-  const offered = offers.length > 0 || !!works || (["bank", "house", "other"] as const).some(lender => plans[lender].down || plans[lender].instalment || (named[lender] && hasFigures(plans[lender])) || (plans[lender].months && plans[lender].downPct));
+  const offered = offering || !!works || (["bank", "house", "other"] as const).some(lender => plans[lender].down || plans[lender].instalment || (named[lender] && hasFigures(plans[lender])) || (plans[lender].months && plans[lender].downPct));
   if (!offered) return { claims: [...(refused ? ["no_financia" as const] : []), ...(bankDenied ? ["no_banco" as const] : [])], financing: null };
 
   for (const plan of Object.values(plans)) {
@@ -281,7 +301,7 @@ export function readFinancing(title: string, description: string, price: AdvertP
     plans.other = emptyPlan();
   }
   // The share paid during the works is the plan itself, told twice.
-  if (works && plans.other.fundedPct === works.duringPct) plans.other = emptyPlan();
+  if (works && plans.other.fundedPct !== null && [works.duringPct, works.commitmentPct, works.reservePct].includes(plans.other.fundedPct)) plans.other = emptyPlan();
   const financing: AdvertFinancing = { bank: keep("bank"), house: keep("house"), other: hasFigures(plans.other) ? plans.other : null, works, entryUsd: null };
   const all = [financing.bank?.entryUsd, financing.house?.entryUsd, financing.other?.entryUsd, worksEntry].filter((value): value is number => typeof value === "number");
   financing.entryUsd = all.length ? Math.min(...all) : null;

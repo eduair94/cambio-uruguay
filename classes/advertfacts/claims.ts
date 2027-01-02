@@ -1,6 +1,7 @@
 // What else the seller writes that a buyer or a tenant looks for. Same rule as financing.ts: a
 // sentence that says it, never a guess from what is missing.
-import { denied, plain, states } from "../terrenos/text";
+import { plain } from "../terrenos/text";
+import { denied, states } from "./denied";
 import type { AdvertClaim } from "./types";
 
 type Reader = readonly [claim: AdvertClaim, pattern: RegExp];
@@ -75,7 +76,7 @@ const PROMOTED = /\bviviendas? (?:de interes social|promovidas?)\b|\bley (?:de )
 export function homeSaleClaims(title: string, description: string, house = false): AdvertClaim[] {
   const text = plain(`${title}\n${description}`);
   // Let today and handed over empty: the buyer gets no tenant.
-  const emptied = /\b(?:se )?entrega(?:ra|ndo)? (?:\w+ )?(?:desocupad|libre|vaci|sin inquilin)/.test(text);
+  const emptied = /\b(?:se )?entrega(?:ra|ndo)? (?:\w+ )?(?:desocupad|libre\w*(?! de (?:todo |toda )?(?:gravam|deuda|hipotec|embargo|carga))|vaci|sin inquilin)/.test(text);
   const rented = !emptied && [...text.matchAll(LET)].some(match => !/\bno\b/.test(match[0]) && !denied(text, match.index!) && !/\b(?:potencial|ideal|excelente|buena|alta|inversion)\s*$/.test(text.slice(Math.max(0, match.index! - 14), match.index!)));
   return [...new Set<AdvertClaim>([
     ...trade(text), ...negotiable(text),

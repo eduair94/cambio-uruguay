@@ -41,7 +41,7 @@ describe("financing of a vehicle", () => {
 
   it.each([
     "No admite financiación", "No aceptamos permutas ni financiación", "No ofrezco financiación", "No contamos con financiación propia",
-    "Financiación: no", "Financiación no disponible", "Sin posibilidad de financiación", "No se permuta ni se financia",
+    "Financiación: no", "Financiación no disponible", "No pregunten por financiación", "No pregunte si financio", "No estoy interesado en financiar", "Sin posibilidad de financiación", "No se permuta ni se financia",
   ])("a refusal is not an offer: %s", text => {
     expect(car(text)!.says).toContain("no_financia");
     expect(car(text)!.says).not.toContain("financia");
@@ -49,9 +49,23 @@ describe("financing of a vehicle", () => {
   it.each([
     "No dudes en consultar, financiamos", "Sin entrega financiamos hasta 60 cuotas", "No pedimos recibo de sueldo, financiación propia",
     "Financiación propia, no estar en el clearing", "Acepta financiación no acepta permuta", "No acepta banco pero sí financiación directa",
+    "Sin banco financiamos nosotros", "No trabajamos con bancos financiación propia", "No acepto permutas financio", "Sin recibo financiación propia",
+    "Permuta: no\nFinancio: sí", "Choques: no\nFinanciación propia",
   ])("an offer next to a no is still an offer: %s", text => expect(car(text)!.says).toContain("financia"));
+  it("an offer after a polite no is the bank's", () => {
+    for (const text of ["No dude en consultar por financiación bancaria", "No dude en consultar por nuestra financiación bancaria", "No acepto permuta financiación bancaria", "No tiene gastos comunes y es apta para préstamo hipotecario"]) {
+      expect(car(text)!.says).toContain("financia_banco");
+      expect(car(text)!.says).not.toContain("no_banco");
+    }
+  });
+  it.each(["Financiación propia no, bancaria sí", "Financiación propia: no. Bancaria: sí"])("one lender refused leaves the other: %s", text => {
+    expect(car(text)!.says).toEqual(["financia", "financia_banco"]);
+  });
+  it("the legal footer about money laundering is not a credit", () => {
+    expect(home("Ley de prevención del lavado de activos y financiamiento del terrorismo")).toBeNull();
+  });
   it("a refused bank is not a credit of any kind", () => {
-    for (const text of ["No admite financiación bancaria", "No admite crédito bancario", "No admite financiación mediante préstamo bancario"])
+    for (const text of ["No admite financiación bancaria", "No admite crédito bancario", "No admite financiación mediante préstamo bancario", "La propiedad no es apta para compra mediante crédito hipotecario"])
       expect(home(text)).toEqual({ says: ["no_banco"], financing: null });
   });
 
@@ -116,11 +130,22 @@ describe("a home for sale", () => {
     ["Financiación durante obra con 10% de reserva, 20% a compromiso, 20% en cuotas sin interés durante la construcción y 50% a la ocupación", [10, 20, 20, 50]],
     ["Plan financiado: reserva 10%, compromiso 20%, 60% en cuotas y 10% contra entrega. Contado: reserva 10%, compromiso 70%", [10, 20, 60, 10]],
     ["Durante obra: 10 % reserva + 20 % compromiso + 60 % en cuotas mensuales + 10 % a la ocupación", [10, 20, 60, 10]],
-    ["40% compromiso de compra - 60% restante en 6 pagos trimestrales", [0, 40, 60, 0]],
+    ["En construcción. Financiación: 40% compromiso de compra - 60% restante en 6 pagos trimestrales", [0, 40, 60, 0]],
   ])("reads the plan as sellers write it: %s", (text, [reservePct, commitmentPct, duringPct, deliveryPct]) => {
     const { financing } = home(text as string)!;
     expect(financing!.works).toEqual({ reservePct, commitmentPct, duringPct, deliveryPct });
     expect(financing!.entryUsd).toBe(1_500 * (reservePct! + commitmentPct!));
+    expect(financing!.other).toBeNull();
+  });
+  it.each([
+    "Entrega 30% al firmar compromiso y 70% financiado por el propietario en 48 cuotas", "40% al boleto y 60% en 36 cuotas directo con el dueño",
+    "Edificio en construcción: 20% al compromiso y saldo del 80% mediante banco",
+  ])("a credit is not a payment to the works: %s", text => {
+    expect(home(text)?.financing?.works ?? null).toBeNull();
+    expect(home(text)?.says ?? []).not.toContain("pagos_en_obra");
+  });
+  it("a home free of debts keeps its tenant", () => {
+    expect(home("Actualmente alquilado. Se entrega libre de gravámenes")!.says).toContain("con_renta");
   });
   it("a tenant who leaves is not a tenant", () => {
     for (const text of ["Actualmente no está alquilado", "Actualmente alquilado, se entrega desocupado"]) expect(home(text)).toBeNull();
