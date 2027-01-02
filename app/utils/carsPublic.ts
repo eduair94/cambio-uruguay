@@ -1,4 +1,6 @@
 // Mirror of classes/autos/publicTypes.ts (the backend writes these shapes). tests/autos/contracts.test.ts compares both.
+import type { AdvertFacts } from './advertFactsPublic'
+
 export type PublicCarCurrency = 'USD' | 'UYU'
 export type PublicCarFuel = 'nafta' | 'diesel' | 'electrico' | 'hibrido' | 'gnc'
 export type PublicCarTransmission = 'manual' | 'automatica'
@@ -527,6 +529,8 @@ export interface PublicCarListing {
   parts?: PublicCarPartsGrade | null
   /** El puntaje de sus dueños (classes/carreviews). Null si el modelo todavía no juntó opiniones suficientes. */
   review?: PublicCarReviewGrade | null
+  /** Lo que dice el texto del aviso: cómo se paga y qué promete (classes/advertfacts). Null si no dice nada de eso. */
+  advert?: AdvertFacts | null
   /** Los daños que se ven en las fotos del aviso, cada uno con su foto; sólo la sirve la ficha. */
   photoInspection?: PublicCarPhotoInspection | null
   /** Ausente en un usado; 'new' en un 0 km (colección `carnewcatalog`). */

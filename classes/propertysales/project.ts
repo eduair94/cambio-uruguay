@@ -1,3 +1,4 @@
+import { homeSaleAdvertFacts } from "../advertfacts";
 import { retainSaleAdvertiser } from "./advertiser";
 import { publicAdvertiserFields } from "../rentals/advertiser";
 import { opportunityRisks } from "../propertyopportunities/analyze";
@@ -174,7 +175,11 @@ export function buildSaleCatalog(inputs: readonly SaleCatalogInput[], now: strin
   }
   const { listings: projected, inferred, withheld } = resolveSaleCurrencies([...own.values()].map(input => publicSaleListing(input, now, usdUyu)).filter((row): row is PublicSaleListing => row !== null)
     .sort((a, b) => a.key.localeCompare(b.key)), usdUyu);
-  const listings = enrich ? enrich(projected) : projected;
+  // Read once the currency is settled: the down payment is measured against the price.
+  const read = projected.map(row => ({ ...row, advert: homeSaleAdvertFacts(row.title, row.description, {
+    priceUsd: row.price.currency === "USD" ? row.price.amount : row.price.amount / usdUyu, currency: row.price.currency, usdUyu,
+  }, row.propertyType === "casa") }));
+  const listings = enrich ? enrich(read) : read;
   if (listings.length !== projected.length) throw new Error("Sale catalogue enrichment must not add or drop rows");
   const lastSeen = listings.map(row => row.lastSeen).sort().at(-1) || null;
   return { listings, meta: {

@@ -33,7 +33,7 @@ function withForm(claims: readonly AdvertClaim[], form: VehicleForm | null | und
   if (form.singleOwner) all.add("unico_dueno");
   if (form.negotiable) all.add("negociable");
   if (form.factoryWarranty) all.add("garantia_fabrica");
-  else if (form.mechanicalWarranty && !all.has("garantia_fabrica")) all.add("garantia");
+  if (form.factoryWarranty || form.mechanicalWarranty) all.add("garantia");
   if (typeof form.acceptsTrade === "boolean" && !all.has("permuta") && !all.has("no_permuta")) all.add(form.acceptsTrade ? "permuta" : "no_permuta");
   return all;
 }

@@ -17,12 +17,13 @@
 // parser as the video captions (`captionAmounts`), only when the portal gave nothing, and published
 // only with `RENTALS_GC_FROM_TEXT=1` once a hand-labelled sample measured its precision
 // (`npm run rentals_gc_text_sample`).
+import { rentalAdvertFacts, type RentalAdvertFacts } from "../advertfacts";
 import { zoneOwnCommonExpenses } from "../propertyzones/project";
 import { rentalPeriodEvidence } from "./eligibility";
 import { mlDetailExpenses } from "./mlDetail";
 import { flatten } from "./normalize";
 import { captionAmounts } from "./sources/social/caption";
-import type { RawRental, RentalCommonExpensesSource, RentalCurrency, RentalSource, RentalTerm } from "./types";
+import type { RawRental, RentalCommonExpensesSource, RentalCurrency, RentalPropertyType, RentalSource, RentalTerm } from "./types";
 
 const UNFURNISHED = /\b(?:sin muebles|sin amueblar|sin amoblar|sin mobiliario|no (?:esta |se entrega )?(?:amueblad[oa]|amoblad[oa]))\b/g;
 const FURNISHED = /\b(?:amueblad[oa]s?|amoblad[oa]s?|semi ?amueblad[oa]s?|semi ?amoblad[oa]s?|full amueblad[oa]|con (?:todos (?:los|sus) |sus )?muebles(?!\s+(?:aereos?|bajo|de |del |en |empotrad|y bajo|para|tipo|nuevos de cocina)))\b/;
@@ -277,7 +278,14 @@ export function withCommonExpenses<T extends GcOffer>(offer: T, today: CommonExp
 }
 
 type TextFactsListing = Pick<RawRental, "title" | "description" | "details" | "furnished" | "furnishedPortal" | "terms"> &
-  Partial<Pick<RawRental, "source" | "price" | "currency" | "commonExpenses" | "commonExpensesCurrency" | "commonExpensesSource">>;
+  Partial<Pick<RawRental, "propertyType" | "advert" | "source" | "price" | "currency" | "commonExpenses" | "commonExpensesCurrency" | "commonExpensesSource">>;
+
+/**
+ * What else the advert says (classes/advertfacts). Whether it is an apartment decides what "al frente"
+ * and "por escalera" mean, so without a type they are not read.
+ */
+export const advertFactsToday = (title: string, description: string, propertyType: RentalPropertyType | undefined): RentalAdvertFacts | null =>
+  rentalAdvertFacts(title, description, propertyType !== "apartamento");
 
 /**
  * The text facts on one freshly read advert. Idempotent. Gastos comunes only on an advert that
@@ -285,8 +293,11 @@ type TextFactsListing = Pick<RawRental, "title" | "description" | "details" | "f
  */
 export function applyRentalTextFacts<T extends TextFactsListing>(listing: T, options: RentalTextFactsOptions = {}): T {
   const description = listing.description || listing.details?.description || "";
+  const { advert: _read, ...rest } = listing;
+  const advert = advertFactsToday(listing.title, description, listing.propertyType);
   const facts = {
-    ...listing,
+    ...(rest as T),
+    ...(advert ? { advert } : {}),
     furnished: combineFurnished(listing.furnishedPortal, furnishedFromText(listing.title, description)),
     terms: rentalTermsFromText(listing.title, description),
   };

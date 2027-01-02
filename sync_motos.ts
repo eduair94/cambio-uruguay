@@ -31,6 +31,7 @@ import {
   buildMotoModels,
   motoSourceCoverage,
   MOTO_CATALOG_FRESH_DAYS,
+  motoAdvertOf,
   publicMotoListing,
 } from "./classes/motos/catalog";
 import {
@@ -376,7 +377,7 @@ export async function main(): Promise<void> {
       const docs = filterMotos((await loadMotosByKey(wanted)).filter(doc => !motoFichaExcluded(doc.detail)).map(doc => ({ ...doc, id: doc.listing.id, title: doc.listing.title })), excludedIds).kept;
       const keys = new Set(docs.map(doc => doc.key));
       const all = dropImplausibleMotoPrices(attachMotoDisplacements([...single.filter(listing => !keys.has(listing.key)), ...docs.map(enrich)])).kept;
-      const rows = all.filter(listing => keys.has(listing.key)).flatMap(listing => publicMotoListing(listing) ?? []);
+      const rows = all.filter(listing => keys.has(listing.key)).flatMap(listing => publicMotoListing(listing, motoAdvertOf(listing, usdUyu)) ?? []);
       console.log(`[motos] copias de cerradas ${JSON.stringify(await keepWanted("motos", wanted, rows, copiedAt))}, ${await stampCopies("motos", wanted, closed, copiedAt)} selladas`);
     }
   } catch (error) {

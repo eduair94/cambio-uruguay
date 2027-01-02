@@ -59,7 +59,7 @@ describe("what else a vehicle's advert says", () => {
   it("says nothing of a part's warranty nor of one that ended", () => {
     expect(vehicleClaims("Auto", "Batería nueva en garantía", 2027)).toEqual([]);
     expect(vehicleClaims("Auto", "Garantía de fábrica hasta diciembre 2025", 2027)).toEqual([]);
-    expect(vehicleClaims("Auto", "Garantía de fábrica hasta diciembre 2028", 2027)).toEqual(["garantia_fabrica"]);
+    expect(vehicleClaims("Auto", "Garantía de fábrica hasta diciembre 2028", 2027)).toEqual(["garantia_fabrica", "garantia"]);
   });
 
   it("fills with the portal's form only what the text leaves open", () => {

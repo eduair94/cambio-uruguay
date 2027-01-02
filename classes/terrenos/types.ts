@@ -1,3 +1,4 @@
+import type { AdvertFacts } from "../advertfacts/types";
 import type { RentalAdvertiserFields, RentalSellerType } from "../rentals/types";
 
 /** What the land is sold as. "terreno" covers lots and plots ("lote", "solar"). */
@@ -274,6 +275,8 @@ export interface LandRow {
   agency?: RentalAdvertiserFields["agency"];
   ownerDirect?: RentalAdvertiserFields["ownerDirect"];
   facts: LandFacts;
+  /** How the seller's text says it is paid (classes/advertfacts). */
+  advert: AdvertFacts | null;
   conditions: LandCondition[];
   publishedAt: string | null;
   firstSeen: string;

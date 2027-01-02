@@ -12,7 +12,7 @@
 //   tienda oficial u otro vendedor con un precio parecido: un solo aviso barato no fija un «desde»;
 // - un eléctrico nunca se compara con uno a combustión aunque el modelo se llame igual.
 import { EXCLUDING_FLAGS } from "./normalize";
-import { CAR_CATALOG_FRESH_DAYS, publicCarListing } from "./project";
+import { advertOf, CAR_CATALOG_FRESH_DAYS, publicCarListing } from "./project";
 import type {
   PublicCarListing, PublicCarNewCatalogMeta, PublicCarNewModel, PublicCarNewPrice, PublicCarOwnership, PublicCarPartsGrade, PublicCarReviewGrade, PublicCarUsedPrice,
 } from "./publicTypes";
@@ -249,11 +249,12 @@ export interface NewCarExtras {
   ownership?: PublicCarOwnership | null;
   parts?: PublicCarPartsGrade | null;
   review?: PublicCarReviewGrade | null;
+  advert?: PublicCarListing["advert"];
 }
 
 /** Una fila pública de 0 km: la misma forma que un usado, sin lo que sólo significa algo en un usado. */
 export function publicNewCar(listing: CarListing, usedPrice: PublicCarUsedPrice | null = null, extras: NewCarExtras = {}): PublicCarListing | null {
-  const row = publicCarListing(listing, null, !!extras.hasContact, extras.ownership ?? null, null, null, extras.parts ?? null, null, extras.review ?? null);
+  const row = publicCarListing(listing, null, !!extras.hasContact, extras.ownership ?? null, null, null, extras.parts ?? null, null, extras.review ?? null, extras.advert ?? null);
   if (!row) return null;
   return {
     ...row,
@@ -293,6 +294,7 @@ export function buildNewCarCatalog(listings: readonly CarListing[], context: {
     ownership: context.ownershipOf?.(listing) ?? null,
     parts: context.partsOf?.(listing) ?? null,
     review: context.reviewOf?.(listing) ?? null,
+    advert: advertOf(listing, context.usdUyu),
   })).filter((row): row is PublicCarListing => !!row).sort((a, b) => a.key.localeCompare(b.key));
   const models = [...groupBy(fresh, listing => listing.marketSlug)].map(([slug, group]): PublicCarNewModel => {
     const from = context.prices.modelFrom(slug);

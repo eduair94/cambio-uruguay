@@ -300,6 +300,7 @@ function toOffer(listing: Candidate, context: DedupeContext): RentalOffer {
     furnished: typeof listing.furnished === "boolean" ? listing.furnished : null,
     ...(typeof listing.furnishedPortal === "boolean" ? { furnishedPortal: listing.furnishedPortal } : {}),
     ...(listing.terms?.length ? { terms: [...listing.terms] } : {}),
+    ...(listing.advert ? { advert: structuredClone(listing.advert) } : {}),
     source: listing.source,
     listingId: listing.listingId,
     url: listing.url,

@@ -1,3 +1,4 @@
+import type { RentalAdvertFacts } from "../advertfacts";
 import type { RentalGuarantee } from "./guarantees";
 
 // Shared shapes for the rental directory (/alquileres-uruguay).
@@ -158,6 +159,8 @@ export interface RentalOffer extends RentalAdvertiserFields {
   furnishedPortal?: boolean;
   /** Contract periods the advert offers in its own words; empty = not stated (textFacts.ts). */
   terms?: RentalTerm[];
+  /** What else its text says: services included, for students, a one-year contract (classes/advertfacts). Absent = nothing. */
+  advert?: RentalAdvertFacts;
   source: RentalSource;
   /** `<source>:<id>` — stable across runs, the upsert key inside a property. */
   listingId: string;
@@ -304,6 +307,7 @@ export interface RawRental extends RentalAdvertiserFields {
   /** The portal's structured "furnished" (InfoCasas' facility), before the text is read. */
   furnishedPortal?: boolean;
   terms?: RentalTerm[];
+  advert?: RentalAdvertFacts;
   source: RentalSource;
   listingId: string;
   url: string;

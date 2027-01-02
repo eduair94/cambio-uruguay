@@ -1,3 +1,4 @@
+import type { AdvertFacts } from "../advertfacts/types";
 import type { RentalAdvertiserFields, RentalSellerType } from "../rentals/types";
 import type { Presale, SaleRentability } from "../propertyyield/types";
 /** Public advert catalogue. One key means one source advert, never an inferred physical home. */
@@ -37,6 +38,8 @@ export interface PublicSaleListing extends RentalAdvertiserFields {
   rentability?: SaleRentability | null;
   /** Only a home sold before it is built (propertyyield/presale.ts). */
   presale?: Presale | null;
+  /** What the advert's own text says: how it is paid and what it promises (classes/advertfacts). */
+  advert?: AdvertFacts | null;
 }
 
 export interface PublicSaleCatalogMeta {

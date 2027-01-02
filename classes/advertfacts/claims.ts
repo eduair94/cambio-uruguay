@@ -45,9 +45,9 @@ export function vehicleClaims(title: string, description: string, year = new Dat
       !denied(text, match.index!) && ends(text, match) >= year && !PART_WARRANTY.test(text.slice(Math.max(0, match.index! - 90), match.index!)));
     if (!own) claims.delete(claim);
   }
-  // Said once about its factory warranty is enough: "garantía de fábrica de 3 años" is not another one.
-  if (claims.has("garantia_fabrica")) claims.delete("garantia");
-  if (claims.has("service_oficial")) claims.delete("service_al_dia");
+  // The wider claim goes with the narrower one, so a search for "con garantía" finds the factory's too.
+  if (claims.has("garantia_fabrica")) claims.add("garantia");
+  if (claims.has("service_oficial")) claims.add("service_al_dia");
   return [...claims];
 }
 
