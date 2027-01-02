@@ -59,9 +59,9 @@ export function mergeFbCards(stored: readonly FbStoredCard[], cards: readonly Fb
  * not opened. Without it the listed number is published as it is, and that is often the down payment.
  * Measured 2026-12-31: of 4.451 published Facebook cars, 1.431 had no text here and the photo job had
  * already read 782 of them; 38 stated another cash price or a down payment.
- * It only fills a gap. That text is sanitized, and the phone filter also takes a price or a year
- * written next to another number, so an own page always wins, however old, and the card stays in the
- * queue of pages to open. Never saved into `carfbcards`.
+ * It only fills a gap. That text is sanitized, and until 2027-01-01 its phone filter also took a price
+ * or a year written next to another number (rows read before keep that text), so an own page always
+ * wins, however old, and the card stays in the queue of pages to open. Never saved into `carfbcards`.
  */
 export function withPhotoTexts(cards: readonly FbStoredCard[], texts: ReadonlyMap<string, ItemText>): FbStoredCard[] {
   return cards.map(card => {

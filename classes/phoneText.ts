@@ -58,8 +58,9 @@ function measures(run: string): boolean {
 
 /** What is left of one run once its phones are out. */
 function cleanRun(run: string, before: string): string {
-  const contact = CONTACT_BEFORE.test(before);
   const rest = run.replace(MOBILE, "").replace(TOLL_FREE, "").replace(MOBILE_BARE, "").replace(LANDLINE, "");
+  // «Tel:» announces one phone: when it was found, the figures after it are judged on their own.
+  const contact = rest === run && CONTACT_BEFORE.test(before);
   // A line break ends a figure: only a phone is written across lines, and those are gone by now.
   return rest
     .split("\n")

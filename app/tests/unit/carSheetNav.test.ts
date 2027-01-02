@@ -330,9 +330,9 @@ describe('SectionNav', () => {
 
   it('dice dónde está y cuántas hay, y marca la misma en la fila', async () => {
     expect(q('.listing-section-nav__count').textContent).toContain(`${items.length} secciones`)
-    current.value = 2
+    current.value = 3
     await settle()
-    expect(q('.listing-section-nav__count').textContent).toContain(`3 de ${items.length}`)
+    expect(q('.listing-section-nav__count').textContent).toContain(`4 de ${items.length}`)
     expect(q('.listing-section-nav__where strong').textContent).toBe('Costos')
     expect(q('.listing-section-nav__track [aria-current]').textContent).toBe('Costos')
     expect(reveal).toHaveBeenCalledWith(q('.listing-section-nav__track [aria-current]'))
@@ -340,14 +340,14 @@ describe('SectionNav', () => {
 
   it('la flecha lleva a la siguiente, y en la última no está', async () => {
     const next = q('[data-testid="section-nav-next"]')
-    expect(next.getAttribute('aria-label')).toBe('Siguiente: Precio')
+    expect(next.getAttribute('aria-label')).toBe('Siguiente: Descripción')
     next.click()
     await settle()
-    const target = document.getElementById('precio')!
+    const target = document.getElementById('descripcion')!
     expect(target.scrollIntoView).toHaveBeenCalled()
     expect(document.activeElement).toBe(target)
     // Reemplaza la dirección (Atrás sale de la ficha) y conserva los filtros de la búsqueda.
-    expect(replace).toHaveBeenCalledWith({ query: { ref: 'x' }, hash: '#precio' })
+    expect(replace).toHaveBeenCalledWith({ query: { ref: 'x' }, hash: '#descripcion' })
     current.value = items.length - 1
     await settle()
     expect(q('[data-testid="section-nav-next"]')).toBeNull()
@@ -358,8 +358,8 @@ describe('SectionNav', () => {
     await settle()
     const rows = [...host.querySelectorAll<HTMLElement>('[data-testid="section-nav-row"]')]
     expect(rows).toHaveLength(items.length)
-    expect(plain(rows[2]!.textContent)).toContain('Unos $ 14.300 por mes')
-    rows[2]!.click()
+    expect(plain(rows[3]!.textContent)).toContain('Unos $ 14.300 por mes')
+    rows[3]!.click()
     await settle()
     expect(document.getElementById('costos')!.scrollIntoView).toHaveBeenCalled()
     expect(host.querySelector('[data-testid="section-nav-row"]')).toBeNull()

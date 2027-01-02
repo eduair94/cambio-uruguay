@@ -122,12 +122,13 @@ describe("which Casasweb pages are read first", () => {
     expect(prioritizeCasaswebDetailTargets(rows, 2).map(row => row.listingId)).toEqual(["casasweb:CW1", "casasweb:CW2"]);
   });
 
-  it("reads again, once, a page stored before its data list or its photos were kept", () => {
+  it("reads again, once, a page stored before its data list, its photos or its text were kept", () => {
     const fresh = "2026-09-09T00:00:00.000Z";
-    const row = { ok: true, readAt: "2026-10-08T12:00:00.000Z", bathrooms: null, images: [] as string[] };
+    const row = { ok: true, readAt: "2026-10-08T12:00:00.000Z", bathrooms: null, images: [] as string[], description: "" };
     expect(casaswebDetailIsCurrent(row, fresh)).toBe(true);
     expect(casaswebDetailIsCurrent({ ...row, images: undefined }, fresh)).toBe(false);
     expect(casaswebDetailIsCurrent({ ...row, bathrooms: undefined }, fresh)).toBe(false);
+    expect(casaswebDetailIsCurrent({ ...row, description: undefined }, fresh)).toBe(false);
     expect(casaswebDetailIsCurrent({ ...row, readAt: "2026-09-01T12:00:00.000Z" }, fresh)).toBe(false);
   });
 });
