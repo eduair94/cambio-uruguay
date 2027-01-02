@@ -14,6 +14,8 @@ describe("withoutPhones", () => {
     "Medidas 200 120 75 40",
     "entre 60 70 80 90 m2",
     "US$ 95.500.000",
+    "Precio: $ 24.350.500",
+    "Vale 24.500.000 pesos",
     "2 dormitorios, 1 baño, 60 m²",
   ])("keeps the seller's figures: %s", (text) => {
     expect(withoutPhones(text)).toBe(text);
@@ -38,6 +40,9 @@ describe("withoutPhones", () => {
     "+54 9 11 1234 5678",
     "55 55 99999 9999",
     "24001234",
+    "99.123.456",
+    "24.001.234",
+    "47.123.456",
   ])("removes the phone: %s", (phone) => {
     expect(withoutPhones(`Escribime: ${phone}`).replace(/\D/g, "")).toBe("");
     expect(withoutPhones(phone).replace(/\D/g, "")).toBe("");
@@ -51,5 +56,21 @@ describe("withoutPhones", () => {
   it("after a contact word, a run nobody else would read as a phone goes too", () => {
     expect(withoutPhones("Cel 2014 1380").replace(/\D/g, "")).toBe("");
     expect(withoutPhones("Fiat Uno 2014 1380")).toBe("Fiat Uno 2014 1380");
+  });
+
+  // Found in review on 2027-01-01: a phone with the dots of a price stayed in the text.
+  it.each([
+    "Cel 99.123.456",
+    "Tel: 24.001.234",
+    "Tel: 24.500.000",
+    "Cel 099 123 456 - 99.654.321",
+    "Consultas 2901 2345 (2015 1234)",
+    "WhatsApp 099 123 456 / 2014 1380",
+  ])("leaves no second phone behind: %s", (text) => {
+    expect(withoutPhones(text).replace(/\D/g, "")).toBe("");
+  });
+
+  it("keeps the price and takes the dotted phone after it", () => {
+    expect(withoutPhones("$ 24.350.500 99.123.456")).toMatch(/^\$ 24\.350\.500\s*$/);
   });
 });

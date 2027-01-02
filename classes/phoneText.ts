@@ -22,6 +22,14 @@ const LANDLINE = new RegExp(
   `(?<!\\d)(?<!\\d[.,])(?:\\(?\\+?(?:00)?598${SEP}*)?\\(?(?:2[1-9]\\d{2}|2 [1-9]\\d{2}|4[2-7]\\d{2}|4 [2-7]\\d{2})\\)?[ .\\-]{0,3}\\d{2}[ .\\-]?\\d{2}(?!\\d)(?![.,]\\d)`,
   "g"
 );
+/**
+ * A phone written like a figure: «99.123.456», «24.001.234». The same shape as a price in millions, so
+ * `cleanRun` looks at what is around it before it takes one out.
+ */
+const DOTTED = /(?<![\d.,])(?:9[1-9]|2\d|4[2-7])\.\d{3}\.\d{3}(?!\d)(?![.,]\d)/g;
+/** «2015 1234»: a year and an engine, or a landline. Beside another phone it is the second landline. */
+const FOUR_FOUR = /(?<![\d.,])\d{4}[ .\-]\d{4}(?!\d)(?![.,]\d)/g;
+const PRICE_BEFORE = /(?:\$|\b(?:u\$?s|usd|d[oó]lares|pesos|precio|valor))\W*$/iu;
 const TOLL_FREE = /(?<!\d)0800[ .\-]?\d{2}[ .\-]?\d{2}(?!\d)/g;
 
 const CONTACT_BEFORE =
@@ -56,13 +64,27 @@ function measures(run: string): boolean {
   return groups.length >= 3 && groups.every((group) => SMALL.test(group)) && groups.filter((group) => /[05]$/.test(group)).length === groups.length;
 }
 
+/** What is left once the phones that read as phones on their own are out. */
+const withoutPlainPhones = (run: string): string =>
+  run.replace(MOBILE, "").replace(TOLL_FREE, "").replace(MOBILE_BARE, "").replace(LANDLINE, "");
+
+/** The figure just before a run: «099 123 456 / », «2901 2345 o ». */
+const FIGURE_BEFORE = /[\d\s().\-+]{8,}[\/,|]?\s*(?:[yo]\s+)?$/;
+
 /** What is left of one run once its phones are out. */
 function cleanRun(run: string, before: string): string {
-  const rest = run.replace(MOBILE, "").replace(TOLL_FREE, "").replace(MOBILE_BARE, "").replace(LANDLINE, "");
+  const plain = withoutPlainPhones(run);
+  const announced = CONTACT_BEFORE.test(before);
+  const previous = FIGURE_BEFORE.exec(before)?.[0] ?? "";
+  const beside = announced || plain !== run || withoutPlainPhones(previous) !== previous;
+  const priced = PRICE_BEFORE.test(before);
+  const rest = plain.replace(DOTTED, (figure: string, offset: number) =>
+    (priced && offset === 0) || (!beside && figure.endsWith("000")) ? figure : ""
+  );
   // «Tel:» announces one phone: when it was found, the figures after it are judged on their own.
-  const contact = rest === run && CONTACT_BEFORE.test(before);
+  const contact = announced && rest === run;
   // A line break ends a figure: only a phone is written across lines, and those are gone by now.
-  return rest
+  const kept = rest
     .split("\n")
     .map((line, index) => {
       if (digitsIn(line) < 8) return line;
@@ -70,6 +92,7 @@ function cleanRun(run: string, before: string): string {
       return (contact && index === 0 && !THOUSANDS.test(line.trim())) || !(explained(line) || measures(line)) ? "" : line;
     })
     .join("\n");
+  return beside ? kept.replace(FOUR_FOUR, "") : kept;
 }
 const cleanLine = (line: string): string => (digitsIn(line) < 8 || explained(line) || measures(line) ? line : "");
 
