@@ -165,6 +165,7 @@
               </template>
             </p>
           </section>
+          <DirectoryAdvertFacts :facts="car.advert" :closed="!!closed" />
         </div>
       </div>
 

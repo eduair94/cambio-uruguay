@@ -8,6 +8,7 @@ import {
   type CarsQuery,
   type CarsResponse,
 } from '../../utils/cars'
+import { ADVERT_CLAIM_LABELS, CAR_ADVERT_CLAIMS, advertFilterList } from '../../utils/advertFacts'
 import { CAR_SALE_SPEEDS, CAR_SALE_SPEED_LABELS } from '../../utils/carSaleSpeed'
 import {
   CAR_PARTS_COSTS,
@@ -56,7 +57,13 @@ export async function carsListResponse(
      * Una faceta cuenta los avisos que hay con los demás filtros puestos, sin el suyo. Con la base
      * trabada vuelve vacía: los avisos salen igual (Sentry CAMBIO-URUGUAY-BACKEND-C).
      */
-    const facet = (own: Partial<CarsQuery>, slugField: string, nameField: string, limit: number) =>
+    const facet = (
+      own: Partial<CarsQuery>,
+      slugField: string,
+      nameField: string,
+      limit: number,
+      list = false
+    ) =>
       panel.soft(
         carsFacet(
           query,
@@ -64,7 +71,8 @@ export async function carsListResponse(
           slugField,
           nameField,
           limit,
-          source.model
+          source.model,
+          list
         ),
         []
       )
@@ -80,6 +88,7 @@ export async function carsListResponse(
       partsEases,
       partsCosts,
       ratings,
+      claims,
       advisor,
     ] = await Promise.all([
       closed
@@ -96,6 +105,8 @@ export async function carsListResponse(
       facet({ repcosto: [] }, 'parts.cost', 'parts.cost', 3),
       // Uno por puntaje (41 posibles); abajo se suman por tramo.
       facet({ puntaje: [] }, 'review.score', 'review.score', 41),
+      // Se piden todas a la vez, así que cada una cuenta lo que quedaría al sumarla a las puestas.
+      facet({}, 'advert.says', 'advert.says', 40, true),
       // Opcional y con caché propia: sin él la lista sale igual.
       !closed && query.fuel.includes('hibrido') ? loadCarAdvisor().catch(() => null) : null,
     ])
@@ -155,6 +166,10 @@ export async function carsListResponse(
             .filter(item => carReviewBand(Number(item.slug)) === band)
             .reduce((total, item) => total + item.count, 0)
           return count ? [{ slug: band, name: CAR_REVIEW_BAND_LABELS[band], count }] : []
+        }),
+        claims: advertFilterList(CAR_ADVERT_CLAIMS).flatMap(claim => {
+          const found = claims.find(item => item.slug === claim)
+          return found ? [{ ...found, name: ADVERT_CLAIM_LABELS[claim] }] : []
         }),
       },
       newCars: newMeta && { listings: newMeta.listings, lastReadAt: newMeta.lastReadAt },

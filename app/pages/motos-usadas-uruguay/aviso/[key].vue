@@ -161,6 +161,12 @@ ficha técnica, historia de precio, comparación, parecidas).
           >
             El aviso no dice la moneda: la dedujimos comparando con la misma moto en Mercado Libre.
           </VAlert>
+          <DirectoryAdvertFacts
+            :facts="moto.advert"
+            :closed="!!closed"
+            heading-tag="h2"
+            class="mb-4"
+          />
           <section v-if="risks.length" class="moto-declared mb-4" data-testid="moto-risks">
             <h2 class="cu-block-title mb-2">
               {{ closed ? 'Lo que decía el aviso' : 'Lo que declara este aviso' }}

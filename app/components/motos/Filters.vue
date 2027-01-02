@@ -67,6 +67,12 @@
       label="Precio en US$"
       testid="filtro-precio"
     />
+    <DirectoryAdvertFactsFields
+      v-model:dice="draft.dice"
+      v-model:entrega="draft.entregaMax"
+      :claims="MOTO_ADVERT_CLAIMS"
+      :counts="claimCounts"
+    />
     <VTextField
       v-model="draft.kmMax"
       label="Km máximo"
@@ -137,7 +143,7 @@
         />
         <VCheckbox v-model="draft.unicoDueno" label="Único dueño" density="compact" hide-details />
         <p class="text-caption text-medium-emphasis mb-0">
-          Color y único dueño salen de la ficha del aviso; uno que no los declara no aparece cuando
+          Color y único dueño salen de la ficha y del texto del aviso; uno que no los declara no aparece cuando
           filtrás por ellos. «Sin deuda ni choque declarados» quiere decir que el vendedor no lo
           menciona, no que la moto esté libre.
         </p>
@@ -147,6 +153,7 @@
 </template>
 
 <script setup lang="ts">
+import { MOTO_ADVERT_CLAIMS } from '~/utils/advertFacts'
 import {
   MOTO_COLORS,
   MOTO_COLOR_LABEL,
@@ -192,6 +199,8 @@ const toDraft = (query: MotoQuery) => ({
   precioMinUsd: text(query.precioMinUsd),
   precioMaxUsd: text(query.precioMaxUsd),
   kmMax: text(query.kmMax),
+  dice: multiFilterList(query.dice),
+  entregaMax: text(query.entregaMax),
   departamento: multiFilterList(query.departamento),
   combustible: multiFilterList(query.combustible),
   vendedor: multiFilterList(query.vendedor),
@@ -291,6 +300,9 @@ const colorItems = computed(() =>
       return { title: label, value, label }
     })
   )
+)
+const claimCounts = computed(() =>
+  (props.facets.claims ?? []).map(({ value, count }) => ({ slug: value, count }))
 )
 const sourceItems = computed(() => options(props.facets.sources, draft.fuente))
 const sinceItems = [

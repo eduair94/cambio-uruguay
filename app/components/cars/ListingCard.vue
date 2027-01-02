@@ -91,6 +91,12 @@
       </p>
       <DirectoryCardFacts :facts="facts" />
       <div v-if="hasSpecs" class="cu-listing-card__specs">
+        <!-- Lo que el texto del aviso ofrece para pagarlo (utils/advertFacts.ts). -->
+        <p v-if="financing" class="car-card__kml" data-testid="car-financing-line">
+          <VIcon size="16" aria-hidden="true">mdi-cash-multiple</VIcon>
+          <span class="car-card__kml-note">Financia</span>
+          <span class="car-card__kml-value">{{ financing }}</span>
+        </p>
         <p
           v-if="fuelEconomy"
           class="car-card__kml"
@@ -196,6 +202,7 @@
 </template>
 
 <script setup lang="ts">
+import { advertFinancingShort } from '~/utils/advertFacts'
 import { CAR_SALE_SPEED_LABELS, carSaleSpeedSentence } from '~/utils/carSaleSpeed'
 import { carRangeSource, formatCarRange } from '~/utils/carElectric'
 import { carPartsCardValue } from '~/utils/carParts'
@@ -249,8 +256,10 @@ const fuelEconomySource = computed(() =>
 )
 const range = computed(() => formatCarRange(props.car.ev))
 const rangeSource = computed(() => carRangeSource(props.car.ev))
+const financing = computed(() => advertFinancingShort(props.car.advert))
 const hasSpecs = computed(() =>
   Boolean(
+    financing.value ||
     fuelEconomy.value ||
     range.value ||
     props.car.saleSpeed ||

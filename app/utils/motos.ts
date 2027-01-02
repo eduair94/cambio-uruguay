@@ -19,6 +19,15 @@
 //     cotización de la corrida, y por eso el FILTRO y el ORDEN de precio van en dólares mientras
 //     que la CIFRA que se lee es la del aviso — el mismo reparto de `/autos-usados-uruguay`.
 
+import {
+  ADVERT_CLAIM_LABELS,
+  ADVERT_ENTRY_MAX,
+  MOTO_ADVERT_CLAIMS,
+  advertEntryCapLabel,
+  advertFactsMatch,
+  advertFilterList,
+  type AdvertClaim,
+} from './advertFacts'
 import type { ClosedFacets } from './closedScope'
 import type { FacebookItemView } from './facebookItem'
 import { dateLocale } from './format'
@@ -334,6 +343,7 @@ export const MOTO_FUEL_LABEL: Readonly<Record<MotoPublicFuel, string>> = Object.
  * places and text travel without a value. Keyed by URL parameter.
  */
 export const MOTO_TRACKED_VALUES: Readonly<Record<string, readonly string[]>> = {
+  dice: advertFilterList(MOTO_ADVERT_CLAIMS),
   cilindrada: MOTO_DISPLACEMENT_BUCKETS.map(bucket => bucket.id),
   tipo: Object.keys(MOTO_TYPE_LABEL),
   combustible: Object.keys(MOTO_FUEL_LABEL),
@@ -362,6 +372,7 @@ export const MOTO_MULTI_KEYS = Object.freeze([
   'vendedor',
   'color',
   'fuente',
+  'dice',
 ] as const)
 
 export interface MotoQuery {
@@ -398,6 +409,10 @@ export interface MotoQuery {
   unicoDueno: boolean
   /** De qué fuente: Mercado Libre o Facebook Marketplace. */
   fuente: string
+  /** Lo que dice el texto del aviso, TODO a la vez (utils/advertFacts.ts). */
+  dice: string
+  /** Lo que se paga de entrada, hasta tantos dólares. */
+  entregaMax: number | null
   sort: MotoSort
   page: number
 }
@@ -474,6 +489,8 @@ export function motoNormalizeQuery(raw: Record<string, unknown>): MotoQuery {
     sinRiesgo: motoFlag(raw.sinRiesgo),
     unicoDueno: motoFlag(raw.unicoDueno),
     fuente: multiFilterOf(raw.fuente, Object.keys(MOTO_SOURCE_LABEL)),
+    dice: multiFilterOf(raw.dice, advertFilterList(MOTO_ADVERT_CLAIMS)),
+    entregaMax: motoAmount(raw.entregaMax, 1, ADVERT_ENTRY_MAX),
     sort: MOTO_SORTS.includes(sortRaw) ? sortRaw : 'recent',
     page: directoryPage(raw.page),
   }
@@ -504,6 +521,8 @@ export function motoQueryParams(query: MotoQuery): Record<string, string> {
   if (query.sinRiesgo) params.sinRiesgo = '1'
   if (query.unicoDueno) params.unicoDueno = '1'
   if (query.fuente) params.fuente = query.fuente
+  if (query.dice) params.dice = query.dice
+  if (query.entregaMax != null) params.entregaMax = String(query.entregaMax)
   if (query.sort !== 'recent') params.sort = query.sort
   if (query.page > 1) params.page = String(query.page)
   return params
@@ -529,6 +548,7 @@ export function motoQueryWithout(query: MotoQuery, keys: readonly MotoQueryKey[]
       name === 'anioDesde' ||
       name === 'anioHasta' ||
       name === 'kmMax' ||
+      name === 'entregaMax' ||
       name === 'ccMin' ||
       name === 'ccMax' ||
       name === 'dias'
@@ -606,6 +626,15 @@ export function motoFilterChips(query: MotoQuery, facets?: MotoFacets): MotoFilt
   } else if (query.anioHasta != null) {
     chips.push({ keys: ['anioHasta'], label: `Hasta ${query.anioHasta}` })
   }
+  if (query.dice)
+    chips.push({
+      keys: ['dice'],
+      label: multiFilterList(query.dice)
+        .map(claim => ADVERT_CLAIM_LABELS[claim as AdvertClaim])
+        .join(' y '),
+    })
+  if (query.entregaMax != null)
+    chips.push({ keys: ['entregaMax'], label: advertEntryCapLabel(query.entregaMax) })
   if (query.kmMax != null) {
     chips.push({ keys: ['kmMax'], label: `Hasta ${query.kmMax.toLocaleString('es-UY')} km` })
   }
@@ -676,7 +705,12 @@ export function motoMatch(
     match['risks.0'] = { $exists: false }
     match.flags = { $nin: [...MOTO_RISK_FLAGS] }
   }
-  if (query.unicoDueno) match['specs.uniqueOwner'] = true
+  // La ficha del portal o el texto del vendedor: cualquiera de los dos lo dice.
+  if (query.unicoDueno)
+    and.push({ $or: [{ 'specs.uniqueOwner': true }, { 'advert.says': 'unico_dueno' }] })
+  and.push(
+    ...advertFactsMatch(multiFilterList(query.dice) as AdvertClaim[], query.entregaMax)
+  )
   if (query.fuente) match.source = multiFilterMatch(query.fuente)
   if (query.dias != null) {
     // "Hoy" es desde hoy y "últimos 7 días" es hoy y los seis anteriores: se resta N-1.

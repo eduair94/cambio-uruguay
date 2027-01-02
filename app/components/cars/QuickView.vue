@@ -4,6 +4,7 @@
       <!-- El teléfono, con un clic, sin pasar por el portal. `:key`: al pasar de aviso no queda el
            número revelado del anterior. -->
       <CarsSellerPhone v-if="!car.closed" :key="`phone-${car.key}`" :car="car" heading-tag="h3" />
+      <DirectoryAdvertFacts :facts="car.advert" :closed="!!car.closed" />
       <CarsNewPrice v-if="car.newPrice || car.usedPrice !== undefined" :car="car" />
       <CarsMonthlyCost
         :key="car.key"

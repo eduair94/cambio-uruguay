@@ -5,6 +5,7 @@ import { MotoCatalogMetaModel } from '../models/MotoCatalogMeta'
 import type { DirectorySource } from './closedDirectory'
 import { connectDb } from './db'
 import { withFacebookCovers } from './facebookCovers'
+import { ADVERT_CLAIM_LABELS, MOTO_ADVERT_CLAIMS, advertFilterList } from '../../utils/advertFacts'
 import {
   MOTOS_PER_PAGE,
   MOTO_COLOR_LABEL,
@@ -41,7 +42,9 @@ async function motoFacet(
   limit: number,
   labelField?: string,
   /** Un segundo campo que va adelante de la etiqueta: «Honda Wave» cuando hay varias marcas. */
-  prefixField?: string
+  prefixField?: string,
+  /** El campo es una lista: el aviso cuenta una vez en cada valor. */
+  list = false
 ): Promise<MotoFacet[]> {
   const rows = await model
     .aggregate<{
@@ -52,6 +55,7 @@ async function motoFacet(
       count: number
     }>([
       { $match: match },
+      ...(list ? [{ $unwind: `$${field}` }] : []),
       {
         $group: {
           _id: `$${field}`,
@@ -154,6 +158,7 @@ export async function motosListResponse(
       // producción por agregar la faceta de fuente en otra posición (motosApi.test.ts lo fija ahora).
       sources,
       bands,
+      claims,
     ] = await Promise.all([
       model.countDocuments(match).maxTimeMS(10_000),
       model
@@ -206,6 +211,16 @@ export async function motosListResponse(
             .maxTimeMS(10_000),
         }))
       ),
+      // Con sus propios filtros puestos: se piden todos a la vez.
+      motoFacet(
+        model,
+        motoMatch(query, today, freshDays),
+        'advert.says',
+        40,
+        undefined,
+        undefined,
+        true
+      ),
     ])
 
     setResponseHeader(
@@ -250,6 +265,10 @@ export async function motosListResponse(
           ...facet,
           label: MOTO_SOURCE_LABEL[facet.value] ?? facet.value,
         })),
+        claims: advertFilterList(MOTO_ADVERT_CLAIMS).flatMap(claim => {
+          const found = claims.find(facet => facet.value === claim)
+          return found ? [{ ...found, label: ADVERT_CLAIM_LABELS[claim] }] : []
+        }),
       },
       coverage,
     }
