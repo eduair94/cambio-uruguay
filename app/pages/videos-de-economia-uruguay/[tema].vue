@@ -46,7 +46,7 @@
         listan los videos publicados en los últimos {{ MAX_AGE_DAYS }} días; los Shorts quedan
         afuera.
       </p>
-      <div class="video-grid">
+      <VideosGrid>
         <VideosCard
           v-for="video in topicVideos"
           :key="video.videoId"
@@ -54,7 +54,7 @@
           :hide-topic="topic.slug"
           anchor
         />
-      </div>
+      </VideosGrid>
     </section>
 
     <VAlert v-else type="info" variant="tonal" class="cu-gap-below" icon="mdi-video-off-outline">
@@ -278,12 +278,6 @@ useHead(() => ({
   margin-bottom: 0.35rem;
 }
 
-.video-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 1.25rem;
-}
-
 .channel-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 240px), 1fr));
@@ -334,11 +328,5 @@ useHead(() => ({
   font-size: var(--cu-font-label);
   font-weight: 700;
   background: rgba(var(--v-theme-primary), 0.16);
-}
-
-@media (max-width: 599px) {
-  .video-grid {
-    grid-template-columns: 1fr;
-  }
 }
 </style>

@@ -1215,6 +1215,29 @@ module.exports = {
       log_date_format: "YYYY-MM-DD HH:mm Z",
     },
     {
+      // /videos-de-tiktok-uruguay (docs/app/TIKTOK_URUGUAY.md): lee las cuentas que tocan por la inserción
+      // del creador y Claude, con el plan del dueño (OMEN 15), decide qué clip entra y en qué tema. Tres
+      // preguntas por corrida: el cupo diario lo comparten todos los jobs. Necesita APP_MONGO_URI y
+      // FB_PHOTOS_B2_* (las portadas).
+      name: "currency-tiktok-uy",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_tiktok_uy.js",
+      cron_restart: "54 1,7,13,19 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
+      // Una página por video, /videos/<slug>, y el resumen de cada semana (docs/app/VIDEO_PAGINAS.md). Lo
+      // que se dice en cada video lo trae la OMEN 15 a /api/video-texts/ingest; Claude lo resume con el plan
+      // del dueño y el código comprueba cada cifra y cada nombre. Necesita APP_MONGO_URI.
+      name: "currency-video-pages",
+      autorestart: false,
+      exec_mode: "fork",
+      script: "dist/sync_video_pages.js",
+      cron_restart: "24 1-22/3 * * *",
+      log_date_format: "YYYY-MM-DD HH:mm Z",
+    },
+    {
       // La cola de hilos de Reddit para contestar a mano (/oportunidades-reddit, privada).
       //
       // Lee `/new` de los 11 subs uruguayos activos hasta 30 días atrás, filtra sin red, arma

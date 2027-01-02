@@ -1,5 +1,6 @@
 import { describe, expect, it } from 'vitest'
 import {
+  INJU_CALL,
   matchStudentHousing,
   studentHousingBandFor,
   studentHousingRouteById,
@@ -31,12 +32,15 @@ const persona: StudentHousingInput = {
   when: 'ya',
 }
 
+/** Agosto: ni Ciudad Universitaria ni los hogares inscriben. */
+const CLOSED = '2026-08-20'
+
 const fitOf = (res: ReturnType<typeof matchStudentHousing>, id: string) =>
   res.find(r => r.route.id === id)!.fit
 
 describe('matchStudentHousing — the 8.000 individual-room persona', () => {
   it('returns every route exactly once', () => {
-    const res = matchStudentHousing(persona)
+    const res = matchStudentHousing(persona, CLOSED)
     expect(res).toHaveLength(STUDENT_HOUSING_ROUTES.length)
     expect(new Set(res.map(r => r.route.id)).size).toBe(STUDENT_HOUSING_ROUTES.length)
   })
@@ -44,24 +48,24 @@ describe('matchStudentHousing — the 8.000 individual-room persona', () => {
   it('does not promise an individual pensión room below the observed floor', () => {
     const individual = studentHousingBandFor('habitacion-individual')
     expect(persona.budget).toBeLessThan(individual.min)
-    expect(fitOf(matchStudentHousing(persona), 'pension-individual')).toBe('baja')
+    expect(fitOf(matchStudentHousing(persona, CLOSED), 'pension-individual')).toBe('baja')
   })
 
   it('offers the shared bed as the thing that actually fits that budget', () => {
-    expect(fitOf(matchStudentHousing(persona), 'pension-compartida')).toBe('media')
+    expect(fitOf(matchStudentHousing(persona, CLOSED), 'pension-compartida')).toBe('media')
   })
 
   it('surfaces the Udelar housing beca as a high fit for an interior Udelar student', () => {
-    expect(fitOf(matchStudentHousing(persona), 'beca-alojamiento')).toBe('alta')
+    expect(fitOf(matchStudentHousing(persona, CLOSED), 'beca-alojamiento')).toBe('alta')
   })
 
   it('names the amount of the beca in pesos so it can be compared with the rent', () => {
-    const beca = matchStudentHousing(persona).find(r => r.route.id === 'beca-alojamiento')!
+    const beca = matchStudentHousing(persona, CLOSED).find(r => r.route.id === 'beca-alojamiento')!
     expect(beca.reason).toContain((2 * STUDENT_HOUSING_BPC).toLocaleString('es-UY'))
   })
 
   it('sorts so that nothing dismissed outranks something that fits', () => {
-    const res = matchStudentHousing(persona)
+    const res = matchStudentHousing(persona, CLOSED)
     const order = ['alta', 'media', 'baja', 'descartada']
     const idx = res.map(r => order.indexOf(r.fit))
     expect(idx).toEqual([...idx].sort((a, b) => a - b))
@@ -72,41 +76,63 @@ describe('matchStudentHousing — the inscription window is the real gate', () =
   const interior: StudentHousingInput = { ...persona, room: 'compartida', income: 'bajo' }
 
   it('downgrades the free routes when the student needs a room right now', () => {
-    const now = matchStudentHousing({ ...interior, when: 'ya' })
+    const now = matchStudentHousing({ ...interior, when: 'ya' }, CLOSED)
     expect(fitOf(now, 'inju')).toBe('media')
     expect(fitOf(now, 'hogar-intendencia')).toBe('media')
   })
 
   it('promotes them when the student is planning for next year', () => {
-    const planned = matchStudentHousing({ ...interior, when: 'proximo-ano' })
+    const planned = matchStudentHousing({ ...interior, when: 'proximo-ano' }, CLOSED)
     expect(fitOf(planned, 'inju')).toBe('alta')
     expect(fitOf(planned, 'hogar-intendencia')).toBe('alta')
   })
 
-  it('says out loud that this year the INJU call already closed', () => {
-    const now = matchStudentHousing({ ...interior, when: 'ya' })
-    expect(now.find(r => r.route.id === 'inju')!.reason).toMatch(/cerr/i)
+  const reasonOf = (today: string, id: string) =>
+    matchStudentHousing({ ...interior, when: 'ya' }, today).find(r => r.route.id === id)!
+
+  it('says the INJU call is open, and until when, from its first to its last day', () => {
+    for (const day of [INJU_CALL.opens, '2027-01-01', INJU_CALL.closes]) {
+      const inju = reasonOf(day, 'inju')
+      expect(inju.fit).toBe('alta')
+      expect(inju.reason).toContain('abierta hasta el 18 de enero de 2027')
+      expect(inju.reason).not.toMatch(/cerr/i)
+    }
+  })
+
+  it('says it closed from the next day on, without touching the code', () => {
+    const inju = reasonOf('2027-01-19', 'inju')
+    expect(inju.fit).toBe('media')
+    expect(inju.reason).toContain('cerró el 18 de enero de 2027')
+  })
+
+  it('keeps the intendencia hogares open from October to February', () => {
+    for (const day of ['2026-10-01', '2027-01-01', '2027-02-28'])
+      expect(reasonOf(day, 'hogar-intendencia').reason).toMatch(/época de inscripción/)
+    for (const day of ['2026-09-30', '2027-03-01'])
+      expect(reasonOf(day, 'hogar-intendencia').reason).toMatch(/cerró/)
   })
 })
 
 describe('matchStudentHousing — who each free route is for', () => {
   it('dismisses INJU for someone already living in Montevideo', () => {
-    const res = matchStudentHousing({ ...persona, origin: 'montevideo' })
+    const res = matchStudentHousing({ ...persona, origin: 'montevideo' }, CLOSED)
     expect(fitOf(res, 'inju')).toBe('descartada')
   })
 
   it('dismisses INJU past the age cap and points at the intendencia hogar', () => {
-    const res = matchStudentHousing({ ...persona, age: 27 })
+    const res = matchStudentHousing({ ...persona, age: 27 }, CLOSED)
     expect(fitOf(res, 'inju')).toBe('descartada')
     expect(res.find(r => r.route.id === 'inju')!.reason).toMatch(/intendencia/i)
   })
 
   it('dismisses INJU on high household income', () => {
-    expect(fitOf(matchStudentHousing({ ...persona, income: 'alto' }), 'inju')).toBe('descartada')
+    expect(fitOf(matchStudentHousing({ ...persona, income: 'alto' }, CLOSED), 'inju')).toBe(
+      'descartada'
+    )
   })
 
   it('points a canario at their own departmental hogar instead of INJU', () => {
-    const res = matchStudentHousing({ ...persona, origin: 'canelones' })
+    const res = matchStudentHousing({ ...persona, origin: 'canelones' }, CLOSED)
     expect(fitOf(res, 'inju')).toBe('descartada')
     expect(res.find(r => r.route.id === 'inju')!.reason).toMatch(/Canelones/)
     expect(fitOf(res, 'hogar-intendencia')).not.toBe('descartada')
@@ -114,54 +140,54 @@ describe('matchStudentHousing — who each free route is for', () => {
 
   it('has no departmental hogar for a montevideano', () => {
     expect(
-      fitOf(matchStudentHousing({ ...persona, origin: 'montevideo' }), 'hogar-intendencia')
+      fitOf(matchStudentHousing({ ...persona, origin: 'montevideo' }, CLOSED), 'hogar-intendencia')
     ).toBe('descartada')
   })
 
   it('dismisses the Udelar beca for a private-university student', () => {
-    expect(fitOf(matchStudentHousing({ ...persona, studies: 'privada' }), 'beca-alojamiento')).toBe(
-      'descartada'
-    )
+    expect(
+      fitOf(matchStudentHousing({ ...persona, studies: 'privada' }, CLOSED), 'beca-alojamiento')
+    ).toBe('descartada')
   })
 
   it('dismisses the Udelar beca for someone living with family in Montevideo', () => {
     expect(
-      fitOf(matchStudentHousing({ ...persona, origin: 'montevideo' }), 'beca-alojamiento')
+      fitOf(matchStudentHousing({ ...persona, origin: 'montevideo' }, CLOSED), 'beca-alojamiento')
     ).toBe('baja')
   })
 })
 
 describe('matchStudentHousing — the market routes follow the budget', () => {
   it('opens the individual pensión once the budget clears the observed floor', () => {
-    const rich = matchStudentHousing({ ...persona, budget: 13000 })
+    const rich = matchStudentHousing({ ...persona, budget: 13000 }, CLOSED)
     expect(fitOf(rich, 'pension-individual')).toBe('alta')
   })
 
   it('warns a woman on a mid budget that the women-only house costs more', () => {
-    const mid = matchStudentHousing({ ...persona, budget: 9000 })
+    const mid = matchStudentHousing({ ...persona, budget: 9000 }, CLOSED)
     const row = mid.find(r => r.route.id === 'pension-individual')!
     expect(row.fit).toBe('media')
     expect(row.reason).toMatch(/MIXTA/)
   })
 
   it('does not warn about the women-only premium when gender is indifferent', () => {
-    const mid = matchStudentHousing({ ...persona, budget: 9000, gender: 'indistinto' })
+    const mid = matchStudentHousing({ ...persona, budget: 9000, gender: 'indistinto' }, CLOSED)
     expect(mid.find(r => r.route.id === 'pension-individual')!.reason).not.toMatch(/MIXTA/)
   })
 
   it('marks the shared bed as unreachable below the cheapest observed price', () => {
-    const broke = matchStudentHousing({ ...persona, room: 'compartida', budget: 4000 })
+    const broke = matchStudentHousing({ ...persona, room: 'compartida', budget: 4000 }, CLOSED)
     expect(fitOf(broke, 'pension-compartida')).toBe('baja')
   })
 
   it('never shows a market route as a high fit when the budget is below every band', () => {
-    const broke = matchStudentHousing({ ...persona, room: 'compartida', budget: 3000 })
+    const broke = matchStudentHousing({ ...persona, room: 'compartida', budget: 3000 }, CLOSED)
     const market = broke.filter(r => r.route.kind === 'mercado')
     expect(market.every(r => r.fit !== 'alta')).toBe(true)
   })
 
   it('rules out signing a lease under 18', () => {
-    expect(fitOf(matchStudentHousing({ ...persona, age: 17 }), 'alquiler-compartido')).toBe(
+    expect(fitOf(matchStudentHousing({ ...persona, age: 17 }, CLOSED), 'alquiler-compartido')).toBe(
       'descartada'
     )
   })

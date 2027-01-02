@@ -725,6 +725,8 @@ jobs:
               - 'app/server/**'
               - 'app/pages/videos-de-economia-uruguay.vue'
               - 'app/pages/videos-de-economia-uruguay/**'
+              # tests/videopages y tests/tiktokuy comparan sus constantes con las de estas páginas.
+              - 'app/pages/videos/**'
               # Los dos tripwires del libro de cambios (tests/revenueplan/experiments*.test.ts) leen
               # este archivo. Sin esta línea un PR que sólo agrega su fila —todos los de la corrida
               # diaria lo hacen— salteaba la suite que lo valida, y ahora esos PRs se mergean solos.

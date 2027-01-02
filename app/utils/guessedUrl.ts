@@ -79,6 +79,9 @@ export const GUESSED_URL_ALIASES: Readonly<Record<string, string>> = Object.free
   // Agregados el 2026-12-24: `/real-hoy` llegó desde Uruguay (GA4, 14 días) por analogía con
   // `/dolar-hoy`, que sí existe; sus hermanas daban el mismo 404.
   '/real-hoy': '/cotizacion/real',
+  // 2027-01-01: la raíz de `/videos/<un video>` y `/videos/semana`.
+  '/videos': '/videos-de-economia-uruguay',
+  '/videos-de-tiktok': '/videos-de-tiktok-uruguay',
   '/euro-hoy': '/cotizacion/euro',
   '/peso-argentino-hoy': '/cotizacion/peso-argentino',
   '/real': '/cotizacion/real',

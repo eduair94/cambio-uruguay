@@ -1,7 +1,8 @@
-# The OMEN 15's TikTok collector run (docs/app/TIKTOK_DEMAND.md). The box's scheduled task
-# `TikTok-Demand-Collect` runs this file from its sparse clone of the public repo:
+# The OMEN 15's collector run. Two scheduled tasks run this file from one sparse clone of the public repo:
+# `TikTok-Demand-Collect` (daily, collect.ts, docs/app/TIKTOK_DEMAND.md) and `TikTok-Video-Texts` (hourly,
+# `-Entry texts.ts`, docs/app/VIDEO_PAGINAS.md):
 #
-#   conhost.exe --headless powershell -NoProfile -ExecutionPolicy Bypass -File <clone>\scripts\tiktok-demand\omen-run.ps1
+#   conhost.exe --headless powershell -NoProfile -ExecutionPolicy Bypass -File <clone>\scripts\tiktok-demand\omen-run.ps1 [-Entry texts.ts]
 #
 # It updates the clone (PowerShell reads the whole script before running it, so pulling a new
 # version of this file only takes effect next time), reinstalls tiktok-mcp's dependencies when its
@@ -9,6 +10,7 @@
 # lives in ~\.secrets\tiktok-ingest.token on the box, never in the repo.
 # Continue, not Stop: in Windows PowerShell 5.1 a native program's stderr line (an npm deprecation
 # warning) becomes a terminating error under Stop. Exit codes decide instead.
+param([ValidateSet('collect.ts', 'texts.ts')][string]$Entry = 'collect.ts')
 $ErrorActionPreference = 'Continue'
 $repo = (Resolve-Path (Join-Path $PSScriptRoot '..\..')).Path
 $work = Split-Path $repo -Parent
@@ -20,7 +22,9 @@ function Write-Log([string]$line) {
 }
 
 $mutex = New-Object System.Threading.Mutex($false, 'Global\cambio-tiktok-demand-collect')
-if (-not $mutex.WaitOne(0)) { Write-Log 'otra corrida en curso: salgo'; exit 0 }
+# The hourly run gives way; the daily one waits for it, or it would lose its day.
+$patience = if ($Entry -eq 'collect.ts') { [TimeSpan]::FromMinutes(15) } else { [TimeSpan]::Zero }
+if (-not $mutex.WaitOne($patience)) { Write-Log "${Entry}: otra corrida en curso, salgo"; exit 0 }
 try {
   # Keep the log bounded: the last 3000 lines are weeks of runs.
   if ((Test-Path $log) -and ((Get-Item $log).Length -gt 2MB)) {
@@ -67,11 +71,11 @@ try {
   $env:NODE_PATH = Join-Path $mcp 'node_modules'
   Push-Location $mcp
   try {
-    $output = & node --import tsx src/collect.ts 2>&1 | ForEach-Object { "$_" }
+    $output = & node --import tsx "src/$Entry" 2>&1 | ForEach-Object { "$_" }
     $code = $LASTEXITCODE
   } finally { Pop-Location }
   foreach ($line in $output) { Write-Log $line }
-  Write-Log "fin ($head) exit=$code"
+  Write-Log "fin $Entry ($head) exit=$code"
   exit $code
 } catch {
   Write-Log "error: $($_.Exception.Message)"
