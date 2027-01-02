@@ -6984,6 +6984,21 @@
         "videos de uruguay"
       ],
       "hypothesis": "Paginas nuevas. La lista de TikTok junta clips de mas de cien cuentas uruguayas por tema, y cada semana sale un resumen de los videos con enlace a la pagina de cada uno. Las paginas de video (/videos/<direccion>) nacen solas y no se declaran: todavia no existe ninguna. A los 28 dias se espera que las dos rutas tengan impresiones."
+    },
+    {
+      "id": "tiempos-de-espera-mutualista-uruguay-pagina-nueva",
+      "shippedOn": "2027-01-01",
+      "routes": [
+        "/tiempos-de-espera-mutualista-uruguay"
+      ],
+      "queries": [
+        "tiempos de espera mutualista uruguay",
+        "decreto 44/026",
+        "decreto 359/007",
+        "cuanto demora especialista mutualista",
+        "reclamo mutualista"
+      ],
+      "hypothesis": "Pagina nueva. Nadie contesta con una cuenta si la mutualista se paso del plazo: los resultados son la norma y notas de marzo de 2026. Se espera que entre por el numero del decreto y que sume visitas a /cambiar-de-mutualista-uruguay. No hay volumen medido para las frases exactas."
     }
   ]
 }

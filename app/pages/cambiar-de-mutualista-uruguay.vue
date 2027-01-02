@@ -142,6 +142,13 @@
           </VCard>
         </VCol>
       </VRow>
+      <p class="mt-5 mb-0">
+        ¿Te dieron fecha para dentro de meses?
+        <NuxtLink :to="localePath('/tiempos-de-espera-mutualista-uruguay')"
+          >Mirá si tu mutualista se pasó del plazo</NuxtLink
+        >
+        y copiá el reclamo.
+      </p>
     </section>
 
     <!-- Refund -->
@@ -354,6 +361,8 @@ import {
 } from '~/utils/healthProvider'
 
 import { mutualistaCostMessages } from '~/utils/mutualistaCostMessages'
+
+const localePath = useLocalePath()
 
 const { t, mergeLocaleMessage } = useI18n()
 for (const [lang, messages] of Object.entries(mutualistaCostMessages)) {

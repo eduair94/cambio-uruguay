@@ -32,7 +32,8 @@ const DIA_MS = 86_400_000
 
 const ISO = (d: Date) => d.toISOString().slice(0, 10)
 const fecha = (iso: string) => new Date(`${iso}T00:00:00Z`)
-const sumarDias = (iso: string, dias: number) => ISO(new Date(fecha(iso).getTime() + dias * DIA_MS))
+export const sumarDias = (iso: string, dias: number) =>
+  ISO(new Date(fecha(iso).getTime() + dias * DIA_MS))
 /** Día de la semana en UTC (0 = domingo). */
 export const diaDeLaSemana = (iso: string) => fecha(iso).getUTCDay()
 

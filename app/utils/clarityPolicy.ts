@@ -55,6 +55,8 @@ export const CLARITY_EXCLUDED_ROUTES: readonly string[] = Object.freeze([
   '/hacer-curriculum-uruguay',
   '/conseguir-trabajo-uruguay',
   '/ayuda-si-te-quedas-sin-techo-uruguay',
+  // What they picked is a health matter, and masking hides inputs, not the option or the verdict.
+  '/tiempos-de-espera-mutualista-uruguay',
 ])
 
 /** Every `/estadisticas-*` page: the private dashboards and their public siblings alike. */

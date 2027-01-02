@@ -75,6 +75,13 @@
           Montevideo</NuxtLink
         >, de los datos abiertos de la propia IM.
       </p>
+      <p class="text-body-2 text-medium-emphasis mt-4 mb-0">
+        Tampoco es ninguno de los cinco si tu mutualista o ASSE te da hora para demasiado lejos. Ese
+        reclamo va primero al prestador y después al Ministerio de Salud Pública.
+        <NuxtLink :to="localePath('/tiempos-de-espera-mutualista-uruguay')">
+          Mirá si se pasaron del plazo y copiá el reclamo</NuxtLink
+        >.
+      </p>
     </section>
 
     <!-- Deadlines -->

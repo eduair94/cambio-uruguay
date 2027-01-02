@@ -413,6 +413,12 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
     '/jubilacion-por-incapacidad-uruguay',
     '/pension-por-sobrevivencia-uruguay',
   ],
+  // Quien espera una consulta quiere saber cómo reclamar y si puede irse a otra mutualista.
+  '/tiempos-de-espera-mutualista-uruguay': [
+    '/cambiar-de-mutualista-uruguay',
+    '/tickets-mutualistas-uruguay',
+    '/a-quien-le-reclamo-uruguay',
+  ],
   // Quien mira lo que sale el dentista mira también qué le cubre la mutualista.
   '/precios-dentista-uruguay': [
     '/negocios-uruguay',
