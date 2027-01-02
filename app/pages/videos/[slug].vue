@@ -43,6 +43,12 @@
         </div>
         <div class="video-page__text">
           <VideosPoints :points="video.points" :jump="canJump(video)" @jump="playFrom" />
+          <!-- Beside a 9/16 clip there is room for the figures; under a wide video they take the row. -->
+          <section v-if="vertical && figures.length" class="video-page__figures">
+            <h3 class="cu-block-title">Las cifras que da</h3>
+            <p>{{ FIGURES_NOTE }}</p>
+            <StatRow :stats="figures" />
+          </section>
         </div>
       </div>
       <template #note>
@@ -52,12 +58,12 @@
     </PageSection>
 
     <PageSection
-      v-if="video.figures.length"
+      v-if="!vertical && figures.length"
       id="cifras"
       title="Las cifras que da"
-      intro="Son las del día en que se publicó y pueden haber cambiado."
+      :intro="FIGURES_NOTE"
     >
-      <StatRow :stats="video.figures" />
+      <StatRow :stats="figures" />
     </PageSection>
 
     <PageSection id="datos" title="Datos del video">
@@ -65,7 +71,7 @@
       <LinkRows v-if="read.length" :items="read" @click="onSpaClick" />
     </PageSection>
 
-    <PageSection v-if="video.more.length" id="mas" title="Otros videos del mismo tema" free>
+    <PageSection v-if="video.more.length" id="mas" title="Más videos con su resumen" free>
       <VideosGrid :vertical="vertical">
         <VideosCard v-for="item in video.more" :key="item.videoId" :video="item" />
       </VideosGrid>
@@ -90,6 +96,7 @@
 </template>
 
 <script setup lang="ts">
+import { glueFigures } from '~/utils/ogCardText'
 import { createSpaLinkHandler } from '~/utils/spaLinks'
 import {
   VIDEO_KINDS,
@@ -108,6 +115,7 @@ const rawSlug = String(route.params.slug ?? '')
 const slug = rawSlug.toLowerCase()
 if (rawSlug !== slug) await navigateTo(localePath(videoPath(slug)), { redirectCode: 301 })
 
+const FIGURES_NOTE = 'Son las del día en que se publicó y pueden haber cambiado.'
 const CORRECTION_PROMPT = {
   label: '¿Qué hay que corregir?',
   placeholder: 'Ej.: en el minuto 3 dice 2025, no 2026',
@@ -129,6 +137,9 @@ if (!video.value) {
 const meta = computed(() => videoPageMeta(video.value!))
 const vertical = computed(() => video.value!.platform === 'tiktok')
 const platformName = computed(() => (vertical.value ? 'TikTok' : 'YouTube'))
+const figures = computed(() =>
+  video.value!.figures.map(({ label, value }) => ({ label: glueFigures(label), value }))
+)
 const facts = computed(() => {
   const { channel, publishedAt, durationSec, kind } = video.value!
   return [
@@ -184,6 +195,18 @@ onMounted(() => {
 .video-page--vertical .video-page__player {
   width: min(100%, 320px);
   margin-inline: auto;
+}
+.video-page__text {
+  display: grid;
+  gap: var(--cu-space-5);
+  align-content: start;
+}
+.video-page__figures {
+  display: grid;
+  gap: var(--cu-space-3);
+}
+.video-page__figures > :is(h3, p) {
+  margin: 0;
 }
 .video-page__credit {
   margin: 0;

@@ -130,7 +130,7 @@ export interface TiktokUyQuery {
 
 export const TIKTOK_UY_FILTERS: readonly (DirectoryFilterField & { key: TiktokUyFilterKey })[] =
   Object.freeze([
-    { key: 'seccion', label: 'Tema' },
+    { key: 'seccion', label: 'Tema', example: 'Trabajo' },
     { key: 'cuenta', label: 'Cuenta', example: 'mateoexperience' },
   ])
 export const TIKTOK_UY_SORTS = Object.freeze([

@@ -61,11 +61,7 @@ const { data: weeks, error } = await useFetch<VideoWeekRow[]>('/api/videos/seman
 <style scoped>
 .weeks {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
   gap: var(--cu-card-gap);
-}
-.weeks__card {
-  height: 100%;
 }
 .weeks__covers {
   display: grid;
@@ -80,6 +76,7 @@ const { data: weeks, error } = await useFetch<VideoWeekRow[]>('/api/videos/seman
 }
 .weeks__body {
   display: grid;
+  align-content: center;
   gap: var(--cu-space-2);
   padding: var(--cu-space-4);
 }
@@ -87,5 +84,16 @@ const { data: weeks, error } = await useFetch<VideoWeekRow[]>('/api/videos/seman
   margin: 0;
   font-size: var(--cu-font-meta);
   color: rgba(var(--v-theme-on-surface), var(--v-medium-emphasis-opacity));
+}
+/* One week per row: covers on the left, so the first week alone fills the page too. */
+@media (min-width: 740px) {
+  .weeks__card {
+    display: grid;
+    grid-template-columns: 360px minmax(0, 1fr);
+  }
+  .weeks__covers img {
+    height: 100%;
+    min-height: 168px;
+  }
 }
 </style>

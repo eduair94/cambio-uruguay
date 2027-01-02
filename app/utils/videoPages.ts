@@ -308,6 +308,12 @@ export function videoWeekLabel(week: string): string {
   return `${monday.getUTCDate()}${from === to ? '' : ` de ${from}`} al ${sunday.getUTCDate()} de ${to} de ${sunday.getUTCFullYear()}`
 }
 
+/** Los videos de una semana, una vez cada uno: primero los que nombra un tema. */
+export const videosOfWeekView = ({ themes, rest }: VideoWeekView): VideoItem[] =>
+  [...themes.flatMap(theme => theme.videos), ...rest].filter(
+    (video, index, all) => all.findIndex(other => other.videoId === video.videoId) === index
+  )
+
 export function videoWeekMeta(week: VideoWeekView): ContentPageMeta {
   const label = videoWeekLabel(week.week)
   return {
@@ -324,8 +330,7 @@ export function videoWeekMeta(week: VideoWeekView): ContentPageMeta {
     icon: 'mdi-calendar-week',
     lead: week.lead,
     verifiedAt: week.createdAt.slice(0, 10),
-    sources: [...week.themes.flatMap(theme => theme.videos), ...week.rest]
-      .filter((video, index, all) => all.findIndex(v => v.videoId === video.videoId) === index)
+    sources: videosOfWeekView(week)
       .slice(0, 12)
       .map(video => ({ label: video.title, url: video.url, publisher: video.channelName })),
     related: [

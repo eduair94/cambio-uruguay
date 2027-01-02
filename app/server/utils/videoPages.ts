@@ -81,6 +81,27 @@ export async function loadVideoPage(slug: string): Promise<VideoPageView | null>
           .maxTimeMS(QUERY_MS)
           .lean<VideoWeekLink>(),
       ])
+  // Un tema con pocos videos se completa con los últimos de la misma plataforma.
+  const shown = [slug, ...more.map(page => page.slug)]
+  const { platform: samePlatform } = doc
+  const latest: VideoCardDoc[] =
+    more.length >= MORE
+      ? []
+      : preview
+        ? preview.pages
+            .filter(page => page.platform === samePlatform && !shown.includes(page.slug))
+            .sort(byNewest)
+        : await VideoPageModel.find({
+            platform: samePlatform,
+            slug: { $nin: shown },
+            goneAt: null,
+            indexable: true,
+          })
+            .sort({ publishedAt: -1 })
+            .limit(MORE - more.length)
+            .select(VIDEO_CARD_FIELDS)
+            .maxTimeMS(QUERY_MS)
+            .lean<VideoCardDoc[]>()
   const { slug: own, platform, videoId, title, videoTitle, lead, kind, points, figures } = doc
   return {
     slug: own,
@@ -104,7 +125,7 @@ export async function loadVideoPage(slug: string): Promise<VideoPageView | null>
     relatedPage: doc.relatedPage,
     indexable: doc.indexable,
     summarizedAt: iso(doc.summarizedAt),
-    more: more.slice(0, MORE).map(videoItem),
+    more: [...more, ...latest].slice(0, MORE).map(videoItem),
     week: week && weekLink(week),
   }
 }

@@ -29,7 +29,7 @@
         <a v-else :href="video.url" target="_blank" rel="noopener noreferrer">{{ video.title }}</a>
       </h3>
 
-      <p class="video-card__meta">
+      <p class="video-card__meta video-card__by">
         <a
           v-if="channelUrl"
           class="video-card__channel"
@@ -39,14 +39,12 @@
           >{{ video.channelName }}</a
         >
         <span v-else class="video-card__channel">{{ video.channelName }}</span>
-        <span class="video-card__sep">·</span>
+      </p>
+      <p class="video-card__meta">
         <time class="text-no-wrap" :datetime="video.publishedAt">{{
           videoDay(video.publishedAt)
         }}</time>
-        <template v-if="viewsLabel">
-          <span class="video-card__sep">·</span>
-          <span class="text-no-wrap">{{ viewsLabel }}</span>
-        </template>
+        <span v-if="viewsLabel" class="text-no-wrap">{{ viewsLabel }}</span>
       </p>
 
       <p v-if="text" class="video-card__desc">{{ text }}</p>
@@ -89,7 +87,13 @@
         >
           {{ chip.label }}
         </VChip>
-        <VChip v-if="video.channelCountry === 'UY'" size="small" variant="tonal" color="success">
+        <!-- A clip with a section comes from a list that is all Uruguay. -->
+        <VChip
+          v-if="video.channelCountry === 'UY' && !section"
+          size="small"
+          variant="tonal"
+          color="success"
+        >
           Uruguay
         </VChip>
       </div>
@@ -185,6 +189,7 @@ const viewsLabel = computed(() => {
   font-weight: 700;
   line-height: 1.3;
   margin: 0;
+  hyphens: auto;
 }
 
 .video-card__title a {
@@ -198,6 +203,9 @@ const viewsLabel = computed(() => {
 }
 
 .video-card__meta {
+  display: flex;
+  flex-wrap: wrap;
+  column-gap: 0.75rem;
   margin: 0;
   font-size: 0.8rem;
   line-height: 1.4;
@@ -214,8 +222,8 @@ const viewsLabel = computed(() => {
   text-decoration: var(--cu-link-hover, underline);
 }
 
-.video-card__sep {
-  margin: 0 0.35rem;
+.video-card__by {
+  margin-bottom: -0.3rem;
 }
 
 .video-card__desc {

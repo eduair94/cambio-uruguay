@@ -12,26 +12,27 @@
       </p>
     </template>
 
-    <PageSection
-      v-for="(theme, index) in week.themes"
-      :id="`tema-${index + 1}`"
-      :key="theme.heading"
-      :title="theme.heading"
-    >
-      <p>{{ glueFigures(theme.text) }}</p>
-      <VideosGrid v-if="theme.videos.length" class="page-free">
-        <VideosCard v-for="video in theme.videos" :key="video.videoId" :video="video" />
-      </VideosGrid>
+    <PageSection v-if="week.themes.length" id="temas" title="De qué se habló" free>
+      <div class="week-themes">
+        <SurfaceCard v-for="theme in week.themes" :key="theme.heading" stretch>
+          <h3 class="cu-block-title">{{ theme.heading }}</h3>
+          <p class="week-themes__text">{{ glueFigures(theme.text) }}</p>
+          <template v-if="theme.videos.length" #footer>
+            <LinkRows :items="theme.videos.map(row)" stack @click="onSpaClick" />
+          </template>
+        </SurfaceCard>
+      </div>
     </PageSection>
 
     <PageSection
-      v-if="week.rest.length"
-      id="mas"
-      :title="week.themes.length ? 'También se publicó' : 'Los videos de la semana'"
+      v-for="list in lists"
+      :id="list.platform"
+      :key="list.platform"
+      :title="list.title"
       free
     >
-      <VideosGrid>
-        <VideosCard v-for="video in week.rest" :key="video.videoId" :video="video" />
+      <VideosGrid :vertical="list.platform === 'tiktok'">
+        <VideosCard v-for="video in list.videos" :key="video.videoId" :video="video" />
       </VideosGrid>
     </PageSection>
   </ContentPage>
@@ -39,7 +40,17 @@
 
 <script setup lang="ts">
 import { glueFigures } from '~/utils/ogCardText'
-import { type VideoWeekView, videoWeekLabel, videoWeekMeta } from '~/utils/videoPages'
+import { createSpaLinkHandler } from '~/utils/spaLinks'
+import type { LinkRow } from '~/utils/linkRows'
+import type { VideoItem } from '~/server/models/VideosSnapshot'
+import {
+  type VideoWeekView,
+  videoDay,
+  videoPath,
+  videoWeekLabel,
+  videoWeekMeta,
+  videosOfWeekView,
+} from '~/utils/videoPages'
 
 const route = useRoute()
 const slug = String(route.params.slug ?? '')
@@ -56,4 +67,44 @@ if (!week.value) {
   })
 }
 const meta = computed(() => videoWeekMeta(week.value!))
+
+const localePath = useLocalePath()
+const onSpaClick = createSpaLinkHandler(path => navigateTo(path))
+/** Un video de un tema: todos los de una semana tienen su página. */
+const row = (video: VideoItem): LinkRow => {
+  const to = video.page ? videoPath(video.page.slug) : video.url
+  return {
+    to,
+    href: video.page ? localePath(to) : to,
+    label: video.page?.title ?? video.title,
+    icon: video.platform === 'tiktok' ? 'mdi-cellphone-play' : 'mdi-youtube',
+    meta: `${video.channelName} · ${videoDay(video.publishedAt)}`,
+  }
+}
+const lists = computed(() => {
+  const videos = videosOfWeekView(week.value!)
+  return [
+    { platform: 'youtube', title: 'Los videos de YouTube' },
+    { platform: 'tiktok', title: 'Los videos de TikTok' },
+  ]
+    .map(list => ({
+      ...list,
+      videos: videos.filter(video => (video.platform ?? 'youtube') === list.platform),
+    }))
+    .filter(list => list.videos.length)
+})
 </script>
+
+<style scoped>
+.week-themes {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: var(--cu-card-gap);
+}
+.week-themes :is(h3, p) {
+  margin: 0;
+}
+.week-themes__text {
+  margin-block: var(--cu-space-2) var(--cu-space-4);
+}
+</style>
