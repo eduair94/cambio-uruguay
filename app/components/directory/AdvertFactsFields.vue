@@ -115,5 +115,8 @@ function items(group: readonly AdvertClaim[]) {
   .advert-fields :deep(.v-field__clearable) {
     display: none;
   }
+  .advert-fields :deep(.v-chip) {
+    padding-inline: 8px;
+  }
 }
 </style>
