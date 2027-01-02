@@ -27,7 +27,7 @@
 const COMPLAINT_DEADLINE =
   'El emisor tiene 15 días corridos para responder tu reclamo. Puede sumar hasta 15 más, una sola vez, si te avisa por escrito y te dice el motivo.'
 const COMPLAINT_DEADLINE_ABROAD =
-  'Si la investigación depende de instituciones del exterior, el emisor puede tomarse más tiempo y debe darte una fecha estimada. Desde el 1/7/2027 esa prórroga es de hasta 45 días corridos. El emisor puede suspenderla si te informa cómo va y te da una decisión provisional.'
+  'Si la investigación depende de instituciones del exterior, el emisor puede tomarse más tiempo y debe darte una fecha estimada. Desde el 1/7/2027 esa prórroga es de hasta 45 días corridos. El emisor puede frenar el conteo si te informa cómo va y te da una decisión provisional. Cuando recibe el resultado del exterior, tiene 10 días corridos para la respuesta definitiva.'
 
 /** Cuán firme es la respuesta. Publicamos la incertidumbre, no la escondemos. */
 export type Certainty = 'claro' | 'contestado' | 'silencio de la ley'
@@ -104,14 +104,14 @@ export const FRAUD_SCENARIOS: readonly FraudScenario[] = Object.freeze([
     whoPays: 'emisor',
     certainty: 'claro',
     answer:
-      'Si te vaciaron la cuenta con una transferencia a un tercero SIN doble factor, el banco incumplió una norma expresa del BCU: eso es una falla en la seguridad del sistema, y entonces responde el emisor.\n' +
+      'Si te vaciaron la cuenta con una transferencia a un tercero SIN doble factor, el banco incumplió una norma expresa del BCU, salvo las excepciones de abajo: eso es una falla en la seguridad del sistema, y entonces responde el emisor.\n' +
       'Acá tenés la palanca más fuerte del ordenamiento uruguayo, y casi nadie la usa:\n' +
-      '- Qué exige HOY el BCU: como mínimo, DOBLE FACTOR DE AUTENTICACIÓN para las transferencias o pagos a terceros hechos de forma no presencial.\n' +
-      '- La excepción: el banco puede no pedirlo si el destinatario está en tu lista de confianza. Crear o cambiar esa lista sí exige el doble factor.\n' +
+      '- Qué exige HOY el BCU: DOBLE FACTOR DE AUTENTICACIÓN para entrar a los canales digitales del banco, para transferir o pagar desde la cuenta, para pedir un préstamo a distancia y para cambiar tus claves o tus datos de contacto.\n' +
+      '- Las excepciones principales: el banco puede no pedirlo si el destinatario está en tu lista de confianza, o si la plata va a otra cuenta tuya en el mismo banco. Crear o cambiar esa lista sí exige el doble factor. Las empresas tienen un régimen propio.\n' +
       '- Si te cambiaron el teléfono o el mail: también responde el emisor si lo hizo el estafador y el banco no te avisó del intento.\n' +
       '- En cualquier caso: el emisor tiene que demostrar que la operación fue correctamente autenticada y mostrarte los registros. Si no puede, paga él.',
     articles: [
-      'RNRCSF (BCU), art. 364 lit. i y art. 364.1 — doble factor obligatorio para transferencias a terceros no presenciales',
+      'RNRCSF (BCU), art. 364 lit. i y art. 364.1 — doble factor obligatorio para entrar al canal digital, transferir desde la cuenta y cambiar tus datos',
       'RNRCSF, art. 364 lits. n y o — deben avisarte de todo intento de cambio de tus datos',
       'Ley 19.731, art. 16 lit. C — falla del sistema o de su seguridad: responde el emisor',
       'Ley 20.327, art. 11 — inmovilización de los fondos en la cuenta de destino',
@@ -270,11 +270,11 @@ export const EMONEY_GAP = Object.freeze({
     'El reclamo con respuesta en 15 días corridos, prorrogables por única vez, y que debe poder presentarse por cualquier canal digital, incluso sin autenticarte (RNSP, Libro VII, art. 108.2).',
     'El contrato debe decir que no sos responsable por fallas de seguridad del sistema que no te sean atribuibles (RNSP, art. 107).',
     'El reloj de 48 h / 30 días para inmovilizar fondos: la Ley 20.327 nombra expresamente a las emisoras de dinero electrónico.',
-    'Desde el 1/7/2027, un doble control en las compras por internet con la tarjeta de la billetera, cuando el comercio lo pida. No alcanza a las tarjetas de alimentación (RNSP, art. 103.1, Circular 2521 del BCU).',
+    'Desde el 1/7/2027, un doble control en las compras por internet con la tarjeta de la billetera, cuando el comercio lo pida. La billetera puede no aplicarlo a tus beneficiarios de confianza ni a los cobros siguientes de una suscripción. No alcanza a las tarjetas de alimentación (RNSP, art. 103.1, Circular 2521 del BCU).',
   ],
   doesNotApply: [
     'La regla "si el emisor no puede probar la correcta autenticación, responde él" (RNRCSF art. 364 lit. h).',
-    'El doble factor obligatorio para transferencias a terceros (art. 364 lit. i).',
+    'El doble factor obligatorio para transferencias a terceros (art. 364 lit. i y art. 364.1).',
     'La regla del tramo anterior a tu aviso (art. 367): no les aplica, y la ley calla. Ese tramo queda sin regla.',
   ],
 })

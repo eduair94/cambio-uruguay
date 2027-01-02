@@ -164,7 +164,7 @@ export const ROUTING_FAQ: readonly RoutingFaq[] = Object.freeze([
     question: '¿Cuánto tengo que esperar antes de escalar?',
     short: 'Depende del organismo: URSEA son 15 días hábiles y el BCU 15 días corridos.',
     answer:
-      'No son el mismo plazo y conviene no confundirlos. Ante URSEA se escala transcurridos 15 días hábiles desde que reclamaste a la prestadora sin respuesta, o antes si la respuesta no te conforma. Ante el BCU, la institución tiene 15 días corridos para responder. Puede sumar hasta 15 más, una sola vez, si te avisa por escrito con el motivo. Si depende de instituciones del exterior puede demorar más, y desde el 1/7/2027 esa prórroga es de hasta 45 días corridos. Si no respondió o no te conforma, ahí presentás. Para URSEC conviene confirmar el plazo en su propio canal.',
+      'No son el mismo plazo y conviene no confundirlos. Ante URSEA se escala transcurridos 15 días hábiles desde que reclamaste a la prestadora sin respuesta, o antes si la respuesta no te conforma. Ante el BCU, la institución tiene 15 días corridos para responder. Puede sumar hasta 15 más, una sola vez, si te avisa por escrito con el motivo. Si depende de instituciones del exterior puede demorar más, y desde el 1/7/2027 esa prórroga es de hasta 45 días corridos, un conteo que la institución puede frenar si te da una decisión provisional. Si no respondió o no te conforma, ahí presentás. Para URSEC conviene confirmar el plazo en su propio canal.',
   },
   {
     question: 'Me desconocieron un consumo de la tarjeta. ¿El BCU me lo hace devolver?',

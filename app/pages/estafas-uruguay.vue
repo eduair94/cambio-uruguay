@@ -240,8 +240,8 @@
       <p class="text-body-2 text-medium-emphasis mb-4">
         Tenés <strong>menos herramientas</strong> que con un banco, y ocultártelo sería lo peor que
         podríamos hacer. La parte de la normativa del BCU que contiene la regla de oro —"si el
-        emisor no prueba la correcta autenticación, paga él"— y el doble factor obligatorio
-        <strong>no se les aplica</strong>.
+        emisor no prueba la correcta autenticación, paga él"— y el doble factor obligatorio para
+        transferir <strong>no se les aplica</strong>.
       </p>
       <VRow>
         <VCol cols="12" md="6">
@@ -473,6 +473,19 @@ const sources = [
     label:
       'Ley 17.250, art. 16 — venta a distancia: 10 días corridos para rescindir desde el 1/1/2027 (5 días hábiles en las compras anteriores)',
     url: 'https://www.impo.com.uy/bases/leyes/17250-2000',
+  },
+  {
+    label:
+      'BCU, Recopilación de Normas del Sistema Financiero (RNRCSF) — plazo del reclamo (art. 327), prueba y doble factor (arts. 364 y 364.1)',
+    url: 'https://www.bcu.gub.uy/Acerca-de-BCU/Normativa/Documents/Reordenamiento%20de%20la%20Recopilaci%C3%B3n/Sistema%20Financiero/RNRCSF.pdf',
+  },
+  {
+    label: 'BCU, Circular 2524 — lo que cambia en los reclamos desde el 1/7/2027',
+    url: 'https://www.bcu.gub.uy/Circulares/seggci2524.pdf',
+  },
+  {
+    label: 'BCU, Circular 2521 — el doble control de las billeteras desde el 1/7/2027',
+    url: 'https://www.bcu.gub.uy/Circulares/seggci2521.pdf',
   },
   {
     label: 'BCU — Portal del Usuario Financiero: reclamos y denuncias',

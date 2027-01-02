@@ -31,15 +31,15 @@
 // del propio documento. Informativo, no es asesoramiento financiero.
 
 /** Fecha (YYYY-MM-DD) en que se contrastó cada cifra contra su fuente. */
-export const TRANSFER_FEES_LAST_REVIEWED = '2026-09-10'
+export const TRANSFER_FEES_LAST_REVIEWED = '2027-01-02'
 
 /**
  * Valor de la Unidad Indexada. Importa porque BROU y Scotiabank publican sus
  * comisiones EN UI, no en pesos: sin este número sus filas no son comparables
  * con las de Itaú o BBVA.
  */
-export const TRANSFER_UI_VALUE = 6.635
-export const TRANSFER_UI_VALUE_DATE = '2026-08-18'
+export const TRANSFER_UI_VALUE = 6.7486
+export const TRANSFER_UI_VALUE_DATE = '2027-01-02'
 
 /** Moneda en la que viaja la transferencia. */
 export type TransferCurrency = 'UYU' | 'USD'
@@ -229,7 +229,7 @@ export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
     source: {
       url: 'https://www.prexcard.com/html/cartillaUso',
       label: 'Cartilla de uso Prex (Econstar S.A.)',
-      effective: '2026-09-10',
+      effective: '2027-01-02',
     },
   },
   {
@@ -303,9 +303,9 @@ export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
       },
     ],
     source: {
-      url: 'https://www.brou.com.uy/in/empresas/transferencias-interbancarias',
+      url: 'https://www.brou.com.uy/empresas/transferencias-interbancarias',
       label: 'BROU — Transferencias interbancarias, tarifas vigentes',
-      effective: '2026-09-10',
+      effective: '2023-05-01',
     },
   },
   {
@@ -876,7 +876,7 @@ export const TRANSFER_TIPS: readonly TransferTip[] = [
     title: 'La misma transferencia por ventanilla cuesta 20 veces más',
     body: 'En BROU una transferencia por eBROU topea en 10 UI. La misma operación por mostrador (SEDEC) arranca en 200 UI fijas más 0,15 % del importe. El canal es la variable más cara de todo el tarifario.',
     source: {
-      url: 'https://www.brou.com.uy/in/empresas/transferencias-interbancarias',
+      url: 'https://www.brou.com.uy/empresas/transferencias-interbancarias',
       label: 'BROU, tarifas vigentes',
     },
   },
