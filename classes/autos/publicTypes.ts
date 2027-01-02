@@ -501,7 +501,7 @@ export interface PublicCarCatalogMeta {
   generatedAt: string;
   freshDays: number;
   /** The rows carry `advert` (classes/advertfacts). */
-  advertFacts: true;
+  advertFacts?: true;
   sourceCoverage: "partial";
   listings: number;
   usdUyu: number;

@@ -363,7 +363,7 @@ export interface PublicMotoCatalogMeta {
   generatedAt: string;
   freshDays: number;
   /** The rows carry `advert` (classes/advertfacts). */
-  advertFacts: true;
+  advertFacts?: true;
   /** Ninguna fuente declara haber leído TODO el mercado: el directorio nunca dice "completo". */
   sourceCoverage: "partial";
   listings: number;
