@@ -95,7 +95,7 @@ const DATA = {
       pagina: PAGE,
     },
   },
-  video: { label: "Un video: qué dice, en qué minuto y qué cifras da", api: "/api/videos/pagina/{slug}", page: "/videos/{slug}", params: { slug: 'page.slug de "videos-economia" o "videos-tiktok"' }, needs: ["slug"] },
+  video: { label: "Un video: qué dice, en qué minuto y qué cifras da", api: "/api/videos/pagina/{slug}", page: "/videos/{slug}", params: { slug: 'como lo da "videos-economia" o "videos-tiktok" en page.slug' }, needs: ["slug"] },
   "videos-semanas": { label: "Las semanas con resumen de videos", api: "/api/videos/semanas", page: "/videos/semana" },
   "videos-semana": { label: "Qué dijeron los videos uruguayos de una semana, por tema", api: "/api/videos/semana/{slug}", page: "/videos/semana/{slug}", params: { slug: 'como lo da "videos-semanas"' }, needs: ["slug"] },
   nota: { label: "Una nota de actualidad entera", api: "/api/actualidad/{slug}", page: "/actualidad/{slug}", params: { slug: 'como lo da "actualidad"' }, needs: ["slug"] },

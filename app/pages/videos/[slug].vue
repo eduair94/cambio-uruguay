@@ -205,8 +205,10 @@ onMounted(() => {
   display: grid;
   gap: var(--cu-space-3);
 }
-.video-page__figures > :is(h3, p) {
-  margin: 0;
+@layer vuetify-overrides.cu-reset {
+  .video-page__figures > :is(h3, p) {
+    margin: 0;
+  }
 }
 .video-page__credit {
   margin: 0;

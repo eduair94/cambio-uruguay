@@ -36,10 +36,10 @@ describe("las cuentas", () => {
   const hours = (account: Partial<Parameters<typeof nextRead>[0]>): number =>
     (nextRead({ judged: 0, accepted: 0, failures: 0, lastVideoAt: new Date("2027-01-09T00:00:00Z"), ...account }, now).getTime() - now.getTime()) / 3_600_000;
   it("lee seguido a la que sirve y de tarde en tarde a la que no", () => {
-    expect(hours({ judged: 10, accepted: 3 })).toBe(6);
-    expect(hours({ judged: 10, accepted: 1 })).toBe(6);
+    expect(hours({ judged: 10, accepted: 3 })).toBe(5);
+    expect(hours({ judged: 10, accepted: 1 })).toBe(5);
     expect(hours({ judged: 11, accepted: 1 })).toBe(60 * 24);
-    expect(hours({ judged: 5, accepted: 0 })).toBe(6);
+    expect(hours({ judged: 5, accepted: 0 })).toBe(5);
     expect(hours({ lastVideoAt: new Date("2026-09-01T00:00:00Z") })).toBe(14 * 24);
     expect(hours({ failures: 3 })).toBe(3 * 24);
   });
