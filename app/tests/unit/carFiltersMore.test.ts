@@ -6,6 +6,7 @@ import ts from 'typescript'
 import * as vue from 'vue'
 import { afterEach, describe, expect, it } from 'vitest'
 import { useLiveFilters } from '../../composables/useLiveFilters'
+import * as advertFacts from '../../utils/advertFacts'
 import * as autoTranslateUtils from '../../utils/autoTranslate'
 import * as carEconomyUnits from '../../utils/carEconomyUnits'
 import * as carElectricUtils from '../../utils/carElectric'
@@ -49,6 +50,7 @@ function loadFilters(translation: TranslationState): vue.Component {
   const modules: Record<string, unknown> = {
     vue,
     '~/utils/cars': carsUtils,
+    '~/utils/advertFacts': advertFacts,
     '~/utils/carEconomyUnits': carEconomyUnits,
     '~/utils/carElectric': carElectricUtils,
     '~/utils/carSize': carSizeUtils,

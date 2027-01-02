@@ -45,6 +45,8 @@ describe('normalizeCarsQuery', () => {
       page: '2',
     })
     expect(query).toEqual({
+      dice: [],
+      entregaMax: null,
       estado: '',
       q: 'onix lt',
       brand: 'chevrolet',

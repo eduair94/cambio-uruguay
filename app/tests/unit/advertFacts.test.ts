@@ -169,12 +169,18 @@ describe('cada directorio con el mismo filtro', () => {
       '"advert.says":{"$all":["servicios_incluidos","vista_mar"]}'
     )
     const offer = (says: string[]) =>
-      ({ source: 'infocasas', advert: { says, terms: {} } }) as unknown as RentalOffer
+      ({
+        source: 'infocasas',
+        priceUyu: 30_000,
+        advert: { says, terms: {} },
+      }) as unknown as RentalOffer
     expect(rentalOfferMatchesQuery(offer(['vista_mar']), query, 40)).toBe(false)
     expect(rentalOfferMatchesQuery(offer(['vista_mar', 'servicios_incluidos']), query, 40)).toBe(
       true
     )
-    expect(rentalOfferMatchesQuery({ source: 'infocasas' } as RentalOffer, query, 40)).toBe(false)
+    expect(
+      rentalOfferMatchesQuery({ source: 'infocasas', priceUyu: 30_000 } as RentalOffer, query, 40)
+    ).toBe(false)
   })
 
   it('una alerta de alquiler guarda lo elegido y rechaza lo que no filtra', () => {
