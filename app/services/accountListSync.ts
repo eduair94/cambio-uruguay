@@ -61,10 +61,14 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
   const timers = new Map<string, ReturnType<typeof setTimeout>>()
   /** One request at a time for each list. */
   const turns = new Map<string, Promise<void>>()
+  const failedWrites = new Set<string>()
+  let connection = 0
 
-  const memoryOf = (): Memory => {
+  // Another tab can switch accounts while a request or a reconnect is pending.
+  const memoryOf = (): Memory | null => {
     const saved = readMemory()
-    return saved?.uid === uid ? saved : { uid, lists: {}, unsent: {} }
+    if (saved && saved.uid !== uid) return null
+    return saved ?? { uid, lists: {}, unsent: {} }
   }
   const keep = (memory: Memory) =>
     localStorage.setItem(ACCOUNT_LISTS_STORAGE, JSON.stringify(memory))
@@ -104,15 +108,19 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
   ) {
     const kind = accountListKind(list)
     if (!kind || stopped) return
-    const before = memoryOf().lists[list]
+    const previous = memoryOf()
+    if (!previous) return
+    const before = previous.lists[list]
     // Another tab already joined a newer answer, which has everything this one has.
     if (before && answer.rev < before.rev) return schedule(list)
     const answered = accountListAck(answer.entries)
     const ack = { ...before?.ack }
-    for (const [key, at] of Object.entries(accountListAck(sent))) ack[key] = answered[key] ?? at
-    // This answer has what was sent in its request, with the date that the account gave it.
+    // Use the server's date but the sign we sent. If another device won, the unchanged local
+    // copy is not a new edit that should undo its decision.
     const said = accountListAck(sent)
-    const waiting = Object.entries(memoryOf().sending?.[list] ?? {}).filter(
+    for (const [key, at] of Object.entries(said))
+      ack[key] = Math.sign(at) * Math.abs(answered[key] ?? at)
+    const waiting = Object.entries(previous.sending?.[list] ?? {}).filter(
       ([key, at]) => said[key] !== at
     )
     const mine = local(kind, possible(ack, Object.fromEntries(waiting)), Boolean(before))
@@ -130,6 +138,7 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
       ...push.map(({ key }) => key),
     ])
     const memory = memoryOf()
+    if (!memory) return
     memory.lists[list] = {
       rev: answer.rev,
       ack: Object.fromEntries(
@@ -150,8 +159,11 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
   async function sendNow(list: string) {
     const kind = accountListKind(list)
     if (!kind || stopped) return
+    failedWrites.delete(list)
+    const attempt = connection
     try {
       const memory = memoryOf()
+      if (!memory) return
       const ack = memory.lists[list]?.ack
       const sending = memory.sending?.[list]
       const changed = local(kind, possible(ack ?? {}, sending), Boolean(ack))?.entries.filter(
@@ -170,7 +182,11 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
       )
       join(list, answer, changed)
     } catch {
-      /* Offline: the next change, or the next visit, sends it. */
+      // A large rental merge can still exceed the browser's limit. Do not trigger one automatically.
+      if (list === 'alquileres') return
+      // Retry the current local state, never replay a stale request body.
+      failedWrites.add(list)
+      if (attempt !== connection) schedule(list)
     }
   }
   function send(list: string): Promise<void> {
@@ -196,6 +212,7 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
     if (!kind) return
     try {
       const memory = memoryOf()
+      if (!memory) return
       const ack = memory.lists[list]?.ack ?? {}
       const keys = kind.read(localStorage.getItem(kind.storage))?.map(({ key }) => key)
       if (keys) memory.unsent[list] = keys.filter(key => !((ack[key] ?? 0) > 0))
@@ -206,7 +223,10 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
     schedule(list)
   }
   const onOnline = () => {
+    // The failed request may still be waiting for its error when the network comes back.
+    connection++
     if (!loaded) void load()
+    else for (const list of failedWrites) schedule(list)
   }
 
   /** Somebody else was signed in here: what they saved is theirs, not for this account. */
@@ -224,7 +244,7 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
     }
   }
 
-  async function loadNow() {
+  async function loadNow(reconnecting: boolean) {
     try {
       const { lists, revs } = await authFetch<{
         lists: Record<string, AccountListEntry[]>
@@ -237,20 +257,25 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
       // The account answers with every list it ever had, also an empty one. One that is missing there is
       // sent again: to read it as «everything was taken out» would empty this browser.
       const memory = memoryOf()
+      if (!memory) return
       memory.lists = Object.fromEntries(
         Object.entries(memory.lists).filter(([list]) => lists[list])
       )
       keep(memory)
       loaded = true
-      for (const list of new Set([...Object.keys(lists), ...here]))
+      for (const list of new Set([...Object.keys(lists), ...here])) {
+        if (reconnecting && list === 'alquileres' && here.includes(list)) continue
         join(list, { entries: lists[list] ?? [], rev: revs[list] ?? 0 })
+      }
     } catch {
       /* Offline or without room: the lists stay in this browser. The next change asks again. */
     }
   }
-  function load(): Promise<void> {
-    loading ??= loadNow().finally(() => {
+  function load(reconnecting = false): Promise<void> {
+    const attempt = connection
+    loading ??= loadNow(reconnecting).then(() => {
       loading = null
+      if (!stopped && !loaded && attempt !== connection) return load(true)
     })
     return loading
   }
@@ -259,7 +284,7 @@ export function startAccountListSync(uid: string, authFetch: AuthFetch) {
     try {
       const saved = readMemory()
       if (saved && saved.uid !== uid) leaveTheirs(saved)
-      keep(memoryOf())
+      keep(saved?.uid === uid ? saved : { uid, lists: {}, unsent: {} })
     } catch {
       // Without storage there are no lists to share.
       return Promise.resolve()

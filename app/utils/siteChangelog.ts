@@ -47,6 +47,13 @@ export const SITE_CHANGES: SiteChange[] = [
   {
     date: '2027-01-01',
     kind: 'nuevo',
+    title: 'Publicá tu app uruguaya, gratis',
+    body: 'Una página para mandar tu app, tu web o tu juego: el nombre, el enlace y qué hace. También dice qué entra, qué no y qué pasa después.',
+    to: '/publicar-app-uruguaya',
+  },
+  {
+    date: '2027-01-01',
+    kind: 'nuevo',
     title: 'Talleres mecánicos y services oficiales de autos',
     body: 'Elegí tu marca y tu departamento, y ves los talleres que la marca nombra como suyos, con teléfono y mapa. Los talleres que no son oficiales están en el directorio de negocios.',
     to: '/services-oficiales-de-autos-uruguay',

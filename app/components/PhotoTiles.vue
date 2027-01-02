@@ -31,7 +31,7 @@
               v-bind="/^https?:/.test(item.href ?? '') ? OUTSIDE : {}"
               class="cu-surface photo-tiles__card"
             >
-              <div class="photo-tiles__photo">
+              <div class="photo-tiles__photo" :class="{ 'photo-tiles__photo--screen': screen }">
                 <DirectoryCardImage
                   :src="item.photo"
                   :backup="item.backup"
@@ -88,6 +88,8 @@ const props = withDefaults(
     proper?: boolean
     /** A cut-out on white (a part, a product) is shown whole instead of cropped. */
     whole?: boolean
+    /** Captures of a web page: the photo keeps their 16:10, so no heading is cut. */
+    screen?: boolean
   }>(),
   {
     icon: 'mdi-image-outline',
@@ -97,6 +99,7 @@ const props = withDefaults(
     heading: 'h3',
     proper: false,
     whole: false,
+    screen: false,
   }
 )
 defineSlots<{ default?: (scope: { item: T }) => unknown }>()
@@ -155,6 +158,9 @@ a.photo-tiles__card:hover .photo-tiles__name {
   aspect-ratio: 4 / 3;
   overflow: hidden;
   background: rgba(var(--v-theme-on-surface), 0.06);
+}
+.photo-tiles__photo--screen {
+  aspect-ratio: 16 / 10;
 }
 .photo-tiles__badge {
   position: absolute;

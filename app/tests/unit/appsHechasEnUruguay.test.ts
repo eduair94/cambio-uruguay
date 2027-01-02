@@ -32,6 +32,7 @@ const component = (name: string) =>
 const CARD_SRC = component('AppsHechasCard')
 const DIRECTORY_SRC = component('AppsHechasDirectory')
 const SUBMIT_SRC = component('AppsHechasSubmit')
+const FORM_SRC = component('AppsHechasForm')
 const UTILES_SRC = readFileSync(join(APP, 'pages', 'apps-utiles-uruguay.vue'), 'utf8')
 const MODULE_SRC = readFileSync(join(APP, 'utils', 'appsHechasEnUruguay.ts'), 'utf8')
 const BACKEND_TYPES = readFileSync(join(APP, '..', 'classes', 'apps-uy', 'types.ts'), 'utf8')
@@ -224,7 +225,9 @@ describe('las dos listas leen la misma API', () => {
   it('invita a mandar una app por el buzón que ya existe', () => {
     for (const src of [INDEX_SRC, GAMES_SRC]) expect(src).toContain('<AppsHechasSubmit')
     expect(SUBMIT_SRC).toMatch(/id="manda-tu-app"/)
-    expect(SUBMIT_SRC).toMatch(/<FeedbackForm embedded lock-kind initial-kind="suggestion"/)
+    expect(SUBMIT_SRC).toContain('<AppsHechasForm')
+    expect(SUBMIT_SRC).toContain('localePath(PUBLISH_APP_PATH)')
+    expect(FORM_SRC).toMatch(/<FeedbackForm\s+embedded\s+lock-kind\s+initial-kind="suggestion"/)
   })
 
   it('la description dice para qué sirven y no lleva un conteo que quede viejo', () => {

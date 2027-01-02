@@ -6958,6 +6958,19 @@
         "lugar y fecha de cobro"
       ],
       "hypothesis": "Solo contenido: titulo, descripcion y H1 quedan iguales. DataForSEO (Uruguay) mide 49.500 busquedas por mes de 'bps fecha de cobro' y 40.500 de 'pagos bps fecha y lugar', y la pagina sale entre los puestos 14 y 19. Ya contestaba la fecha; del lugar solo nombraba las redes. Ahora suma un buscador con los 1.043 locales de las dos listas oficiales del BPS (Montevideo e interior, 7/7/2025), por barrio, localidad o departamento. A los 28 dias se espera mas porcion de clics en las consultas con 'lugar'."
+    },
+    {
+      "id": "publicar-app-uruguaya-pagina-nueva",
+      "shippedOn": "2027-01-01",
+      "routes": [
+        "/publicar-app-uruguaya"
+      ],
+      "queries": [
+        "publicar app uruguay",
+        "directorio de apps uruguayas",
+        "donde publicar mi app"
+      ],
+      "hypothesis": "Pagina nueva, pedida por el dueno el 1/1/2027: ser el directorio donde se publican las apps uruguayas. Hasta hoy el formulario estaba al pie de /apps-hechas-en-uruguay, sin direccion propia que se pudiera compartir en un hilo. No se midio el volumen de la consulta. A los 28 dias se mira cuantos envios llegan al buzon con la ruta /publicar-app-uruguaya y cuantos terminan en una ficha."
     }
   ]
 }
