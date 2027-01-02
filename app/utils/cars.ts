@@ -1,7 +1,7 @@
 import {
-  ADVERT_CLAIM_LABELS,
   ADVERT_ENTRY_MAX,
   CAR_ADVERT_CLAIMS,
+  advertClaimsLabel,
   advertEntryCapLabel,
   advertFactsMatch,
   advertFilterList,
@@ -1197,8 +1197,7 @@ export function carsFilterChips(
   else if (query.priceMin) add('priceMin', `Desde ${usd(query.priceMin)}`, ['priceMin'])
   else if (query.priceMax) add('priceMax', `Hasta ${usd(query.priceMax)}`, ['priceMax'])
 
-  if (query.dice.length)
-    add('dice', query.dice.map(claim => ADVERT_CLAIM_LABELS[claim]).join(' y '), ['dice'])
+  if (query.dice.length) add('dice', advertClaimsLabel(query.dice), ['dice'])
   if (query.entregaMax) add('entregaMax', advertEntryCapLabel(query.entregaMax), ['entregaMax'])
   if (query.kmMax) add('kmMax', `Hasta ${query.kmMax.toLocaleString('es-UY')} km`, ['kmMax'])
   if (query.l100Max) add('l100Max', economyCapLabel(query.l100Max, economyUnit), ['l100Max'])

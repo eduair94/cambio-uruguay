@@ -20,9 +20,9 @@
 //     que la CIFRA que se lee es la del aviso — el mismo reparto de `/autos-usados-uruguay`.
 
 import {
-  ADVERT_CLAIM_LABELS,
   ADVERT_ENTRY_MAX,
   MOTO_ADVERT_CLAIMS,
+  advertClaimsLabel,
   advertEntryCapLabel,
   advertFactsMatch,
   advertFilterList,
@@ -629,9 +629,7 @@ export function motoFilterChips(query: MotoQuery, facets?: MotoFacets): MotoFilt
   if (query.dice)
     chips.push({
       keys: ['dice'],
-      label: multiFilterList(query.dice)
-        .map(claim => ADVERT_CLAIM_LABELS[claim as AdvertClaim])
-        .join(' y '),
+      label: advertClaimsLabel(multiFilterList(query.dice) as AdvertClaim[]),
     })
   if (query.entregaMax != null)
     chips.push({ keys: ['entregaMax'], label: advertEntryCapLabel(query.entregaMax) })
