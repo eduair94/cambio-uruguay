@@ -18,12 +18,12 @@ const SIZES = ["mini", "chico", "mediano", "grande", "muy_grande"] as const;
 
 const subject = {
   priceMaxUsd: z.number().positive().max(1_000_000).optional().describe("Precio máximo en dólares."),
-  yearMin: z.number().int().min(1950).max(2100).optional().describe("Año mínimo, p. ej. 2015."),
-  kmMax: z.number().int().positive().optional().describe("Kilómetros máximos, p. ej. 100000."),
+  yearMin: z.number().int().min(1950).max(2100).optional().describe("Año mínimo."),
+  kmMax: z.number().int().positive().optional().describe("Kilómetros máximos."),
   fuel: z.enum(FUELS).optional().describe("Combustible."),
   transmission: z.enum(["manual", "automatica"]).optional().describe("Caja."),
   body: z.enum(BODIES).optional().describe("Carrocería (rural = familiar)."),
-  maxLitersPer100Km: z.number().positive().max(30).optional().describe("Consumo máximo (litros cada 100 km)."),
+  maxLitersPer100Km: z.number().positive().max(30).optional().describe("Litros cada 100 km, como máximo."),
   department: z.enum(DEPARTMENTS).optional().describe("Departamento del aviso."),
   seller: z.enum(["dealer", "private"]).optional().describe("dealer = automotora, private = particular."),
 };
@@ -37,7 +37,7 @@ export function registerCars(server: McpServer, site: SiteApi): void {
         "Autos de todo Uruguay: Mercado Libre, Facebook Marketplace, clasificados, automotoras y, para 0 km, las webs de marcas y concesionarias. " +
         "Cada auto trae versión, motor, consumo o autonomía, repuestos, si es oportunidad, precio de la guía de ML, cómo se financia según su texto, riesgos que el vendedor declara (con su frase) y links.",
       inputSchema: {
-        condition: z.enum(CAR_CONDITIONS).optional().describe("used (default), new = 0 km, all = los dos."),
+        condition: z.enum(CAR_CONDITIONS).optional().describe("used (default), new = 0 km, all."),
         text: z.string().max(80).optional().describe('Texto libre: "4x4", "full", "cuero".'),
         brand: z.string().max(40).optional().describe('Marca: "Volkswagen", "Toyota"…'),
         model: z.string().max(60).optional().describe('Modelo: "Gol", "Hilux".'),
