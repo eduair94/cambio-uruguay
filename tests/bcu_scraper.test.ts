@@ -3,6 +3,11 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import CambioBCU from "../classes/cambios/bcu";
 import * as bcuSoap from "../classes/bcu_soap";
 import { BCU_CERT_CHAIN } from "../classes/bcurates/certs";
+import * as pushedPages from "../classes/pushedpages/store";
+
+beforeEach(() => {
+  vi.spyOn(pushedPages, "loadPushedPage").mockResolvedValue(null);
+});
 
 // One HTML row in the post-2025-redesign layout the cheerio fallback expects.
 const HTML_FIXTURE = `
@@ -65,6 +70,28 @@ describe("CambioBCU.get_data — HTML fallback", () => {
     vi.spyOn(axios, "get").mockResolvedValue({ data: HTML_FIXTURE + ui });
 
     expect((await new CambioBCU("bcu").get_data()).map((row) => row.code)).toEqual(["UI"]);
+  });
+
+  it("reads the copy pushed from the mini PC without asking the BCU, which drops foreign connections", async () => {
+    vi.spyOn(bcuSoap, "fetchCurrentCotizaciones").mockRejectedValue(new Error("soap down"));
+    vi.spyOn(pushedPages, "loadPushedPage").mockResolvedValue(HTML_FIXTURE);
+    const axiosSpy = vi.spyOn(axios, "get");
+
+    expect(await new CambioBCU("bcu").get_data()).toEqual([
+      { code: "USD", type: "BILLETE", name: "DLS. USA BILLETE", buy: 40, sell: 41 },
+    ]);
+    expect(axiosSpy).not.toHaveBeenCalled();
+  });
+
+  it("does not publish a pushed page that still shows the previous closing", async () => {
+    vi.setSystemTime(new Date("2026-06-16T15:00:00Z"));
+    vi.spyOn(bcuSoap, "fetchCurrentCotizaciones").mockRejectedValue(new Error("soap down"));
+    vi.spyOn(pushedPages, "loadPushedPage").mockResolvedValue(HTML_FIXTURE);
+
+    const bcu = new CambioBCU("bcu");
+    await expect(bcu.get_data()).rejects.toThrow("no quotes for 16/06/2026 (latest: 15/06/2026)");
+    // The route still accepts it, so /estado says "no quotes for today" and not a timeout.
+    expect(bcu.page_rows(HTML_FIXTURE)).toHaveLength(1);
   });
 
   it("falls back to the HTML scrape when SOAP throws", async () => {
