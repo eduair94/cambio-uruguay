@@ -51,6 +51,7 @@ import { EQUIPAR_STORE_KEYS, EQUIPAR_STORE_QUERIES } from "./classes/equipar/bud
 import { mergeStoreSnapshot } from "./classes/equipar/storeSnapshot";
 import { withStoredUsed } from "./classes/equipar/usedMarket";
 import { recordTitleContacts } from "./classes/advertcontacts/harvest";
+import { recordStoreDescriptions } from "./classes/advertdescriptions/store";
 import { recordPricewatch } from "./classes/pricewatch/record";
 import { dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRows } from "./classes/fbphotos/unavailable";
 
@@ -223,6 +224,7 @@ async function main(): Promise<void> {
   await saveEquiparCatalog(stored, meta);
 
   await recordTitleContacts(guarded.listings, "equipar");
+  await recordStoreDescriptions(guarded.listings, "equipar");
 
   // The directory behind /equipar-casa-uruguay/productos: one row per listing the band kept, over
   // the SAME merged `listings` the catalogue was built from — a snapshot row keeps the day it was

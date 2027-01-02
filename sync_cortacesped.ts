@@ -34,6 +34,7 @@ import {
 } from "./classes/cortacesped/store";
 import type { CortacespedListingRow, CortacespedMeta } from "./classes/cortacesped/types";
 import { recordTitleContacts } from "./classes/advertcontacts/harvest";
+import { recordStoreDescriptions } from "./classes/advertdescriptions/store";
 import { recordPricewatch } from "./classes/pricewatch/record";
 import { dropUnavailableFacebook, loadFacebookUnavailable, markDroppedFacebookRows } from "./classes/fbphotos/unavailable";
 import { harvestRetail } from "./classes/retail/harvest";
@@ -174,6 +175,7 @@ export async function main(): Promise<void> {
   }
 
   await recordTitleContacts(listings, "cortacesped");
+  await recordStoreDescriptions(listings, "cortacesped");
   const saved = await saveCortacespedListings(rows, today);
   console.log(`[cortacesped] avisos: ${saved.written} escritos, ${saved.pruned} podados`);
   // Saving unmarked the rows kept; the ones dropped get their verdict back, so a mark the photo

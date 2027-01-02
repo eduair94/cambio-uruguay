@@ -467,7 +467,7 @@ decía "Todavía no tenemos una descripción", y como el aviso no tenía fecha, 
   no tienen) y cuentan para el tope por anunciante; ver [PROPERTY_OPPORTUNITIES.md](PROPERTY_OPPORTUNITIES.md).
 - Las tres se guardan siempre en `rentalmldetails`. La fecha y la tienda se escriben enseguida en
   `rentallistings`, sólo en campos vacíos, y la cosecha las reaplica (`applyMlDetails`). La
-  descripción va al aviso sólo con `RENTALS_ML_DETAIL_TEXT=1`, junto con las garantías que nombra;
+  descripción va al aviso desde el 1/1/2027 (`RENTALS_ML_DETAIL_TEXT=0` la apaga), junto con las garantías que nombra;
   muebles, plazo y (con su bandera) gastos comunes la leen después, como la de cualquier portal.
 - Las filas leídas antes no tienen estos campos y se releen **una vez** (`mlDetailIsCurrent`; los
   tres se escriben juntos y `publishedAt` los marca): ~28.000, unos 5 días a 240 por hora, sin
@@ -571,7 +571,8 @@ día del deploy de las fichas, como declara la fila `fichas-alquiler-calle-preci
 de `docs/seo/experiments.json`. `RENTALS_ML_DETAIL_TEXT` **queda apagada hasta el 6/12** (cierre de
 esa ventana): la relectura de las fichas de ML con texto arrancó el mismo 8/11 y llevaba 1.331 de
 27.689 avisos vivos, así que prenderla ahora cambiaría las fichas de ML dentro de la ventana medida.
-Después del 6/12 se prende con su propia fila. Medido el 9/11 a las 07:27 UTC: 4.623 fichas con
+Se prendió el 1/1/2027 con su propia fila (`fichas-alquiler-texto-de-mercado-libre`): eran 31.114 avisos
+sin texto en la ficha y 39.679 textos ya leídos en `rentalmldetails`. Medido el 9/11 a las 07:27 UTC: 4.623 fichas con
 texto, ~210 por hora (la estimación del 8/11 de ~5 % por día era baja: la relectura termina hacia el
 13/11).
 
@@ -2398,7 +2399,7 @@ Lo que pasó ese día, y lo que cambió por eso:
 | `RENTALS_ML_TIME_BUDGET_MS` | 2400000 / 240000 | tiempo global de ML en full / fast; conserva los avisos aceptados al cortar |
 | `RENTALS_CW_MAX_PAGES` | 60 | tope de páginas por departamento/tipo en Casasweb; la rápida toma una página por búsqueda |
 | `RENTALS_CW_PAUSE_MS` | 60000 | pausa única por corrida antes de la segunda lectura de las búsquedas de Casasweb que fallaron |
-| `RENTALS_ML_DETAIL_TEXT` | — | `1` pone en el aviso la descripción de su ficha de Mercado Libre (y las garantías que nombra). Se guarda en `rentalmldetails` igual; la fecha de publicación y la tienda oficial se publican siempre |
+| `RENTALS_ML_DETAIL_TEXT` | prendida | el aviso lleva la descripción de su ficha de Mercado Libre (y las garantías que nombra); `0` la apaga. Se guarda en `rentalmldetails` igual; la fecha de publicación y la tienda oficial se publican siempre |
 | `RENTALS_GC_FROM_TEXT` | — | `1` publica los gastos comunes que dice la descripción cuando el portal no los da, rotulados `commonExpensesSource: "description"`. Sólo con ≥ 95 % de aciertos medidos con `npm run rentals_gc_text_sample`. Prendida en el VPS desde el 8/11/2026 (161 de 163) |
 | `RENTALS_FB_ENABLED` | — | `0` apaga Marketplace |
 | `RENTALS_FB_BROWSER` | — | `0` vuelve al puente `:9657` (20–26 tarjetas por búsqueda) |

@@ -28,7 +28,6 @@ export function depositoQuickView(listing: DepositoListing): QuickViewModel {
     facts: quickFacts([
       ['Lo que dice el aviso', depositoSpecs(listing).join(' · ')],
       ['Dónde', depositoPlace(listing)],
-      ['Descripción', listing.description],
       ['Publica', depositoSeller(listing)],
       [
         'También está en',

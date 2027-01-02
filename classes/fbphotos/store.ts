@@ -126,7 +126,7 @@ export function readUpdate(
     // By code point: a UTF-16 slice can keep half of an emoji, which the notice would print as garbage.
     title: item.title ? Array.from(item.title).slice(0, 120).join("") : null,
     ...(photos ? { photos } : {}),
-    description: rentalDescription(item.description ?? "", 2_000) || null,
+    description: rentalDescription(item.description ?? "") || null,
     condition: item.condition,
     conditionLabel: item.conditionLabel,
     brand,

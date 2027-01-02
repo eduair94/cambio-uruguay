@@ -2,6 +2,7 @@
 // pelados también son un precio en pesos, así que un celular sin el 0 ni el 598, o un fijo, sólo
 // cuentan con una palabra de contacto cerca (en la página de contacto de una automotora el contexto
 // ya es de contacto). Ver docs/app/AUTOS_CONTACTOS.md.
+import { joinedPhones } from "../../phoneText";
 import { fold } from "../normalize";
 
 export interface CarPhone {
@@ -84,7 +85,7 @@ const TOLL_FREE = /(?<!\d)0800[\s.-]?\d{4}(?!\d)/g;
 const YEAR = /^(?:19|20)\d{2}$/;
 
 export function phonesInText(text: string, options: { contactPage?: boolean; max?: number } = {}): CarPhone[] {
-  const source = String(text || "");
+  const source = joinedPhones(String(text || ""));
   const max = options.max ?? 3;
   const hits: Array<{ index: number; phone: CarPhone }> = [];
   const nearContact = (start: number, end: number): boolean =>

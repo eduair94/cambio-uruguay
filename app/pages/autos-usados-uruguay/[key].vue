@@ -178,6 +178,17 @@
       <ListingSectionNav :items="sections" top-label="Fotos y precio" class="car-page__nav" />
 
       <div class="car-page__sections">
+        <section
+          v-if="sellerText"
+          id="descripcion"
+          class="car-page__section"
+          aria-labelledby="car-description-title"
+          data-testid="car-description"
+        >
+          <h2 id="car-description-title" class="cu-block-title mb-4">Descripción del aviso</h2>
+          <ListingDescription :text="sellerText" :source="carSourceLabel(car)" />
+        </section>
+
         <!-- Sólo si hay algo que decir del precio: vacía, dejaba 80 px en blanco bajo el índice. -->
         <section
           v-if="hasPriceSection"
@@ -730,6 +741,8 @@ const facebook = useFacebookItem(
   () => true,
   () => data.value?.facebook
 )
+/** Lo que escribió el vendedor: el de un aviso de Facebook llega con sus fotos. */
+const sellerText = computed(() => data.value?.description || facebook.value?.description || null)
 const gallery = computed(() => {
   const own = car.value?.pictures ?? []
   return facebookGallery(
@@ -902,6 +915,7 @@ const sections = computed(() => {
   const d = data.value
   if (!value || !d) return []
   return carSheetSections({
+    description: !!sellerText.value,
     isNew: isNew.value,
     closed: !!closed.value,
     price: hasPriceSection.value

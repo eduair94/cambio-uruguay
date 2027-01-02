@@ -212,6 +212,12 @@ ficha técnica, historia de precio, comparación, parecidas).
       </VRow>
       <DirectoryAdvertFacts :facts="moto.advert" :closed="!!closed" heading-tag="h2" class="mt-6" />
 
+      <!-- A todo el ancho: dentro de la columna de las fotos, un texto largo dejaba la otra vacía. -->
+      <section v-if="sellerText" class="mt-8" data-testid="moto-description">
+        <h2 class="cu-block-title mb-4">Descripción del aviso</h2>
+        <ListingDescription :text="sellerText" :source="moto.sourceName" />
+      </section>
+
       <!-- La unidad intermedia, en el primer corte después de lo que la persona vino a ver (fotos,
            precio, datos), como en la ficha de autos. -->
       <AdSlot placement="in-article" />
@@ -365,6 +371,8 @@ const facebook = useFacebookItem(
 )
 /** Sólo Facebook lo dice, y se sabe aunque la ficha del aviso todavía no se haya leído. */
 const publishedAt = computed(() => (facebook.value ?? data.value?.facebook)?.publishedAt ?? null)
+/** Lo que escribió el vendedor: el de un aviso de Facebook llega con sus fotos. */
+const sellerText = computed(() => data.value?.description || facebook.value?.description || null)
 const gallery = computed(() => {
   const own = moto.value?.pictures ?? []
   return facebookGallery(

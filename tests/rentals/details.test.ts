@@ -7,6 +7,25 @@ import { partitionRentalOffers, propertyFromRentalOffers } from "../../classes/r
 import { mergeOffers } from "../../classes/rentals/store";
 
 describe("original advert detail, without executable content or contacts", () => {
+  it.each([
+    "mirá automotora.com.uy/stock hoy",
+    "mirá www.automotora.com hoy",
+    "mirá Inmobiliaria-Sur.uy hoy",
+    "mirá api.whatsapp.com/send?phone=59899123456 hoy",
+    "mirá linktr.ee/ventas hoy",
+    "mirá wa.me/59899123456 hoy",
+    "mirá bit.ly/3xYz hoy",
+  ])("drops an address written without http: %s", (text) => {
+    expect(rentalDescription(text)).toBe("mirá hoy");
+  });
+
+  it.each(["Motor 1.6/1.8 16v", "Muy lindo.Llamar ya", "Impecable.Mejor ver", "S.A. de C.V.", "2 dorm./3 baños", "Aire.Como nuevo", "u.s.o. co/propiedad"])(
+    "keeps what only looks like one: %s",
+    (text) => {
+      expect(rentalDescription(text)).toBe(text);
+    }
+  );
+
   it("keeps property facts and paragraphs while stripping scripts, email, phone and links", () => {
     const description = rentalDescription(`
       <p>Apartamento <b>301</b>. 2 dormitorios, 1 baño y 60 m².</p>
@@ -26,7 +45,7 @@ describe("original advert detail, without executable content or contacts", () =>
     expect(rentalDescription("Escribir a agente\u200B@example.com. 2 dormitorios")).toBe("Escribir a . 2 dormitorios");
     expect(rentalDescription({ phone: "099123456" })).toBe("");
     expect(rentalDescription("x".repeat(20_000))).toHaveLength(8_000);
-    expect(rentalOfferDetails({ description: "x".repeat(20_000) }).description).toHaveLength(2_400);
+    expect(rentalOfferDetails({ description: "x".repeat(20_000) }).description).toHaveLength(8_000);
   });
 
   it.each([

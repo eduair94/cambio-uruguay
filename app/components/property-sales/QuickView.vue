@@ -10,7 +10,7 @@
 <template>
   <DirectoryReviewQuickView :review="review" :model="model" :offset="offset">
     <!-- El teléfono del anunciante con un clic, si lo tenemos (una pregunta a /exists por aviso). -->
-    <template #default="{ item }">
+    <template #contact="{ item }">
       <PropertyPhoneReveal
         v-if="!item.closed"
         probe

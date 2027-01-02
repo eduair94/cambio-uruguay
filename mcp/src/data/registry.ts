@@ -223,6 +223,13 @@ const DATA = {
     needs: ["marca", "anio"],
   },
   "moto-aviso": { label: "Ficha de una moto usada", api: "/api/motos/aviso/{key}", page: "/motos-usadas-uruguay/aviso/{key}", params: { key: "del enlace del aviso" }, needs: ["key"] },
+  "texto-del-aviso": {
+    label: "Lo que escribió quien publica un aviso, sin sus contactos",
+    api: "/api/avisos/descripcion",
+    page: "/mapa-del-sitio",
+    params: { rubro: "con guiones: autos, motos, equipar, cortadoras, ventas, terrenos, alquileres", id: "texto: el id o la key del aviso", aviso: "texto: sólo en alquileres, cuál de los avisos de la vivienda" },
+    needs: ["rubro", "id"],
+  },
   "motos-vendidas": {
     label: "Motos que se vendieron o salieron hace poco, y a cuánto se pedían",
     api: "/api/motos/vendidos",

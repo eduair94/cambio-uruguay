@@ -1,11 +1,24 @@
 import * as cheerio from "cheerio";
+import { withoutPhones } from "../phoneText";
 import { plainDigits } from "../plainDigits";
 import { publicTitle } from "../publicText";
 import { flatten, parseMoney } from "./normalize";
 import type { RentalOfferDetails } from "./types";
 
-/** No HTML, scripts, links or contact data cross from source descriptions into our catalogue. */
-export function rentalDescription(value: unknown, limit = 8_000): string {
+/** What one advert's text may weigh: the longest read until 2027-01-01 had about 5,000 characters. */
+export const ADVERT_TEXT_MAX = 8_000;
+
+/**
+ * An address without «http»: «automotora.com.uy/stock», «api.whatsapp.com/send?phone=…», «linktr.ee/x»,
+ * «wa.me/598…». A short-link ending (`.ee`, `.me`, `.ly`) counts only with something after its slash.
+ */
+const BARE_LINK = /(?<![\p{L}\p{N}@._-])(?:[a-z0-9][a-z0-9-]*\.)+(?:(?:com|net|org)(?:\.[a-z]{2})?|uy)(?![\p{L}\p{N}])(?:\/[^\s<>]*)?|(?<![\p{L}\p{N}@._-])(?:[a-z0-9][a-z0-9-]*\.)+(?:ee|me|ly|gl|to|page|link|app|io|co|bio)\/[^\s<>]+/giu;
+
+/**
+ * The advert's text as its seller wrote it, without HTML, scripts, links or contact data. Every other
+ * word, figure and line break stays: the pages publish it as the seller's own.
+ */
+export function rentalDescription(value: unknown, limit = ADVERT_TEXT_MAX): string {
   if (typeof value !== "string" || !value.trim()) return "";
   // Bound parsing work as well as storage; descriptions are data, not executable markup.
   const $ = cheerio.load(value.slice(0, 40_000), {}, false);
@@ -13,14 +26,14 @@ export function rentalDescription(value: unknown, limit = 8_000): string {
   $("a[href^='mailto:'],a[href^='tel:']").remove();
   $("br").replaceWith("\n");
   $("p,div,li,h1,h2,h3,h4,section").append("\n");
-  return plainDigits($.root().text())
+  const plain = plainDigits($.root().text())
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, "")
     .replace(/\b[A-Z0-9._%+-]+\s*@\s*[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "")
     .replace(/(?:https?:\/\/|www\.)[^\s<>]+/gi, "")
-    .replace(/\b(?:wa\.me|t\.me|instagram\.com|facebook\.com)\/[^\s<>]+/gi, "")
-    // Uruguay landlines/mobiles have eight or nine digits; country codes and separators vary.
-    // Requiring a contiguous telephone-shaped sequence keeps “2 dormitorios, 1 baño, 60 m²”.
-    .replace(/(?<!\d)\+?\d(?:[\s().\-\u2010-\u2015]*\d){7,14}(?!\d)/g, "")
+    .replace(BARE_LINK, "")
+    // Before the phones: two spaces inside one hide it from a rule that expects one.
+    .replace(/[ \t\u00A0]+/g, " ");
+  return withoutPhones(plain)
     .replace(/\B@[\p{L}\p{N}_.]{3,}/gu, "")
     .replace(/[ \t\u00A0]+/g, " ")
     .replace(/ *\n */g, "\n")
@@ -104,7 +117,7 @@ export function rentalOfferDetails(input: {
   amenities?: readonly unknown[];
   guaranteeText?: unknown;
 }, originalText?: unknown, propertyType?: string): RentalOfferDetails {
-  const description = rentalDescription(input.description, 2_400);
+  const description = rentalDescription(input.description);
   const landEvidence = `${description}\n${rentalDescription(originalText ?? input.description)}`;
   return {
     description,

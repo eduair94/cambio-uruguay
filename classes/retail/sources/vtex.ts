@@ -213,6 +213,7 @@ export async function harvestVtexStore(
           freeShipping: null,
           officialStore: true,
           listPrice: offer.listPrice,
+          description: product.description || undefined,
           observedAt,
         });
       }

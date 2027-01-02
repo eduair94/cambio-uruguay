@@ -32,7 +32,7 @@ async function load(): Promise<DepositoIndex | null> {
   if (!meta || current?.meta.generatedAt === meta.generatedAt) return current
   const rows = await connection
     .collection('depositolistings')
-    .find<StoredDeposito>({}, { projection: { _id: 0, hash: 0 }, maxTimeMS: 15_000 })
+    .find<StoredDeposito>({}, { projection: { _id: 0, hash: 0, original: 0 }, maxTimeMS: 15_000 })
     .limit(MAX_ROWS)
     .toArray()
   current = indexOf(rows, meta)

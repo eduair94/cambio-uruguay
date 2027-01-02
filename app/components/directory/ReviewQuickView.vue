@@ -17,6 +17,7 @@
     v-bind="view"
     :review="review.feed"
     :watch-feed="closed ? null : review.feed"
+    :text-of="textOf"
     :saved="review.isSaved(review.keyOf(item))"
     :saved-count="review.savedCount.value"
     :last-action="review.lastAction.value"
@@ -34,16 +35,19 @@
     @show-saved="review.showSaved"
   >
     <template v-if="$slots.actions" #actions><slot name="actions" :item="item" /></template>
-    <!-- Lo propio del catálogo; sin eso, el teléfono que el vendedor escribió en su aviso, si lo
-         tenemos. Un catálogo con bloques propios pone el suyo (autos, ventas). -->
-    <slot :item="item">
-      <DirectoryAdvertPhone
-        v-if="!closed && view.noun !== 'business'"
-        :href="view.externalHref"
-        :title="view.title"
-        heading-tag="h3"
-      />
-    </slot>
+    <!-- El teléfono que el vendedor escribió en su aviso, si lo tenemos. Un catálogo con bloques
+         propios pone el suyo (autos, ventas). -->
+    <template #contact>
+      <slot name="contact" :item="item">
+        <DirectoryAdvertPhone
+          v-if="!$slots.default && !closed && view.noun !== 'business'"
+          :href="view.externalHref"
+          :title="view.title"
+          heading-tag="h3"
+        />
+      </slot>
+    </template>
+    <slot :item="item" />
     <!-- Un bloque más, sin reemplazar lo de arriba. -->
     <slot name="details" :item="item" />
     <DirectoryInterest
@@ -97,6 +101,16 @@ const interest = computed(() =>
     ? null
     : mostViewedFeed(props.review.feed, item.value)
 )
+/** Un aviso que su dueño retiró no muestra lo que había escrito. */
+const textOf = computed(() => {
+  if (item.value === null) return null
+  const row = item.value as MaybeClosed & { category?: unknown }
+  const source = { feed: props.review.feed, id: props.review.keyOf(item.value) }
+  return row.closed?.state !== 'removed' &&
+    descriptionExpected(source.feed, source.id, row.category)
+    ? source
+    : null
+})
 const view = computed(() => {
   if (item.value === null) return null
   const model = props.model(item.value)

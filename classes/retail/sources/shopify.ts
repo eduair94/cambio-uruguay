@@ -150,6 +150,7 @@ export async function harvestShopifyStore(
           freeShipping: null,
           officialStore: true,
           listPrice: listPriceOf(price, Number(variant?.compare_at_price)),
+          description: product.body_html || undefined,
           observedAt,
         });
       }

@@ -1041,6 +1041,8 @@ export interface MotoAvisoResponse {
   priceHistory: PriceHistorySeries | null
   /** Lo leído de su ficha si es un aviso de Facebook (docs/app/FB_FOTOS.md); null en otro caso. */
   facebook?: FacebookItemView | null
+  /** Lo que escribió el vendedor (docs/app/DESCRIPCIONES.md); el de un aviso de Facebook viene en `facebook`. */
+  description?: string | null
   generatedAt: string
 }
 

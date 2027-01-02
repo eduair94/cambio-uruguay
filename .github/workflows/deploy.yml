@@ -631,6 +631,8 @@ jobs:
             # Broader utility/server boundaries also cover transitive contract imports.
             appContracts:
               - 'classes/aduana/**'
+              # advertDescription.test.ts compara la regla del id con app/utils/advertDescription.ts
+              - 'classes/advertdescriptions/store.ts'
               - 'classes/origins.ts'
               - 'classes/cambios/**'
               - 'classes/rentals/guarantees.ts'

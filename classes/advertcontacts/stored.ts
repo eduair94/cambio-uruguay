@@ -1,6 +1,7 @@
 // Adverts whose raw text other jobs already keep: the hourly pass of sync_advert_contacts.ts reads
 // them here instead of hooking into each reader. Measured 2026-12-22: 60.000 documents in ~2 s.
 import { appConnection } from "../appdb";
+import { withoutPhones } from "../phoneText";
 import { plainDigits } from "../plainDigits";
 import { rentalDescription } from "../rentals/details";
 import { ADVERT_PHONES_MAX, contactOf, facebookAdvertUrl, type AdvertContact, type AdvertText } from "./extract";
@@ -21,7 +22,7 @@ const facebook = (id: unknown, texts: AdvertText["texts"], observedAt: unknown):
   return { advertId, source: "facebook", url: facebookAdvertUrl(advertId), texts, observedAt: String(observedAt ?? "") };
 };
 const mercadolibre = (key: unknown, url: unknown, texts: AdvertText["texts"], observedAt: unknown): AdvertText | null => {
-  const id = /^ml-(MLU\d+)$/.exec(String(key ?? ""))?.[1];
+  const id = /^ml[-:](MLU\d+)$/.exec(String(key ?? ""))?.[1];
   return id && text(url) ? { advertId: `ml:${id}`, source: "mercadolibre", url: String(url), texts, observedAt: String(observedAt ?? "") } : null;
 };
 
@@ -53,6 +54,12 @@ export const STORED_TEXTS: readonly StoredText[] = [
     projection: { _id: 0, key: 1, lastSeen: 1, "listing.title": 1, "listing.permalink": 1, "detail.description": 1 },
     read: (row) => mercadolibre(row.key, row.listing?.permalink, [text(row.listing?.title), text(row.detail?.description)], row.lastSeen),
   },
+  ...["equiparspecs", "movilidadspecs"].map((collection): StoredText => ({
+    collection,
+    filter: { description: { $type: "string" } },
+    projection: { _id: 0, listingId: 1, url: 1, description: 1, readAt: 1 },
+    read: (row) => mercadolibre(row.listingId, row.url, [text(row.description)], row.readAt),
+  })),
 ];
 
 /** One contact per advert: the numbers of every text we hold of it, and its most recent read. */
@@ -96,12 +103,12 @@ export async function readStoredContacts(now = new Date()): Promise<{ contacts: 
   return { contacts: mergeContacts(found), read, failed };
 }
 
-const PHONE_SHAPE = /(?<!\d)\+?\d(?:[\s().\-\u2010-\u2015]*\d){7,14}(?!\d)/;
-
 /** What a stored description should say, or null when it is already clean. */
 export function cleanedDescription(description: unknown): string | null {
-  if (typeof description !== "string" || !PHONE_SHAPE.test(plainDigits(description))) return null;
-  const clean = rentalDescription(description, 2_000);
+  if (typeof description !== "string") return null;
+  const plain = plainDigits(description);
+  if (withoutPhones(plain) === plain) return null;
+  const clean = rentalDescription(description);
   return clean === description ? null : clean;
 }
 

@@ -257,6 +257,13 @@ las fotos, lo que dice el aviso; después el desglose pieza por pieza y las pare
         </div>
       </div>
 
+      <!-- Las palabras del vendedor, a todo el ancho: dentro de la columna de las fotos, un texto largo
+           dejaba la del precio vacía. -->
+      <section v-if="sellerText" class="pc-page__section" data-testid="pc-description">
+        <h2 class="cu-block-title mb-4">Descripción del aviso</h2>
+        <ListingDescription :text="sellerText" :source="COMPUTER_SOURCE_LABEL[computer.source]" />
+      </section>
+
       <DirectoryInterest
         v-if="!closed"
         directory="computadoras"
@@ -477,6 +484,8 @@ const facebook = useFacebookItem(
   () => true,
   () => data.value?.facebook
 )
+/** Lo que escribió el vendedor: el de un aviso de Facebook llega con sus fotos. */
+const sellerText = computed(() => data.value?.description || facebook.value?.description || null)
 /**
  * Sólo Facebook dice cuándo se publicó. Sin ese dato la fila repite en `publishedAt` el día en que la
  * vimos primero (classes/computadoras/catalog.ts), que no es lo mismo: ahí se dice «visto».
