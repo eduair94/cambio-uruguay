@@ -32,8 +32,7 @@ const loose = (source: string) =>
 /** Rótulos fijos de dos o tres palabras, solos en su renglón. Uno nuevo: caja a lo ancho. */
 const SHORT_LABEL = [
   'components/PwaInstallAction.vue',
-  'components/directory/QuickView.vue',
-  'components/property/Description.vue',
+  'components/listing/Description.vue',
   'components/property/PhotoGrid.vue',
 ]
 
