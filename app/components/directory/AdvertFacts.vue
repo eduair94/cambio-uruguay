@@ -5,7 +5,7 @@
     igual en autos, motos, viviendas, terrenos y alquileres. Sin nada que decir, no dibuja nada.
   -->
   <CarsFigureBlock
-    v-if="plans.length || sayings.length"
+    v-if="plans.length || terms.length || sayings.length"
     :title="plans.length ? 'Cómo se paga, según el aviso' : 'Del texto del aviso'"
     :icon="plans.length ? 'mdi-cash-multiple' : 'mdi-text-box-check-outline'"
     :heading-tag="headingTag"
@@ -17,6 +17,7 @@
         <FactsGrid :facts="plan.facts" />
       </div>
     </div>
+    <FactsGrid v-if="terms.length" :facts="terms" />
     <div v-if="sayings.length">
       <p v-if="plans.length" class="advert-facts__name">También dice</p>
       <ul class="advert-facts__says cu-list-reset">
@@ -44,11 +45,13 @@ const props = withDefaults(
     facts: AdvertFacts | null | undefined
     /** Lo que esta página ya muestra en otro lugar. */
     hidden?: readonly AdvertClaim[]
+    /** Cifras sueltas del texto: el contrato y el depósito de un alquiler. */
+    terms?: ReadonlyArray<{ label: string; value: string }>
     /** El aviso ya no se ofrece: no hay con quién confirmarlo. */
     closed?: boolean
     headingTag?: 'h2' | 'h3'
   }>(),
-  { hidden: () => [], closed: false, headingTag: 'h3' }
+  { hidden: () => [], terms: () => [], closed: false, headingTag: 'h3' }
 )
 const plans = computed(() => advertPlans(props.facts))
 const sayings = computed(() => advertSayings(props.facts, props.hidden))

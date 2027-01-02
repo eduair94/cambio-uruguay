@@ -708,9 +708,7 @@ export function motoMatch(
   // La ficha del portal o el texto del vendedor: cualquiera de los dos lo dice.
   if (query.unicoDueno)
     and.push({ $or: [{ 'specs.uniqueOwner': true }, { 'advert.says': 'unico_dueno' }] })
-  and.push(
-    ...advertFactsMatch(multiFilterList(query.dice) as AdvertClaim[], query.entregaMax)
-  )
+  and.push(...advertFactsMatch(multiFilterList(query.dice) as AdvertClaim[], query.entregaMax))
   if (query.fuente) match.source = multiFilterMatch(query.fuente)
   if (query.dias != null) {
     // "Hoy" es desde hoy y "últimos 7 días" es hoy y los seis anteriores: se resta N-1.

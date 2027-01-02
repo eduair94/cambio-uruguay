@@ -171,13 +171,19 @@ export function advertFactsRow(value: unknown): AdvertFacts | null {
 
 /** Lo elegido, de la URL («financia,permuta») o de un menú (una lista), en el orden del directorio. */
 export function advertClaimsOf(value: unknown, allowed: readonly AdvertClaim[]): AdvertClaim[] {
-  const asked = Array.isArray(value) ? value : String(value ?? '').slice(0, 300).split(',')
+  const asked = Array.isArray(value)
+    ? value
+    : String(value ?? '')
+        .slice(0, 300)
+        .split(',')
   return allowed.filter(claim => asked.includes(claim))
 }
 /** La entrega máxima en dólares, también escrita «5.000». Sin una cifra positiva, null. */
 export function advertEntryOf(value: unknown): number | null {
   const amount = Number(typeof value === 'string' ? value.replace(/[.\s]/g, '') : value)
-  return Number.isFinite(amount) && amount >= 1 ? Math.min(Math.round(amount), ADVERT_ENTRY_MAX) : null
+  return Number.isFinite(amount) && amount >= 1
+    ? Math.min(Math.round(amount), ADVERT_ENTRY_MAX)
+    : null
 }
 export const advertClaimsLabel = (claims: readonly AdvertClaim[]): string =>
   claims.map(claim => ADVERT_CLAIM_LABELS[claim]).join(' y ')
@@ -298,6 +304,45 @@ export function advertPlans(facts: AdvertFacts | null | undefined): AdvertPlanVi
     works && worksView(works),
   ].filter((plan): plan is AdvertPlanView => !!plan)
 }
+
+/** Lo que dice el texto de UN aviso de alquiler (classes/advertfacts, `RentalAdvertFacts`). */
+export interface RentalAdvertSaid {
+  says: AdvertClaim[]
+  terms: { contractMonths: number | null; depositMonths: number | null }
+}
+export function rentalAdvertRow(value: unknown): RentalAdvertSaid | null {
+  if (!isRaw(value)) return null
+  const says = advertClaimsRow(value.says)
+  const raw = isRaw(value.terms) ? value.terms : {}
+  const terms = {
+    contractMonths: num(raw.contractMonths, 1, 120),
+    depositMonths: num(raw.depositMonths, 1, 24),
+  }
+  return says.length || terms.contractMonths || terms.depositMonths ? { says, terms } : null
+}
+/** El contrato y el depósito con su rótulo. Varios avisos que no coinciden no dicen ninguno. */
+export function rentalAdvertTerms(
+  adverts: ReadonlyArray<RentalAdvertSaid | null | undefined>
+): Array<{ label: string; value: string }> {
+  const agreed = (key: keyof RentalAdvertSaid['terms']) => {
+    const values = new Set(adverts.map(advert => advert?.terms[key]).filter(Boolean))
+    return values.size === 1 ? [...values][0]! : null
+  }
+  const contract = agreed('contractMonths')
+  const deposit = agreed('depositMonths')
+  const months = (count: number) => `${count}\u00A0${count === 1 ? 'mes' : 'meses'}`
+  return [
+    ...(contract ? [{ label: 'Contrato', value: months(contract) }] : []),
+    ...(deposit ? [{ label: 'Depósito', value: months(deposit) }] : []),
+  ]
+}
+/** Lo que dice alguno de los avisos de una vivienda. */
+export const rentalAdvertFacts = (
+  adverts: ReadonlyArray<RentalAdvertSaid | null | undefined>
+): AdvertFacts => ({
+  says: advertClaimsRow(adverts.flatMap(advert => advert?.says ?? [])),
+  financing: null,
+})
 
 /** Ya lo dice otro dicho más preciso. */
 const IMPLIED: Partial<Record<AdvertClaim, AdvertClaim>> = {

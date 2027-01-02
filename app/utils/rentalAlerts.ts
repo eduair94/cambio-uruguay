@@ -1,3 +1,4 @@
+import { RENTAL_ADVERT_CLAIMS } from './advertFacts'
 import {
   RENTAL_DEFAULT_SORT,
   normalizeRentalQuery,
@@ -185,6 +186,7 @@ const searchKeys = new Set([
   'radio',
   'radioKm',
   'comodidades',
+  'dice',
   // The normalized query's name for `comodidades`; the directory's alert button sends that shape.
   'amenities',
   // Exclusions, under their URL name and the normalized query's name.
@@ -221,6 +223,7 @@ const arrayKeys = new Set([
   'sedes',
   'comodidades',
   'amenities',
+  'dice',
   'sinBarrios',
   'excludeNeighborhoods',
   'sinTipos',
@@ -361,6 +364,11 @@ export function normalizeRentalAlertFilters(
       .map(v => v.trim())
       .filter(Boolean)
     if (amenities.some(v => !isRentalAmenity(v)))
+      throw new RentalAlertValidationError('unsupported_filter')
+    const claims = (Array.isArray(input.dice) ? input.dice : String(input.dice ?? '').split(','))
+      .map(v => String(v).trim())
+      .filter(Boolean)
+    if (claims.some(v => !(RENTAL_ADVERT_CLAIMS as readonly string[]).includes(v)))
       throw new RentalAlertValidationError('unsupported_filter')
     const query = normalizeRentalQuery(input)
     for (const field of [

@@ -60,11 +60,7 @@
 </template>
 
 <script setup lang="ts">
-import {
-  ADVERT_CLAIM_LABELS,
-  type AdvertClaim,
-  type AdvertFilterClaims,
-} from '~/utils/advertFacts'
+import { ADVERT_CLAIM_LABELS, type AdvertClaim, type AdvertFilterClaims } from '~/utils/advertFacts'
 
 const props = defineProps<{
   claims: AdvertFilterClaims

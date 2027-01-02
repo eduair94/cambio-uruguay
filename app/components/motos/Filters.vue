@@ -143,9 +143,9 @@
         />
         <VCheckbox v-model="draft.unicoDueno" label="Único dueño" density="compact" hide-details />
         <p class="text-caption text-medium-emphasis mb-0">
-          Color y único dueño salen de la ficha y del texto del aviso; uno que no los declara no aparece cuando
-          filtrás por ellos. «Sin deuda ni choque declarados» quiere decir que el vendedor no lo
-          menciona, no que la moto esté libre.
+          Color y único dueño salen de la ficha y del texto del aviso; uno que no los declara no
+          aparece cuando filtrás por ellos. «Sin deuda ni choque declarados» quiere decir que el
+          vendedor no lo menciona, no que la moto esté libre.
         </p>
       </div>
     </CollapsibleSection>

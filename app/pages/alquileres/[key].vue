@@ -12,6 +12,7 @@ import RentalPhotoFacts from '~/components/rentals/RentalPhotoFacts.vue'
 import RentalReactionVideos from '~/components/rentals/RentalReactionVideos.vue'
 import BudgetPlanner from '~/components/rentals/BudgetPlanner.vue'
 import PropertyGallery from '~/components/rentals/PropertyGallery.vue'
+import { rentalAdvertFacts, rentalAdvertTerms } from '~/utils/advertFacts'
 import { facebookItemIdFromUrl } from '~/utils/facebookItem'
 import { closedLinkWorks } from '~/utils/closedScope'
 import { listingSections } from '~/utils/listingSections'
@@ -974,6 +975,12 @@ useHead(() => ({
             </ul>
           </template>
           <p class="rental-page__note">{{ t('sourceFacts') }}</p>
+          <DirectoryAdvertFacts
+            :facts="rentalAdvertFacts([selectedOffer.advert])"
+            :terms="rentalAdvertTerms([selectedOffer.advert])"
+            :closed="!!closed"
+            class="mt-4"
+          />
           <!-- Lo que las FOTOS del aviso elegido muestran y el aviso no dice, rotulado como visto por
                una IA (utils/photoFactsPublic.ts). Lo pide el navegador: no cambia el HTML de la ficha. -->
           <RentalPhotoFacts

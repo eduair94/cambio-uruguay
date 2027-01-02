@@ -121,18 +121,18 @@ export async function propertySalesListResponse(
       coverage,
       says,
     ] = await Promise.all([
-        onSale
-          ? lastGoodPage(JSON.stringify(query), search)
-          : search().then(value => ({ value, stale: false })),
-        facet('department', ['department', 'zone', 'locality', 'neighborhood']),
-        facet('locality', ['zone', 'locality', 'neighborhood']),
-        facet('neighborhood', ['zone', 'neighborhood']),
-        facet('propertyType', ['type']),
-        facet('sellerName', ['seller']),
-        facet('source', ['source']),
-        onSale ? loadPropertySalesCoverage() : NO_COVERAGE,
-        claims,
-      ])
+      onSale
+        ? lastGoodPage(JSON.stringify(query), search)
+        : search().then(value => ({ value, stale: false })),
+      facet('department', ['department', 'zone', 'locality', 'neighborhood']),
+      facet('locality', ['zone', 'locality', 'neighborhood']),
+      facet('neighborhood', ['zone', 'neighborhood']),
+      facet('propertyType', ['type']),
+      facet('sellerName', ['seller']),
+      facet('source', ['source']),
+      onSale ? loadPropertySalesCoverage() : NO_COVERAGE,
+      claims,
+    ])
     const { total, pages, page, rows } = result.value
     const toFacet = (values: Array<{ _id: string; count: number }>): PropertySaleFacet[] =>
       values.map(row => ({ value: row._id, count: row.count }))

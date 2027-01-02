@@ -1,3 +1,4 @@
+import { rentalAdvertRow } from '../../utils/advertFacts'
 import {
   buildRentalFilter,
   rentalOfferStages,
@@ -62,6 +63,7 @@ const offerFields: Array<keyof RentalOffer> = [
   'terms',
   'petsAllowed',
   'guarantees',
+  'advert',
   'publishedAt',
   'firstSeen',
   'lastSeen',
@@ -106,6 +108,7 @@ export function publicRentalAdvertisers<T extends RentalPublicProperty>(property
   const offer = (row: RentalOffer) => ({
     ...row,
     ...publicAdvertiserMetadata(row),
+    ...('advert' in row ? { advert: rentalAdvertRow(row.advert) } : {}),
     ...('sellerName' in row ? { sellerName: publicSellerName(row) } : {}),
   })
   return {

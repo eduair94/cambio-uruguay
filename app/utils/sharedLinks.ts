@@ -87,7 +87,7 @@ const rentalFilters = keys(
   `availability q department departamento neighborhood neighborhoods type types sinBarrios sinTipos
   sinPortales sinPalabras residencias dias bajo plazo sinMuebles sinNoche source bedrooms bedroomsExact
   bathrooms areaMin areaMax currency priceMin priceMax monthlyMax expensesMax multi pets parking
-  furnished garantia guarantees comodidades amenities gc withExpenses dueno owner agency servicios sedes
+  furnished garantia guarantees comodidades amenities dice gc withExpenses dueno owner agency servicios sedes
   radio radioKm sort page perPage view`
 )
 const propertyFilters = keys(
