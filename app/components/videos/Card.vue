@@ -176,6 +176,7 @@ const viewsLabel = computed(() => {
 
 .video-card__body {
   display: flex;
+  flex: 1;
   flex-direction: column;
   gap: 0.4rem;
   padding: 0.9rem 1rem 1rem;
