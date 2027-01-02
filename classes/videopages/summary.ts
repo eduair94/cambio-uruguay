@@ -3,8 +3,8 @@ import { fold, slugify } from "../autos/normalize";
 import { copiesRun, namesMissing, numbersIn, numbersMissing } from "./facts";
 import { VIDEO_KINDS, type VideoFigure, type VideoKind, type VideoPoint, type VideoSource, type VideoSummary } from "./types";
 
-/** Sube cuando cambia la pregunta o los controles. Un resumen ya publicado no se rehace solo. */
-export const SUMMARY_VERSION = 1;
+/** Sube cuando cambia la pregunta o los controles. Se rehace sólo el publicado que ya no los pasa (`needsRewrite`). */
+export const SUMMARY_VERSION = 2;
 /** Lo que entra de un video en la pregunta: más de una hora hablada. */
 export const TRANSCRIPT_MAX = 60_000;
 /** Varios videos cortos van juntos en una pregunta: el plan tiene un tope de preguntas por día. */
@@ -14,6 +14,8 @@ export const QUESTION_MAX_VIDEOS = 5;
 export const MIN_POINTS = 3;
 /** Menos texto que esto es un clip con música, no uno que explica algo. */
 export const MIN_TRANSCRIPT = 350;
+
+type VideoSummaryText = Pick<VideoSummary, "title" | "lead" | "points">;
 
 export interface SummaryInput {
   source: VideoSource;
@@ -37,7 +39,8 @@ Para cada video devolvé:
 
 Reglas:
 - Sólo lo que el video dice. Nada que sepas de otro lado, ni una corrección.
-- Una opinión o un pronóstico se cuenta como de quien lo dice: «Según el economista…», «Espera que…». Nunca como un hecho.
+- Una opinión o un pronóstico se cuenta como de quien lo dice: «Según el video…», «El canal espera que…». Nunca como un hecho.
+- No sabés si quien habla es hombre o mujer, y el nombre no lo dice. Nunca «el autor», «la autora», «el creador», «la youtuber», «él» ni «ella»: escribí «el video recomienda», «según el canal», «quien lo presenta».
 - Un nombre propio sólo si está en el título o la descripción, o si la transcripción lo escribe claro. Si dudás, poné el cargo: «el ministro», «una economista».
 - Si un número quedó cortado o no se entiende, no lo uses.
 - Una acusación contra una persona o una empresa va con quién la hace. De un particular, ni el nombre.
@@ -116,6 +119,14 @@ const marksIn = (text: string): Set<number> =>
 const clean = (value: unknown): string => (typeof value === "string" ? value.replace(/\s+/g, " ").trim() : "");
 const between = (text: string, min: number, max: number): boolean => text.length >= min && text.length <= max;
 
+const GUESSED_GENDER = /(?<!\p{L})(?:el|la|al|del) (?:autor|autora|creador|creadora|youtuber|tiktoker|influencer|presentador|presentadora)(?!\p{L})/iu;
+/** «La autora»: le pone género a una persona que nadie nombró así. */
+export const guessesGender = (text: string): boolean => GUESSED_GENDER.test(text);
+
+/** Un resumen publicado con una pregunta anterior que hoy no se aceptaría. */
+export const needsRewrite = (page: VideoSummaryText & { summaryVersion: number }): boolean =>
+  page.summaryVersion < SUMMARY_VERSION && [page.title, page.lead, ...page.points.map(point => point.text)].some(guessesGender);
+
 /** Un resumen que pasa los controles, o por qué no. Un punto o una cifra que no pasa se saca; el resto queda. */
 export function acceptSummary(raw: unknown, input: SummaryInput): { summary: VideoSummary } | { why: string } {
   const reply = (raw ?? {}) as Record<string, unknown>;
@@ -128,6 +139,7 @@ export function acceptSummary(raw: unknown, input: SummaryInput): { summary: Vid
     return second !== null && marks.has(second) ? second : null;
   };
   const invents = (value: string): string => {
+    if (guessesGender(value)) return "el género de quien habla";
     const number = numbersMissing(value, numbers)[0];
     if (number) return `el número ${number}`;
     const name = namesMissing(value, said)[0];

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import { cuesFromJson3, markedText, readYoutubeCaptions, spanishTrack } from "../../classes/videopages/captions";
-import { acceptSummary, isIndexable, pageSlug, QUESTION_MAX_CHARS, questionBatches, secondsOf, summaryPrompt, type SummaryInput } from "../../classes/videopages/summary";
+import { acceptSummary, isIndexable, needsRewrite, pageSlug, QUESTION_MAX_CHARS, questionBatches, secondsOf, SUMMARY_VERSION, summaryPrompt, type SummaryInput } from "../../classes/videopages/summary";
 import type { VideoSource } from "../../classes/videopages/types";
 
 const source = (more: Partial<VideoSource> = {}): VideoSource => ({
@@ -54,6 +54,15 @@ describe("el resumen que se publica", () => {
     const summary = accepted(raw({ lead: "El presidente Lacalle la subió a $ 30.000. Nadie tiene que hacer un trámite nuevo para cobrarla." }));
     expect(summary.lead).toBe("La jubilación mínima llega a $ 22.000 en enero.");
     expect(summary.points).toHaveLength(3);
+  });
+  it("no le pone género a quien habla", () => {
+    const reply = raw();
+    reply.points[1] = { text: "La autora dice que el ajuste es de 8,5 % para todos.", at: "0:20" };
+    expect(accepted(reply).points).toHaveLength(3);
+    const page = { ...accepted(raw()), summaryVersion: 1 };
+    expect(needsRewrite(page)).toBe(false);
+    expect(needsRewrite({ ...page, lead: "Según el autor, sube en enero." })).toBe(true);
+    expect(needsRewrite({ ...page, lead: "Según el autor, sube en enero.", summaryVersion: SUMMARY_VERSION })).toBe(false);
   });
   it("rechaza el título con un dato de más", () => {
     expect(acceptSummary(raw({ title: "La jubilación mínima sube a $ 31.000 en enero" }), input())).toHaveProperty("why");

@@ -45,6 +45,8 @@ El modelo escribe. Una frase se publica si pasa todo esto (`facts.ts`, `summary.
 - cada número y cada nombre propio está en el video, en su título o en su descripción.
 - el minuto existe en el video.
 - ningún tramo de 12 palabras es copia.
+- no le pone género a quien habla («la autora»): nadie lo dijo y el nombre no lo prueba. Un resumen publicado
+  que lo hacía se rehace una vez, con la misma dirección (`needsRewrite`).
 
 Lo que no pasa se saca. Sin tres puntos (`MIN_POINTS`) no hay página. Un video sin resumen se pregunta tres
 veces como mucho (`MAX_SUMMARY_TRIES`) y el motivo queda en `videotranscripts.summaryWhy`.

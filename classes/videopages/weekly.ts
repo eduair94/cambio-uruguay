@@ -48,7 +48,7 @@ Devolvé:
 - lead: dos o tres oraciones, 350 caracteres como mucho, con lo más importante de la semana.
 - themes: de 3 a 6 temas, del que más importa al bolsillo al que menos. Cada uno con:
   heading: de 15 a 60 caracteres, concreto («El dólar cerró el año en baja», no «Dólar»).
-  text: de 2 a 4 oraciones, 500 caracteres como mucho. Junta lo que dicen los videos de ese tema y marca si no coinciden. Un pronóstico o una opinión va con quién lo dice.
+  text: de 2 a 4 oraciones, 500 caracteres como mucho. Junta lo que dicen los videos de ese tema y marca si no coinciden. Un pronóstico o una opinión va con quién lo dice: el canal o el video, nunca «el autor» ni «la autora».
   videos: los números de los videos de los que sale. Cada tema cita al menos uno.
 
 Reglas:
