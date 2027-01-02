@@ -1,8 +1,16 @@
 <template>
   <ContentPage :page="PUBLISH_APP_PAGE">
-    <PageSection id="enviar" title="Mandá la tuya" free>
-      <AppsHechasForm />
-    </PageSection>
+    <div class="publish-app__start">
+      <PageSection id="enviar" title="Mandá la tuya" free class="publish-app__half">
+        <AppsHechasForm class="h-100" />
+      </PageSection>
+
+      <PageSection id="como" title="Qué pasa después" free class="publish-app__half">
+        <SurfaceCard stretch>
+          <StepList :steps="PUBLISH_APP_STEPS" />
+        </SurfaceCard>
+      </PageSection>
+    </div>
 
     <PageSection v-if="examples.length" id="ejemplos" title="Así quedan en el directorio">
       <template #intro>
@@ -10,15 +18,11 @@
         <NuxtLink :to="localePath(HECHAS_EN_UY_PATH)">{{ list?.total }} apps y webs</NuxtLink> y
         <NuxtLink :to="localePath(JUEGOS_HECHOS_EN_UY_PATH)">{{ list?.games }} juegos</NuxtLink>.
       </template>
-      <PhotoTiles :items="examples" icon="mdi-application-outline" proper />
+      <PhotoTiles :items="examples" icon="mdi-application-outline" proper screen />
     </PageSection>
 
     <PageSection id="que-entra" title="Qué entra y qué no">
       <FactTable :headers="RULE_HEADERS" :items="PUBLISH_APP_RULES" />
-    </PageSection>
-
-    <PageSection id="como" title="Qué pasa después">
-      <StepList :steps="PUBLISH_APP_STEPS" />
     </PageSection>
   </ContentPage>
 </template>
@@ -55,3 +59,18 @@ const { data: list } = await useAsyncData('publicar-app-ejemplos', () =>
 )
 const examples = computed(() => publishAppExamples(list.value?.items ?? [], localePath))
 </script>
+
+<style scoped>
+/* From 960 px the form and what happens next are two halves that end together. */
+@media (min-width: 960px) {
+  .publish-app__start {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    column-gap: var(--cu-space-5);
+  }
+  .publish-app__half {
+    display: grid;
+    grid-template-rows: auto 1fr;
+  }
+}
+</style>

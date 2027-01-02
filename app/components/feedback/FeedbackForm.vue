@@ -324,7 +324,7 @@ function reset() {
 }
 .feedback-form__lines {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(280px, 40%)), 1fr));
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, 40%)), 1fr));
   gap: 20px 16px;
   align-items: start;
 }
