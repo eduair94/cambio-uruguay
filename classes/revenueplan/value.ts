@@ -821,6 +821,8 @@ export const CONTENIDO_PATHS = new Set([
   "/publicar-app-uruguaya",
   // 2027-01-01: página nueva, clasificada en el mismo commit que la publica.
   "/tiempos-de-espera-mutualista-uruguay",
+  // 2027-01-02: página nueva, clasificada en el mismo commit que la publica.
+  "/nichos-de-apps-uruguay",
 ]);
 
 export function tierOf(bucket: string): Tier {

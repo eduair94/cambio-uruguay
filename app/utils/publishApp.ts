@@ -159,6 +159,7 @@ export const PUBLISH_APP_PAGE: ContentPageMeta = {
   related: [
     { to: HECHAS_EN_UY_PATH, label: 'Las apps y webs que ya están' },
     { to: '/juegos-hechos-en-uruguay', label: 'Los juegos que ya están' },
+    { to: '/nichos-de-apps-uruguay', label: 'Qué app falta en Uruguay' },
     { to: '/que-empresa-abrir-uruguay', label: 'Qué empresa abrir si empezás a cobrar' },
   ],
 }

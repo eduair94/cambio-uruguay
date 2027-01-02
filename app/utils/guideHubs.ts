@@ -2319,6 +2319,11 @@ const hubs: readonly GuideHub[] = [
         description: 'Mandá la tuya y queda en el directorio, con su ficha y su enlace. Gratis.',
         to: '/publicar-app-uruguaya',
       },
+      {
+        label: 'Nichos de apps en Uruguay',
+        description: 'Qué temas ya están llenos, ocho con lugar y cuánto se busca cada uno.',
+        to: '/nichos-de-apps-uruguay',
+      },
     ],
     terms: ['irae', 'iva', 'dgi', 'dividendo-ficto', 'ficto-20', 'bpc'],
     relatedHubs: ['sueldo-trabajo-e-impuestos-uruguay', 'ahorrar-e-invertir-uruguay'],

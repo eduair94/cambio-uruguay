@@ -6239,6 +6239,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'mandar mi app',
         ],
       },
+      {
+        to: '/nichos-de-apps-uruguay',
+        labelKey: 'nav.appNiches',
+        icon: 'mdi-lightbulb-on-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'nichos de apps uruguay',
+          'ideas de apps uruguay',
+          'que app falta en uruguay',
+          'ideas para una app',
+          'apps que faltan',
+          'emprender con una app',
+          'ideas de startup uruguay',
+        ],
+      },
     ],
   },
   {

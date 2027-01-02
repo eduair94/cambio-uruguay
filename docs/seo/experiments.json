@@ -6999,6 +6999,21 @@
         "reclamo mutualista"
       ],
       "hypothesis": "Pagina nueva. Nadie contesta con una cuenta si la mutualista se paso del plazo: los resultados son la norma y notas de marzo de 2026. Se espera que entre por el numero del decreto y que sume visitas a /cambiar-de-mutualista-uruguay. No hay volumen medido para las frases exactas."
+    },
+    {
+      "id": "nichos-de-apps-uruguay-pagina-nueva",
+      "shippedOn": "2027-01-02",
+      "routes": [
+        "/nichos-de-apps-uruguay"
+      ],
+      "queries": [
+        "nichos de apps uruguay",
+        "ideas de apps uruguay",
+        "que app falta en uruguay",
+        "apps uruguayas",
+        "ideas de negocio uruguay"
+      ],
+      "hypothesis": "Pagina nueva. Nadie publica que temas de apps uruguayas estan llenos y cuales tienen lugar. Se espera que la encuentren desarrolladores y que sume envios a /publicar-app-uruguaya. No hay volumen medido para las frases exactas."
     }
   ]
 }

@@ -5,7 +5,9 @@
     <p class="cu-links ah-submit__intro">
       Lo revisamos en su web o en su ficha de tienda y, si encaja, lo sumamos con lo que dice el
       propio proyecto. No se cobra nada por aparecer. Mirá
-      <NuxtLink :to="localePath(PUBLISH_APP_PATH)">qué entra y qué pasa después</NuxtLink>.
+      <NuxtLink :to="localePath(PUBLISH_APP_PATH)">qué entra y qué pasa después</NuxtLink>. Si
+      todavía buscás una idea, mirá
+      <NuxtLink :to="localePath('/nichos-de-apps-uruguay')">qué app falta en Uruguay</NuxtLink>.
     </p>
     <AppsHechasForm class="ah-submit__form" />
   </section>
