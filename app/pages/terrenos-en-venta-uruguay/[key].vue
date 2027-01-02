@@ -170,11 +170,6 @@
           </div>
 
           <LandFacts :land="land" />
-          <DirectoryAdvertFacts
-            :facts="land.advert"
-            :hidden="LAND_ADVERT_LISTED"
-            heading-tag="h2"
-          />
 
           <dl class="land-page__seller">
             <div v-if="land.sellerName">
@@ -198,6 +193,12 @@
           >
         </div>
       </div>
+      <DirectoryAdvertFacts
+        :facts="land.advert"
+        :hidden="LAND_ADVERT_LISTED"
+        heading-tag="h2"
+        class="land-page__advert"
+      />
 
       <ListingSectionNav :items="sections" top-label="Fotos y precio" class="land-page__nav" />
 
@@ -698,6 +699,9 @@ defineOgImage({ url: '/img/og-terrenos.png', width: 1200, height: 630 })
   font-size: var(--cu-font-list);
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+.land-page__advert {
+  margin-top: var(--cu-space-5);
 }
 .land-page__nav {
   margin-top: var(--cu-block-gap);

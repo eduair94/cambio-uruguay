@@ -9,6 +9,7 @@ import {
   MOTO_ADVERT_CLAIMS,
   RENTAL_ADVERT_CLAIMS,
   SALE_ADVERT_CLAIMS,
+  advertClaimsLabel,
   advertClaimsOf,
   advertEntryFits,
   advertEntryOf,
@@ -83,6 +84,7 @@ describe('lo que se puede pedir', () => {
     expect(advertClaimsOf(['clearing'], allowed)).toEqual(['clearing'])
     expect(advertClaimsOf(undefined, allowed)).toEqual([])
     expect(advertEntryOf('5.000')).toBe(5000)
+    expect(advertEntryOf('5,000')).toBe(5000)
     expect(advertEntryOf(3000.4)).toBe(3000)
     for (const nothing of ['', '0', 'mil', null, undefined, -5])
       expect(advertEntryOf(nothing), String(nothing)).toBeNull()
@@ -108,6 +110,16 @@ describe('lo que se puede pedir', () => {
   })
 })
 
+describe('cómo se nombra lo elegido', () => {
+  it('es una sola frase', () => {
+    expect(advertClaimsLabel(['servicios_incluidos'])).toBe('Incluye agua, luz o internet')
+    expect(advertClaimsLabel(['financia', 'permuta', 'unico_dueno'])).toBe(
+      'Ofrece financiación, acepta permuta y único dueño'
+    )
+    expect(advertClaimsLabel([])).toBe('')
+  })
+})
+
 describe('cada directorio con el mismo filtro', () => {
   const raw = { dice: 'financia_casa,permuta', entregaMax: '5000' }
 
@@ -116,7 +128,7 @@ describe('cada directorio con el mismo filtro', () => {
     expect(carsQueryParams(query)).toMatchObject(raw)
     expect(JSON.stringify(carsMatch(query, new Date(0), 1))).toContain('"advert.says"')
     const chips = carsFilterChips(query, { brands: [], models: [] }).map(chip => chip.label)
-    expect(chips).toEqual(['Financia quien vende y Acepta permuta', 'Entrega hasta US$\u00A05.000'])
+    expect(chips).toEqual(['Financia quien vende y acepta permuta', 'Entrega hasta US$\u00A05.000'])
   })
 
   it('motos', () => {
@@ -137,7 +149,7 @@ describe('cada directorio con el mismo filtro', () => {
     expect($match.$and[0]).toEqual({ 'advert.says': { $all: ['financia_casa', 'permuta'] } })
     expect(propertySalesStages(normalizePropertySalesQuery({}), 40)[0]!.$match.$and).toBeUndefined()
     expect(listingAlertChips('sale-search', raw, 'es')).toEqual([
-      'Financia quien vende y Acepta permuta',
+      'Financia quien vende y acepta permuta',
       'Entrega hasta US$\u00A05.000',
     ])
   })

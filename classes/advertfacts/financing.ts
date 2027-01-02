@@ -21,6 +21,18 @@ const MONEY_WORD = /\bfinanci(?:o|a|an|as|amos|acion|aciones|amientos?|ables?|ad
 const OFFERS = /\bfinanci(?:o|a|an|amos|acion|aciones|amientos?|ables?|ad[oa]s?|ar|ando)\b|\bcreditos? (?:de la casa|propio|a sola firma|bancari|hipotecari|en el acto|directo|automotor)|\b(?:apt[oa]s?|habilitad[oa]|acept[ao]|permite|posibilidad de|sujeto a) (?:para |a |por )?(?:credito|prestamo|banco|bhu)\b|\bsola firma\b/g;
 /** Words that open the credit again after a tax: "patente · $ 35.900 contado · 6 cuotas de $ 6.700" has none of them. */
 const CREDIT = /\bfinanci|\bcreditos?\b|\bprestamos?\b|\bsola firma\b|\bfacilidades\b|\bsaldo\b|\bentreg(?:a|as|ando)\b|\bllev(?:a|al|ate)|\bbanc(?:o|os|aria|ario)\b/;
+/**
+ * The seller refuses it: "no admite financiación bancaria", "no aceptamos permutas ni financiación". Only
+ * words that belong to a refusal may stand between: "sin entrega financiamos" and "no pedimos recibo,
+ * financiación propia" are offers.
+ */
+const REFUSES_BEFORE = /\b(?:no|sin|ni|tampoco|nunca)(?: (?:se|nos|es|son|esta|admit\w+|acept\w+|ofre[cz]\w+|ha(?:ce|cemos|cen|go|y)|tien\w+|ten(?:go|emos)|cuent\w+|contamos|dispon\w+|trabaj\w+|permit\w+|pued\w+|posib\w+|viable|opcion|corresponde|apt[oa]s?|recib\w+|tom\w+|brind\w+|otorg\w+|da(?:mos)?|doy|realiz\w+|ningun\w*|tipo|pagos?|formas?|permutas?|creditos?|prestamos?|bancos?|bancari\w+|hipotecari\w+|financi\w+|mediante|con|por|para|a|al|de|del|en|el|la|los|las|un|una|y|o|ni))*\s*$/;
+/** "Financiación: no", "financiación bancaria no disponible". «Financiación: no estar en el clearing» is a condition. */
+const REFUSES_AFTER = /^\w*(?: (?:bancari[oa]s?|hipotecari[oa]s?|propi[oa]s?|directa|de la casa|con bancos?|de bancos?))* ?[:=\-–]? ?(?:no(?= ?(?:$|[\n.,;!)/|]|(?:esta )?disponible|(?:se )?(?:acept|admit|ofrec|hace|realiza|hay|corresponde|aplica|es posible)\w* ?(?:$|[\n.,;!)])))|sin posibilidad)/;
+const refusedAt = (text: string, match: RegExpMatchArray): boolean => {
+  const at = match.index!, end = at + match[0].length;
+  return denied(text, at) || REFUSES_BEFORE.test(text.slice(Math.max(0, at - 90), at)) || REFUSES_AFTER.test(text.slice(end, end + 60));
+};
 const CASH_ONLY = /\b(?:solo|unicamente|solamente|exclusivamente)(?: se vende| vendo| venta)?(?: al| de| en)? contado\b|\bcontado (?:unicamente|solamente|exclusivamente|sin financi)|\bprecio (?:es )?(?:al )?contado,? (?:no|sin) financi/;
 
 const USD = String.raw`(?:u\$s|u\$d|us\$|usd|u\$|u\$\$|dolares|dls)`;
@@ -53,7 +65,8 @@ const FUNDED_PCT = [
   /\bhasta (?:el |un )?(\d{2,3}) ?%(?! (?:de |como )?(?:entrega|contado|anticipo|off|dto|descuento))/g,
 ];
 const MONTHS = /\b(\d{1,3}) (?:comodas |faciles )?(?:cuotas|mensualidades|pagos)\b|\b(?:hasta|en|a|plazos? de|hasta en|saldo a) (\d{1,2}) (meses|anos)\b/g;
-const MANY_MONTHS = /\b(\d{1,2})(?:,? ?(?:\d{1,2}))* (?:y|o|u|a|-) ?(\d{1,3}) (?:cuotas|meses)\b/g;
+// The separator is not optional: a list of phone numbers would take forever to fail.
+const MANY_MONTHS = /\b(\d{1,2})(?:(?:, ?| )\d{1,2})* (?:y|o|u|a|-) ?(\d{1,3}) (?:cuotas|meses)\b/g;
 
 const CLEARING_OK = /\b(?:aun|aunque|incluso|inclusive|tambien|podes|puede[ns]?|se puede|si|creditos?|a estudio|financi\w+|consulte|trabajamos)\b[^.\n]{0,45}\b(?:con |en )(?:el )?clearing\b|\b(?:sin|no) (?:importar?|consultar?|mirar?|miramos|consultamos)(?: (?:el|si|estar|estas))*(?: en)?(?: el)? clearing\b|\bclearing(?: de informes)? (?:no (?:importa|es problema|hay problema)|ok\b|aceptad|tambien)/;
 const CLEARING_BAD = /\b(?:no|sin|ni)\b(?: \w+){0,4} (?:en |con )?(?:el )?clearing\b|\bclearing(?: de informes)? (?:limpio|al dia)\b|\breferencias en (?:el )?clearing\b|\bno (?:registrar|figurar|tener|poseer)\b[^.\n]{0,30}clearing\b/;
@@ -95,9 +108,9 @@ function lenderOf(at: number, end: number, clause: string, lenders: readonly Len
 
 const DOWN_LABELS: ReadonlyArray<readonly [keyof WorksPlan, RegExp]> = [
   ["reservePct", /\breserva\b/],
-  ["commitmentPct", /\bcompromiso\b|\bboleto\b|\bfirma\b|\bcompraventa\b/],
-  ["duringPct", /\bobra\b|\bcuotas\b|\bavance\b|\bsaldo\b(?! contra)/],
-  ["deliveryPct", /\bentrega\b|\bcontra ?entrega\b|\bocupacion\b|\bposesion\b|\bllaves?\b/],
+  ["commitmentPct", /\bcompromiso\b|\bpromesa\b|\bboleto\b|\bfirma\b|\bcompraventa\b/],
+  ["duringPct", /\bobra\b|\bcuotas\b|\bpagos\b(?! de)|\bavance\b|\bsaldo\b(?! contra)/],
+  ["deliveryPct", /\bentrega\b|\bcontra ?entrega\b|\bocupacion\b|\bposesion\b|\bllaves?\b|\bal ocupar\b/],
 ];
 /** "reserva 10 %, compromiso 20 %, 60 % en cuotas durante la obra, 10 % a la ocupación": only if it adds up to 100. */
 export function readWorksPlan(text: string): WorksPlan | null {
@@ -105,7 +118,7 @@ export function readWorksPlan(text: string): WorksPlan | null {
   const marks = [...flat.matchAll(/(\d{1,2}) ?%/g)]
     .map(match => ({ value: Number(match[1]), at: match.index!, end: match.index! + match[0].length }))
     // "30 % adicional, completando el 40 %", "40 % (30 % + 10 % de la reserva)": running totals, not payments.
-    .filter(mark => !/(?:completando|totalizando|llegando a|sumando)(?: \w+){0,3}\s*$|[(+]\s*$/.test(flat.slice(Math.max(0, mark.at - 30), mark.at)));
+    .filter(mark => !/(?:completando|totalizando|llegando a|sumando)(?: \w+){0,3}\s*$|\(\s*\d{1,2} ?% ?\+\s*$/.test(flat.slice(Math.max(0, mark.at - 30), mark.at)) && !(/\(\s*$/.test(flat.slice(0, mark.at)) && /^ ?\+/.test(flat.slice(mark.end))));
   for (let start = 0; start < marks.length; start++) {
     const plan: Partial<Record<keyof WorksPlan, number>> = {};
     let total = 0;
@@ -114,8 +127,11 @@ export function readWorksPlan(text: string): WorksPlan | null {
       const before = flat.slice(Math.max(previous && index > start ? previous.end : 0, mark.at - 45), mark.at);
       const after = flat.slice(mark.end, Math.min(next ? next.at : flat.length, mark.end + 60));
       // The label is on one side for the whole plan: "reserva 10 %" or "10 % de reserva".
-      const head = before.split(/[;,+•]|\s[-–]\s/).pop() ?? "", tail = after.split(/[;,+•]|\.\s|\s[-–]\s/)[0] ?? "";
-      const label = DOWN_LABELS.find(([, pattern]) => pattern.test(head)) ?? DOWN_LABELS.find(([, pattern]) => pattern.test(tail));
+      const head = before.split(/[;,+•]|\s(?:[-–]|y)\s/).pop() ?? "", tail = after.split(/[;,+•]|\.\s|\s(?:[-–]|y)\s/)[0] ?? "";
+      // "Financiación durante obra con 10 % de reserva": what stands before the first one is the heading.
+      const named = (part: string) => DOWN_LABELS.find(([, pattern]) => pattern.test(part));
+      const opens = (label: ReturnType<typeof named>) => label?.[0] === "reservePct" || label?.[0] === "commitmentPct";
+      const label = index === start && !opens(named(head)) ? named(tail) : named(head) ?? named(tail);
       if (!label || plan[label[0]] !== undefined || (index === start && label[0] !== "reservePct" && label[0] !== "commitmentPct")) break;
       const withReserve = label[0] === "commitmentPct" && /^\s*\(\s*\d{1,2} ?% ?\+ ?\d{1,2} ?% de la reserva/.test(flat.slice(mark.end, mark.end + 50));
       const value = withReserve ? mark.value - (plan.reservePct ?? 0) : mark.value;
@@ -137,9 +153,9 @@ export interface FinancingOptions { /** Longest term that is believable for what
 
 export function readFinancing(title: string, description: string, price: AdvertPrice, options: FinancingOptions): FinancingReading {
   const text = plain(`${title}\n${description}`).replace(/\bcl(?:e|ea|ia)rin[gs]?\b/g, "clearing");
-  const offers = [...text.matchAll(OFFERS)].filter(match => !denied(text, match.index!));
+  const offers = [...text.matchAll(OFFERS)].filter(match => !refusedAt(text, match));
   // "No acepta financiación bancaria" closes the bank, not the seller's own plan.
-  const refusals = offers.length ? [] : [...text.matchAll(OFFERS)].map(match => text.slice(match.index!, match.index! + match[0].length + 12));
+  const refusals = offers.length ? [] : [...text.matchAll(OFFERS)].map(match => text.slice(match.index!, match.index! + match[0].length + 50).split(/[.,;\n]/)[0]!);
   const refused = !offers.length && (CASH_ONLY.test(text) || refusals.some(words => !/banc|credito|prestamo|bhu|hipotec/.test(words)));
   const plans: Record<Lender, FinancingPlan> = { bank: emptyPlan(), house: emptyPlan(), other: emptyPlan() };
   const named: Record<Lender, boolean> = { bank: false, house: false, other: false };
@@ -163,7 +179,7 @@ export function readFinancing(title: string, description: string, price: AdvertP
     // A heading for whoever asks: what follows is not of the last lender named.
     if (!lenders.length && /\brequisitos (?:para|de)(?: \w+)? financiacion\b/.test(clause)) carried = "other";
     const live = lenders.filter(item => {
-      const no = denied(clause, item.at) || /\bno (?:\w+ ){0,4}$/.test(clause.slice(0, item.at));
+      const no = denied(clause, item.at) || /\bno (?:(?!pero |si |sino |solo )\w+ ){0,7}$/.test(clause.slice(0, item.at));
       if (no && item.lender === "bank") bankDenied = true;
       return !no;
     });
@@ -176,12 +192,14 @@ export function readFinancing(title: string, description: string, price: AdvertP
       return !!topic && OTHER_SUBJECT.test(topic[0]);
     };
 
-    for (const pattern of DOWN_PCT) for (const match of clause.matchAll(pattern)) {
+    // "40 % compromiso, 60 % en 6 pagos": stages of a purchase, which are not a credit.
+    const stages = !!options.home && /\b(?:reserva|compromiso|promesa|boleto)\b/.test(clause) && (clause.match(/\d ?%/g)?.length ?? 0) > 1;
+    if (!stages) for (const pattern of DOWN_PCT) for (const match of clause.matchAll(pattern)) {
       const value = Number(match[1]);
       if (value >= 5 && value <= 90 && !foreign(match.index!)) { const plan = planFor(match.index!, match.index! + match[0].length); plan.downPct = smaller(plan.downPct, value); }
     }
     if (money || inMoney) {
-      for (const pattern of FUNDED_PCT) for (const match of clause.matchAll(pattern)) {
+      if (!stages) for (const pattern of FUNDED_PCT) for (const match of clause.matchAll(pattern)) {
         const value = Number(match[1]);
         if (value >= 10 && value <= 100 && !foreign(match.index! + match[0].length - 1)) { const plan = planFor(match.index! + match[0].search(/\d/), match.index! + match[0].length); plan.fundedPct = larger(plan.fundedPct, value); }
       }
@@ -219,8 +237,12 @@ export function readFinancing(title: string, description: string, price: AdvertP
     }
     for (const pattern of DOWN_AMOUNT) for (const match of clause.matchAll(pattern)) {
       if (foreign(match.index!)) continue;
+      // Without a currency, a number before "+ cuotas" is the down payment; before ", financio" it is a model,
+      // a plot or the price, and after another number, the end of a phone.
+      const bare = !match.groups!.c1 && !match.groups!.c2;
+      if (bare && !/entrega|anticipo/.test(match[0]) && (/financi|,\s*(?:hasta |en |\d{1,3} |comodas |faciles )*[a-z]+$/.test(match[0]) || /\d[ .-]?$/.test(clause.slice(0, match.index!)))) continue;
       const value = amountOf(match.groups!, price.currency);
-      if (!value || (!match.groups!.c1 && !match.groups!.c2 && value.amount >= 1950 && value.amount <= 2030)) continue;
+      if (!value || (bare && value.amount >= 1950 && value.amount <= 2030)) continue;
       const usd = toUsd(value, price.usdUyu);
       // Less than 3 % is a reservation or another thing; more than the price, another car.
       if (!priceUsd || usd < priceUsd * 0.03 || usd > priceUsd * (price.priceIsDown ? 1 : 0.95)) continue;
@@ -237,6 +259,8 @@ export function readFinancing(title: string, description: string, price: AdvertP
 
   for (const plan of Object.values(plans)) {
     if (plan.fundedPct === 100) { plan.downPct = null; }
+    // "Financiación con una entrega del 40 %" is one figure, and it is the down payment.
+    else if (plan.fundedPct === plan.downPct) plan.fundedPct = null;
     if (!priceUsd) continue;
     const entries = [
       plan.down ? toUsd(plan.down, price.usdUyu) : null,

@@ -500,6 +500,8 @@ export interface PublicCarCatalogMeta {
   key: "uy-cars";
   generatedAt: string;
   freshDays: number;
+  /** The rows carry `advert` (classes/advertfacts). */
+  advertFacts: true;
   sourceCoverage: "partial";
   listings: number;
   usdUyu: number;

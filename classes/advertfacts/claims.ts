@@ -8,13 +8,13 @@ type Reader = readonly [claim: AdvertClaim, pattern: RegExp];
 /** The seller wants or takes something else as part of the price. */
 const SWAP = /\b(?:permut(?:o|a|as|amos|aria|ar|e|arlo|arla)|tom(?:o|a|amos) (?:tu |su |tus |sus |un |auto |en parte |como parte )?(?:de pago )?(?:\w+ )?(?:usad[oa]s?|vehiculos?|autos?|motos?|unidad(?:es)?|menor valor)|(?:recib(?:o|imos)|acept(?:o|a|amos)) (?:tu |su |un |todo tipo de )?(?:usad[oa]s?|vehiculos?|autos?|motos?|unidades)|(?:como|en) parte de pago)\b/g;
 /** "No permuto", "sólo vendo", "no me ofrezcan permutas". */
-const NO_SWAP = /\bno (?:se )?(?:\w+ ){0,4}permut\w+|\b(?:sin|ni) permut\w*|\bno permut\w+|\bpermutas? no\b|\bsolo (?:vendo|venta)\b|\bno (?:tomo|recibo|acepto) (?:\w+ ){0,3}(?:autos?|vehiculos?|motos?|usados?)\b/;
+const NO_SWAP = /\bno (?:se )?(?:\w+ ){0,4}permut\w+|\b(?:sin|ni) permut\w*|\bno permut\w+|\bpermutas? ?[:=\-–]? ?no(?= ?(?:$|[\n.,;!)/]))|\bsolo (?:vendo|venta)\b|\bno (?:tomo|recibo|acepto) (?:\w+ ){0,3}(?:autos?|vehiculos?|motos?|usados?)\b/;
 const NEGOTIABLE = /(?<!\b(?:mobiliario|muebles|entrega|fecha|plazo|garantia) (?:es |son )?)\b(?:conversable|negociable|charlable)s?\b|\bprecio a conversar\b|\b(?:escucho|escuchamos|se escuchan?|acepto|recibo) (?:ofertas?|propuestas?)\b/g;
 const FIXED_PRICE = /\b(?:no (?:es )?(?:negociable|conversable|charlable)|precio (?:fijo|final|no negociable)|no (?:escucho|acepto) ofertas)\b/;
 
 const trade = (text: string): AdvertClaim[] => {
   const no = text.match(NO_SWAP);
-  const yes = [...text.matchAll(SWAP)].some(match => !denied(text, match.index!) && !/\bno (?:\w+ ){0,4}$/.test(text.slice(Math.max(0, match.index! - 40), match.index!)));
+  const yes = [...text.matchAll(SWAP)].some(match => !/^ ?[:=\-–]? ?no ?(?:$|[\n.,;!)/])/.test(text.slice(match.index! + match[0].length)) && !denied(text, match.index!) && !/\bno (?:\w+ ){0,4}$/.test(text.slice(Math.max(0, match.index! - 40), match.index!)));
   // «No permuto por moto, sí por camioneta» says both: nothing to promise.
   return yes && !no ? ["permuta"] : no && !yes ? ["no_permuta"] : [];
 };
@@ -22,7 +22,7 @@ const negotiable = (text: string): AdvertClaim[] => !FIXED_PRICE.test(text) && s
 const read = (text: string, readers: readonly Reader[]): AdvertClaim[] => readers.filter(([, pattern]) => states(text, pattern)).map(([claim]) => claim);
 
 const VEHICLE: readonly Reader[] = [
-  ["unico_dueno", /(?<!\b(?:practicamente|casi|como|segundo) )\b(?:unic[oa]s? duen[oa]s?|un solo duen[oa]|unica mano|de un duen[oa]|1 (?:solo |unico )?duen[oa])\b/g],
+  ["unico_dueno", /(?<!\b(?:practicamente|casi|como|segundo|no (?:soy|es|fue|somos)(?: el| la| de)?) )\b(?:unic[oa]s? duen[oa]s?|un solo duen[oa]|unica mano|de un duen[oa]|1 (?:solo |unico )?duen[oa])\b/g],
   ["service_oficial", /\bficha oficial\b|\b(?:ficha|historial|atendid[oa]|mantenid[oa]|todos los|services?|servicios|siempre|ultimo|unico dueno y)\b[^.\n]{0,40}\b(?:services?|servicios?|taller(?:es)?|concesionari[oa]s?|representante|casa) oficial(?:es)?\b|^(?:\W*)(?:con )?(?:services?|servicios?) oficial(?:es)?\b(?! (?:de )?(?:kia|great|hyundai|chery|byd|[a-z]+ (?:y|en))\b)|\b(?:services?|servicios) oficiales\b/gm],
   ["service_al_dia", /\b(?:services?|servicios?|mantenimientos?)(?: \w+){0,3} (?:al dia|en fecha|en tiempo y forma|hechos|realizados|recien (?:hecho|realizado)s?)\b|\b(?:recien|con) (?:el )?services? (?:hecho|realizado|completo)s?\b/g],
   ["garantia_fabrica", /\bgarantia (?:\w+ ){0,2}(?:de fabrica|oficial|de la marca|del fabricante)\b|\b(?:aun |sigue |todavia |vehiculo |auto |moto )?en garantia\b(?! (?:mecanica))|\bgarantia (?:vigente|restante)\b/g],
@@ -42,7 +42,7 @@ export function vehicleClaims(title: string, description: string, year = new Dat
   for (const claim of ["garantia_fabrica", "garantia"] as const) {
     const pattern = VEHICLE.find(([name]) => name === claim)![1];
     const own = [...text.matchAll(pattern)].some(match =>
-      !denied(text, match.index!) && ends(text, match) >= year && !PART_WARRANTY.test(text.slice(Math.max(0, match.index! - 90), match.index!)));
+      !denied(text, match.index!) && !/^[\w ]{0,12}\b(?:vencid|vencio|termin|expir|caduc)/.test(text.slice(match.index! + match[0].length)) && ends(text, match) >= year && !PART_WARRANTY.test(text.slice(Math.max(0, match.index! - 90), match.index!)));
     if (!own) claims.delete(claim);
   }
   // The wider claim goes with the narrower one, so a search for "con garantía" finds the factory's too.
@@ -74,7 +74,9 @@ const PROMOTED = /\bviviendas? (?:de interes social|promovidas?)\b|\bley (?:de )
 
 export function homeSaleClaims(title: string, description: string, house = false): AdvertClaim[] {
   const text = plain(`${title}\n${description}`);
-  const rented = [...text.matchAll(LET)].some(match => !denied(text, match.index!) && !/\b(?:potencial|ideal|excelente|buena|alta|inversion)\s*$/.test(text.slice(Math.max(0, match.index! - 14), match.index!)));
+  // Let today and handed over empty: the buyer gets no tenant.
+  const emptied = /\b(?:se )?entrega(?:ra|ndo)? (?:\w+ )?(?:desocupad|libre|vaci|sin inquilin)/.test(text);
+  const rented = !emptied && [...text.matchAll(LET)].some(match => !/\bno\b/.test(match[0]) && !denied(text, match.index!) && !/\b(?:potencial|ideal|excelente|buena|alta|inversion)\s*$/.test(text.slice(Math.max(0, match.index! - 14), match.index!)));
   return [...new Set<AdvertClaim>([
     ...trade(text), ...negotiable(text),
     ...(rented ? ["con_renta" as const] : []),

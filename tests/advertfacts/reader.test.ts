@@ -39,6 +39,39 @@ describe("financing of a vehicle", () => {
     expect(car("Financiación de la casa con entrega del 50%", usd(4_000, { priceIsDown: true }))!.financing!.house!.entryUsd).toBeNull();
   });
 
+  it.each([
+    "No admite financiación", "No aceptamos permutas ni financiación", "No ofrezco financiación", "No contamos con financiación propia",
+    "Financiación: no", "Financiación no disponible", "Sin posibilidad de financiación", "No se permuta ni se financia",
+  ])("a refusal is not an offer: %s", text => {
+    expect(car(text)!.says).toContain("no_financia");
+    expect(car(text)!.says).not.toContain("financia");
+  });
+  it.each([
+    "No dudes en consultar, financiamos", "Sin entrega financiamos hasta 60 cuotas", "No pedimos recibo de sueldo, financiación propia",
+    "Financiación propia, no estar en el clearing", "Acepta financiación no acepta permuta", "No acepta banco pero sí financiación directa",
+  ])("an offer next to a no is still an offer: %s", text => expect(car(text)!.says).toContain("financia"));
+  it("a refused bank is not a credit of any kind", () => {
+    for (const text of ["No admite financiación bancaria", "No admite crédito bancario", "No admite financiación mediante préstamo bancario"])
+      expect(home(text)).toEqual({ says: ["no_banco"], financing: null });
+  });
+
+  it.each([
+    "Peugeot 3008, financio", "Gol 1.600, financiación", "Precio 9.000, financiación bancaria", "Padrón 5.345, financiamos", "Tel 2 400 1234 y cuotas",
+  ])("a number without a currency is not the down payment: %s", text => expect(car(text, usd(12_000))?.financing?.entryUsd ?? null).toBeNull());
+  it("a number before the instalments is", () => {
+    expect(car("4.500 + cuotas")!.financing!.entryUsd).toBe(4_500);
+    expect(car("USD 4.500, financiamos el saldo")!.financing!.entryUsd).toBe(4_500);
+  });
+  it("a down payment of 40 % is not a credit of 40 %", () => {
+    expect(car("Se ofrece financiación con una entrega del 40%")!.financing!.other).toMatchObject({ downPct: 40, fundedPct: null, entryUsd: 4_000 });
+  });
+  it("fails fast on a list of phones", () => {
+    const at = Date.now();
+    car(`Financio en cuotas ${"099 12 34 56 ".repeat(40)}${"12 ".repeat(4_000)}consulte`);
+    car(`No ${"se financia ni acepta banco ".repeat(300)}`);
+    expect(Date.now() - at).toBeLessThan(1_000);
+  });
+
   it("reads a refusal, and silence is not one", () => {
     expect(car("Solo contado, no financio")!.says).toContain("no_financia");
     expect(car("Muy buen estado, único dueño")!.says).toEqual(["unico_dueno"]);
@@ -51,6 +84,8 @@ describe("what else a vehicle's advert says", () => {
     ["Único dueño, todos los services en concesionario oficial", ["unico_dueno", "service_oficial"]],
     ["Permuto por menor valor. Precio conversable", ["permuta", "negociable"]],
     ["No permuto, no me ofrezcan autos", ["no_permuta"]],
+    ["Permuta: no", ["no_permuta"]],
+    ["Acepto permuta no dude en consultar", ["permuta"]],
     ["Títulos al día, pronto para transferir. Descuenta IVA", ["descuenta_iva", "listo_transferir"]],
     ["Batería nueva en garantía", []],
     ["Le hice algún cambio de aceite", []],
@@ -58,6 +93,7 @@ describe("what else a vehicle's advert says", () => {
 
   it("says nothing of a part's warranty nor of one that ended", () => {
     expect(vehicleClaims("Auto", "Batería nueva en garantía", 2027)).toEqual([]);
+    expect(vehicleClaims("Auto", "Garantía de fábrica vencida. No soy único dueño", 2027)).toEqual([]);
     expect(vehicleClaims("Auto", "Garantía de fábrica hasta diciembre 2025", 2027)).toEqual([]);
     expect(vehicleClaims("Auto", "Garantía de fábrica hasta diciembre 2028", 2027)).toEqual(["garantia_fabrica", "garantia"]);
   });
@@ -74,6 +110,20 @@ describe("a home for sale", () => {
     expect(facts.financing!.works).toEqual({ reservePct: 10, commitmentPct: 20, duringPct: 60, deliveryPct: 10 });
     expect(facts.financing!.entryUsd).toBe(45_000);
     expect(facts.says).toEqual(["financia", "pagos_en_obra"]);
+  });
+
+  it.each([
+    ["Financiación durante obra con 10% de reserva, 20% a compromiso, 20% en cuotas sin interés durante la construcción y 50% a la ocupación", [10, 20, 20, 50]],
+    ["Plan financiado: reserva 10%, compromiso 20%, 60% en cuotas y 10% contra entrega. Contado: reserva 10%, compromiso 70%", [10, 20, 60, 10]],
+    ["Durante obra: 10 % reserva + 20 % compromiso + 60 % en cuotas mensuales + 10 % a la ocupación", [10, 20, 60, 10]],
+    ["40% compromiso de compra - 60% restante en 6 pagos trimestrales", [0, 40, 60, 0]],
+  ])("reads the plan as sellers write it: %s", (text, [reservePct, commitmentPct, duringPct, deliveryPct]) => {
+    const { financing } = home(text as string)!;
+    expect(financing!.works).toEqual({ reservePct, commitmentPct, duringPct, deliveryPct });
+    expect(financing!.entryUsd).toBe(1_500 * (reservePct! + commitmentPct!));
+  });
+  it("a tenant who leaves is not a tenant", () => {
+    for (const text of ["Actualmente no está alquilado", "Actualmente alquilado, se entrega desocupado"]) expect(home(text)).toBeNull();
   });
 
   it("reads a plan that opens with the commitment", () => {

@@ -178,15 +178,22 @@ export function advertClaimsOf(value: unknown, allowed: readonly AdvertClaim[]):
         .split(',')
   return allowed.filter(claim => asked.includes(claim))
 }
-/** La entrega máxima en dólares, también escrita «5.000». Sin una cifra positiva, null. */
+/** La entrega máxima en dólares, también escrita «5.000» o «5,000». Sin una cifra positiva, null. */
 export function advertEntryOf(value: unknown): number | null {
-  const amount = Number(typeof value === 'string' ? value.replace(/[.\s]/g, '') : value)
+  const amount = Number(typeof value === 'string' ? value.replace(/[.,\s]/g, '') : value)
   return Number.isFinite(amount) && amount >= 1
     ? Math.min(Math.round(amount), ADVERT_ENTRY_MAX)
     : null
 }
-export const advertClaimsLabel = (claims: readonly AdvertClaim[]): string =>
-  claims.map(claim => ADVERT_CLAIM_LABELS[claim]).join(' y ')
+/** «Financia quien vende, acepta permuta y único dueño»: una sola frase. */
+export function advertClaimsLabel(claims: readonly AdvertClaim[]): string {
+  const labels = claims.map((claim, index) => {
+    const label = ADVERT_CLAIM_LABELS[claim]
+    return index ? label.charAt(0).toLowerCase() + label.slice(1) : label
+  })
+  const last = labels.pop() ?? ''
+  return labels.length ? `${labels.join(', ')} y ${last}` : last
+}
 
 /**
  * Lo que sólo ofrece quien vende. Con uno de éstos elegido, la entrega es la de su crédito: el banco
@@ -251,7 +258,7 @@ const PLAN_TITLES = {
   house: 'Con quien vende',
   bank: 'Con un banco',
   other: 'En cuotas',
-  works: 'Durante la obra',
+  works: 'Mientras se construye',
 } as const
 
 /** «US$ 5.000», «50 % (≈ US$ 4.750)», «Sin entrega»: la entrega como la dice el aviso. */

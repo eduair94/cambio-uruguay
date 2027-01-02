@@ -209,6 +209,9 @@ export function buildMotoCatalog(
       id: "uy-motos",
       generatedAt: context.generatedAt,
       freshDays: MOTO_CATALOG_FRESH_DAYS,
+      // The rows say what their text says: the app starts a new ledger of saved-search alerts when it
+      // first reads this, so nobody is mailed every old advert whose text was just read.
+      advertFacts: true,
       sourceCoverage: "partial",
       listings: rows.length,
       usdUyu: context.usdUyu,

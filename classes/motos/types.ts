@@ -362,6 +362,8 @@ export interface PublicMotoCatalogMeta {
   id: "uy-motos";
   generatedAt: string;
   freshDays: number;
+  /** The rows carry `advert` (classes/advertfacts). */
+  advertFacts: true;
   /** Ninguna fuente declara haber leído TODO el mercado: el directorio nunca dice "completo". */
   sourceCoverage: "partial";
   listings: number;

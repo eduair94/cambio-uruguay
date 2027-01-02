@@ -341,8 +341,14 @@ const SOURCES: Record<ListingAlertKind, ListingAlertSource> = {
 }
 
 /** Changing the marks of a kind changes what its ledger means: raise its version. */
-const VERSION: Partial<Record<ListingAlertKind, number>> = { 'car-search': 4, 'moto-search': 3 }
-const listingAlertAlgorithm = (kind: ListingAlertKind) => `${kind}-v${VERSION[kind] ?? 1}`
+const VERSION: Partial<Record<ListingAlertKind, number>> = { 'car-search': 3, 'moto-search': 2 }
+/**
+ * The facts of the text arrive when the job first writes them, hours after this code may be live. The
+ * ledger starts again at that moment and not at the deploy: raised before, every old advert would get
+ * «único dueño» as news and be mailed.
+ */
+const listingAlertAlgorithm = (kind: ListingAlertKind, meta: Row | null) =>
+  `${kind}-v${VERSION[kind] ?? 1}${meta?.meta?.advertFacts ? '+advert' : ''}`
 
 const usedPaths = new WeakMap<Record<string, string>, string[]>()
 /**
@@ -371,9 +377,10 @@ export async function listingAlertInventoryUnchanged(
   kind: ListingAlertKind,
   seen: { algorithm: string; sourceVersion: string }
 ): Promise<boolean> {
-  if (seen.algorithm !== listingAlertAlgorithm(kind)) return false
   await connectDb()
-  const generatedAt = (await SOURCES[kind].meta())?.generatedAt
+  const meta = await SOURCES[kind].meta()
+  if (seen.algorithm !== listingAlertAlgorithm(kind, meta)) return false
+  const generatedAt = meta?.generatedAt
   return !!generatedAt && String(generatedAt) === seen.sourceVersion
 }
 
@@ -415,7 +422,7 @@ export async function readListingAlertInventory(
     ids: [...ids].sort(),
     prices,
     marks,
-    algorithm: listingAlertAlgorithm(kind),
+    algorithm: listingAlertAlgorithm(kind, before),
     // Read while the publisher may still be writing: a version that never matches, so the next run
     // reads it again until the rows are all there.
     sourceVersion: `${before.generatedAt}${settling ? '~early' : ''}`,
