@@ -237,7 +237,9 @@ export function videoPageMeta(page: VideoPageView): ContentPageMeta {
           },
         ]
       : []),
-    ...(page.week ? [{ to: videoWeekPath(page.week.slug), label: page.week.title }] : []),
+    page.week
+      ? { to: videoWeekPath(page.week.slug), label: page.week.title }
+      : { to: VIDEO_WEEKS_PATH, label: 'El resumen de los videos de cada semana' },
   ]
   return {
     path: videoPath(page.slug),

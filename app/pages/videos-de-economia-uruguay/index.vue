@@ -569,6 +569,12 @@ useHead(() => ({
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
   gap: 16px;
+}
+.own-grid :deep(.surface-card) {
+  height: 100%;
+}
+/* A playing video makes its card tall: the others keep their own height. */
+.own-grid:has(.own-video--open) {
   align-items: start;
 }
 
