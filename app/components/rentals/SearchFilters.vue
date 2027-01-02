@@ -620,7 +620,8 @@
 
 <script setup lang="ts">
 import { rentalAvailabilityCopy } from '~/utils/rentalAvailabilityMessages'
-import { VAutocomplete, VDialog, VSlider } from 'vuetify/components'
+import { VDialog, VSlider } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { rentalMessages } from '~/utils/rentalMessages'
 import {
   RENTAL_GUARANTEE_PUBLISHED,

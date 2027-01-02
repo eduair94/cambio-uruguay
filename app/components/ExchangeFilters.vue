@@ -26,6 +26,7 @@
       <VCol cols="12" md="6" data-tour="adv-date">
         <div class="d-flex align-center ga-2">
           <VMenu
+            v-bind="popupProps"
             :model-value="datePickerMenu"
             :close-on-content-click="false"
             offset-y
@@ -235,7 +236,8 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete, VDatePicker } from 'vuetify/components'
+import { VDatePicker } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 interface Props {
   selectedExchangeHouse: any[]
   exchangeHouseOptions: any[]
@@ -277,6 +279,12 @@ const emit = defineEmits<{
   'update:notInterBank': [value: boolean]
   'update:notConditional': [value: boolean]
 }>()
+
+// En el teléfono el calendario se abre como los demás selectores (composables/usePhonePopup.ts).
+const { popupProps } = usePhonePopup(() => props.datePickerMenu, {
+  label: () => t('selectDate'),
+  close: () => emit('update:datePickerMenu', false),
+})
 
 const { locale } = useI18n()
 

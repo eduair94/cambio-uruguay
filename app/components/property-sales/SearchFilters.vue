@@ -268,13 +268,8 @@
   </component>
 </template>
 <script setup lang="ts">
-import {
-  VAutocomplete,
-  VDialog,
-  VExpansionPanel,
-  VExpansionPanels,
-  VExpansionPanelText,
-} from 'vuetify/components'
+import { VDialog, VExpansionPanel, VExpansionPanels, VExpansionPanelText } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import {
   normalizePropertySalesQuery,
   PROPERTY_SALES_AMENITIES,

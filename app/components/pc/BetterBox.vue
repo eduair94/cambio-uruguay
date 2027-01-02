@@ -122,7 +122,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { computerMoney, computerUsd } from '~/utils/computadoras'
 import { pcRatio, type PcBetterPick, type PcBetterResponse } from '~/utils/pcBetter'
 import {

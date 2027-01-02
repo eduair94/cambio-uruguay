@@ -2886,5 +2886,13 @@
     "case": "PC-ház",
     "change": "Csere",
     "choose": "Válasszon: {part}"
+  },
+  "picker": {
+    "choose": "Válasszon egy lehetőséget",
+    "typeToSearch": "Gépeléssel kereshet",
+    "searchOrType": "Keressen vagy írjon be sajátot",
+    "searching": "Keresés…",
+    "useTyped": "A begépelt szöveg használatához koppintson a „Kész” gombra.",
+    "done": "Kész"
   }
 }

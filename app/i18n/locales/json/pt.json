@@ -2868,5 +2868,13 @@
     "case": "Gabinete",
     "change": "Trocar",
     "choose": "Escolher: {part}"
+  },
+  "picker": {
+    "choose": "Escolha uma opção",
+    "typeToSearch": "Digite para buscar",
+    "searchOrType": "Busque ou digite o seu",
+    "searching": "Buscando…",
+    "useTyped": "Toque em “Pronto” para usar o que você digitou.",
+    "done": "Pronto"
   }
 }

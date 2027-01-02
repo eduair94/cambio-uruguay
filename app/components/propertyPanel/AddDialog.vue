@@ -136,7 +136,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { formatNumber } from '~/utils/format'
 import { panelPlace, type PanelAgencyFound, type PanelOperation } from '~/utils/propertyPanel'
 import { RENTAL_SOURCE_LABEL } from '~/utils/rentals'

@@ -2886,5 +2886,13 @@
     "case": "电脑机箱",
     "change": "更换",
     "choose": "选择：{part}"
+  },
+  "picker": {
+    "choose": "选择一个选项",
+    "typeToSearch": "输入搜索内容",
+    "searchOrType": "搜索或输入您自己的内容",
+    "searching": "正在搜索……",
+    "useTyped": "点击“完成”以使用您输入的内容。",
+    "done": "完成"
   }
 }

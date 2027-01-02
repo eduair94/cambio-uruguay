@@ -2886,5 +2886,13 @@
     "case": "Case per PC",
     "change": "Sostituisci",
     "choose": "Scegli: {part}"
+  },
+  "picker": {
+    "choose": "Scegli un'opzione",
+    "typeToSearch": "Digita per cercare",
+    "searchOrType": "Cerca o digita il tuo",
+    "searching": "Ricerca in corso…",
+    "useTyped": "Tocca \"Fine\" per utilizzare ciò che hai digitato.",
+    "done": "Fine"
   }
 }

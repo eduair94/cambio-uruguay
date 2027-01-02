@@ -131,6 +131,7 @@
       <div class="text-overline text-grey mb-2">Tipo de producto</div>
       <VSelect
         v-model="productTypeId"
+        aria-label="Tipo de producto"
         :items="IMPORT_PRODUCT_TYPES"
         item-title="label"
         item-value="id"

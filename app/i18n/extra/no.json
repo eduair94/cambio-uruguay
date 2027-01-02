@@ -2886,5 +2886,13 @@
     "case": "PC-kabinett",
     "change": "Erstatt",
     "choose": "Velg: {part}"
+  },
+  "picker": {
+    "choose": "Velg et alternativ",
+    "typeToSearch": "Skriv for å søke",
+    "searchOrType": "Søk eller skriv inn din egen",
+    "searching": "Søker…",
+    "useTyped": "Trykk på «Ferdig» for å bruke det du skrev.",
+    "done": "Ferdig"
   }
 }

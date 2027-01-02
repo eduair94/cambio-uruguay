@@ -637,7 +637,7 @@
 <script setup lang="ts">
 import { scrollMotion } from '~/utils/motionPresets'
 import { computed, reactive, ref, watch } from 'vue'
-import { VCombobox } from 'vuetify/components'
+import { VCombobox } from '~/pickers/VCombobox'
 import { prNumber } from '~/utils/pageRanking'
 import {
   CLARITY_DASHBOARD_URL,

@@ -317,7 +317,8 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete, VSlider } from 'vuetify/components'
+import { VSlider } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { CAR_ADVISOR_DEFAULT_KM, CAR_ADVISOR_KM_STEPS } from '~/utils/carAdvisor'
 import { CAR_ADVISOR_PATH, CAR_INSURANCE_LIMIT } from '~/utils/carAdvisorFigures'
 import {

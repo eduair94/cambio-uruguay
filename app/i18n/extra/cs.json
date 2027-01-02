@@ -2886,5 +2886,13 @@
     "case": "Počítačová skříň",
     "change": "Vyměnit",
     "choose": "Vyberte: {part}"
+  },
+  "picker": {
+    "choose": "Vyberte možnost",
+    "typeToSearch": "Zadejte text pro vyhledávání",
+    "searchOrType": "Vyhledejte nebo napište vlastní",
+    "searching": "Hledání…",
+    "useTyped": "Klepněte na „Hotovo“ pro použití zadaného textu.",
+    "done": "Hotovo"
   }
 }

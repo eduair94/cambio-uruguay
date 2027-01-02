@@ -1,0 +1,115 @@
+import { computed, onMounted, onScopeDispose, shallowRef, watch } from 'vue'
+import type { ComputedRef, Ref, ShallowRef } from 'vue'
+import { blockDialogScroll } from '~/utils/dialogScroll'
+
+/**
+ * En el teléfono, un menú anclado a su campo queda tapado por el teclado, cortado por el borde o
+ * más angosto que sus opciones. Acá se abre como el `<select>` del sistema: un popup centrado sobre
+ * un velo, que Atrás cierra. En el escritorio no cambia nada.
+ *
+ * Lo usan los campos con lista (`pickers/`) y los VMenu que son un selector (fecha, idioma):
+ *
+ *   const { phone, popupProps } = usePhonePopup(open, { label: () => t('selectDate') })
+ *   <VMenu v-model="open" v-bind="popupProps">
+ *
+ * El aspecto vive en `assets/css/menus.css` (`.cu-picker`).
+ */
+
+/** Un teléfono vertical, o acostado: la tablet y el teléfono ancho se reconocen por el dedo. */
+export const PHONE_SCREEN_QUERY =
+  '(max-width: 599.98px), (max-width: 959.98px) and (pointer: coarse)'
+
+let screen: ShallowRef<boolean> | null = null
+
+/** Un solo oyente para todo el sitio. Sólo en el navegador. */
+export function phoneScreen(): ShallowRef<boolean> {
+  if (screen) return screen
+  const query = window.matchMedia(PHONE_SCREEN_QUERY)
+  const matches = shallowRef(query.matches)
+  query.addEventListener('change', event => (matches.value = event.matches))
+  screen = matches
+  return matches
+}
+
+export interface PhonePopupLook {
+  label: string
+  /** Con un buscador adentro: arriba y de alto fijo, para que el teclado no lo tape ni salte. */
+  search?: boolean
+  style?: Record<string, string>
+}
+
+/** Las props que convierten un VMenu en el popup. */
+export function phonePopupMenuProps({ label, search = false, style }: PhonePopupLook) {
+  return {
+    class: 'cu-picker-overlay',
+    contentClass: ['cu-picker', { 'cu-picker--search': search }],
+    contentProps: { role: 'dialog', 'aria-modal': 'true', 'aria-label': label, style },
+    locationStrategy: 'static' as const,
+    location: search ? ('top' as const) : ('center' as const),
+    scrollStrategy: blockDialogScroll,
+    scrim: true,
+    maxHeight: undefined,
+  }
+}
+
+interface PhonePopupOptions {
+  label: () => string
+  search?: boolean
+  /** Cómo cerrarlo cuando `open` no es un ref propio. */
+  close?: () => void
+}
+
+export function usePhonePopup(
+  open: Ref<boolean> | (() => boolean),
+  { label, search = false, close }: PhonePopupOptions
+) {
+  // El servidor no conoce la pantalla: la primera pintura es la del escritorio, igual a la suya.
+  const phone = shallowRef(false)
+  const room = shallowRef<Record<string, string>>()
+  const isOpen = typeof open === 'function' ? open : () => open.value
+
+  onMounted(() => {
+    const matches = phoneScreen()
+    watch(matches, value => (phone.value = value), { immediate: true })
+  })
+
+  // Lo que el teclado deja libre. `dvh` no lo descuenta.
+  function measure() {
+    const view = window.visualViewport
+    if (!view) return
+    room.value = {
+      '--cu-picker-room': `${Math.round(view.height)}px`,
+      '--cu-picker-top': `${Math.round(view.offsetTop)}px`,
+    }
+  }
+  function stopMeasuring() {
+    window.visualViewport?.removeEventListener('resize', measure)
+    window.visualViewport?.removeEventListener('scroll', measure)
+  }
+  if (import.meta.client) {
+    watch(
+      () => phone.value && isOpen(),
+      active => {
+        stopMeasuring()
+        if (!active) return
+        measure()
+        window.visualViewport?.addEventListener('resize', measure)
+        window.visualViewport?.addEventListener('scroll', measure)
+      }
+    )
+    onScopeDispose(stopMeasuring)
+  }
+
+  useOverlayHistory(open, { enabled: phone, ...(close && { close }) })
+
+  const popupProps = computed(() =>
+    phone.value
+      ? {
+          ...phonePopupMenuProps({ label: label(), search, style: room.value }),
+          // Atrás lo maneja useOverlayHistory.
+          closeOnBack: false,
+        }
+      : undefined
+  )
+  return { phone: computed(() => phone.value) as ComputedRef<boolean>, popupProps }
+}

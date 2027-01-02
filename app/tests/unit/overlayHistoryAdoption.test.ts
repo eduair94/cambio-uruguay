@@ -13,7 +13,8 @@ import { describe, expect, it } from 'vitest'
  *     diálogo que abre: con los dos mecanismos a la vez, un mismo Atrás lo manejan dos y el router
  *     retrocede de más (overlays.md, riesgo 2).
  *
- * Los menús chicos anclados (VMenu, VSelect, búsquedas recientes, ⋮) NO lo usan a propósito.
+ * Los menús chicos anclados (VMenu, búsquedas recientes, ⋮) NO lo usan a propósito. La lista de un
+ * campo sí en el teléfono, donde es un popup: composables/usePhonePopup.ts, phonePicker.test.ts.
  */
 const APP = join(__dirname, '..', '..')
 

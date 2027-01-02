@@ -2886,5 +2886,13 @@
     "case": "PC kasası",
     "change": "Değiştir",
     "choose": "Seçiniz: {part}"
+  },
+  "picker": {
+    "choose": "Bir seçenek seçin",
+    "typeToSearch": "Arama yapmak için yazın",
+    "searchOrType": "Arama yapın veya kendi teriminizi yazın.",
+    "searching": "Arama…",
+    "useTyped": "Yazdıklarınızı kullanmak için \"Bitti\"ye dokunun.",
+    "done": "Bitti"
   }
 }

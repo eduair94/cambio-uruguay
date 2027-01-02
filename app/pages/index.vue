@@ -1139,7 +1139,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { useLocalePath } from '#imports'
 import { prLabel } from '~/utils/pageRanking'
 import { ORGANIZATION_SAME_AS } from '~/utils/organizationProfiles'

@@ -2886,5 +2886,13 @@
     "case": "PC 케이스",
     "change": "교체",
     "choose": "선택하세요: {part}"
+  },
+  "picker": {
+    "choose": "옵션을 선택하세요",
+    "typeToSearch": "검색하려면 입력하세요",
+    "searchOrType": "검색하거나 직접 입력하세요",
+    "searching": "검색 중…",
+    "useTyped": "입력한 내용을 사용하려면 \"완료\"를 탭하세요.",
+    "done": "완료"
   }
 }

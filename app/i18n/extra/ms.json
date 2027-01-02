@@ -2886,5 +2886,13 @@
     "case": "Kes PC",
     "change": "Gantikan",
     "choose": "Pilih: {part}"
+  },
+  "picker": {
+    "choose": "Pilih satu pilihan",
+    "typeToSearch": "Taip untuk mencari",
+    "searchOrType": "Cari atau taip sendiri",
+    "searching": "Mencari…",
+    "useTyped": "Ketik “Selesai” untuk menggunakan apa yang anda taip.",
+    "done": "Selesai"
   }
 }

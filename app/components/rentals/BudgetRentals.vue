@@ -324,7 +324,8 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete, VDialog } from 'vuetify/components'
+import { VDialog } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { useDisplay } from 'vuetify'
 import { rentalBudgetMessages } from '~/utils/rentalBudgetMessages'
 import { rentalAvailabilityCopy } from '~/utils/rentalAvailabilityMessages'

@@ -2436,5 +2436,11 @@
   "pcParts.psu": "aa991fe9",
   "pcParts.case": "451cf140",
   "pcParts.change": "e4d54f63",
-  "pcParts.choose": "5912c359"
+  "pcParts.choose": "5912c359",
+  "picker.choose": "a720e354",
+  "picker.typeToSearch": "41fd3726",
+  "picker.searchOrType": "aa868be1",
+  "picker.searching": "2713de23",
+  "picker.useTyped": "4d6ff2ec",
+  "picker.done": "8dd31791"
 }

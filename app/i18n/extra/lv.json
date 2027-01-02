@@ -2886,5 +2886,13 @@
     "case": "Datora korpuss",
     "change": "Aizstāt",
     "choose": "Izvēlieties: {part}"
+  },
+  "picker": {
+    "choose": "Izvēlieties opciju",
+    "typeToSearch": "Rakstiet, lai meklētu",
+    "searchOrType": "Meklējiet vai ierakstiet savu",
+    "searching": "Meklēšana…",
+    "useTyped": "Pieskarieties pogai “Gatavs”, lai izmantotu ierakstīto.",
+    "done": "Gatavs"
   }
 }

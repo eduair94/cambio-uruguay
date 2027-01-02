@@ -2886,5 +2886,13 @@
     "case": "PCケース",
     "change": "交換",
     "choose": "選択：{part}"
+  },
+  "picker": {
+    "choose": "オプションを選択してください",
+    "typeToSearch": "検索する",
+    "searchOrType": "検索するか、独自の入力をしてください",
+    "searching": "検索中…",
+    "useTyped": "入力した内容を使用するには、「完了」をタップしてください。",
+    "done": "完了"
   }
 }

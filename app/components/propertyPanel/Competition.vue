@@ -65,7 +65,7 @@
 </template>
 
 <script setup lang="ts">
-import { VAutocomplete } from 'vuetify/components'
+import { VAutocomplete } from '~/pickers/VAutocomplete'
 import { formatNumber } from '~/utils/format'
 import { signedPct } from '~/utils/propertyEstimate'
 import type { PanelZoneReply } from '~/utils/propertyPanel'

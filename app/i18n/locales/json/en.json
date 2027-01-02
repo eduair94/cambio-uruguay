@@ -2875,5 +2875,13 @@
     "case": "PC case",
     "change": "Replace",
     "choose": "Choose: {part}"
+  },
+  "picker": {
+    "choose": "Choose an option",
+    "typeToSearch": "Type to search",
+    "searchOrType": "Search or type your own",
+    "searching": "Searching…",
+    "useTyped": "Tap “Done” to use what you typed.",
+    "done": "Done"
   }
 }

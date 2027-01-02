@@ -2886,5 +2886,13 @@
     "case": "PC-behuizing",
     "change": "Vervangen",
     "choose": "Kies: {part}"
+  },
+  "picker": {
+    "choose": "Kies een optie",
+    "typeToSearch": "Typ om te zoeken",
+    "searchOrType": "Zoek of typ uw eigen tekst in.",
+    "searching": "Zoeken…",
+    "useTyped": "Tik op \"Klaar\" om de ingevoerde tekst te gebruiken.",
+    "done": "Klaar"
   }
 }

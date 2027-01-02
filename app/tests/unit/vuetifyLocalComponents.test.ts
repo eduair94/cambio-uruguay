@@ -48,7 +48,11 @@ describe('componentes de Vuetify importados donde se usan', () => {
     files.push(join(APP, 'app.vue'), join(APP, 'error.vue'))
     for (const file of files) {
       const src = readFileSync(file, 'utf8')
-      const imported = src.match(/import \{([^}]*)\} from 'vuetify\/components'/)?.[1] ?? ''
+      const imported = [
+        ...src.matchAll(/import \{([^}]*)\} from '(?:vuetify\/components|~\/pickers\/\w+)'/g),
+      ]
+        .map(match => match[1])
+        .join(',')
       for (const name of LOCAL_ONLY) {
         const used = new RegExp(`<(?:${name}|${kebab(name)})(?=[\\s/>])`).test(src)
         if (used && !new RegExp(`\\b${name}\\b`).test(imported)) {
@@ -56,6 +60,41 @@ describe('componentes de Vuetify importados donde se usan', () => {
         }
       }
     }
+    expect(missing).toEqual([])
+  })
+})
+
+// Los tres campos con lista son los de `pickers/`: en el teléfono abren un popup. El de Vuetify,
+// importado directo, volvería a abrir el menú anclado sin que nada se ponga rojo.
+describe('los campos con lista son los del sitio', () => {
+  const PICKERS = ['VSelect', 'VAutocomplete', 'VCombobox']
+
+  it('VSelect se registra desde pickers/', () => {
+    const plugin = readFileSync(join(APP, 'plugins/vuetify.ts'), 'utf8')
+    expect(plugin).toContain("import { VSelect } from '~/pickers/VSelect'")
+    expect(plugin.match(/import \{([^}]*)\} from 'vuetify\/components'/)?.[1]).not.toMatch(
+      /\bVSelect\b/
+    )
+  })
+
+  it('ninguna página ni componente los importa de Vuetify', () => {
+    const files = ['components', 'pages', 'layouts'].flatMap(dir => vueFiles(join(APP, dir)))
+    const direct = files.filter(file =>
+      [
+        ...readFileSync(file, 'utf8').matchAll(
+          /import \{([^}]*)\} from 'vuetify\/components(?:\/\w+)?'/g
+        ),
+      ].some(match => PICKERS.some(name => new RegExp(`\\b${name}\\b`).test(match[1]!)))
+    )
+    expect(direct.map(file => relative(APP, file))).toEqual([])
+  })
+
+  it('un VCombobox usado está importado', () => {
+    const files = ['components', 'pages', 'layouts'].flatMap(dir => vueFiles(join(APP, dir)))
+    const missing = files.filter(file => {
+      const src = readFileSync(file, 'utf8')
+      return /<(?:VCombobox|v-combobox)\b/.test(src) && !src.includes("'~/pickers/VCombobox'")
+    })
     expect(missing).toEqual([])
   })
 })

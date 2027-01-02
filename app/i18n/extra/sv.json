@@ -2886,5 +2886,13 @@
     "case": "PC-hölje",
     "change": "Ersätt",
     "choose": "Välj: {part}"
+  },
+  "picker": {
+    "choose": "Välj ett alternativ",
+    "typeToSearch": "Skriv för att söka",
+    "searchOrType": "Sök eller skriv din egen",
+    "searching": "Söker…",
+    "useTyped": "Tryck på ”Klar” för att använda det du skrev.",
+    "done": "Klar"
   }
 }
