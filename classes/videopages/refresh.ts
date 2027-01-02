@@ -2,7 +2,7 @@
 //
 // Cada resumen se guarda apenas vuelve. Un video sin texto todavía no es un error: lo trae la OMEN 15 (texts.ts del
 // colector), y mientras tanto la tarjeta lleva a YouTube como siempre.
-import { acceptSummary, isIndexable, MIN_TRANSCRIPT, pageSlug, questionBatches, SUMMARY_SCHEMA, SUMMARY_SYSTEM, SUMMARY_VERSION, summaryPrompt, type SummaryInput } from "./summary";
+import { acceptSummary, isIndexable, MIN_TRANSCRIPT, needsRewrite, pageSlug, questionBatches, SUMMARY_SCHEMA, SUMMARY_SYSTEM, SUMMARY_VERSION, summaryPrompt, type SummaryInput } from "./summary";
 import type { VideoPage, VideoSource, VideoTranscript, VideoWeekly } from "./types";
 import { acceptWeekly, closedWeeks, MIN_WEEK_VIDEOS, videosOfWeek, WEEKLY_SCHEMA, WEEKLY_SYSTEM, weeklyPrompt } from "./weekly";
 
@@ -63,7 +63,7 @@ function livelyFields(page: VideoPage, source: VideoSource): Partial<VideoPage> 
 export async function refreshVideoPages(deps: VideoPagesDeps, limits: typeof VIDEO_PAGES_LIMITS = VIDEO_PAGES_LIMITS) {
   const { store } = deps;
   const deadline = deps.now().getTime() + limits.minutes * 60_000;
-  const summary = { videos: 0, pages: 0, waiting: 0, questions: 0, unanswered: 0, added: 0, rejected: 0, gone: 0, weeks: [] as string[] };
+  const summary = { videos: 0, pages: 0, waiting: 0, questions: 0, unanswered: 0, added: 0, rewritten: 0, rejected: 0, gone: 0, weeks: [] as string[] };
   const sources = await store.sources();
   const pages = await store.pages();
   const byRef = new Map(pages.map(page => [page.ref, page]));
@@ -79,7 +79,11 @@ export async function refreshVideoPages(deps: VideoPagesDeps, limits: typeof VID
   }
 
   const failed = await store.failedTries();
-  const missing = sources.filter(source => !byRef.has(source.ref) && (failed.get(source.ref) ?? 0) < MAX_SUMMARY_TRIES);
+  const unwritten = (ref: string): boolean => {
+    const page = byRef.get(ref);
+    return !page || (!page.goneAt && needsRewrite(page));
+  };
+  const missing = sources.filter(source => unwritten(source.ref) && (failed.get(source.ref) ?? 0) < MAX_SUMMARY_TRIES);
   const transcripts = await store.transcripts(missing.map(source => source.ref));
   const ready: SummaryInput[] = missing
     .flatMap(source => {
@@ -109,6 +113,15 @@ export async function refreshVideoPages(deps: VideoPagesDeps, limits: typeof VID
         continue;
       }
       const { title, search, ...rest } = result.summary;
+      const before = byRef.get(input.source.ref);
+      if (before) {
+        // La dirección no cambia: puede estar en Google.
+        const fields = { title, ...rest, summaryVersion: SUMMARY_VERSION, summarizedAt: deps.now() };
+        await store.updatePage(before.ref, fields);
+        Object.assign(before, fields);
+        summary.rewritten++;
+        continue;
+      }
       const slug = pageSlug({ title, search }, slugs);
       const { title: videoTitle, description: _description, ...source } = input.source;
       const page: VideoPage = {
@@ -132,7 +145,7 @@ export async function refreshVideoPages(deps: VideoPagesDeps, limits: typeof VID
       summary.added++;
     }
   }
-  summary.waiting = ready.filter(input => !byRef.has(input.source.ref)).length;
+  summary.waiting = ready.filter(input => unwritten(input.source.ref)).length;
 
   // Un video que su autor borró deja un reproductor roto. Los que hace más que nadie mira, primero.
   const oldest = pages.filter(page => !page.goneAt).sort((a, b) => (a.checkedAt?.getTime() ?? 0) - (b.checkedAt?.getTime() ?? 0));

@@ -56,6 +56,15 @@ describe("currency-video-pages", () => {
     await refreshVideoPages(deps);
     expect(questions).toHaveLength(2);
   });
+  it("rehace el resumen que le ponía género a quien habla, sin cambiar la dirección", async () => {
+    const { deps, pages } = setup([source("a")]);
+    await refreshVideoPages(deps);
+    Object.assign(pages[0]!, { slug: "la-de-antes", lead: "La autora cuenta que el dólar bajó.", summaryVersion: 1 });
+    expect(await refreshVideoPages(deps)).toMatchObject({ rewritten: 1, added: 0, waiting: 0 });
+    expect(pages).toHaveLength(1);
+    expect(pages[0]).toMatchObject({ slug: "la-de-antes", lead: "El dólar terminó el año en baja y traer cosas de afuera cuesta menos.", summaryVersion: 2 });
+    expect(await refreshVideoPages(deps)).toMatchObject({ rewritten: 0, questions: 0 });
+  });
   it("sin texto no pregunta, y sin respuesta no cuenta una falla del video", async () => {
     const { deps, questions } = setup([source("a")], {}, new Map());
     await refreshVideoPages(deps);
