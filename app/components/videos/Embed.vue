@@ -22,6 +22,9 @@
   `play` is emitted on the click, for a parent that gives the player more room once it runs, and
   exposed, for a parent whose own «Ver el video» button starts the same player. `play(75)` starts a
   YouTube video at that second, also while another moment of it is playing.
+
+  `popup` leaves the facade in place on the click and only emits `play`: the parent opens the player
+  elsewhere (`VideosClipDialog`), and that player is the one that counts the play.
 -->
 <template>
   <div class="yt" :class="{ 'yt--playing': playing, 'yt--vertical': isVertical }">
@@ -49,7 +52,7 @@
       type="button"
       class="yt__facade"
       :aria-label="isTiktok ? `Reproducir en TikTok: ${title}` : `Reproducir: ${title}`"
-      @click="play()"
+      @click="popup ? emit('play') : play()"
     >
       <span v-if="!thumbnail" class="yt__blank">{{ label }}</span>
       <img
@@ -89,8 +92,10 @@ const props = withDefaults(
     label?: string
     /** A YouTube Short: the 9/16 box. TikTok is always vertical. */
     vertical?: boolean
+    /** The click only emits `play`; the parent shows the player. */
+    popup?: boolean
   }>(),
-  { platform: 'youtube', label: '', vertical: false }
+  { platform: 'youtube', label: '', vertical: false, popup: false }
 )
 
 const emit = defineEmits<{ play: [] }>()
