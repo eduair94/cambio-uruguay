@@ -32,7 +32,7 @@ const FOUR_FOUR = /(?<![\d.,])\d{4}[ .\-]\d{4}(?!\d)(?![.,]\d)/g;
 const PRICE_BEFORE = /(?:\$|\b(?:u\$?s|usd|d[oó]lares|pesos|precio|valor))\W*$/iu;
 const TOLL_FREE = /(?<!\d)0800[ .\-]?\d{2}[ .\-]?\d{2}(?!\d)/g;
 
-const CONTACT = "cel(?:ular)?(?:es)?|tel(?:[eé]fonos?|ef)?|whats?app|whats|wsp|wpp|wp|ws|llam(?:ar|en|a|ame|e)|contact(?:o|ar|arse|arme)|consultas?|comunicarse|escrib(?:ir|ime|a)|mensajes?";
+const CONTACT = "cel(?:ular)?(?:es)?|tel(?:[eé]fonos?|ef)?|whats?app|whats|wsp|wpp|wp|ws|llam(?:ar|en|a|ame|anos|enos|e)|contact(?:o|ar|arse|arme|arnos|anos|enos|ame|eme|ate)|consultas?|comunicarse|escrib(?:ir|ime|inos|anos|enos|a)|mensajes?";
 /**
  * The figure is what the contact word announces: nothing between them but signs and «al», «por», «nro».
  * With any word in between («Consultas por el 2015 120.000 km») it is a figure like the others.
@@ -57,6 +57,9 @@ const DECIMAL = /^\d{1,4}\.\d{1,2}$/;
 const DATE = /(?<!\d)\d{1,2}[.\-]\d{1,2}[.\-](?:19|20)\d{2}(?!\d)/g;
 /** «90-60-90», «200 220 240»: whole figures of up to four digits. */
 const SMALL = /^[1-9]\d{0,3}$/;
+
+/** «Peugeot 3008 2018», «1100 1078 cc», «RTX 3050 3060»: no phone here starts with those digits. */
+const NOT_A_PREFIX = /^ ?[135-8]\d{3} \d{4} ?$/;
 
 const digitsIn = (text: string): number => text.replace(/\D/g, "").length;
 
@@ -94,8 +97,17 @@ function plainlyExplained(line: string): boolean {
   return open.length < groups.length && open.length <= 1 && open.every((group) => /^\d{1,3}$/.test(group));
 }
 
+/**
+ * «Kia K2500 2014», «Ram 2500 2019»: a model and its year, with the shape of a landline. Only behind the letter or
+ * the name of the model: «local en 2400 2014» is a phone, and so is «T2400 2014».
+ */
+const MODEL_YEAR = /^[24]\d00 (?:19[5-9]|20[0-3])\d(?!\d)/;
+const MODEL_BEFORE = /(?:(?<!\p{L})[abd-su-vx-z]{1,2}-?|(?<!\p{L})(?:ram|silverado|hd|hr) )$/iu;
+
 /** What is left of one run once its phones are out. `written` is the text before it, `clean` the same without phones. */
 function cleanRun(run: string, written: string, clean: string, after: string): string {
+  const model = MODEL_BEFORE.test(clean) ? MODEL_YEAR.exec(run)?.[0] : undefined;
+  if (model) return model + cleanRun(run.slice(model.length), written + model, clean + model, after);
   const near = CONTACT_NEAR.test(clean);
   const plain = near ? withoutPlainPhones(run).replace(HALF_DOTTED, "") : withoutPlainPhones(run);
   const previous = FIGURE_BEFORE.exec(written)?.[0] ?? "";
@@ -110,7 +122,7 @@ function cleanRun(run: string, written: string, clean: string, after: string): s
     .map((line, index) => {
       const figures = (text: string): boolean => {
         if (digitsIn(text) < 8) return true;
-        if (!beside || index > 0) return explained(text) || measures(text);
+        if (!beside || index > 0) return explained(text) || measures(text) || NOT_A_PREFIX.test(text);
         return plainlyExplained(text) || (priced && THOUSANDS.test(text.trim()));
       };
       if (figures(line)) return line;
@@ -131,8 +143,12 @@ const CONTACT_PHONE = new RegExp(
   `((?<!\\p{L})(?:${CONTACT})(?!\\p{L})[ \\t:.\\-]{0,5})((?:9[1-9]|2\\d|4[2-7])(?:\\.\\d{3}\\.(?!000)\\d{3}|[\\/_*·|,]\\d{3}[\\/_*·|,]\\d{3}|\\d{2}[\\/_*·|,]\\d{4}))(?!\\d)(?![.,]\\d)(?!\\s*(?:\\$|u\\$?s|usd|uyu|pesos|d[oó]lares))`,
   "giu"
 );
+/** «O99 123 456», «🅾️94123456»: the zero written as a letter, by sellers whose portal hides phones. */
+const LETTER_ZERO = /(?<![\p{L}\p{N}])(?:[oO]|🅾\uFE0F?|⭕\uFE0F?)(?=9[1-9](?:[ .\-]?\d){6}(?!\d))/gu;
+/** «0 99123456», «09 9123456» and «0..9..9..1..2..3..4..5..6», also to get past that filter; «09 1200000» is a year and a price. */
+const SPREAD_MOBILE = /(?<![\d.,/])(?:0[ .\-]9[1-9]\d{6}|09[ .\-](?!\d{4}000)[1-9]\d{6}|0[\s.,\-]{1,4}9[\s.,\-]{1,4}[1-9](?:[\s.,\-]{1,4}\d){6})(?!\d)(?!\s*(?:\$|u\$?s|usd|pesos|d[oó]lares|km))/gi;
 export const joinedPhones = (text: string): string =>
-  text.replace(ODD_MOBILE, (phone) => phone.replace(/\D/g, "")).replace(CONTACT_PHONE, (_, word: string, phone: string) => word + phone.replace(/\D/g, ""));
+  text.replace(LETTER_ZERO, "0").replace(SPREAD_MOBILE, (phone) => (/0\D+9\D+1\D+2\D+3\D+4/.test(phone) ? phone : phone.replace(/\D/g, ""))).replace(ODD_MOBILE, (phone) => phone.replace(/\D/g, "")).replace(CONTACT_PHONE, (_, word: string, phone: string) => word + phone.replace(/\D/g, ""));
 
 /**
  * The text without its phone numbers; every other figure stays where the seller wrote it. Some texts are

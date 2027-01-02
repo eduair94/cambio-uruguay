@@ -27,7 +27,7 @@ export interface AdvertDescription {
 export const advertDescriptionId = (key: string): string => key.replace(/^(ml|fb)-(?=(?:MLU)?\d)/, "$1:");
 
 /** Raise it when `rentalDescription` or `withoutPhones` changes: every stored text is cleaned again once. */
-const CLEANER_VERSION = 2;
+const CLEANER_VERSION = 3;
 /** Of the raw text, so a run that finds it as it was does not clean it to know (~2 ms each, 40,000 texts an hour). */
 export const descriptionHash = (raw: string): string =>
   createHash("sha1").update(`${CLEANER_VERSION}|${raw}`).digest("base64").slice(0, 12);

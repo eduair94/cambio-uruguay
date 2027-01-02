@@ -12,8 +12,51 @@ describe("phonesInText", () => {
     expect(values("59891234567")).toEqual(["+59891234567"]);
   });
 
-  it("needs a contact word for a bare mobile or a landline", () => {
-    expect(values("vendo 99123456")).toEqual([]);
+  // Until 2027-01-01 a bare mobile needed a contact word; the cleaner took it out of the text and nobody kept it.
+  it("reads a mobile written like a price, and leaves the prices and the part numbers", () => {
+    for (const text of ["vendo 99123456", "Cel 99.123.456", "Somos de las piedras 99 123 456 Vendo", "Permuto.\n99.123.456", "precio 17.000 dólares. 99 123 456"])
+      expect(values(text), text).toEqual(["+59899123456"]);
+    for (const text of ["$ 99.123.456", "precio: 99123456", "95.500.000", "99123456 pesos", "Cooler Intel E97379-003", "Código: 93366123 (Bosch)", "Modelo E 97 379 003", "99.123.456.789"])
+      expect(values(text), text).toEqual([]);
+    for (const text of ["Motor nuevo. Interesados 99 123 456", "impecable, modelo full, 99 123 456", "99\u00a0123\u00a0456", "99  123  456", "(99) 123 456", "al99123456"])
+      expect(values(text), text).toEqual(["+59899123456"]);
+  });
+
+  // Found in review on 2027-01-02.
+  it("does not read a year and its kilometres, a price or a part number as somebody's mobile", () => {
+    for (const text of [
+      "Corsa 99 145300 al dia", "Gol 95 180500", "Golf 97 215 400 impecable", "año 99 150500", "Lote 95 120 350 m2", "Hilux 98 300 510 kilómetros",
+      "Valor 95.750.250", "valor de 95.750.250", "precio final: 95750250", "Precio contado 95.750.250", "95.750.250 guaranies", "Terreno 92.350.500 al contado",
+      "Filtro GM 93185674 original", "Códigos: 93185674, 94702345", "N° 93185674", "#91234567", "serial 91234567",
+      "Hilux 09 1200000 pesos", "Año 09 1500000 km", "Talles 0 9 1 2 3 4 5 6 7",
+    ])
+      expect(values(text), text).toEqual([]);
+  });
+
+  it("keeps the announced number when a list of part numbers comes behind", () => {
+    const parts = "Repuestos Chevrolet GM:\n93185674 bomba de agua\n94702345 sensor\n92062778 filtro\n93744587 correa\n96350123 tensor";
+    expect(values(`Cel 098 111 222. Atiendo de lunes a viernes de mañana y de tarde.\n${parts}`)).toContain("+59898111222");
+  });
+
+  it("reads the landline its sign or its label announces", () => {
+    for (const text of ["📞 2219 0123", "☎️22190123", "📞: 2219 0123\n🌎 Bvar. José", "T 2219 0123 /C 097 406", "¡Contactanos al 2219 0123", "llamanos al 2219 0123.", "Tel ; 221 90123", "☎️ 221 90 123", "tel fijo2219-01-23 en dólares 7000", "Tel2219 0123"])
+      expect(values(text), text).toEqual(["+59822190123"]);
+    for (const text of [
+      "📲 Gol 2014 1600", "Contactanos. Gol 2014 1600 full", "Contactame Ram 2500 2014", "Motor 1.4 / T 2014 1600", "Talle: M / T 42 44 46 48",
+      "Precio fijo 24.350.500", "Precio fijo 24500000", "Precio fijo 45.000 120 m2", "Alquiler fijo 28.000 500 de gastos", "Tel: 24.350.500 U$S", "📞 24.350.500 pesos",
+    ])
+      expect(values(text), text).toEqual([]);
+    expect(values("Llamanos al 2400 2014")).toEqual(["+59824002014"]);
+    expect(values("Tel: 2901 23 45 O98 654 321")).toEqual(["+59829012345", "+59898654321"]);
+    expect(values("Kit 2219 0123")).toEqual([]);
+  });
+
+  it("reads the zero written as a letter, or spread out", () => {
+    for (const text of ["O99 123 456", "🅾️99123456", "0 99123456", "09 9123456 AÑO 2012", "0..9..9..1..2..3..4..5..6"])
+      expect(values(text), text).toEqual(["+59899123456"]);
+  });
+
+  it("needs a contact word for a landline", () => {
     expect(values("whatsapp 99123456")).toEqual(["+59899123456"]);
     expect(values("oficina 2901 2345")).toEqual([]);
     expect(values("tel 2901 2345")).toEqual(["+59829012345"]);
