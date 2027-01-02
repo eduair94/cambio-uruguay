@@ -138,11 +138,12 @@ palabra de contacto cerca ("cel", "tel", "whatsapp", "wsp", "llamar", "consultas
 fijo con otra agrupación (4-2-2, 1-3-2-2, 3-5) exige el ícono, «teléfono», «tel.», «T» o «fijo» justo antes.
 
 **Un celular escrito como un precio** (`99.123.456`, `99123456`, `99 123 456`, sin el `0`) cuenta también
-sin palabra de contacto desde el 1/1/2027. No cuenta si termina en `000`, si lo nombra una moneda o si es
-el código de una pieza («Intel E97379-003», «Código: …»). Se leen además el cero escrito como letra
+sin palabra de contacto desde el 2/1/2027, y sólo si el aviso no anuncia otro número. No cuenta si termina en
+`000`, si lo nombra una moneda, si es un año con sus kilómetros («Corsa 99 145300») ni si es el código de una
+pieza («Intel E97379-003», «Filtro GM 93185674»). Tres o más son una lista de códigos. Se leen además el cero escrito como letra
 (`O99 123 456`, `🅾️99123456`) y el número separado dígito por dígito. El limpiador del texto publicado ya
-sacaba esos números y nadie los guardaba. Medido ese día sobre 415.000 textos guardados: 774 textos ganan
-un teléfono, son 51 números distintos, los 51 revisados a ojo son teléfonos y ninguno de los de antes se pierde.
+sacaba esos números y nadie los guardaba. Medido ese día sobre 415.000 textos guardados: unos
+770 ganan un teléfono, son cerca de 50 números distintos (revisados uno por uno) y sólo deja de leerse «2017 1000 cc».
 
 La ficha HTML de ML se lee en el bloque de descripción del aviso y se descartan las etiquetas y los
 atributos. Nunca un par de años. Los 0800 se aceptan siempre. Máximo 3 por aviso; más de 5 distintos en
