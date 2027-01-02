@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import { phonesInText } from "../classes/autos/contacts/phones";
 import { withoutPhones } from "../classes/phoneText";
 
 describe("withoutPhones", () => {
@@ -72,5 +73,34 @@ describe("withoutPhones", () => {
 
   it("keeps the price and takes the dotted phone after it", () => {
     expect(withoutPhones("$ 24.350.500 99.123.456")).toMatch(/^\$ 24\.350\.500\s*$/);
+  });
+
+  it.each([
+    "Consultas por el 2015 120.000 km",
+    "Escucho consultas. Es 2015 120.000 km",
+    "Llamar. Gol 2014 138.000 km",
+  ])("a contact word takes only the figure it announces: %s", (text) => {
+    expect(withoutPhones(text)).toBe(text);
+  });
+
+  it.each(["cel 099/123/456", "cel 099*123*456", "cel 099. 123. 456", "099_123_456", "Cel 24.001.234", "WhatsApp: 99.123.456"])(
+    "what it takes out, the contact reader saves: %s",
+    (text) => {
+      expect(withoutPhones(text).replace(/\D/g, "")).toBe("");
+      expect(phonesInText(text)).toHaveLength(1);
+    }
+  );
+
+  // Found in review on 2027-01-02: the hourly repair cleans stored texts again, and took the year and the price.
+  it("leaves a clean text as it is", () => {
+    const words = ["Tel: ", "Cel ", "Consultas ", "WhatsApp al ", "📞 ", "Precio ", "U$S ", "Año ", ""];
+    const phones = ["099 123 456", "99.123.456", "2901 2345", "+598 99 123 456", "099/123/456", "24001234", ""];
+    const marks = [" ", ". ", " - ", " / ", ", ", "\n", ". Año ", ". U$S ", " km "];
+    const figures = ["2014 138.000", "120.000 - 1.250", "59 1.4 2007", "60 70 80 90", "2014 1380", "24.500.000", "24.350.500", "1990 12 34 56", "2015", "15-12-2026 al 20-12-2026", "200 120 75 40"];
+    for (const word of words) for (const phone of phones) for (const mark of marks) for (const figure of figures) for (const tail of figures.slice(0, 5)) {
+      const once = withoutPhones(`${word}${phone}${mark}${figure}${mark}${tail}`);
+      const spaced = once.replace(/ +/g, " ");
+      if (withoutPhones(once) !== once || withoutPhones(spaced) !== spaced) expect(withoutPhones(spaced), JSON.stringify(`${word}${phone}${mark}${figure}${mark}${tail}`)).toBe(spaced);
+    }
   });
 });

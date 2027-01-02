@@ -463,11 +463,16 @@ export async function mlDetailTargets(now: Date, budget: number, days = 10): Pro
   return prioritizeMlDetailTargets(pending, budget);
 }
 
+/** What one read stores: a page that shows no description today does not blank the one read before. */
+export function mlDetailFields({ description, ...row }: MlRentalDetail): Partial<MlRentalDetail> {
+  return description ? { ...row, description } : row;
+}
+
 export async function saveMlDetails(rows: readonly MlRentalDetail[]): Promise<void> {
   if (!rows.length) return;
   await details().createIndex({ listingId: 1 }, { unique: true });
   await details().bulkWrite(
-    rows.map(row => ({ updateOne: { filter: { listingId: row.listingId }, update: { $set: row }, upsert: true } })),
+    rows.map(row => ({ updateOne: { filter: { listingId: row.listingId }, update: { $set: mlDetailFields(row) }, upsert: true } })),
     { ordered: false }
   );
 }

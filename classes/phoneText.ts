@@ -32,8 +32,15 @@ const FOUR_FOUR = /(?<![\d.,])\d{4}[ .\-]\d{4}(?!\d)(?![.,]\d)/g;
 const PRICE_BEFORE = /(?:\$|\b(?:u\$?s|usd|d[oó]lares|pesos|precio|valor))\W*$/iu;
 const TOLL_FREE = /(?<!\d)0800[ .\-]?\d{2}[ .\-]?\d{2}(?!\d)/g;
 
-const CONTACT_BEFORE =
-  /(?:\b(?:cel(?:ular)?(?:es)?|tel(?:[eé]fonos?|ef)?|whats?app|whats|wsp|wpp|wp|ws|llam(?:ar|en|a|ame|e)|contact(?:o|ar|arse|arme)|consultas?|comunicarse|escrib(?:ir|ime|a)|mensajes?)\b|📞|📱|☎)[^\d\n]{0,25}$/iu;
+const CONTACT = "cel(?:ular)?(?:es)?|tel(?:[eé]fonos?|ef)?|whats?app|whats|wsp|wpp|wp|ws|llam(?:ar|en|a|ame|e)|contact(?:o|ar|arse|arme)|consultas?|comunicarse|escrib(?:ir|ime|a)|mensajes?";
+/**
+ * The figure is what the contact word announces: nothing between them but signs and «al», «por», «nro».
+ * With any word in between («Consultas por el 2015 120.000 km») it is a figure like the others.
+ */
+const CONTACT_BEFORE = new RegExp(
+  `(?:(?<!\\p{L})(?:${CONTACT})(?!\\p{L})|📞|📱|☎)[ \\t:.()\\-+=#\\/\\uFE0F\\u2010-\\u2015]{0,12}(?:(?:al?|por|nro|n[º°]|n[uú]mero|solo|s[oó]lo|${CONTACT})[ \\t:.()\\-+=#]{1,6}){0,3}$`,
+  "iu"
+);
 
 const YEAR = /^(?:19[3-9]\d|20[0-4]\d)$/;
 /** «138.000», «1.250.000». */
@@ -71,32 +78,66 @@ const withoutPlainPhones = (run: string): string =>
 /** The figure just before a run: «099 123 456 / », «2901 2345 o ». */
 const FIGURE_BEFORE = /[\d\s().\-+]{8,}[\/,|]?\s*(?:[yo]\s+)?$/;
 
-/** What is left of one run once its phones are out. */
-function cleanRun(run: string, before: string): string {
+/**
+ * The same beside a contact word or a phone, where a second phone is likely: every group is a figure that
+ * could be nothing else, but for one of three digits at most.
+ */
+function plainlyExplained(line: string): boolean {
+  const groups = line.replace(DATE, " 2000 ").split(/[\s()\-\u2010-\u2015]+/).map((group) => group.replace(/^\.+|\.+$/g, "")).filter(Boolean);
+  const open = groups.filter((group) => !(YEAR.test(group) || THOUSANDS.test(group) || DECIMAL.test(group)));
+  return open.length < groups.length && open.length <= 1 && open.every((group) => /^\d{1,3}$/.test(group));
+}
+
+/** What is left of one run once its phones are out. `written` is the text before it, `clean` the same without phones. */
+function cleanRun(run: string, written: string, clean: string): string {
   const plain = withoutPlainPhones(run);
-  const announced = CONTACT_BEFORE.test(before);
-  const previous = FIGURE_BEFORE.exec(before)?.[0] ?? "";
-  const beside = announced || plain !== run || withoutPlainPhones(previous) !== previous;
-  const priced = PRICE_BEFORE.test(before);
+  const previous = FIGURE_BEFORE.exec(written)?.[0] ?? "";
+  const beside = CONTACT_BEFORE.test(clean) || plain !== run || withoutPlainPhones(previous) !== previous;
+  const priced = PRICE_BEFORE.test(clean);
   const rest = plain.replace(DOTTED, (figure: string, offset: number) =>
     (priced && offset === 0) || (!beside && figure.endsWith("000")) ? figure : ""
   );
-  // «Tel:» announces one phone: when it was found, the figures after it are judged on their own.
-  const contact = announced && rest === run;
   // A line break ends a figure: only a phone is written across lines, and those are gone by now.
   const kept = rest
     .split("\n")
     .map((line, index) => {
-      if (digitsIn(line) < 8) return line;
-      if (/(?<!\d)\d{8,}(?!\d)/.test(line)) return cleanLine(line.replace(/(?<!\d)\d{8,}(?!\d)/g, ""));
-      return (contact && index === 0 && !THOUSANDS.test(line.trim())) || !(explained(line) || measures(line)) ? "" : line;
+      const figures = (text: string): boolean => {
+        if (digitsIn(text) < 8) return true;
+        if (!beside || index > 0) return explained(text) || measures(text);
+        return plainlyExplained(text) || (priced && THOUSANDS.test(text.trim()));
+      };
+      if (figures(line)) return line;
+      const bare = line.replace(/(?<!\d)\d{8,}(?!\d)/g, "");
+      return bare !== line && figures(bare) ? bare : "";
     })
     .join("\n");
   return beside ? kept.replace(FOUR_FOUR, "") : kept;
 }
-const cleanLine = (line: string): string => (digitsIn(line) < 8 || explained(line) || measures(line) ? line : "");
 
-/** The text without its phone numbers; every other figure stays where the seller wrote it. */
+/**
+ * A mobile with other signs between its digits («099/123/456», «099. 123. 456») and a phone with the dots of
+ * a price after its contact word («Tel 24.001.234»), written together. The contact reader and the cleaner
+ * both start here: a number the cleaner takes out has to be one the reader saves.
+ */
+const ODD_MOBILE = /(?<![\d.,/])09[1-9](?:[\s./_*·|,\-]{0,3}\d){6}(?!\d)/g;
+const DOTTED_CONTACT = new RegExp(`((?<!\\p{L})(?:${CONTACT})(?!\\p{L})[\\s:.\\-]{0,5})((?:9[1-9]|2\\d|4[2-7])\\.\\d{3}\\.\\d{3})(?!\\d)(?![.,]\\d)`, "giu");
+export const joinedPhones = (text: string): string =>
+  text.replace(ODD_MOBILE, (phone) => phone.replace(/\D/g, "")).replace(DOTTED_CONTACT, (_, word: string, phone: string) => word + phone.replace(/\D/g, ""));
+
+/**
+ * The text without its phone numbers; every other figure stays where the seller wrote it. Some texts are
+ * cleaned again when they are stored, so cleaning a clean text must leave it as it is.
+ */
 export function withoutPhones(text: string): string {
-  return text.replace(RUN, (run: string, offset: number) => cleanRun(run, text.slice(Math.max(0, offset - 45), offset)));
+  const written = joinedPhones(text);
+  let clean = "";
+  let end = 0;
+  for (const match of written.matchAll(RUN)) {
+    clean += written.slice(end, match.index);
+    clean += cleanRun(match[0], written.slice(Math.max(0, match.index - 45), match.index), clean.slice(-45));
+    end = match.index + match[0].length;
+  }
+  clean += written.slice(end);
+  // Taking a phone out can leave the figures around it side by side, as in «2901 (099 123 456) 2345».
+  return clean === text ? clean : withoutPhones(clean);
 }

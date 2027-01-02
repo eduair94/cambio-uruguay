@@ -17,6 +17,8 @@ Sólo los datos de contacto: teléfonos, correos, enlaces y usuarios de redes (`
 - `classes/phoneText.ts` (`withoutPhones`) decide qué es un teléfono. El limpiador anterior borraba también años,
   kilómetros y precios. Medido el 1/1/2027 sobre 18.832 textos de autos, motos y computadoras: 1.560 cambian, 1.423
   cifras que no eran teléfonos se conservan, y el extractor de contactos no encuentra ningún número en el resultado.
+- Un texto limpio queda igual si se limpia otra vez: algunos se limpian al leerlos y al guardarlos. Lo que el limpiador
+  saca y lo que `phonesInText` guarda parten de la misma lectura (`joinedPhones`).
 - El tope es de 8.000 caracteres (`ADVERT_TEXT_MAX`). Antes cortaba en 2.000 o 2.400.
 
 ## Dónde está cada texto

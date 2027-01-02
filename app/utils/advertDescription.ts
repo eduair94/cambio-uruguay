@@ -44,12 +44,13 @@ export interface DescriptionSource {
 /** Directorios cuyos avisos no traen un texto que mostrar. */
 const WITHOUT_TEXT = new Set([
   'repuestos',
-  'negocios',
   'locales-comida',
   'casas-contenedor',
   'contenedores',
 ])
-export const feedHasDescriptions = (feed: string): boolean => !WITHOUT_TEXT.has(feed)
+/** Los negocios tienen una lista por rubro (`negocios-dentistas`). */
+export const feedHasDescriptions = (feed: string): boolean =>
+  !WITHOUT_TEXT.has(feed) && !feed.startsWith('negocios')
 
 /** Los directorios donde un job lee la ficha de Mercado Libre; su tarjeta no trae el texto. */
 const ML_PAGE_READ = new Set([

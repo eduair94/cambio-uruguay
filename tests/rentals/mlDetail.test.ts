@@ -50,6 +50,7 @@ import {
   applyMlDetails,
   ML_SELLER_PLACEHOLDER,
   mlDetailExpenses,
+  mlDetailFields,
   mlDetailIsCurrent,
   mlDetailStated,
   mlDetailTargets,
@@ -731,5 +732,14 @@ describe("which pin locates a property", () => {
   it("skips a pin that cannot be in the property's department", () => {
     expect(pinFor(property([offer("MLU9")]), pins, "mercadolibre")).toBeNull();
     expect(pinFor(property([offer("MLU9"), offer("MLU2")]), pins, "mercadolibre")).toEqual(pins.get("MLU2"));
+  });
+});
+
+describe("mlDetailFields", () => {
+  const row = { listingId: "MLU1", readAt: "2027-01-02T00:00:00Z", amount: null, currency: null, ok: true as const };
+
+  it("a page without a description keeps the one read before", () => {
+    expect("description" in mlDetailFields({ ...row, description: null })).toBe(false);
+    expect(mlDetailFields({ ...row, description: "Con patio." }).description).toBe("Con patio.");
   });
 });

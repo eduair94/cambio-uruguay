@@ -53,7 +53,8 @@ describe('con qué id se pide', () => {
 
   it('no pide nada donde no hay texto', () => {
     expect(feedHasDescriptions('autos')).toBe(true)
-    expect(feedHasDescriptions('repuestos')).toBe(false)
+    for (const feed of ['repuestos', 'negocios-dentistas'])
+      expect(feedHasDescriptions(feed)).toBe(false)
   })
 
   // La vista rápida guarda lugar mientras el texto llega: pedirlo donde no hay mueve lo de abajo.
