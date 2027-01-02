@@ -15,6 +15,7 @@
 
 import { adDensityForPath, normalizeAdPath } from './ads'
 import { renderEmail } from './emailTemplate'
+import { pastedLink } from './pastedLink'
 
 export const FEEDBACK_KINDS = ['suggestion', 'bug', 'praise', 'helpful'] as const
 export type FeedbackKind = (typeof FEEDBACK_KINDS)[number]
@@ -30,6 +31,41 @@ export const MESSAGE_MIN = 3
 export const MESSAGE_MAX = 2000
 const EMAIL_MAX = 160
 const PATH_MAX = 300
+
+/** One line a page asks for besides the free text (the name of an app, its link). */
+export interface FeedbackLine {
+  readonly key: string
+  readonly label: string
+  readonly placeholder: string
+  /** What the field says when it is missing or wrong. */
+  readonly error: string
+  /** The line is an address: completed with its protocol, refused when it is not one. */
+  readonly link?: boolean
+}
+export const FEEDBACK_LINE_MAX = 200
+
+/** What is left for the free text once every line has its place in the message. */
+export const freeTextMax = (lines: readonly FeedbackLine[]): number =>
+  MESSAGE_MAX - lines.length * (FEEDBACK_LINE_MAX + 50)
+
+/**
+ * The message as it is stored and mailed: the lines first, one under the other, and then the text.
+ * Or the key of the first line that is missing or wrong.
+ */
+export function messageWithLines(
+  lines: readonly FeedbackLine[],
+  values: Readonly<Record<string, string>>,
+  text: string
+): { message: string } | { error: string } {
+  const written: string[] = []
+  for (const line of lines) {
+    const typed = (values[line.key] ?? '').replace(/\s+/g, ' ').trim()
+    const value = line.link ? pastedLink(typed) : typed
+    if (!value) return { error: line.key }
+    written.push(`${line.label}: ${value}`)
+  }
+  return { message: [written.join('\n'), text.trim()].filter(Boolean).join('\n\n') }
+}
 
 /** Days a page is not asked again after its question was answered. */
 export const ANSWERED_PATH_DAYS = 120

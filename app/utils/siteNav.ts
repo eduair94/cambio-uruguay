@@ -6206,6 +6206,22 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
           'steam uruguay',
         ],
       },
+      {
+        to: '/publicar-app-uruguaya',
+        labelKey: 'nav.publishApp',
+        icon: 'mdi-rocket-launch-outline',
+        priority: 0.7,
+        changefreq: 'monthly',
+        keywords: [
+          'publicar app uruguay',
+          'publicar mi app',
+          'promocionar app uruguay',
+          'directorio de apps uruguayas',
+          'donde publicar mi app',
+          'difundir mi proyecto',
+          'mandar mi app',
+        ],
+      },
     ],
   },
   {

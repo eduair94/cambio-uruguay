@@ -8,6 +8,7 @@ import { looksLikeEmail } from './carSellRequest'
 import type { ContentPageMeta } from './contentPage'
 import type { FaqItem } from './faqAnswers'
 import type { PageSource } from './pageSeo'
+import { pastedLink } from './pastedLink'
 import type { PhotoTile } from './photoTile'
 
 /** Day every figure below was read from its source. */
@@ -139,19 +140,6 @@ export type HolidayHomeSiteRequestError = 'name' | 'contact' | 'place' | 'link'
 const line = (value: unknown, max: number): string =>
   typeof value === 'string' ? value.replace(/\s+/g, ' ').trim().slice(0, max) : ''
 
-function linkOf(value: string): string | null {
-  if (!value) return ''
-  // «@micasa»: how a person writes their Instagram.
-  const handle = /^@([\w.]{1,30})$/.exec(value)?.[1]
-  if (handle) return `https://www.instagram.com/${handle}/`
-  try {
-    const url = new URL(/^https?:\/\//i.test(value) ? value : `https://${value}`)
-    return /\.[a-z][a-z0-9-]*$/i.test(url.hostname) && !url.username ? url.toString() : null
-  } catch {
-    return null
-  }
-}
-
 /** One check for the form and the server: the clean request, or the first field that is wrong. */
 export function holidayHomeSiteRequestOf(
   body: Record<string, unknown>
@@ -164,7 +152,7 @@ export function holidayHomeSiteRequestOf(
   if (!phone && !looksLikeEmail(contact)) return { error: 'contact' }
   const place = line(body.place, 120)
   if (place.length < 3) return { error: 'place' }
-  const link = linkOf(line(body.link, 500))
+  const link = pastedLink(line(body.link, 500))
   if (link === null) return { error: 'link' }
   return { request: { name, contact, place, link } }
 }
