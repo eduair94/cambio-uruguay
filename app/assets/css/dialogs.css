@@ -77,6 +77,11 @@
     margin: 0;
     overflow-wrap: anywhere;
   }
+  /* One line still measures 52px (the cross is taller); a title of two or three keeps clear of the
+   * edges. */
+  .cu-dialog-header--compact h2 {
+    padding-block: 8px;
+  }
 
   /* The body and the actions start on the header's vertical. The body is also the containing block of
    * what it scrolls: an absolute element inside it (the `d-sr-only` caption of a table) otherwise

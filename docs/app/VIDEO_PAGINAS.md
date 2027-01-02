@@ -32,8 +32,8 @@ APP DB videopages → /api/videos/pagina/<dirección>
 casa los subtítulos se leen sin clave (13 de 13).
 
 YouTube corta con un 429 a quien pide mucho: el lector
-pide 5 textos por hora y, al primer corte, deja YouTube para la hora siguiente (`blocked`). No hay que
-insistir a mano, porque alarga el corte.
+pide 5 textos por hora y, al primer corte, no le pide nada por 4 horas (`blocked`). El 1/1/2027, una hora
+después del corte seguía el 429. No hay que insistir a mano, porque alarga el corte.
 
 **Una transcripción nunca va a una página.** Es la obra del autor. Sólo sirve para escribir y comprobar el
 resumen.
