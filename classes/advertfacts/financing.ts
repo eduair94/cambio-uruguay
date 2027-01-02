@@ -37,7 +37,7 @@ const REFUSES_VERB = /\b(?:no|sin|ni|tampoco|nunca)(?: (?:se|nos|lo|la|te|pregun
 /** "Financiación: no", "financiación bancaria no disponible". «Financiación: no estar en el clearing» is a condition. */
 const REFUSES_AFTER = /^\w*(?: (?:bancari[oa]s?|hipotecari[oa]s?|propi[oa]s?|directa|de la casa|con bancos?|de bancos?))* ?[:=\-–]? ?(?:no(?= ?(?:$|[\n.,;!)/|]|(?:esta )?disponible|(?:se )?(?:acept|admit|ofrec|hace|realiza|hay|corresponde|aplica|es posible)\w* ?(?:$|[\n.,;!)])))|sin posibilidad)/;
 /** "Financiación propia no, bancaria sí": one lender is refused and the other offered. */
-const SAYS_YES = /\b(?:bancari[oa]|(?:con |por )?bancos?|propi[oa]|directa|de la casa) ?[:=]? ?si(?= ?(?:$|[\n.,;!)]))/;
+const SAYS_YES = /\bfinanci\w+(?: \w+){0,3} ?[:=]? ?no ?[,.;y/]+ ?(?:la |con |por )?(?:bancari[oa]|bancos?|propi[oa]|de la casa) ?[:=]? ?si(?= ?(?:$|[\n.,;!)]))/;
 const refusedAt = (text: string, match: RegExpMatchArray): boolean => {
   const at = match.index!, end = at + match[0].length;
   const before = lineBefore(text, at).slice(-90);
@@ -197,7 +197,7 @@ export function readFinancing(title: string, description: string, price: AdvertP
     if (!lenders.length && /\brequisitos (?:para|de)(?: \w+)? financiacion\b/.test(clause)) carried = "other";
     const offersHere = lenders.length ? [...clause.matchAll(OFFERS)].filter(match => !refusedAt(clause, match)).map(match => match.index!) : [];
     const live = lenders.filter(item => {
-      const not = clause.slice(0, item.at).match(/\bno (?:(?!pero |si |sino |solo |dud\w+ |olvid\w+ )\w+ ){0,7}$/);
+      const not = clause.slice(0, item.at).match(/\bno (?:(?!pero |si |sino |solo |dud\w+ |olvid\w+ )\w+ ){0,7}$|\bsin (?:(?:creditos?|prestamos?|tramites?|necesidad|ningun\w*|un|el|de) ){1,4}$/);
       // "No dude en consultar por financiación bancaria": the offer stands after the "no".
       const no = denied(clause, item.at) || (!!not && !offersHere.some(at => at > not.index! && at <= item.at)) || /^ ?:? ?no(?= ?(?:$|,))/.test(clause.slice(item.end));
       if (no && item.lender === "bank") bankDenied = true;

@@ -41,7 +41,7 @@ describe("financing of a vehicle", () => {
 
   it.each([
     "No admite financiación", "No aceptamos permutas ni financiación", "No ofrezco financiación", "No contamos con financiación propia",
-    "Financiación: no", "Financiación no disponible", "No pregunten por financiación", "No pregunte si financio", "No estoy interesado en financiar", "Sin posibilidad de financiación", "No se permuta ni se financia",
+    "Financiación: no", "Financiación no disponible", "No pregunten por financiación", "No financio, baño propio sí.", "Financiación: no\nCochera propia: si", "No financio, venta directa sí", "No pregunte si financio", "No estoy interesado en financiar", "Sin posibilidad de financiación", "No se permuta ni se financia",
   ])("a refusal is not an offer: %s", text => {
     expect(car(text)!.says).toContain("no_financia");
     expect(car(text)!.says).not.toContain("financia");
@@ -60,6 +60,10 @@ describe("financing of a vehicle", () => {
   });
   it.each(["Financiación propia no, bancaria sí", "Financiación propia: no. Bancaria: sí"])("one lender refused leaves the other: %s", text => {
     expect(car(text)!.says).toEqual(["financia", "financia_banco"]);
+  });
+  it("credit without a bank is not the bank's", () => {
+    for (const text of ["Sin trámites bancarios, financiamos", "Financiación directa, sin crédito bancario"]) expect(car(text)!.says).not.toContain("financia_banco");
+    for (const text of ["Sin entrega, financiación bancaria", "Sin interés financiación bancaria", "Sin entrega y hasta 60 cuotas con banco"]) expect(car(text)!.says).toContain("financia_banco");
   });
   it("the legal footer about money laundering is not a credit", () => {
     expect(home("Ley de prevención del lavado de activos y financiamiento del terrorismo")).toBeNull();
