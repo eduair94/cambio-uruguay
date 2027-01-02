@@ -916,6 +916,8 @@ export interface MotoFacet {
 }
 
 export interface MotoFacets {
+  /** Lo que dicen los avisos de la búsqueda (utils/advertFacts.ts). */
+  claims?: MotoFacet[]
   brands: MotoFacet[]
   models: MotoFacet[]
   departments: MotoFacet[]

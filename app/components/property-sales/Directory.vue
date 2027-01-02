@@ -411,6 +411,7 @@ import {
   type PropertySalesQuery,
   type PropertySalesResponse,
 } from '~/utils/propertySales'
+import { advertClaimsLabel, advertEntryCapLabel } from '~/utils/advertFacts'
 import { propertyMacroZone } from '~/utils/propertyMacroZones'
 import type { PropertySalesSearch } from '~/composables/usePropertySalesDirectory'
 import { landingLocation, type SearchLanding } from '~/utils/searchLandings/core'
@@ -606,6 +607,8 @@ const filterLabels: Record<string, string> = {
   minYield: 'minYield',
   rentDeal: 'rentalDeals',
   presale: 'presale',
+  dice: 'advertFacts',
+  entregaMax: 'advertFacts',
 }
 /** Los filtros que son un sí: el nombre alcanza, sin valor al lado. */
 const FLAG_FILTERS = ['agency', 'owner', 'parking', 'furnished', 'photos', 'rentDeal', 'presale']
@@ -622,6 +625,8 @@ function chipLabel(key: string, value: string): string {
   // Cortas, como en alquileres: en el teléfono cada palabra de más es un renglón de fichas.
   if (PLACE_FILTERS.includes(key)) return value
   if (key === 'type') return t(value)
+  if (key === 'dice') return advertClaimsLabel(query.value.dice)
+  if (key === 'entregaMax') return advertEntryCapLabel(Number(value))
   // Los dormitorios son exactos salvo el último escalón («8+»); los baños, un mínimo.
   if (key === 'bedrooms')
     return value === '0'

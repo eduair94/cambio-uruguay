@@ -95,6 +95,12 @@
             </ul>
             <p>{{ t('conditionsHint') }}</p>
           </section>
+          <DirectoryAdvertFacts
+            :facts="property.advert"
+            :closed="!!property.closed"
+            heading-tag="h2"
+            class="sale-detail__advert"
+          />
           <section
             v-if="data.priceHistory"
             class="sale-detail__section"
@@ -664,6 +670,9 @@ defineOgImageComponent('Cambio', {
 .sale-detail__section > p {
   margin-top: 16px;
   line-height: 1.75;
+}
+.sale-detail__advert {
+  margin-top: var(--cu-block-gap);
 }
 .sale-detail__description {
   margin-top: 16px;

@@ -54,6 +54,13 @@
           property.expenses ? `${t('expenses')}: ${money(property.expenses)}` : t('expensesUnknown')
         }}
       </p>
+      <!-- Lo que el texto del aviso ofrece para pagarla (utils/advertFacts.ts). -->
+      <p v-if="financing" class="property-card__soft sale-card__yield" data-test="sale-financing">
+        <VIcon icon="mdi-cash-multiple" size="16" aria-hidden="true" />
+        <span>
+          Financia: <span>{{ financing }}</span>
+        </span>
+      </p>
       <p
         v-if="yieldLine && !roi && !(rentalDeal && dealShown)"
         class="property-card__soft sale-card__yield"
@@ -134,6 +141,7 @@
 </template>
 
 <script setup lang="ts">
+import { advertFinancingShort } from '~/utils/advertFacts'
 import {
   propertySaleMoney,
   propertySalePath,
@@ -200,6 +208,7 @@ const facts = computed(() => {
     .filter(Boolean)
     .join(' · ')
 })
+const financing = computed(() => advertFinancingShort(props.property.advert))
 /** Rentabilidad estimada (docs/app/PROPERTY_YIELD.md): bruta, y la de un enero en zona de temporada. */
 const percent = (value: number) => rentalTight(rentPercent(value, locale.value))
 const yieldLine = computed(() => {

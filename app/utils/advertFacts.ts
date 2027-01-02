@@ -169,6 +169,19 @@ export function advertFactsRow(value: unknown): AdvertFacts | null {
 
 // ── Filtrar ─────────────────────────────────────────────────────────────────
 
+/** Lo elegido, de la URL («financia,permuta») o de un menú (una lista), en el orden del directorio. */
+export function advertClaimsOf(value: unknown, allowed: readonly AdvertClaim[]): AdvertClaim[] {
+  const asked = Array.isArray(value) ? value : String(value ?? '').slice(0, 300).split(',')
+  return allowed.filter(claim => asked.includes(claim))
+}
+/** La entrega máxima en dólares, también escrita «5.000». Sin una cifra positiva, null. */
+export function advertEntryOf(value: unknown): number | null {
+  const amount = Number(typeof value === 'string' ? value.replace(/[.\s]/g, '') : value)
+  return Number.isFinite(amount) && amount >= 1 ? Math.min(Math.round(amount), ADVERT_ENTRY_MAX) : null
+}
+export const advertClaimsLabel = (claims: readonly AdvertClaim[]): string =>
+  claims.map(claim => ADVERT_CLAIM_LABELS[claim]).join(' y ')
+
 /**
  * Lo que sólo ofrece quien vende. Con uno de éstos elegido, la entrega es la de su crédito: el banco
  * financia el 100 % en casi todas las automotoras, y «hasta US$ 3.000» dejaba pasar a todas.

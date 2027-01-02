@@ -135,6 +135,15 @@
           </div>
           <p>{{ t('priceHint') }}</p>
         </fieldset>
+        <fieldset>
+          <legend>{{ t('advertFacts') }}</legend>
+          <DirectoryAdvertFactsFields
+            v-model:dice="says"
+            v-model:entrega="entry"
+            :claims="SALE_ADVERT_CLAIMS"
+            :counts="claimCounts"
+          />
+        </fieldset>
         <!--
           En el diálogo, «Características» es un panel de Vuetify (DESIGN.md, «Collapsibles»), como
           en alquileres y en oportunidades; en la columna del escritorio, los campos a la vista. Un
@@ -275,6 +284,7 @@ import {
   VExpansionPanels,
   VExpansionPanelText,
 } from 'vuetify/components'
+import { SALE_ADVERT_CLAIMS, advertEntryOf, type AdvertClaim } from '~/utils/advertFacts'
 import {
   normalizePropertySalesQuery,
   PROPERTY_SALES_AMENITIES,
@@ -334,8 +344,19 @@ const bathroomItems = computed(() => [
   { title: t('any'), value: '' },
   ...Array.from({ length: 8 }, (_, i) => ({ title: `${i + 1}+`, value: i + 1 })),
 ])
+const says = computed<string[]>({
+  get: () => draft.value.dice,
+  set: picked => (draft.value.dice = picked as AdvertClaim[]),
+})
+const entry = computed<string>({
+  get: () => draft.value.entregaMax?.toString() ?? '',
+  set: typed => (draft.value.entregaMax = advertEntryOf(typed)),
+})
+const claimCounts = computed(() =>
+  (props.facets.claims ?? []).map(({ value, count }) => ({ slug: value, count }))
+)
 const facetItems = (key: keyof PropertySalesResponse['facets']) =>
-  props.facets[key].map(item => ({
+  (props.facets[key] ?? []).map(item => ({
     title: `${item.value} (${propertySaleNumber(item.count, locale)})`,
     value: item.value,
   }))

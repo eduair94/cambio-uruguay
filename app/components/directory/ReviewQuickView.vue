@@ -44,6 +44,8 @@
         heading-tag="h3"
       />
     </slot>
+    <!-- Un bloque más, sin reemplazar lo de arriba. -->
+    <slot name="details" :item="item" />
     <DirectoryInterest
       v-if="interest"
       :directory="interest"

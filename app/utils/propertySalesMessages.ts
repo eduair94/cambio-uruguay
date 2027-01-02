@@ -62,6 +62,7 @@ const es = {
   expensesUnknown: 'Gastos comunes sin informar',
   priceHint:
     'El filtro convierte el precio solicitado a la moneda elegida. Los gastos comunes mensuales se muestran por separado.',
+  advertFacts: 'Financiación y lo que dice el aviso',
   area: 'Superficie',
   areaBasis: 'Superficie a comparar',
   built: 'Construida',
@@ -322,6 +323,7 @@ const en: Messages = {
   expensesUnknown: 'Common expenses not reported',
   priceHint:
     'The filter converts the asking price to your chosen currency. Monthly common expenses are shown separately.',
+  advertFacts: 'Financing and what the advert says',
   area: 'Area',
   areaBasis: 'Area to compare',
   built: 'Built',
@@ -580,6 +582,7 @@ const pt: Messages = {
   expensesUnknown: 'Condomínio não informado',
   priceHint:
     'O filtro converte o preço pedido para a moeda escolhida. O condomínio mensal aparece separadamente.',
+  advertFacts: 'Financiamento e o que diz o anúncio',
   area: 'Área',
   areaBasis: 'Área a comparar',
   built: 'Construída',

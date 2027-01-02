@@ -1,3 +1,4 @@
+import { advertFactsRow } from '../../utils/advertFacts'
 import {
   propertySaleHasGeo,
   type PropertySaleListing,
@@ -45,6 +46,7 @@ export const propertySaleSummaryProjection = {
   'areas.reported': 1,
   furnished: 1,
   conditions: 1,
+  advert: 1,
   'geo.lat': 1,
   'geo.lng': 1,
   'geo.precision': 1,
@@ -187,6 +189,7 @@ export function publicPropertySaleSummary(row: PropertySaleSummary): PropertySal
           ),
         ]
       : [],
+    advert: advertFactsRow(row.advert),
     geo: propertySaleHasGeo(row.geo)
       ? {
           lat: row.geo!.lat,

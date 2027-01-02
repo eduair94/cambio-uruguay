@@ -20,6 +20,7 @@
         :publishers="[item]"
         heading-tag="h3"
       />
+      <DirectoryAdvertFacts :facts="item.advert" :closed="!!item.closed" />
     </template>
   </DirectoryReviewQuickView>
 </template>

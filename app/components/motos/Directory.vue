@@ -202,7 +202,15 @@
     icon="mdi-motorbike"
     :compare="motoCompare"
     :alert-host="false"
-  />
+  >
+    <template #details="{ item }">
+      <DirectoryAdvertFacts
+        :facts="item.advert"
+        :closed="!!item.closed"
+        :hidden="item.specs?.uniqueOwner ? ['unico_dueno'] : []"
+      />
+    </template>
+  </DirectoryReviewDialogs>
   <RentalAlertDialogHost />
 </template>
 

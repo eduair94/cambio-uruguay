@@ -72,6 +72,19 @@ export async function propertySalesListResponse(
         .option({ maxTimeMS: 10000 })
       return panel.soft(counts, [])
     }
+    // Each claim an advert makes, counted on what the search already found: they are asked together.
+    const claims = panel.soft(
+      model
+        .aggregate<{ _id: string; count: number }>([
+          ...stages,
+          { $project: { says: '$advert.says' } },
+          { $unwind: '$says' },
+          { $group: { _id: '$says', count: { $sum: 1 } } },
+        ])
+        .collation(PROPERTY_SALES_COLLATION)
+        .option({ maxTimeMS: 10000 }),
+      []
+    )
     const search = async () => {
       const totals = await model
         .aggregate([...stages, { $count: 'total' }])
@@ -97,8 +110,17 @@ export async function propertySalesListResponse(
         .option({ maxTimeMS: 10000 })
       return { total, pages, page, rows }
     }
-    const [result, departments, localities, neighborhoods, types, sellers, sources, coverage] =
-      await Promise.all([
+    const [
+      result,
+      departments,
+      localities,
+      neighborhoods,
+      types,
+      sellers,
+      sources,
+      coverage,
+      says,
+    ] = await Promise.all([
         onSale
           ? lastGoodPage(JSON.stringify(query), search)
           : search().then(value => ({ value, stale: false })),
@@ -109,6 +131,7 @@ export async function propertySalesListResponse(
         facet('sellerName', ['seller']),
         facet('source', ['source']),
         onSale ? loadPropertySalesCoverage() : NO_COVERAGE,
+        claims,
       ])
     const { total, pages, page, rows } = result.value
     const toFacet = (values: Array<{ _id: string; count: number }>): PropertySaleFacet[] =>
@@ -145,6 +168,7 @@ export async function propertySalesListResponse(
         types: toFacet(types),
         sellers: toFacet(sellers),
         sources: toFacet(sources),
+        claims: toFacet(says),
       },
     }
   } catch (error) {

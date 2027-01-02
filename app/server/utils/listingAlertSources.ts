@@ -190,14 +190,24 @@ const CAR_MARKS: readonly ListingAlertMark[] = [
     'ev.range.km',
     'ownership.patente.annualUyu',
     'ownership.monthly',
+    'advert.says',
+    'advert.financing',
   ].map(path => ({ path })),
   { path: 'dealerOffer.fit', known: value => value === 'debajo' },
   { path: 'opportunity.tier', known: value => value === 'strict' },
 ]
 const MOTO_MARKS: readonly ListingAlertMark[] = [
-  ...['displacement', 'type', 'color', 'km', 'department', 'specs.uniqueOwner', 'priceDrop'].map(
-    path => ({ path })
-  ),
+  ...[
+    'displacement',
+    'type',
+    'color',
+    'km',
+    'department',
+    'specs.uniqueOwner',
+    'priceDrop',
+    'advert.says',
+    'advert.financing',
+  ].map(path => ({ path })),
   // The filter by band reads the exact figure only where there is no band: either one is the fact.
   { path: 'displacementBand', known: (band, row) => present(band) || present(row.displacement) },
 ]
@@ -331,7 +341,7 @@ const SOURCES: Record<ListingAlertKind, ListingAlertSource> = {
 }
 
 /** Changing the marks of a kind changes what its ledger means: raise its version. */
-const VERSION: Partial<Record<ListingAlertKind, number>> = { 'car-search': 3, 'moto-search': 2 }
+const VERSION: Partial<Record<ListingAlertKind, number>> = { 'car-search': 4, 'moto-search': 3 }
 const listingAlertAlgorithm = (kind: ListingAlertKind) => `${kind}-v${VERSION[kind] ?? 1}`
 
 const usedPaths = new WeakMap<Record<string, string>, string[]>()
