@@ -91,14 +91,32 @@ describe("withoutPhones", () => {
     }
   );
 
+  it.each(["Cel 99.123 456", "WhatsApp al 97.163 835", "Cel de Ana 95.061 743", "Llamar a Juan 99.123 456", "Tel 24.001 234", "Contacto Juan: 99.123.000", "cel 99/123/456", "(099) 123/456", "+598_99_123_456", "cel 2901/2345"])(
+    "takes out a phone half written as a figure: %s",
+    (text) => {
+      expect(withoutPhones(text).replace(/\D/g, "")).toBe("");
+      expect(withoutPhones(`${text}. Gol 2014 138.000 km`)).toContain("Gol 2014 138.000 km");
+    }
+  );
+
+  it.each(["Consultas. 24.500.000 pesos", "Llamar. 24.900.000 UYU contado", "contacto.\n24.500.000 pesos", "Consultas. U$S 24.500.000"])(
+    "a price after a contact word is no phone: %s",
+    (text) => {
+      expect(withoutPhones(text)).toBe(text);
+      expect(phonesInText(text)).toEqual([]);
+    }
+  );
+
   // Found in review on 2027-01-02: the hourly repair cleans stored texts again, and took the year and the price.
   it("leaves a clean text as it is", () => {
     const words = ["Tel: ", "Cel ", "Consultas ", "WhatsApp al ", "📞 ", "Precio ", "U$S ", "Año ", ""];
-    const phones = ["099 123 456", "99.123.456", "2901 2345", "+598 99 123 456", "099/123/456", "24001234", ""];
+    const phones = ["099 123 456", "99.123.456", "2901 2345", "+598 99 123 456", "099/123/456", "24001234", "99.123 456", "de Ana 95.061 743", ""];
     const marks = [" ", ". ", " - ", " / ", ", ", "\n", ". Año ", ". U$S ", " km "];
     const figures = ["2014 138.000", "120.000 - 1.250", "59 1.4 2007", "60 70 80 90", "2014 1380", "24.500.000", "24.350.500", "1990 12 34 56", "2015", "15-12-2026 al 20-12-2026", "200 120 75 40"];
     for (const word of words) for (const phone of phones) for (const mark of marks) for (const figure of figures) for (const tail of figures.slice(0, 5)) {
       const once = withoutPhones(`${word}${phone}${mark}${figure}${mark}${tail}`);
+      // «2014 1380» is a year and an engine here; the reader, near a contact word, takes it for a landline.
+      if (!once.includes("2014 1380") && phonesInText(once).length) expect(once, "a phone is left").toBe("");
       const spaced = once.replace(/ +/g, " ");
       if (withoutPhones(once) !== once || withoutPhones(spaced) !== spaced) expect(withoutPhones(spaced), JSON.stringify(`${word}${phone}${mark}${figure}${mark}${tail}`)).toBe(spaced);
     }

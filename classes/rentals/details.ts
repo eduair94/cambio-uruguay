@@ -30,7 +30,9 @@ export function rentalDescription(value: unknown, limit = ADVERT_TEXT_MAX): stri
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, "")
     .replace(/\b[A-Z0-9._%+-]+\s*@\s*[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "")
     .replace(/(?:https?:\/\/|www\.)[^\s<>]+/gi, "")
-    .replace(BARE_LINK, "");
+    .replace(BARE_LINK, "")
+    // Before the phones: two spaces inside one hide it from a rule that expects one.
+    .replace(/[ \t\u00A0]+/g, " ");
   return withoutPhones(plain)
     .replace(/\B@[\p{L}\p{N}_.]{3,}/gu, "")
     .replace(/[ \t\u00A0]+/g, " ")

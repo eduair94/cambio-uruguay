@@ -42,6 +42,12 @@ const CONTACT_BEFORE = new RegExp(
   "iu"
 );
 
+/** The same with a name in between («Cel de Ana 95.061 743»), up to a full stop: there only a phone with dots goes. */
+const CONTACT_NEAR = new RegExp(`(?:(?<!\\p{L})(?:${CONTACT})(?!\\p{L})|📞|📱|☎)\\.?[^\\d.\\n]{0,25}$`, "iu");
+/** «99.123 456», «24.001 234»: after a contact word, not a price and a measure. */
+const HALF_DOTTED = /(?<![\d.,])(?:9[1-9]|2\d|4[2-7])\.(?!000)\d{3}[ \-]?\d{3}(?!\d)(?![.,]\d)/g;
+const MONEY_AFTER = /^\s*(?:\$|(?:u\$?s|usd|uyu|d[oó]lares|pesos)(?!\p{L}))/iu;
+
 const YEAR = /^(?:19[3-9]\d|20[0-4]\d)$/;
 /** «138.000», «1.250.000». */
 const THOUSANDS = /^[1-9]\d{0,2}(?:\.\d{3})+$/;
@@ -89,13 +95,14 @@ function plainlyExplained(line: string): boolean {
 }
 
 /** What is left of one run once its phones are out. `written` is the text before it, `clean` the same without phones. */
-function cleanRun(run: string, written: string, clean: string): string {
-  const plain = withoutPlainPhones(run);
+function cleanRun(run: string, written: string, clean: string, after: string): string {
+  const near = CONTACT_NEAR.test(clean);
+  const plain = near ? withoutPlainPhones(run).replace(HALF_DOTTED, "") : withoutPlainPhones(run);
   const previous = FIGURE_BEFORE.exec(written)?.[0] ?? "";
   const beside = CONTACT_BEFORE.test(clean) || plain !== run || withoutPlainPhones(previous) !== previous;
-  const priced = PRICE_BEFORE.test(clean);
+  const priced = PRICE_BEFORE.test(clean) || MONEY_AFTER.test(after);
   const rest = plain.replace(DOTTED, (figure: string, offset: number) =>
-    (priced && offset === 0) || (!beside && figure.endsWith("000")) ? figure : ""
+    (priced && offset === 0) || (!beside && !near && figure.endsWith("000")) ? figure : ""
   );
   // A line break ends a figure: only a phone is written across lines, and those are gone by now.
   const kept = rest
@@ -115,14 +122,17 @@ function cleanRun(run: string, written: string, clean: string): string {
 }
 
 /**
- * A mobile with other signs between its digits («099/123/456», «099. 123. 456») and a phone with the dots of
- * a price after its contact word («Tel 24.001.234»), written together. The contact reader and the cleaner
- * both start here: a number the cleaner takes out has to be one the reader saves.
+ * Phones written with the signs of a figure, put together: «099/123/456», «099. 123. 456», and after a contact
+ * word «Cel 99/123/456» or «Tel 24.001.234». The contact reader and the cleaner both start here: a number the
+ * cleaner takes out has to be one the reader saves.
  */
-const ODD_MOBILE = /(?<![\d.,/])09[1-9](?:[\s./_*·|,\-]{0,3}\d){6}(?!\d)/g;
-const DOTTED_CONTACT = new RegExp(`((?<!\\p{L})(?:${CONTACT})(?!\\p{L})[\\s:.\\-]{0,5})((?:9[1-9]|2\\d|4[2-7])\\.\\d{3}\\.\\d{3})(?!\\d)(?![.,]\\d)`, "giu");
+const ODD_MOBILE = /(?<![\d.,/])(?:\+?598[\s./_*·|,()\-]{0,3}0?|0)9[1-9](?:[\s./_*·|,()\-]{0,3}\d){6}(?!\d)/g;
+const CONTACT_PHONE = new RegExp(
+  `((?<!\\p{L})(?:${CONTACT})(?!\\p{L})[ \\t:.\\-]{0,5})((?:9[1-9]|2\\d|4[2-7])(?:\\.\\d{3}\\.(?!000)\\d{3}|[\\/_*·|,]\\d{3}[\\/_*·|,]\\d{3}|\\d{2}[\\/_*·|,]\\d{4}))(?!\\d)(?![.,]\\d)(?!\\s*(?:\\$|u\\$?s|usd|uyu|pesos|d[oó]lares))`,
+  "giu"
+);
 export const joinedPhones = (text: string): string =>
-  text.replace(ODD_MOBILE, (phone) => phone.replace(/\D/g, "")).replace(DOTTED_CONTACT, (_, word: string, phone: string) => word + phone.replace(/\D/g, ""));
+  text.replace(ODD_MOBILE, (phone) => phone.replace(/\D/g, "")).replace(CONTACT_PHONE, (_, word: string, phone: string) => word + phone.replace(/\D/g, ""));
 
 /**
  * The text without its phone numbers; every other figure stays where the seller wrote it. Some texts are
@@ -134,7 +144,7 @@ export function withoutPhones(text: string): string {
   let end = 0;
   for (const match of written.matchAll(RUN)) {
     clean += written.slice(end, match.index);
-    clean += cleanRun(match[0], written.slice(Math.max(0, match.index - 45), match.index), clean.slice(-45));
+    clean += cleanRun(match[0], written.slice(Math.max(0, match.index - 45), match.index), clean.slice(-45), written.slice(match.index + match[0].length, match.index + match[0].length + 12));
     end = match.index + match[0].length;
   }
   clean += written.slice(end);
