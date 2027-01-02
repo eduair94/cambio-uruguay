@@ -26,7 +26,7 @@
       compact
       class="car-toolbar__assistant"
     />
-    <VMenu>
+    <VMenu v-model="sorting" v-bind="popupProps">
       <template #activator="{ props: menuProps }">
         <VBtn
           v-bind="menuProps"
@@ -39,6 +39,14 @@
           <span class="car-toolbar__sort-label">{{ sortLabel }}</span>
         </VBtn>
       </template>
+      <DialogHeader
+        v-if="phone"
+        compact
+        :title="$t('chairMarket.sortLabel')"
+        :close-label="$t('close')"
+        @click.stop
+        @close="sorting = false"
+      />
       <VList density="comfortable" :selected="[sort]" data-testid="car-sort-menu">
         <VListItem
           v-for="item in items"
@@ -87,6 +95,11 @@ const props = withDefaults(
   }
 )
 const emit = defineEmits<{ open: []; 'update:sort': [value: string] }>()
+
+const { t } = useI18n()
+// En el teléfono, el popup de los demás selectores del sitio (composables/usePhonePopup.ts).
+const sorting = ref(false)
+const { phone, popupProps } = usePhonePopup(sorting, { label: () => t('chairMarket.sortLabel') })
 
 const closed = useClosed()
 const active = computed(() => props.activeCount + (closed?.chips.value.length ?? 0))

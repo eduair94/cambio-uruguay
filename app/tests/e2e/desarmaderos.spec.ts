@@ -168,6 +168,54 @@ test('the phone filters are a drawer, and an empty search says so', async ({ pag
   await expectNoSideScroll(page)
 })
 
+// On a phone the list of a field is a popup (pickers/). The page writes the URL with every choice,
+// while the popup is still open: the choices have to survive its closing.
+test('a phone picks several values in a popup, and the URL keeps them', async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 })
+  await open(page)
+  await page.getByTestId('car-filters-trigger').click()
+  await page.getByTestId('car-mobile-filters-dialog').waitFor()
+  await page
+    .getByTestId('car-mobile-filters-dialog')
+    .getByTestId('desarmaderos-departamento')
+    .locator('.v-field')
+    .click()
+  const picker = page.locator('.v-overlay--active > .cu-picker')
+  await picker.getByRole('option', { name: /^Canelones/ }).click()
+  await expect(page).toHaveURL(/departamento=canelones/)
+  await picker.getByRole('option', { name: /^Maldonado/ }).click()
+  await shot(page, 'departamento-popup-360-light')
+  await picker.getByRole('button', { name: 'Listo' }).click()
+  await expect(picker).toHaveCount(0)
+  await page.getByTestId('car-filters-apply').click()
+  await expect(page.getByTestId('car-filters-apply')).toBeHidden()
+  await expect(page).toHaveURL(/departamento=canelones(,|%2C)maldonado/)
+  await expect(page.getByTestId('desarmaderos-count')).toContainText('20')
+
+  await page.getByTestId('car-sort-trigger').click()
+  await shot(page, 'orden-popup-360-light')
+  await picker.getByTestId('car-sort-menu').getByText('Por nombre').click()
+  await expect(picker).toHaveCount(0)
+  await expect(page).toHaveURL(/orden=nombre/)
+  await expect(page.getByTestId('car-sort-trigger')).toContainText('Por nombre')
+})
+
+// Without CloseWatcher (Safari, Firefox) Back is Vuetify's own: it closes the popup and stays.
+test('Back closes the popup and stays on the page in a browser without CloseWatcher', async ({
+  page,
+}) => {
+  await page.addInitScript(() => Reflect.deleteProperty(window, 'CloseWatcher'))
+  await page.setViewportSize({ width: 360, height: 800 })
+  await open(page)
+  await page.getByTestId('car-sort-trigger').click()
+  const picker = page.locator('.v-overlay--active > .cu-picker')
+  await expect(picker).toBeVisible()
+  await page.evaluate(() => window.history.back())
+  await expect(picker).toHaveCount(0)
+  await expect(page).toHaveURL(new RegExp(PATH))
+  await expect(page.locator('h1')).toContainText('Desarmaderos de autos en Uruguay')
+})
+
 test('the deregistration guide opens and its table fits a phone', async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 800 })
   await page.goto('/guias/dar-de-baja-un-vehiculo-uruguay', { waitUntil: 'domcontentloaded' })

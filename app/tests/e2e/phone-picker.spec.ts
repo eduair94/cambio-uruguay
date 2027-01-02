@@ -8,7 +8,7 @@ const SHOTS = process.env.TABLE_AUDIT_SHOTS === '1'
 const SELECT_PAGE = '/que-auto-comprar-uruguay'
 const SEARCH_PAGE = '/derechos-consumidor-compras-online'
 const FREE_TEXT_PAGE = '/hacer-curriculum-uruguay'
-const TABLE_PAGE = '/prestamo-sin-recibo-de-sueldo-uruguay'
+const TABLE_PAGE = '/mcp-ine-uruguay'
 
 test.setTimeout(90_000)
 test.use({
@@ -41,9 +41,13 @@ async function tapField(page: Page, label: string) {
 }
 const settled = (box: Locator) =>
   box.evaluate(element =>
-    Promise.allSettled(element.getAnimations({ subtree: true }).map(a => a.finished)).then(
-      () => undefined
-    )
+    // La barra de carga de un campo gira sin fin aunque no se vea.
+    Promise.allSettled(
+      element
+        .getAnimations({ subtree: true })
+        .filter(a => Number.isFinite(a.effect?.getComputedTiming().endTime))
+        .map(a => a.finished)
+    ).then(() => undefined)
   )
 async function shot(page: Page, name: string) {
   if (SHOTS) await page.screenshot({ path: `test-results/phone-picker/${name}.png` })
@@ -72,7 +76,7 @@ for (const theme of ['light', 'dark'] as const)
     const options = popup(page).getByRole('option')
     for (const box of await options.evaluateAll(rows => rows.map(row => row.clientHeight)))
       expect(box).toBeGreaterThanOrEqual(48)
-    const chosen = (await options.last().innerText()).trim()
+    const chosen = ((await options.last().textContent()) ?? '').trim()
     const before = (await control.boundingBox())!
     await options.last().tap()
     await expect(popup(page)).toHaveCount(0)
@@ -81,6 +85,17 @@ for (const theme of ['light', 'dark'] as const)
   })
 
 test('el velo, la cruz y Atrás lo cierran sin salir de la página', async ({ page }) => {
+  // En Android, Atrás avisa a `CloseWatcher`; Playwright no tiene ese botón y se lo pide al objeto.
+  await page.addInitScript(() => {
+    const scope = window as any
+    const Native = scope.CloseWatcher
+    scope.CloseWatcher = class extends Native {
+      constructor() {
+        super()
+        scope.backButton = this
+      }
+    }
+  })
   await open(page, SELECT_PAGE)
   const label = 'Caja'
   await tapField(page, label)
@@ -90,7 +105,7 @@ test('el velo, la cruz y Atrás lo cierran sin salir de la página', async ({ pa
   await popup(page).getByRole('button', { name: 'Cerrar' }).tap()
   await expect(popup(page)).toHaveCount(0)
   await tapField(page, label)
-  await page.goBack()
+  await page.evaluate(() => (window as any).backButton.requestClose())
   await expect(popup(page)).toHaveCount(0)
   await expect(page).toHaveURL(new RegExp(SELECT_PAGE))
   await expect(page.locator('html')).not.toHaveClass(/v-overlay-scroll-blocked/)
@@ -109,7 +124,7 @@ for (const theme of ['light', 'dark'] as const)
     const all = await options.count()
     const height = (await popup(page).boundingBox())!.height
     await shot(page, `buscador-${theme}`)
-    const word = (await options.nth(1).innerText()).trim()
+    const word = ((await options.nth(1).textContent()) ?? '').trim()
     await popup(page).getByRole('textbox', { name: 'Buscar' }).fill(word)
     await expect.poll(() => options.count()).toBeLessThan(all)
     // La caja no cambia de alto mientras se escribe.

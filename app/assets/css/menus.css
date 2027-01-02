@@ -94,6 +94,17 @@
   border-top: 1px solid rgba(var(--v-border-color), var(--v-border-opacity));
 }
 
+/* The box is the popup's: the list of a VMenu brings its own corners and shadow. */
+.cu-picker > .v-list {
+  border-radius: 0;
+  box-shadow: none;
+}
+
+/* The focus ring of a row that goes from side to side is cut by the box: it is drawn inside. */
+.cu-picker .v-list-item:focus-visible {
+  outline-offset: -2px;
+}
+
 /* The «Sort by» list of a stacked table is drawn by Vuetify, with no slot for a header: its name is
  * the popup's own label. */
 .cu-picker--named::before {

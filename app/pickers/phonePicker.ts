@@ -192,7 +192,8 @@ export function withPhonePicker<T extends Component>(Base: T, kind: PickerKind):
             renderHeader(slot, own),
             slots['menu-header']?.(slot),
           ],
-          ...(ownsEmpty && kind.search && { 'no-data': () => h(VListItem, { title: emptyText() }) }),
+          ...(ownsEmpty &&
+            kind.search && { 'no-data': () => h(VListItem, { title: emptyText() }) }),
           ...((withFooter || slots['menu-footer']) && {
             'menu-footer': (slot: MenuSlot) => [
               slots['menu-footer']?.(slot),

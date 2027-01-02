@@ -25,7 +25,6 @@ vi.mock('~/components/DialogHeader.vue', () => ({
 }))
 
 let phone = true
-const history = vi.fn()
 let app: App | null = null
 
 function stubBrowser() {
@@ -53,10 +52,8 @@ function stubBrowser() {
 
 beforeEach(() => {
   phone = true
-  history.mockReset()
   vi.resetModules()
   vi.stubGlobal('useI18n', () => ({ t: (key: string) => key }))
-  vi.stubGlobal('useOverlayHistory', history)
   stubBrowser()
 })
 afterEach(() => {
@@ -100,6 +97,8 @@ async function mount(name: 'VSelect' | 'VAutocomplete' | 'VCombobox', props: Rec
 }
 
 const popup = () => document.querySelector<HTMLElement>('.cu-picker')
+// Vuetify takes the closed menu out of the document.
+const isOpen = () => Boolean(popup()?.closest('.v-overlay--active'))
 const options = () =>
   [...document.querySelectorAll('.v-overlay__content [role="option"]')].map(el =>
     el.textContent!.trim()
@@ -137,7 +136,6 @@ describe('VSelect on a phone', () => {
 
   it('picks one and closes; the cross closes without picking', async () => {
     const { state } = await mount('VSelect', { label: 'x', items: ['a', 'b'], modelValue: 'a' })
-    const isOpen = () => popup()!.closest('.v-overlay')!.classList.contains('v-overlay--active')
     await openField()
     option('b').click()
     await settle()
@@ -168,7 +166,7 @@ describe('VSelect on a phone', () => {
     expect(done.textContent).toBe('picker.done')
     done.click()
     await settle()
-    expect(popup()!.closest('.v-overlay')!.classList.contains('v-overlay--active')).toBe(false)
+    expect(isOpen()).toBe(false)
   })
 
   it('follows a label that changes', async () => {
@@ -191,15 +189,67 @@ describe('VSelect on a phone', () => {
     expect(popup()!.style.maxHeight).toBe('')
   })
 
-  it('goes into the browser history, so Back closes it', async () => {
+  it('closes with Back through CloseWatcher, and lets go of it when it closes another way', async () => {
+    const watchers: Array<{ onclose: (() => void) | null; destroyed: boolean }> = []
+    class CloseWatcher {
+      onclose: (() => void) | null = null
+      destroyed = false
+      constructor() {
+        watchers.push(this)
+      }
+
+      destroy() {
+        this.destroyed = true
+      }
+    }
+    vi.stubGlobal('CloseWatcher', CloseWatcher)
     await mount('VSelect', { label: 'x', items: ['a'], modelValue: null })
-    const [open, config] = history.mock.calls[0]!
-    expect(config.enabled.value).toBe(true)
+    expect(watchers).toHaveLength(0)
     await openField()
-    expect(open.value).toBe(true)
-    open.value = false
+    expect(watchers).toHaveLength(1)
+    watchers[0]!.onclose!()
     await settle()
-    expect(popup()!.closest('.v-overlay')!.classList.contains('v-overlay--active')).toBe(false)
+    expect(isOpen()).toBe(false)
+    await openField()
+    option('a').click()
+    await settle()
+    expect(watchers[1]!.destroyed).toBe(true)
+  })
+
+  // Many pages write the URL with every choice, with the list still open. An entry of the popup's
+  // own took that write with it when it closed, and a router.replace closed a list of several
+  // options at the first one.
+  it('adds nothing to the browser history', async () => {
+    const push = vi.spyOn(window.history, 'pushState')
+    const go = vi.spyOn(window.history, 'go')
+    await mount('VSelect', { label: 'x', items: ['a'], modelValue: null })
+    await openField()
+    option('a').click()
+    await settle()
+    expect(push).not.toHaveBeenCalled()
+    expect(go).not.toHaveBeenCalled()
+  })
+
+  it('stays the popup until it closes when the phone is turned', async () => {
+    let turn = () => {}
+    window.matchMedia = (() => ({
+      matches: true,
+      addEventListener: (_: string, listen: (event: { matches: boolean }) => void) => {
+        turn = () => listen({ matches: false })
+      },
+      removeEventListener() {},
+    })) as any
+    await mount('VSelect', { label: 'x', items: ['a'], modelValue: null })
+    await openField()
+    turn()
+    await settle()
+    expect(isOpen()).toBe(true)
+    option('a').click()
+    await settle()
+    expect(isOpen()).toBe(false)
+    await openField()
+    expect(popup()).toBeNull()
+    expect(options()).toEqual(['a'])
   })
 })
 
@@ -207,7 +257,11 @@ describe('VAutocomplete on a phone', () => {
   const items = ['Centro', 'Cordón', 'Pocitos']
 
   it('moves the typing into the popup, and the field behind opens no keyboard', async () => {
-    const { host, state } = await mount('VAutocomplete', { label: 'Barrio', items, modelValue: null })
+    const { host, state } = await mount('VAutocomplete', {
+      label: 'Barrio',
+      items,
+      modelValue: null,
+    })
     expect(host.querySelector('input[role="combobox"]')!.getAttribute('inputmode')).toBe('none')
     await openField()
     expect(options()).toEqual(items)
@@ -240,7 +294,11 @@ describe('VAutocomplete on a phone', () => {
 
 describe('VCombobox on a phone', () => {
   it('accepts what was typed even when it is not on the list', async () => {
-    const { state } = await mount('VCombobox', { label: 'Puesto', items: ['Cajero'], modelValue: '' })
+    const { state } = await mount('VCombobox', {
+      label: 'Puesto',
+      items: ['Cajero'],
+      modelValue: '',
+    })
     await openField()
     await type('Panadero')
     expect(popup()!.textContent).toContain('picker.useTyped')
@@ -253,7 +311,11 @@ describe('VCombobox on a phone', () => {
 describe('on a larger screen', () => {
   it('leaves the anchored menu of Vuetify as it was', async () => {
     phone = false
-    const { host } = await mount('VAutocomplete', { label: 'x', items: ['a', 'b'], modelValue: null })
+    const { host } = await mount('VAutocomplete', {
+      label: 'x',
+      items: ['a', 'b'],
+      modelValue: null,
+    })
     expect(host.querySelector('input[role="combobox"]')!.hasAttribute('inputmode')).toBe(false)
     await openField()
     expect(options()).toEqual(['a', 'b'])

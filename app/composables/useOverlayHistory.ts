@@ -51,8 +51,7 @@ export interface OverlayHistoryOptions {
  * página; cerrarlo a mano consume su entrada del historial. Ver `utils/overlayHistory.ts`.
  *
  * Es para popups modales o de pantalla completa (cajón de filtros, guardados, alertas, visor de
- * fotos, vista rápida). Los menús chicos anclados (VMenu) no lo usan. Un campo con lista (`pickers/`),
- * el calendario y el idioma sí, pero sólo en el teléfono, donde son un popup (usePhonePopup.ts).
+ * fotos, vista rápida). Los menús chicos anclados (VMenu, VSelect) no lo usan.
  *
  * El popup manejado lleva además `:close-on-back="false"`: el de Vuetify sólo ve navegaciones del
  * router y, con dos mecanismos a la vez, uno de ellos retrocede de más. Lo vigila

@@ -1,4 +1,4 @@
-import { computed, onMounted, onScopeDispose, shallowRef, watch } from 'vue'
+import { computed, isRef, onMounted, onScopeDispose, shallowRef, watch } from 'vue'
 import type { ComputedRef, Ref, ShallowRef } from 'vue'
 import { blockDialogScroll } from '~/utils/dialogScroll'
 
@@ -6,6 +6,11 @@ import { blockDialogScroll } from '~/utils/dialogScroll'
  * En el teléfono, un menú anclado a su campo queda tapado por el teclado, cortado por el borde o
  * más angosto que sus opciones. Acá se abre como el `<select>` del sistema: un popup centrado sobre
  * un velo, que Atrás cierra. En el escritorio no cambia nada.
+ *
+ * No lleva entrada en el historial (`useOverlayHistory`): muchas páginas escriben la dirección con
+ * cada elección, con la lista todavía abierta. La elección caía sobre esa entrada y se perdía al
+ * cerrar, y una lista de varias opciones se cerraba con la primera. Atrás lo atiende `CloseWatcher`,
+ * el mismo aviso que cierra un `<select>`; sin él (Safari, Firefox), el `closeOnBack` de Vuetify.
  *
  * Lo usan los campos con lista (`pickers/`) y los VMenu que son un selector (fecha, idioma):
  *
@@ -30,6 +35,13 @@ export function phoneScreen(): ShallowRef<boolean> {
   screen = matches
   return matches
 }
+
+/** Falta en los tipos del DOM de esta versión de TypeScript. */
+interface CloseWatcherLike {
+  onclose: (() => void) | null
+  destroy: () => void
+}
+type CloseWatcherWindow = Window & { CloseWatcher?: new () => CloseWatcherLike }
 
 export interface PhonePopupLook {
   label: string
@@ -70,7 +82,14 @@ export function usePhonePopup(
 
   onMounted(() => {
     const matches = phoneScreen()
-    watch(matches, value => (phone.value = value), { immediate: true })
+    // Girado con el popup abierto, sigue siendo el popup hasta que se cierra.
+    watch(
+      [matches, isOpen],
+      ([value, opened]) => {
+        if (!opened) phone.value = value
+      },
+      { immediate: true }
+    )
   })
 
   // Lo que el teclado deja libre. `dvh` no lo descuenta.
@@ -86,30 +105,39 @@ export function usePhonePopup(
     window.visualViewport?.removeEventListener('resize', measure)
     window.visualViewport?.removeEventListener('scroll', measure)
   }
+  let watcher: CloseWatcherLike | null = null
+  function watchBack() {
+    const { CloseWatcher } = window as CloseWatcherWindow
+    if (!CloseWatcher) return
+    watcher = new CloseWatcher()
+    watcher.onclose = () => {
+      watcher = null
+      if (close) close()
+      else if (isRef(open)) open.value = false
+    }
+  }
+  function release() {
+    stopMeasuring()
+    watcher?.destroy()
+    watcher = null
+  }
   if (import.meta.client) {
     watch(
       () => phone.value && isOpen(),
       active => {
-        stopMeasuring()
+        release()
         if (!active) return
+        watchBack()
         measure()
         window.visualViewport?.addEventListener('resize', measure)
         window.visualViewport?.addEventListener('scroll', measure)
       }
     )
-    onScopeDispose(stopMeasuring)
+    onScopeDispose(release)
   }
 
-  useOverlayHistory(open, { enabled: phone, ...(close && { close }) })
-
   const popupProps = computed(() =>
-    phone.value
-      ? {
-          ...phonePopupMenuProps({ label: label(), search, style: room.value }),
-          // Atrás lo maneja useOverlayHistory.
-          closeOnBack: false,
-        }
-      : undefined
+    phone.value ? phonePopupMenuProps({ label: label(), search, style: room.value }) : undefined
   )
   return { phone: computed(() => phone.value) as ComputedRef<boolean>, popupProps }
 }

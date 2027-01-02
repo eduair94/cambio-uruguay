@@ -21,7 +21,7 @@ const read = (file: string) => readFileSync(join(APP, file), 'utf8')
 describe('blueprint de Vuetify del sitio', () => {
   it('el plugin lo usa y no declara al lado nada de lo que el blueprint ya trae', () => {
     const plugin = read('plugins/vuetify.ts')
-    expect(plugin).toMatch(/import \{ VUETIFY_BLUEPRINT \} from '~\/utils\/vuetifyBlueprint'/)
+    expect(plugin).toMatch(/import \{[^}]*\bVUETIFY_BLUEPRINT \} from '~\/utils\/vuetifyBlueprint'/)
     expect(plugin).toMatch(/createVuetify\(\{[\s\S]*?\n {4}blueprint: VUETIFY_BLUEPRINT,/)
     for (const key of ['defaults', 'theme', 'display', 'icons']) {
       expect(plugin, `plugins/vuetify.ts declara \`${key}:\``).not.toMatch(
