@@ -1,6 +1,7 @@
 import { MotoCatalogModel } from '../../../models/MotoCatalog'
 import { MotoCatalogMetaModel } from '../../../models/MotoCatalogMeta'
 import { MotoMarketSnapshotModel } from '../../../models/MotoMarketSnapshot'
+import { descriptionForFicha } from '../../../utils/advertDescription'
 import { findClosedCopy } from '../../../utils/closedCopy'
 import { connectDb } from '../../../utils/db'
 import { withFacebookCovers } from '../../../utils/facebookCovers'
@@ -88,7 +89,7 @@ export default defineEventHandler(async (event): Promise<MotoAvisoResponse> => {
   const today = new Date().toISOString().slice(0, 10)
   const floor = motoFreshFloor(today, freshDays)
   const subject = moto
-  const [modelDoc, similarRows, priceHistory, facebook] = await Promise.all([
+  const [modelDoc, similarRows, priceHistory, facebook, description] = await Promise.all([
     MotoMarketSnapshotModel.findOne({ key: motoFichaSlug(subject) })
       .select({ _id: 0, key: 1, generatedAt: 1, snapshot: 1 })
       .maxTimeMS(3_000)
@@ -108,6 +109,7 @@ export default defineEventHandler(async (event): Promise<MotoAvisoResponse> => {
       .catch(() => []),
     motoHistory(key).catch(() => null),
     facebookItemForFicha(subject.permalink),
+    descriptionForFicha(subject),
   ])
   const model = (modelDoc as unknown as MotoPublicModelDoc | null)?.snapshot ?? null
   const similar = ((similarRows ?? []) as unknown as MotoPublicListing[])
@@ -128,6 +130,7 @@ export default defineEventHandler(async (event): Promise<MotoAvisoResponse> => {
     similar: await withFacebookCovers(similar, { link: 'permalink', photo: 'picture' }),
     priceHistory,
     facebook,
+    description,
     generatedAt,
   }
 })

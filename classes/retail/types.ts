@@ -42,6 +42,8 @@ export interface RetailListing {
    * see a reference price, so they leave this undefined rather than fabricate one.
    */
   listPrice?: number | null;
+  /** The store's own text, as published (HTML included); classes/advertdescriptions cleans and keeps it. */
+  description?: string;
   observedAt: string;
 }
 

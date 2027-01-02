@@ -229,7 +229,7 @@ export function buildDepositos(readings: readonly DepositoReading[], usdUyu: num
       sellerKey: reading.sellerKey,
       row: {
         listingId: reading.id, op: reading.op, kind, source: reading.source, url: reading.url, title: reading.title,
-        description: publicDescription(reading.description, reading.sellerName), image: reading.images[0] ?? null, images: reading.images,
+        description: publicDescription(reading.description, reading.sellerName), original: reading.description, image: reading.images[0] ?? null, images: reading.images,
         ...figures, currency: reading.currency, plusVat: pricePlusVat(reading.title, reading.description),
         // A figure above the rent is the rent typed again, or a year of it.
         expensesUsd: reading.op === "alquiler" && expenses && expenses >= 5 && figures.priceUsd !== null && expenses < figures.priceUsd ? Math.round(expenses) : null,

@@ -181,7 +181,7 @@ export function publicFacebookItem(
     status: state ? 'gone' : 'ok',
     state,
     photos,
-    description: text(doc.description, 2_000),
+    description: text(doc.description, 8_000),
     condition: text(doc.conditionLabel, 80),
     brand: text(doc.brand, 80),
     publishedAt,

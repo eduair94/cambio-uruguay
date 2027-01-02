@@ -201,12 +201,12 @@ describe("the text the photo job read", () => {
     expect(withPhotoTexts([other], texts)[0]).toBe(other);
   });
 
-  it("marks the text as sanitized: the phone filter also takes a price written next to a phone", () => {
+  it("keeps a price written next to a phone, and marks the text as sanitized: it verifies nothing", () => {
     const raw = "GEELY GEOMETRY E\nPRECIO CONTADO U$S 14.800\n099 123 456";
-    const lost = new Map([[card.id, { title: card.title, description: rentalDescription(raw), readAt: "2026-12-27T12:56:33.873Z" }]]);
-    const [read] = withPhotoTexts([card], lost);
-    expect(read!.item!.description).not.toContain("14.800");
-    // Still published with the listed number, as without the text, and not verified by it.
+    const cleaned = new Map([[card.id, { title: card.title, description: rentalDescription(raw), readAt: "2026-12-27T12:56:33.873Z" }]]);
+    const [read] = withPhotoTexts([card], cleaned);
+    expect(read!.item!.description).toContain("U$S 14.800");
+    expect(read!.item!.description).not.toMatch(/099|123|456/);
     const car = fbCardToCar(read!, read!.item, context)!;
     expect(car.listing.price).toBe(7_400);
     expect(car.detail).toMatchObject({ sanitized: true });

@@ -1,9 +1,11 @@
 <template>
   <DirectoryReviewQuickView :review="review" :model="model" :offset="offset" :loading="loading">
-    <template #default="{ item: car }">
-      <!-- El teléfono, con un clic, sin pasar por el portal. `:key`: al pasar de aviso no queda el
-           número revelado del anterior. -->
+    <!-- El teléfono, con un clic, sin pasar por el portal. `:key`: al pasar de aviso no queda el
+         número revelado del anterior. -->
+    <template #contact="{ item: car }">
       <CarsSellerPhone v-if="!car.closed" :key="`phone-${car.key}`" :car="car" heading-tag="h3" />
+    </template>
+    <template #default="{ item: car }">
       <CarsNewPrice v-if="car.newPrice || car.usedPrice !== undefined" :car="car" />
       <CarsMonthlyCost
         :key="car.key"

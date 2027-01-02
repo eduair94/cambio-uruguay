@@ -52,8 +52,6 @@ export const rentalPageMessages = {
     locationShort: 'Ubicación',
     visitShort: 'Visita',
     descriptionTitle: 'Lo que cuenta el anunciante',
-    descriptionSource:
-      'Texto publicado en {source}. Consultá el aviso original para confirmar detalles y disponibilidad.',
     descriptionEmpty:
       'Todavía no tenemos una descripción de este aviso. Podés consultar la información completa en el portal original.',
     builtArea: 'Superficie construida',
@@ -248,8 +246,6 @@ export const rentalPageMessages = {
     locationShort: 'Location',
     visitShort: 'Visit',
     descriptionTitle: 'What the advertiser says',
-    descriptionSource:
-      'Text published on {source}. Check the original advert to confirm details and availability.',
     descriptionEmpty:
       'We do not have a description for this advert yet. You can read the full information on the original portal.',
     builtArea: 'Built area',
@@ -441,8 +437,6 @@ export const rentalPageMessages = {
     locationShort: 'Localização',
     visitShort: 'Visita',
     descriptionTitle: 'O que diz o anunciante',
-    descriptionSource:
-      'Texto publicado no {source}. Consulte o anúncio original para confirmar os detalhes e a disponibilidade.',
     descriptionEmpty:
       'Ainda não temos uma descrição deste anúncio. Você pode consultar as informações completas no portal original.',
     builtArea: 'Área construída',

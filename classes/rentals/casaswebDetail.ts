@@ -32,7 +32,9 @@ import { appConnection } from "../appdb";
 import { casaswebReference, casaswebTitleNames } from "./casaswebContacts";
 import { applyGallery, writeOfferGallery } from "./detailImages";
 import { inUruguay, PIN_SOURCES, type RentalPin } from "./detailPins";
-import { rentalImages } from "./details";
+import { rentalDescription, rentalImages, rentalOfferDetails } from "./details";
+import { writeOfferDescription } from "./detailText";
+import { guaranteesFromText, mergeGuarantees } from "./guarantees";
 import { mlDetailExpenses } from "./mlDetail";
 import { parseCurrency, parseMoney } from "./normalize";
 import type { RawRental, RentalCurrency } from "./types";
@@ -66,6 +68,11 @@ export interface CasaswebRentalDetail {
    * were kept (2026-10-09): those are read again once (see `casaswebDetailTargets`).
    */
   images?: string[];
+  /**
+   * The advert's own text, without contacts; empty = the page has none. Absent on rows read before it
+   * was kept (2027-01-01): those are read again once.
+   */
+  description?: string;
   /** Always true for a stored row: failed reads are not stored, so the advert is read again. */
   ok: true;
 }
@@ -76,6 +83,7 @@ export interface CasaswebPageFacts {
   bathrooms: number | null;
   bedrooms: number | null;
   images: string[];
+  description: string;
 }
 
 const OWN_PHOTO = /^https:\/\/(?:(?:www\.)?casasweb\.com\/fotos\/\d{1,12}\.jpe?g|static\.tokkobroker\.com\/pictures\/[\w.-]{1,200}\.(?:jpe?g|png|webp))$/i;
@@ -95,6 +103,16 @@ export function parseCasaswebImages(html: string): string[] {
   const $ = cheerio.load(html);
   const links = $("#lightGallery a.gallery-item2[href]").toArray().map(node => String($(node).attr("href") ?? "").trim());
   return rentalImages(links.filter(url => OWN_PHOTO.test(url)));
+}
+
+/** The block under the page's "Descripción" heading, sanitized like every portal's. */
+export function parseCasaswebDescription(html: string): string {
+  const $ = cheerio.load(html);
+  const heading = $("h3").filter((_, node) => /^Descripción$/i.test($(node).text().trim())).first();
+  if (!heading.length) return "";
+  const body = heading.parent().clone();
+  body.find("h3").remove();
+  return rentalDescription(body.html() ?? "");
 }
 
 /** "<li title='Baños'><img …/><b>1</b> baño</li>", the page's own count; an implausible one is not. */
@@ -121,6 +139,7 @@ export function readCasaswebDetail(html: string, listingId: string): CasaswebPag
     bathrooms: countIn(html, "Ba(?:ñ|&#241;|&ntilde;)os", 1),
     bedrooms: countIn(html, "Dormitorios", 0),
     images: parseCasaswebImages(html),
+    description: parseCasaswebDescription(html),
   };
 }
 
@@ -171,11 +190,11 @@ export function prioritizeCasaswebDetailTargets(rows: readonly CasaswebDetailTar
 
 /**
  * A stored read that needs no other: successful, under a month old and with every field this job
- * keeps. A row without the data list (kept since 2026-10-08) or the photos (since 2026-10-09)
- * predates them and is read once more.
+ * keeps. A row without the data list (kept since 2026-10-08), the photos (since 2026-10-09) or the
+ * description (since 2027-01-01) predates them and is read once more.
  */
 export function casaswebDetailIsCurrent(row: Record<string, unknown>, freshFrom: string): boolean {
-  return row.ok === true && String(row.readAt ?? "") >= freshFrom && row.bathrooms !== undefined && row.images !== undefined;
+  return row.ok === true && String(row.readAt ?? "") >= freshFrom && row.bathrooms !== undefined && row.images !== undefined && row.description !== undefined;
 }
 
 /** An advert whose page was found gone since `goneFrom`: not a target until then. */
@@ -240,7 +259,7 @@ export async function casaswebDetailTargets(now: Date, budget: number, days = 10
   for (let i = 0; i < targets.length; i += 5_000) {
     const ids = targets.slice(i, i + 5_000).map(target => target.listingId);
     const docs = await details()
-      .find({ listingId: { $in: ids } }, { projection: { listingId: 1, ok: 1, readAt: 1, bathrooms: 1, images: 1, gone: 1 } })
+      .find({ listingId: { $in: ids } }, { projection: { listingId: 1, ok: 1, readAt: 1, bathrooms: 1, images: 1, description: 1, gone: 1 } })
       .toArray();
     for (const doc of docs) {
       // A page found gone this week is not asked for again, like one read this month.
@@ -254,12 +273,23 @@ export async function casaswebDetailTargets(now: Date, budget: number, days = 10
   return prioritizeCasaswebDetailTargets(pending, budget);
 }
 
+/**
+ * What one read stores. A page that shows no description today does not blank the one read before (a
+ * change of its markup would empty them all), and the field stays defined so the row counts as current.
+ */
+export function casaswebDetailUpdate({ description, ...row }: CasaswebRentalDetail): Record<string, unknown>[] {
+  return [
+    { $set: { ...Object.fromEntries(Object.entries(row).map(([field, value]) => [field, { $literal: value }])), description: description ? { $literal: description } : { $ifNull: ["$description", ""] } } },
+    { $unset: "gone" },
+  ];
+}
+
 export async function saveCasaswebDetails(rows: readonly CasaswebRentalDetail[]): Promise<void> {
   if (!rows.length) return;
   await details().createIndex({ listingId: 1 }, { unique: true });
   await details().bulkWrite(
     // A page read whole again is no longer gone.
-    rows.map(row => ({ updateOne: { filter: { listingId: row.listingId }, update: { $set: row, $unset: { gone: "" } }, upsert: true } })),
+    rows.map(row => ({ updateOne: { filter: { listingId: row.listingId }, update: casaswebDetailUpdate(row), upsert: true } })),
     { ordered: false }
   );
 }
@@ -284,7 +314,7 @@ export async function markCasaswebGone(listingIds: readonly string[], readAt: st
  */
 export async function writeCasaswebFacts(
   target: Pick<CasaswebDetailTarget, "key" | "listingId">,
-  facts: Pick<CasaswebPageFacts, "expenses" | "bathrooms" | "bedrooms" | "images">,
+  facts: Pick<CasaswebPageFacts, "expenses" | "bathrooms" | "bedrooms" | "images" | "description">,
   usdUyu: number
 ): Promise<number> {
   let written = 0;
@@ -307,6 +337,7 @@ export async function writeCasaswebFacts(
     written += result.modifiedCount;
   }
   if (facts.images.length && (await writeOfferGallery(target, facts.images, casaswebPhotoKey))) written++;
+  if (facts.description && (await writeOfferDescription(target, facts.description))) written++;
   return written;
 }
 
@@ -348,6 +379,11 @@ export async function applyCasaswebDetails(rows: RawRental[], usdUyu: number): P
     }
     // The card's cover stays the advert's `image`; the gallery holds the page's other photos.
     if (applyGallery(row, detail.images, casaswebPhotoKey)) changed = true;
+    if (!row.details?.description && detail.description) {
+      row.details = row.details ? { ...row.details, description: detail.description } : rentalOfferDetails({ description: detail.description });
+      row.guarantees = mergeGuarantees([row.guarantees, guaranteesFromText(detail.description)]);
+      changed = true;
+    }
     if (changed) completed++;
   }
   return completed;

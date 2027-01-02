@@ -89,6 +89,12 @@ export function matchesWords(haystack: string, query: string | undefined): boole
     .every((word) => hay.includes(word));
 }
 
+/** What the seller wrote, from the advert's page: Marketplace adverts bring theirs with their photos. */
+export function sellerText(page: { description?: string | null; facebook?: unknown }): string | null {
+  const text = page.description ?? (page.facebook as { description?: string | null } | null | undefined)?.description;
+  return text ? truncate(text, 1200) : null;
+}
+
 export function truncate(text: string | null | undefined, max: number): string {
   const clean = String(text ?? "").trim();
   return clean.length > max ? `${clean.slice(0, max - 1).trimEnd()}…` : clean;

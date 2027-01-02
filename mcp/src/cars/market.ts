@@ -2,7 +2,7 @@
 // in detail, a model by year and version, declared risks, and the market report.
 
 import { closedNotice } from "../closed.js";
-import { compact, fmt, fold, money, pct, siteUrl, slugify, type QueryValue } from "../format.js";
+import { compact, fmt, fold, money, pct, sellerText, siteUrl, slugify, type QueryValue } from "../format.js";
 import { UserInputError, type ToolOutput } from "../output.js";
 import { TTL, type SiteApi } from "../site.js";
 import { carLine, compactCar, RISK_LABEL, type RawCar } from "./compact.js";
@@ -106,6 +106,8 @@ export async function findCarOpportunities(site: SiteApi, input: CarOpportunityI
 
 interface FichaResponse {
   car: RawCar;
+  description?: string | null;
+  facebook?: unknown;
   cohort?: Sample & { year?: number; trim?: string; engine?: string; transmission?: string };
   market?: { slug?: string; listings?: number };
   similar?: RawCar[];
@@ -129,9 +131,11 @@ export async function getCar(site: SiteApi, input: { key: string }): Promise<Too
   } else lines.push("No hay suficientes autos iguales para comparar este precio.");
   if (car.declaredRisks?.length)
     lines.push(...car.declaredRisks.map((r) => `El vendedor declara ${r.what}: "${r.quote ?? ""}"`));
+  const description = sellerText(res);
+  if (description) lines.push(`Lo que escribió el vendedor: ${description}`);
   if (similar.length) lines.push("Parecidos:", ...similar.map((c, n) => `${n + 1}. ${carLine(c)}`));
   if (res.market?.slug) lines.push(`Precios del modelo por año y versión: ${siteUrl(`/autos-usados-uruguay/precios/${res.market.slug}`)}`);
-  return { text: lines.join("\n"), data: { car, closed: closed?.data ?? null, cohort: cohort ?? null, similar, modelSlug: res.market?.slug ?? null } };
+  return { text: lines.join("\n"), data: { car, description, closed: closed?.data ?? null, cohort: cohort ?? null, similar, modelSlug: res.market?.slug ?? null } };
 }
 
 interface MarketResponse {

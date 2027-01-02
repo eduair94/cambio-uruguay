@@ -42,6 +42,7 @@
     external-rel="noopener noreferrer nofollow"
     external-icon="always"
     review="alquileres"
+    :text-of="textOf"
     :saved="favorite"
     :saved-count="savedCount"
     :last-action="lastAction"
@@ -89,15 +90,17 @@
       </div>
     </template>
 
-    <PropertyPhoneReveal
-      v-if="!property.closed"
-      probe
-      operation="rent"
-      :property-key="property.key"
-      :title="model.title"
-      :publishers="property.offers"
-      heading-tag="h3"
-    />
+    <template #contact>
+      <PropertyPhoneReveal
+        v-if="!property.closed"
+        probe
+        operation="rent"
+        :property-key="property.key"
+        :title="model.title"
+        :publishers="property.offers"
+        heading-tag="h3"
+      />
+    </template>
 
     <section
       v-if="!property.closed || model.external"
@@ -212,6 +215,12 @@ const model = computed(() =>
     : null
 )
 const offer = computed(() => (property.value ? rentalQuickViewOffer(property.value) : undefined))
+/** El texto del aviso que se está mostrando; de uno que ya no se ofrece queda en su ficha. */
+const textOf = computed(() =>
+  property.value && offer.value && !property.value.closed
+    ? { feed: 'alquileres', id: property.value.key, offer: offer.value.listingId }
+    : null
+)
 const favorite = computed(() => !!property.value && props.isFavorite(property.value.key))
 const subtitle = computed(() =>
   [model.value?.place, property.value && props.distance?.(property.value)]

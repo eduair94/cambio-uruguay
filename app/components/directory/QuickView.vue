@@ -358,32 +358,22 @@
                el barrio frente a los demás: lo que ningún portal dice va arriba de lo que todos dicen). -->
           <slot name="lead" />
           <FactsGrid :facts="shownFacts" />
-          <!-- Lo que escribió el vendedor en Facebook (la tarjeta no lo trae): leído de la ficha del
-               aviso y guardado sin teléfonos, correos ni enlaces (docs/app/FB_FOTOS.md). -->
+          <!-- El teléfono, antes que el texto: lo que llega después no corre el botón que se va a tocar. -->
+          <slot name="contact" />
+          <!-- Lo que escribió el vendedor, que la tarjeta no trae: sin teléfonos, correos ni enlaces
+               (docs/app/DESCRIPCIONES.md). Mientras llega, el lugar de sus seis renglones. -->
           <section
-            v-if="sellerText"
+            v-if="sellerText || textPending"
             class="quick-view__seller"
             :aria-labelledby="`${titleId}-seller`"
+            :aria-busy="textPending"
             data-testid="quick-view-seller"
           >
             <h3 :id="`${titleId}-seller`" class="quick-view__seller-title">
               {{ t('sellerSays') }}
             </h3>
-            <p
-              class="quick-view__seller-text"
-              :class="{ 'quick-view__seller-text--clamped': sellerLong && !sellerOpen }"
-            >
-              {{ sellerText }}
-            </p>
-            <VBtn
-              v-if="sellerLong"
-              variant="text"
-              color="link"
-              class="quick-view__seller-more cu-btn-flush"
-              :aria-expanded="sellerOpen"
-              @click="sellerOpen = !sellerOpen"
-              >{{ t(sellerOpen ? 'readLess' : 'readAll') }}</VBtn
-            >
+            <ListingDescription v-if="sellerText" :key="listingId" :text="sellerText" compact />
+            <VSkeletonLoader v-else type="paragraph@2" class="quick-view__seller-wait" />
           </section>
           <slot />
         </div>
@@ -518,6 +508,7 @@ import { useDisplay } from 'vuetify'
 import type { QuickViewFact, QuickViewNotice } from '~/utils/directoryQuickView'
 import { facebookGallery, facebookItemIdFromUrl, withFacebookFacts } from '~/utils/facebookItem'
 import { publishedText } from '~/utils/publishedAgo'
+import type { DescriptionSource } from '~/utils/advertDescription'
 import type { ComparablesSource } from '~/utils/listingComparables'
 import { sellerTextFindings, type CardPrice } from '~/utils/sellerText'
 import { slugifyText } from '~/utils/longform'
@@ -588,6 +579,8 @@ const props = withDefaults(
      * movilidad) no hay botón.
      */
     watchFeed?: string | null
+    /** De qué aviso es el texto del vendedor que se pide al abrir; los de Facebook traen el suyo. */
+    textOf?: DescriptionSource | null
     /** El aviso abierto ya está guardado. */
     saved?: boolean
     /** Cuántos avisos guardó en este directorio. */
@@ -601,6 +594,7 @@ const props = withDefaults(
     noun: 'listing',
     review: null,
     watchFeed: null,
+    textOf: null,
     saved: false,
     savedCount: 0,
     lastAction: null,
@@ -695,13 +689,10 @@ const shownNotices = computed<QuickViewNotice[]>(() => {
   }))
   return [...props.notices, ...said]
 })
-const sellerText = computed(() => facebook.value?.description ?? null)
-/** Un texto largo abre en unas líneas y se lee entero con un toque. */
-const sellerLong = computed(() => (sellerText.value?.length ?? 0) > 360)
-const sellerOpen = ref(false)
-watch(listingId, () => {
-  sellerOpen.value = false
-})
+const { description: ownText, pending: textPending } = useAdvertDescription(() =>
+  props.open && !facebookId.value ? props.textOf : null
+)
+const sellerText = computed(() => facebook.value?.description ?? ownText.value)
 /** En el celular, Anterior y Siguiente van abajo con su palabra; en las cartas, arriba. */
 const navInFooter = computed(() => compact.value && !deckMode.value && !props.ended)
 /** Pantalla completa: sólo en escritorio (el celular ya la ocupa) y fuera de las cartas. */
@@ -802,8 +793,6 @@ const { t, locale } = useI18n({
       expandKey: 'Ver a pantalla completa (tecla F)',
       expandExitKey: 'Volver a la ventana (tecla F)',
       sellerSays: 'Lo que dice el vendedor',
-      readAll: 'Leer todo',
-      readLess: 'Leer menos',
       facebookLogin: 'Puede pedirte iniciar sesión',
       facebookGone: {
         sold: 'Facebook dice que este aviso ya se vendió.',
@@ -868,8 +857,6 @@ const { t, locale } = useI18n({
       expandKey: 'See it full screen (F key)',
       expandExitKey: 'Back to the window (F key)',
       sellerSays: 'What the seller says',
-      readAll: 'Read all',
-      readLess: 'Read less',
       facebookLogin: 'It may ask you to log in',
       facebookGone: {
         sold: 'Facebook says this listing has already been sold.',
@@ -934,8 +921,6 @@ const { t, locale } = useI18n({
       expandKey: 'Ver em tela cheia (tecla F)',
       expandExitKey: 'Voltar à janela (tecla F)',
       sellerSays: 'O que diz o vendedor',
-      readAll: 'Ler tudo',
-      readLess: 'Ler menos',
       facebookLogin: 'Pode pedir para você entrar',
       facebookGone: {
         sold: 'O Facebook diz que este anúncio já foi vendido.',
@@ -1248,23 +1233,14 @@ watch(listingId, () => {
   font-size: var(--cu-font-list);
   font-weight: 700;
 }
-.quick-view__seller-text {
-  margin: 0;
-  font-size: var(--cu-font-list);
-  line-height: 1.55;
-  white-space: pre-line;
-  overflow-wrap: anywhere;
+/* Lo mismo que el texto recortado: seis renglones y el botón (components/listing/Description.vue). */
+.quick-view__seller-wait {
+  align-content: start;
+  min-height: calc(9.3 * var(--cu-font-list) + 44px);
+  background: transparent;
 }
-.quick-view__seller-text--clamped {
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 6;
-  line-clamp: 6;
-  overflow: hidden;
-}
-.quick-view__seller-more {
-  justify-self: start;
-  min-height: 44px;
+.quick-view__seller-wait :deep(.v-skeleton-loader__paragraph) {
+  margin-inline: 0;
 }
 /* Un bloque con título propio: más aire arriba que abajo, y el título del tamaño de los demás. */
 .quick-view__body > :deep(.interest),

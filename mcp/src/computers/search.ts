@@ -2,7 +2,7 @@
 // person says ("RTX 3060", "i7-8700") become the site's identities here.
 
 import { closedNotice } from "../closed.js";
-import { compact, fmt, fold, money, siteUrl, slugify, type QueryValue } from "../format.js";
+import { compact, fmt, fold, money, sellerText, siteUrl, slugify, type QueryValue } from "../format.js";
 import { UserInputError, type ToolOutput } from "../output.js";
 import { SiteError, TTL, type SiteApi } from "../site.js";
 import { findGames, needsLine } from "./games.js";
@@ -211,6 +211,8 @@ export async function findComputerOpportunities(site: SiteApi, input: ComputerDe
 
 interface ComputerDetailResponse {
   computer: RawComputer;
+  description?: string | null;
+  facebook?: unknown;
   similar?: RawComputer[];
   generatedAt?: string;
 }
@@ -244,13 +246,16 @@ export async function getUsedComputer(site: SiteApi, input: { key: string }): Pr
   if (raw.comparables?.medianUsd)
     lines.push(`${raw.comparables.label}: mediana ${money(raw.comparables.medianUsd, "USD")} en ${fmt(raw.comparables.n ?? 0)} avisos.`);
   if (value?.sameNew?.medianUsd) lines.push(`Nueva (${value.sameNew.label}): ${money(value.sameNew.medianUsd, "USD")}, ${fmt(value.sameNew.n ?? 0)} ofertas.`);
-  if (raw.detailRead === false && !closed) lines.push("De este aviso sólo se leyó el título: abrilo para ver la descripción.");
+  const description = sellerText(res);
+  if (description) lines.push(`Lo que escribió el vendedor: ${description}`);
+  else if (raw.detailRead === false && !closed) lines.push("De este aviso sólo se leyó el título: abrilo para ver la descripción.");
   if (similar.length) lines.push("Parecidas:", ...similar.map((c, n) => `${n + 1}. ${computerLine(c)}`));
   if (!closed) lines.push("Son los datos que declara el aviso: pedí una foto de la pantalla con procesador, RAM y disco antes de ir.");
   return {
     text: lines.join("\n"),
     data: {
       computer,
+      description,
       closed: closed?.data ?? null,
       parts,
       buildNewUsd: value?.newTotalUsd ?? null,

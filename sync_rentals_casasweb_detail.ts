@@ -46,7 +46,7 @@ async function main(): Promise<void> {
   const targets = await casaswebDetailTargets(new Date(), number("RENTALS_CASASWEB_DETAIL_MAX", 80));
   const summary = {
     targets: targets.length, rereads: targets.filter(target => target.reread).length, read: 0, pinned: 0, noMap: 0,
-    withExpenses: 0, withBathrooms: 0, withImages: 0, photos: 0, gone: 0, unreadable: 0, failed: 0, located: 0, completed: 0, note: "",
+    withExpenses: 0, withBathrooms: 0, withImages: 0, photos: 0, withText: 0, gone: 0, unreadable: 0, failed: 0, located: 0, completed: 0, note: "",
   };
   if (!targets.length) {
     console.log("[rentals-casasweb-detail] sin fichas pendientes");
@@ -76,7 +76,7 @@ async function main(): Promise<void> {
     } else {
       consecutiveFailures = 0;
       summary.read++;
-      const { pin, expenses, bathrooms, bedrooms, images } = facts;
+      const { pin, expenses, bathrooms, bedrooms, images, description } = facts;
       rows.push({
         listingId: target.listingId,
         readAt: new Date().toISOString(),
@@ -86,10 +86,12 @@ async function main(): Promise<void> {
         bathrooms,
         bedrooms,
         images,
+        description,
         ok: true,
       });
       if (expenses) summary.withExpenses++;
       if (bathrooms !== null) summary.withBathrooms++;
+      if (description) summary.withText++;
       if (images.length) {
         summary.withImages++;
         summary.photos += images.length;

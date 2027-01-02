@@ -213,8 +213,8 @@ FAMILY: Sólo español, como autos y motos: el canonical es literal, sin prefijo
           «para repuesto») se muestra y deja al aviso fuera del veredicto.
         </li>
         <li>
-          Tampoco publicamos el nombre ni el teléfono del vendedor, ni la descripción del aviso: el
-          enlace va al aviso original.
+          No publicamos el nombre del vendedor. Su descripción va en la ficha tal como la escribió,
+          sin teléfonos, correos ni enlaces.
         </li>
         <li v-if="sourceLine">
           Fuentes leídas en la última corrida: {{ sourceLine }}. {{ COVERAGE_LIMIT_NOTE }}

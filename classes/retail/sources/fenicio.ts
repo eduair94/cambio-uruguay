@@ -86,6 +86,7 @@ export async function harvestFenicioStore(
       location: null,
       freeShipping: null,
       officialStore: true,
+      description: product.description || undefined,
       observedAt,
     };
     return listing;

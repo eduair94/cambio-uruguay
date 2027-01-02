@@ -81,7 +81,7 @@ Una relectura que reemplaza fotos borra las viejas.
 
 - **Se guardan:**
   - las fotos;
-  - la descripción, saneada con `rentalDescription`: sin teléfonos, correos, enlaces ni usuarios, hasta 2.000 caracteres;
+  - la descripción, saneada con `rentalDescription`: sin teléfonos, correos, enlaces ni usuarios, hasta 8.000 caracteres (2.000 hasta el 1/1/2027; ver [DESCRIPCIONES.md](DESCRIPCIONES.md));
   - el estado de conservación, con la clave de Facebook y el texto que imprime («Usado - Como nuevo»);
   - la marca (atributo «Marca»);
   - si el aviso sigue a la venta (`state`, `stateSince`, `gone`) y su título, hasta 120 caracteres, para nombrarlo en el aviso a quien lo sigue después de que el directorio lo soltó.
