@@ -66,13 +66,32 @@
         </VRadioGroup>
       </fieldset>
 
+      <div v-if="lines.length" class="feedback-form__lines">
+        <VTextField
+          v-for="line in lines"
+          :key="line.key"
+          v-model="lineValues[line.key]"
+          density="default"
+          :label="line.label"
+          :placeholder="line.placeholder"
+          :maxlength="lineMax(line)"
+          :inputmode="line.link ? 'url' : undefined"
+          :error-messages="errorField === line.key ? [line.error] : []"
+          variant="outlined"
+          persistent-placeholder
+          hide-details="auto"
+          :data-testid="`feedback-line-${line.key}`"
+          @update:model-value="errorField === line.key && (errorField = null)"
+        />
+      </div>
+
       <VTextarea
         v-model="message"
         density="default"
         :label="prompt?.label ?? t(`form.messageLabel.${kind}`)"
         :placeholder="prompt?.placeholder ?? t(`form.messagePlaceholder.${kind}`)"
-        :counter="MESSAGE_MAX"
-        :maxlength="MESSAGE_MAX"
+        :counter="textMax"
+        :maxlength="textMax"
         :error-messages="errorField === 'message' ? [t('form.errors.message')] : []"
         rows="4"
         auto-grow
@@ -93,7 +112,9 @@
         type="email"
         inputmode="email"
         autocomplete="email"
+        placeholder="ana@ejemplo.com"
         variant="outlined"
+        persistent-placeholder
         persistent-hint
         hide-details="auto"
         data-testid="feedback-email"
@@ -151,7 +172,15 @@
 </template>
 
 <script setup lang="ts">
-import { MESSAGE_MAX, MESSAGE_MIN, reviewAskFor, type FormKind } from '~/utils/siteFeedback'
+import {
+  MESSAGE_MIN,
+  freeTextMax,
+  lineMax,
+  messageWithLines,
+  reviewAskFor,
+  type FeedbackLine,
+  type FormKind,
+} from '~/utils/siteFeedback'
 import { siteFeedbackMessages } from '~/utils/siteFeedbackMessages'
 
 const props = withDefaults(
@@ -165,6 +194,8 @@ const props = withDefaults(
     anchorId?: string
     /** The question of the page that embeds the form, when the general one does not fit. */
     prompt?: { label: string; placeholder: string }
+    /** Lines asked for over the text, all required. They are sent at the top of the message. */
+    lines?: readonly FeedbackLine[]
   }>(),
   {
     initialKind: 'suggestion',
@@ -173,6 +204,7 @@ const props = withDefaults(
     autofocus: false,
     anchorId: undefined,
     prompt: undefined,
+    lines: () => [],
   }
 )
 const emit = defineEmits<{ sent: [kind: FormKind] }>()
@@ -197,6 +229,8 @@ watch(
   value => (kind.value = value)
 )
 const message = ref('')
+const lineValues = ref<Record<string, string>>({})
+const textMax = computed(() => freeTextMax(props.lines))
 const email = ref('')
 useAccountEmail(email)
 const includeTech = ref(true)
@@ -205,7 +239,8 @@ const sending = ref(false)
 const sent = ref(false)
 const sentKind = ref<FormKind>('suggestion')
 const sentEmail = ref('')
-const errorField = ref<'message' | 'email' | null>(null)
+/** 'message', 'email' or the key of a line. */
+const errorField = ref<string | null>(null)
 const errorText = ref('')
 const reviewMode = ref<'lead' | 'quiet' | 'none'>('none')
 const thanks = ref<HTMLElement | null>(null)
@@ -214,6 +249,11 @@ const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[a-z]{2,}$/i
 
 async function send() {
   errorText.value = ''
+  const written = messageWithLines(props.lines, lineValues.value, message.value)
+  if ('error' in written) {
+    errorField.value = written.error
+    return
+  }
   if (message.value.trim().length < MESSAGE_MIN) {
     errorField.value = 'message'
     return
@@ -227,7 +267,7 @@ async function send() {
   try {
     await feedback.submit({
       kind: kind.value,
-      message: message.value.trim(),
+      message: written.message,
       email: email.value.trim() || undefined,
       includeTech: kind.value === 'bug' && includeTech.value,
       website: website.value,
@@ -252,6 +292,7 @@ async function send() {
 function reset() {
   sent.value = false
   message.value = ''
+  lineValues.value = {}
   reviewMode.value = 'none'
 }
 </script>
@@ -280,6 +321,12 @@ function reset() {
 .feedback-form__form {
   display: grid;
   gap: 20px;
+}
+.feedback-form__lines {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, max(240px, 40%)), 1fr));
+  gap: 20px 16px;
+  align-items: start;
 }
 .feedback-form__head {
   display: grid;

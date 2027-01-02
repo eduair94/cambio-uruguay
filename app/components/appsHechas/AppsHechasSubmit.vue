@@ -1,23 +1,19 @@
-<!-- La invitación a mandar una app o un juego, con el buzón que el sitio ya tiene. -->
+<!-- La invitación a mandar una app o un juego, con el mismo formulario de /publicar-app-uruguaya. -->
 <template>
   <section id="manda-tu-app" class="ah-submit" aria-labelledby="ah-manda-title">
     <h2 id="ah-manda-title" class="cu-section-title">{{ title }}</h2>
-    <p class="ah-submit__intro">
-      Escribinos el nombre, el enlace a su web o a su ficha de tienda y qué hace en una frase. Lo
-      revisamos ahí y, si encaja, lo sumamos con lo que dice el propio proyecto; no se cobra nada
-      por aparecer.
-    </p>
-    <SurfaceCard class="ah-submit__form">
-      <FeedbackForm embedded lock-kind initial-kind="suggestion" anchor-id="enviar-app" />
-    </SurfaceCard>
     <p class="cu-links ah-submit__intro">
-      ¿Preferís otro canal? Está el
-      <NuxtLink :to="`${localePath('/contacto')}#sugerencias`">buzón de contacto</NuxtLink>.
+      Lo revisamos en su web o en su ficha de tienda y, si encaja, lo sumamos con lo que dice el
+      propio proyecto. No se cobra nada por aparecer. Mirá
+      <NuxtLink :to="localePath(PUBLISH_APP_PATH)">qué entra y qué pasa después</NuxtLink>.
     </p>
+    <AppsHechasForm class="ah-submit__form" />
   </section>
 </template>
 
 <script setup lang="ts">
+import { PUBLISH_APP_PATH } from '~/utils/publishApp'
+
 defineProps<{ title: string }>()
 const localePath = useLocalePath()
 </script>
@@ -31,7 +27,6 @@ const localePath = useLocalePath()
   line-height: 1.6;
 }
 .ah-submit__form {
-  max-width: 720px;
   margin-top: var(--cu-space-4);
 }
 </style>

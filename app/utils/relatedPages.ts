@@ -598,6 +598,7 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
   // Las apps que hacen desarrolladores de acá: lo que sigue son las oficiales, las de plata (que ya
   // tienen su sección de comunidad) y cómo ve la comunidad el trabajo en software.
   '/apps-hechas-en-uruguay': [
+    '/publicar-app-uruguaya',
     '/juegos-hechos-en-uruguay',
     '/apps-utiles-uruguay',
     '/apps-economia-uruguay',
@@ -607,6 +608,7 @@ export const CURATED: Readonly<Record<string, readonly string[]>> = Object.freez
   // Los juegos de la misma colección: las apps, el trabajo en software y con qué jugarlos.
   '/juegos-hechos-en-uruguay': [
     '/apps-hechas-en-uruguay',
+    '/publicar-app-uruguaya',
     '/mercado-it-uruguay',
     '/computadoras-usadas-uruguay',
   ],

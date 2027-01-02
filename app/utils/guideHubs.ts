@@ -2303,6 +2303,11 @@ const hubs: readonly GuideHub[] = [
           'Qué comida cerraría mejor en cada local en alquiler o en venta, con sus cuentas.',
         to: '/donde-abrir-un-restaurante-uruguay',
       },
+      {
+        label: 'Publicá tu app uruguaya',
+        description: 'Mandá la tuya y queda en el directorio, con su ficha y su enlace. Gratis.',
+        to: '/publicar-app-uruguaya',
+      },
     ],
     terms: ['irae', 'iva', 'dgi', 'dividendo-ficto', 'ficto-20', 'bpc'],
     relatedHubs: ['sueldo-trabajo-e-impuestos-uruguay', 'ahorrar-e-invertir-uruguay'],
