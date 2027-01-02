@@ -8,6 +8,7 @@ import {
   mileValueFromRedemption,
   milesPerMonth,
 } from '../../utils/milesStrategy'
+import { TRANSFER_UI_VALUE } from '../../utils/transferFees'
 
 // ─────────────────────────────────────────────────────────────────────────────
 // Cuántas millas salen de un mes de gasto
@@ -81,9 +82,10 @@ describe('milesStrategy - el valor de la milla se mide, no se inventa', () => {
 
   it('la anualidad de la tarjeta está en UI y se convierte con el valor publicado', () => {
     expect(ITAU_ANNUAL_FEE_UI).toBe(864)
-    // UI 864 al valor que ya publica el sitio da los $ 5.733 de la ficha.
-    expect(itauAnnualFeeUyu()).toBeGreaterThan(5700)
-    expect(itauAnnualFeeUyu()).toBeLessThan(5770)
+    // Una cuenta con cifras fijas, y la misma cuenta con el valor de la UI que publica el sitio. El
+    // monto de hoy no se escribe acá: la UI sube todos los días y el test se rompía al ponerla al día.
+    expect(itauAnnualFeeUyu(6.635)).toBe(5732.64)
+    expect(itauAnnualFeeUyu()).toBeCloseTo(864 * TRANSFER_UI_VALUE, 2)
   })
 })
 

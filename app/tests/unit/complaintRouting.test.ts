@@ -58,6 +58,9 @@ describe('plazos', () => {
     const f = ROUTING_FAQ.find(x => /esperar antes de escalar/i.test(x.question))!
     expect(f.answer).toMatch(/15 días hábiles/)
     expect(f.answer).toMatch(/15 días corridos/)
+    // La prórroga (RNRCSF art. 327) y su tope en el exterior, que recién rige en julio de 2027.
+    expect(f.answer).toMatch(/15 más, una sola vez/)
+    expect(f.answer).toMatch(/desde el 1\/7\/2027.*45 días corridos/)
   })
 })
 

@@ -94,6 +94,32 @@ describe('the claims Reddit gets wrong, which are the point of the page', () => 
   })
 })
 
+describe('the complaint deadline (RNRCSF art. 327, Circular 2524)', () => {
+  it('never gives the 15 days without the one-time extension', () => {
+    const step = ESCALATION.find(s => s.source === 'RNRCSF art. 327')!
+    const texts = [
+      scenarioById('clonada')!.deadlines.join(' '),
+      scenarioById('phishing')!.deadlines.join(' '),
+      step.detail,
+    ]
+    for (const t of texts) {
+      expect(t).toMatch(/15 días corridos/)
+      expect(t).toMatch(/15 más, una sola vez/)
+      expect(t).toMatch(/por escrito/)
+    }
+  })
+
+  it('dates the 45-day cap instead of presenting it as in force', () => {
+    expect(scenarioById('clonada')!.deadlines.join(' ')).toMatch(/Desde el 1\/7\/2027.*45 días/)
+  })
+
+  it('cites the letters that carry the duty to warn about a change of contact data', () => {
+    const articles = scenarioById('transferencia-no-autorizada')!.articles.join(' ')
+    expect(articles).toMatch(/364 lits\. n y o/)
+    expect(articles).not.toMatch(/lit\. m/)
+  })
+})
+
 describe('the e-money gap (Prex, Mi Dinero)', () => {
   it('says plainly which protections do NOT reach a wallet', () => {
     expect(EMONEY_GAP.doesNotApply.length).toBeGreaterThan(0)
