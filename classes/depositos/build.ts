@@ -135,8 +135,7 @@ export function depositoFigures(reading: DepositoReading, kind: DepositoKind, us
 }
 const round = (value: number): number => (value < 100 ? Math.round(value * 10) / 10 : Math.round(value));
 
-/** The quick view shows the text whole (app: /api/avisos/descripcion); the list serves its beginning. */
-const DESCRIPTION_MAX = 6_000;
+const DESCRIPTION_MAX = 900;
 /** Lines that say who to call and what the agency charges, not what the place is like. */
 const SIGNATURE = /^\W*(?:(?:inmobiliaria|xintel)\b.*|lo \d+|.*\b(?:propiedades|negocios inmobiliarios|bienes raices|inmobiliaria)\b\W*(?:ofrece|vende|alquila|presenta)?)\W*$/;
 const NOT_THE_PLACE = /\b(?:corredor|contacto|contact[ae]|whats ?app|tel(?:efono)?s?|cel(?:ular)?|asesor[ae]?|agente|comision|honorarios|colegas|consult[ae]s?|coordin[ae]|visit[ae]s?|eximiend|exime a|codigo|cod|ref)\b/;
@@ -230,7 +229,7 @@ export function buildDepositos(readings: readonly DepositoReading[], usdUyu: num
       sellerKey: reading.sellerKey,
       row: {
         listingId: reading.id, op: reading.op, kind, source: reading.source, url: reading.url, title: reading.title,
-        description: publicDescription(reading.description, reading.sellerName), image: reading.images[0] ?? null, images: reading.images,
+        description: publicDescription(reading.description, reading.sellerName), original: reading.description, image: reading.images[0] ?? null, images: reading.images,
         ...figures, currency: reading.currency, plusVat: pricePlusVat(reading.title, reading.description),
         // A figure above the rent is the rent typed again, or a year of it.
         expensesUsd: reading.op === "alquiler" && expenses && expenses >= 5 && figures.priceUsd !== null && expenses < figures.priceUsd ? Math.round(expenses) : null,

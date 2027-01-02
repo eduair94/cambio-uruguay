@@ -7,11 +7,13 @@ terrenos y la vista rápida de los avisos de Facebook.
 ## Qué se saca y por qué
 
 Sólo los datos de contacto: teléfonos, correos, enlaces y usuarios de redes (`rentalDescription` en
-`classes/rentals/details.ts`). El teléfono se pide con un botón, con límite por visitante
+`classes/rentals/details.ts`), también los que se escriben sin «http» (`automotora.com.uy`, `linktr.ee/x`). El teléfono se pide con un botón, con límite por visitante
 ([PRODUCT_LEADS.md](PRODUCT_LEADS.md)). En el texto quedaría a la vista de cualquier robot.
 
 - **Primero se guarda el número, después se limpia el texto.** `advertdescriptions` se escribe al final de
   `currency-advert-contacts`. Las cosechas de tiendas lo escriben después de `recordTitleContacts`.
+- **Excepción**: el teléfono del texto de una tienda o de Casasweb se saca sin guardarlo. Es el número comercial que el
+  negocio ya muestra en su web, y en la mesa de contactos taparía a los particulares.
 - `classes/phoneText.ts` (`withoutPhones`) decide qué es un teléfono. El limpiador anterior borraba también años,
   kilómetros y precios. Medido el 1/1/2027 sobre 18.832 textos de autos, motos y computadoras: 1.560 cambian, 1.423
   cifras que no eran teléfonos se conservan, y el extractor de contactos no encuentra ningún número en el resultado.
@@ -25,12 +27,14 @@ Sólo los datos de contacto: teléfonos, correos, enlaces y usuarios de redes (`
 | Hogar y movilidad, Mercado Libre | `advertdescriptions` | la misma pasada, desde `equiparspecs` y `movilidadspecs` |
 | Tiendas (hogar, movilidad, cortadoras, tecnología, solar) | `advertdescriptions` | cada cosecha, `recordStoreDescriptions` |
 | Cualquier aviso de Facebook | `fbitemphotos` | `currency-fb-photos` |
-| Alquileres, ventas, terrenos, depósitos | su propia fila | su cosecha y sus jobs de ficha |
+| Alquileres, ventas, terrenos | su propia fila | su cosecha y sus jobs de ficha |
+| Depósitos | `depositolistings.original` | `currency-depositos`; `description` sigue filtrada, para la lista y el buscador |
 
 `advertdescriptions` tiene un documento por aviso: `{ id, text, hash, seenAt }`. El `id` es el de `equiparlistings`
 (`ml:MLU1`, `store:tyt:9`) o la clave del catálogo (`julio-12`). `advertDescriptionId` unifica `ml-MLU1` con `ml:MLU1`.
 
-Sólo se escribe lo que cambió. `seenAt` se mueve cada 3 días como mucho, y un texto vence 30 días después de que su
+Sólo se escribe lo que cambió, y sólo eso se limpia: `hash` es el del texto crudo más `CLEANER_VERSION`. Si cambia el
+limpiador, se sube esa versión y todos los textos se rehacen una vez. Un texto que era sólo un contacto queda vacío. `seenAt` se mueve cada 3 días como mucho, y un texto vence 30 días después de que su
 aviso dejó de publicarse.
 
 ## Cómo llega a la página
@@ -43,7 +47,9 @@ aviso dejó de publicarse.
 - Donde se sabe que no hay texto, no se pide (`descriptionExpected`).
 - **MCP**: `get_car`, `get_used_computer` y la ficha de alquiler lo devuelven recortado a 1.200 caracteres.
   `get_site_data` tiene `texto-del-aviso` para los demás.
-- Un aviso que su dueño retiró no muestra lo que había escrito.
+- Un aviso que su dueño retiró (`closed.state: "removed"`) no muestra lo que había escrito, y su texto se borra de
+  `advertdescriptions` en la pasada siguiente.
+- En la vista rápida el teléfono va antes que el texto (slot `contact`): lo que llega después no corre el botón.
 
 `components/listing/Description.vue` es el único componente que lo dibuja.
 

@@ -26,19 +26,24 @@ export interface AdvertDescription {
 /** One advert, one id: the car, motorbike and computer catalogues write `ml-MLU1` what the others write `ml:MLU1`. */
 export const advertDescriptionId = (key: string): string => key.replace(/^(ml|fb)-(?=(?:MLU)?\d)/, "$1:");
 
-const hashOf = (text: string): string => createHash("sha1").update(text).digest("base64").slice(0, 12);
+/** Raise it when `rentalDescription` or `withoutPhones` changes: every stored text is cleaned again once. */
+const CLEANER_VERSION = 2;
+/** Of the raw text, so a run that finds it as it was does not clean it to know (~2 ms each, 40,000 texts an hour). */
+export const descriptionHash = (raw: string): string =>
+  createHash("sha1").update(`${CLEANER_VERSION}|${raw}`).digest("base64").slice(0, 12);
 
 export interface StoredMark {
   hash: string;
   seenAt: Date;
 }
 
-/** What to write for one advert, or null when it is already there and was seen these days. Pure. */
+/**
+ * What to write for one advert, or null when it is already there and was seen these days. Pure. A text that
+ * was only contacts is kept empty: the page shows nothing, and the next run does not clean it again.
+ */
 export function descriptionUpdate(advert: AdvertDescription, known: StoredMark | undefined, now: Date): Record<string, unknown> | null {
-  const text = rentalDescription(advert.raw);
-  if (!text) return null;
-  const hash = hashOf(text);
-  if (known?.hash !== hash) return { id: advert.id, text, hash, seenAt: now };
+  const hash = descriptionHash(advert.raw);
+  if (known?.hash !== hash) return { id: advert.id, text: rentalDescription(advert.raw), hash, seenAt: now };
   return now.getTime() - known.seenAt.getTime() > SEEN_EVERY_MS ? { seenAt: now } : null;
 }
 
@@ -70,6 +75,11 @@ export async function saveAdvertDescriptions(adverts: readonly AdvertDescription
     written += ops.length;
   }
   return written;
+}
+
+/** Forgets the texts of adverts their owner withdrew. Returns how many there were. */
+export async function forgetAdvertDescriptions(ids: readonly string[]): Promise<number> {
+  return ids.length ? (await collection().deleteMany({ id: { $in: [...ids] } }, { maxTimeMS: 30_000 })).deletedCount : 0;
 }
 
 /** The texts a store harvest brought. Never throws: a directory does not depend on its descriptions. */

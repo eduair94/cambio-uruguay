@@ -9,6 +9,12 @@ import type { RentalOfferDetails } from "./types";
 export const ADVERT_TEXT_MAX = 8_000;
 
 /**
+ * An address without «http»: «automotora.com.uy/stock», «api.whatsapp.com/send?phone=…», «linktr.ee/x»,
+ * «wa.me/598…». A short-link ending (`.ee`, `.me`, `.ly`) counts only with something after its slash.
+ */
+const BARE_LINK = /(?<![\p{L}\p{N}@._-])(?:[a-z0-9][a-z0-9-]*\.)+(?:(?:com|net|org)(?:\.[a-z]{2})?|uy)(?![\p{L}\p{N}])(?:\/[^\s<>]*)?|(?<![\p{L}\p{N}@._-])(?:[a-z0-9][a-z0-9-]*\.)+(?:ee|me|ly|gl|to|page|link|app|io|co|bio)\/[^\s<>]+/giu;
+
+/**
  * The advert's text as its seller wrote it, without HTML, scripts, links or contact data. Every other
  * word, figure and line break stays: the pages publish it as the seller's own.
  */
@@ -24,7 +30,7 @@ export function rentalDescription(value: unknown, limit = ADVERT_TEXT_MAX): stri
     .replace(/[\u0000-\u0008\u000B\u000C\u000E-\u001F\u007F\u200B-\u200F\u202A-\u202E\u2066-\u2069]/g, "")
     .replace(/\b[A-Z0-9._%+-]+\s*@\s*[A-Z0-9.-]+\.[A-Z]{2,}\b/gi, "")
     .replace(/(?:https?:\/\/|www\.)[^\s<>]+/gi, "")
-    .replace(/\b(?:wa\.me|t\.me|instagram\.com|facebook\.com)\/[^\s<>]+/gi, "");
+    .replace(BARE_LINK, "");
   return withoutPhones(plain)
     .replace(/\B@[\p{L}\p{N}_.]{3,}/gu, "")
     .replace(/[ \t\u00A0]+/g, " ")

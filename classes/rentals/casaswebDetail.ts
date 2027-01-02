@@ -273,12 +273,23 @@ export async function casaswebDetailTargets(now: Date, budget: number, days = 10
   return prioritizeCasaswebDetailTargets(pending, budget);
 }
 
+/**
+ * What one read stores. A page that shows no description today does not blank the one read before (a
+ * change of its markup would empty them all), and the field stays defined so the row counts as current.
+ */
+export function casaswebDetailUpdate({ description, ...row }: CasaswebRentalDetail): Record<string, unknown>[] {
+  return [
+    { $set: { ...Object.fromEntries(Object.entries(row).map(([field, value]) => [field, { $literal: value }])), description: description ? { $literal: description } : { $ifNull: ["$description", ""] } } },
+    { $unset: "gone" },
+  ];
+}
+
 export async function saveCasaswebDetails(rows: readonly CasaswebRentalDetail[]): Promise<void> {
   if (!rows.length) return;
   await details().createIndex({ listingId: 1 }, { unique: true });
   await details().bulkWrite(
     // A page read whole again is no longer gone.
-    rows.map(row => ({ updateOne: { filter: { listingId: row.listingId }, update: { $set: row, $unset: { gone: "" } }, upsert: true } })),
+    rows.map(row => ({ updateOne: { filter: { listingId: row.listingId }, update: casaswebDetailUpdate(row), upsert: true } })),
     { ordered: false }
   );
 }

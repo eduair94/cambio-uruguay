@@ -35,16 +35,19 @@
     @show-saved="review.showSaved"
   >
     <template v-if="$slots.actions" #actions><slot name="actions" :item="item" /></template>
-    <!-- Lo propio del catálogo; sin eso, el teléfono que el vendedor escribió en su aviso, si lo
-         tenemos. Un catálogo con bloques propios pone el suyo (autos, ventas). -->
-    <slot :item="item">
-      <DirectoryAdvertPhone
-        v-if="!closed && view.noun !== 'business'"
-        :href="view.externalHref"
-        :title="view.title"
-        heading-tag="h3"
-      />
-    </slot>
+    <!-- El teléfono que el vendedor escribió en su aviso, si lo tenemos. Un catálogo con bloques
+         propios pone el suyo (autos, ventas). -->
+    <template #contact>
+      <slot name="contact" :item="item">
+        <DirectoryAdvertPhone
+          v-if="!$slots.default && !closed && view.noun !== 'business'"
+          :href="view.externalHref"
+          :title="view.title"
+          heading-tag="h3"
+        />
+      </slot>
+    </template>
+    <slot :item="item" />
     <DirectoryInterest
       v-if="interest"
       :directory="interest"

@@ -26,7 +26,6 @@
     <VBtn
       v-if="collapsible"
       variant="text"
-      :size="compact ? 'default' : 'small'"
       color="link"
       class="listing-description__more cu-btn-flush"
       :append-icon="open ? 'mdi-chevron-up' : 'mdi-chevron-down'"
@@ -119,7 +118,7 @@ async function toggle() {
   mask-image: linear-gradient(to bottom, #000 72%, transparent);
 }
 .listing-description__more {
-  margin-top: 4px;
+  min-height: 44px;
 }
 .listing-description__note {
   margin: 8px 0 0;
@@ -137,9 +136,5 @@ async function toggle() {
 /* Seis renglones. */
 .listing-description--compact .listing-description__body.is-collapsed {
   max-height: 9.3em;
-}
-.listing-description--compact .listing-description__more {
-  min-height: 44px;
-  margin-top: 0;
 }
 </style>

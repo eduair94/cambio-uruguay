@@ -358,9 +358,10 @@
                el barrio frente a los demás: lo que ningún portal dice va arriba de lo que todos dicen). -->
           <slot name="lead" />
           <FactsGrid :facts="shownFacts" />
+          <!-- El teléfono, antes que el texto: lo que llega después no corre el botón que se va a tocar. -->
+          <slot name="contact" />
           <!-- Lo que escribió el vendedor, que la tarjeta no trae: sin teléfonos, correos ni enlaces
-               (docs/app/DESCRIPCIONES.md). Mientras llega, su lugar: abajo está el teléfono, y un texto
-               que aparece lo corría justo cuando se lo iba a tocar. -->
+               (docs/app/DESCRIPCIONES.md). Mientras llega, el lugar de sus seis renglones. -->
           <section
             v-if="sellerText || textPending"
             class="quick-view__seller"
@@ -372,7 +373,7 @@
               {{ t('sellerSays') }}
             </h3>
             <ListingDescription v-if="sellerText" :key="listingId" :text="sellerText" compact />
-            <VSkeletonLoader v-else type="paragraph" class="quick-view__seller-wait" />
+            <VSkeletonLoader v-else type="paragraph@2" class="quick-view__seller-wait" />
           </section>
           <slot />
         </div>
@@ -1232,7 +1233,10 @@ watch(listingId, () => {
   font-size: var(--cu-font-list);
   font-weight: 700;
 }
+/* Lo mismo que el texto recortado: seis renglones y el botón (components/listing/Description.vue). */
 .quick-view__seller-wait {
+  align-content: start;
+  min-height: calc(9.3 * var(--cu-font-list) + 44px);
   background: transparent;
 }
 .quick-view__seller-wait :deep(.v-skeleton-loader__paragraph) {

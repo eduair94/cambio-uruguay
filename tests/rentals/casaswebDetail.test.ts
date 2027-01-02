@@ -5,6 +5,7 @@ import {
   casaswebAdvertGone,
   casaswebAnswerGone,
   casaswebDetailIsCurrent,
+  casaswebDetailUpdate,
   casaswebDetailIsGone,
   casaswebPhotoKey,
   parseCasaswebImages,
@@ -228,5 +229,21 @@ describe("a property's pin from its Casasweb advert", () => {
     expect(PIN_SOURCES.map(row => row.source)).toEqual(["mercadolibre", "casasweb"]);
     expect(pinFor(property([{ listingId: "casasweb:CW222638", source: "casasweb" }]), pins, "casasweb")).toEqual(pins.get("casasweb:CW222638"));
     expect(pinFor(property([{ listingId: "casasweb:CW222638", source: "casasweb" }]), pins, "mercadolibre")).toBeNull();
+  });
+});
+
+describe("casaswebDetailUpdate", () => {
+  const row = { listingId: "casasweb:1", readAt: "2027-01-02T00:00:00Z", latitude: null, longitude: null, images: ["$a"], ok: true as const };
+
+  it("a read without a text keeps the one stored, and the row still counts as current", () => {
+    const [set, unset] = casaswebDetailUpdate({ ...row, description: "" }) as any[];
+    expect(set.$set.description).toEqual({ $ifNull: ["$description", ""] });
+    expect(unset).toEqual({ $unset: "gone" });
+  });
+
+  it("a text replaces the stored one, and no value is read as an expression", () => {
+    const [set] = casaswebDetailUpdate({ ...row, description: "$ 20.000 por mes" }) as any[];
+    expect(set.$set.description).toEqual({ $literal: "$ 20.000 por mes" });
+    expect(set.$set.images).toEqual({ $literal: ["$a"] });
   });
 });

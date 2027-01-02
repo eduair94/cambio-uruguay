@@ -59,7 +59,9 @@ describe('en el teléfono el precio se ve al abrir y nada lo corre', () => {
       '<h2 :id="titleId"',
       'data-testid="quick-view-price"',
       'v-for="notice in shownNotices"',
-      '<slot name="lead" />'
+      '<slot name="lead" />',
+      '<slot name="contact" />',
+      'class="quick-view__seller"'
     )
     expect(places.every(place => place > 0)).toBe(true)
     expect(places).toEqual([...places].sort((a, b) => a - b))

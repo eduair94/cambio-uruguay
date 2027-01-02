@@ -90,15 +90,17 @@
       </div>
     </template>
 
-    <PropertyPhoneReveal
-      v-if="!property.closed"
-      probe
-      operation="rent"
-      :property-key="property.key"
-      :title="model.title"
-      :publishers="property.offers"
-      heading-tag="h3"
-    />
+    <template #contact>
+      <PropertyPhoneReveal
+        v-if="!property.closed"
+        probe
+        operation="rent"
+        :property-key="property.key"
+        :title="model.title"
+        :publishers="property.offers"
+        heading-tag="h3"
+      />
+    </template>
 
     <section
       v-if="!property.closed || model.external"

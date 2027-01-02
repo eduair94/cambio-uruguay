@@ -57,8 +57,9 @@ export async function readDirectoryDescription(
       .lean<Row>()
     return textOf(row?.description)
   }
+  // La tarjeta de un depósito lleva su descripción filtrada; el texto entero va aparte (`original`).
   if (feed.startsWith('depositos'))
-    return find('depositolistings', { listingId: id }, 'description', maxTimeMS)
+    return find('depositolistings', { listingId: id }, 'original', maxTimeMS)
   if (feed === 'alquileres') {
     const row = await RentalListingModel.findOne({ key: id })
       .select({ _id: 0, 'offers.listingId': 1, 'offers.details.description': 1 })
