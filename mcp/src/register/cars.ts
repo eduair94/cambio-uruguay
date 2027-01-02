@@ -63,7 +63,7 @@ export function registerCars(server: McpServer, site: SiteApi): void {
         priceDrop: z.boolean().optional().describe("Sólo los que bajaron de precio."),
         onlyOpportunities: z.boolean().optional().describe("Sólo bajo autos iguales."),
         noDeclaredRisk: z.boolean().optional().describe("Excluir los que declaran deuda, choque, recupero…"),
-        sinceDays: z.number().int().min(1).max(365).optional().describe("Publicados en los últimos N días."),
+        sinceDays: z.number().int().min(1).max(365).optional().describe("De los últimos N días."),
         sort: z.enum(["recent", "opportunity", "price_asc", "price_desc", "km_asc", "year_desc", "consumption_asc", "range_desc", "parts_easy"]).optional().describe("Default recent. opportunity = bajo autos iguales; range_desc = más autonomía; parts_easy = repuestos fáciles."),
         page: z.number().int().min(1).max(500).optional().describe("Página de resultados, desde 1."),
         limit: z.number().int().min(1).max(24).optional().describe("Resultados a devolver (default 10)."),
