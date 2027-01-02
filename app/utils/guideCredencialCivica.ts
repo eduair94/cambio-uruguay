@@ -126,6 +126,10 @@ export const credencialCivicaGuide: Guide = {
     },
   ],
   related: [
+    {
+      label: 'Inscripciones 2027: UTU, liceo y facultad',
+      to: '/guias/inscripciones-utu-liceo-y-facultad-uruguay',
+    },
     { label: 'Multa por no votar', to: '/multa-por-no-votar-uruguay' },
     {
       label: 'Cuánto sale la cédula de identidad',

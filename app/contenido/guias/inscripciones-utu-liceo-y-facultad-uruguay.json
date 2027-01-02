@@ -1,0 +1,604 @@
+{
+  "slug": "inscripciones-utu-liceo-y-facultad-uruguay",
+  "title": "Inscripciones UTU 2027: fechas y agenda",
+  "description": "La agenda de UTU abre el 1.º de febrero a las 12 y cierra el 23. El liceo recibe hasta el 23 y la Udelar, del 3 al 24. Qué llevar y qué cierra en enero.",
+  "tag": "ESTUDIAR",
+  "updatedAt": "2027-01-02",
+  "sections": [
+    {
+      "heading": "Cuándo son las inscripciones 2027",
+      "body": "Para UTU, la agenda web abre el 1.º de febrero a las 12 y cierra el 23. El formulario del liceo cierra ese mismo día. La Udelar inscribe del 3 al 24 de febrero.",
+      "blocks": [
+        {
+          "type": "stats",
+          "stats": [
+            {
+              "label": "UTU, bachillerato y cursos",
+              "value": "1 al 23 feb",
+              "note": "Agenda web, desde las 12"
+            },
+            {
+              "label": "Liceo público",
+              "value": "Hasta el 23 feb",
+              "note": "Formulario web"
+            },
+            {
+              "label": "Udelar",
+              "value": "3 al 24 feb",
+              "note": "Período común"
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "caption": "Inscripciones 2027 en la educación pública, leídas el 2 de enero de 2027",
+          "headers": [
+            {
+              "title": "Dónde"
+            },
+            {
+              "title": "Desde"
+            },
+            {
+              "title": "Hasta"
+            },
+            {
+              "title": "Cómo",
+              "prose": true
+            }
+          ],
+          "rows": [
+            [
+              "UTU, educación media",
+              "1.º de febrero, 12:00",
+              "23 de febrero, 23:59",
+              "[Agenda web](https://www.utu.edu.uy/agenda/) y después ir al centro"
+            ],
+            [
+              "UTU, carreras terciarias",
+              "1.º de febrero",
+              "25 de febrero, 23:59",
+              "[Formulario web](https://www.utu.edu.uy/agenda/)"
+            ],
+            [
+              "Liceo público",
+              "Abierta desde el 14 de diciembre",
+              "23 de febrero",
+              "Según tu caso: [formulario](https://www.dges.edu.uy/estudiantes/inscripciones) o en el liceo"
+            ],
+            [
+              "Cambio de liceo al pasar de 6.º a 7.º",
+              "Abierto desde el 14 de diciembre",
+              "31 de enero",
+              "[Solicitud en la web de ANEP](https://preinscripciones.anep.edu.uy/sdp/paginasPublicas/solicitudCambioCentro.jsf)"
+            ],
+            [
+              "Udelar",
+              "3 de febrero",
+              "24 de febrero",
+              "[Bedelías en línea](https://bedelias.udelar.edu.uy)"
+            ],
+            [
+              "UTEC",
+              "25 de enero",
+              "19 de febrero",
+              "[descubri.utec.edu.uy](https://descubri.utec.edu.uy)"
+            ],
+            [
+              "Magisterio y profesorado",
+              "1.º de febrero",
+              "22 de febrero, 12:00",
+              "[Sistema de Gestión Estudiantil](https://sge.cfe.edu.uy/login)"
+            ],
+            [
+              "Centros de educación de adultos",
+              "15 de febrero",
+              "19 de febrero",
+              "En persona, en el centro"
+            ]
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Lo que cierra en enero",
+          "text": "El cambio de liceo para quien entra a 7.º, el sorteo de Educación Física, la prueba de Traductorado. Esas fechas no esperan a febrero."
+        }
+      ]
+    },
+    {
+      "heading": "UTU: cómo sacar la agenda y anotarte",
+      "body": "Primero sacás día y hora en la agenda web. Después vas al centro donde se da el curso, entre el 10 y el 26 de febrero. Sin la visita no quedás inscripto.",
+      "blocks": [
+        {
+          "type": "steps",
+          "steps": [
+            {
+              "title": "Elegí el curso y el centro",
+              "text": "El [buscador de UTU](https://www.utu.edu.uy/estudia/) filtra por departamento, edad y último nivel aprobado."
+            },
+            {
+              "title": "Entrá a la agenda desde el 1.º de febrero a las 12",
+              "text": "Está en [utu.edu.uy/agenda](https://www.utu.edu.uy/agenda/). Hasta ese momento la inscripción de educación media figura como no disponible."
+            },
+            {
+              "title": "Andá al centro el día que te tocó",
+              "text": "Los turnos de febrero van del 10 al 26 y son para todas las edades, de 14 años en adelante."
+            }
+          ]
+        },
+        {
+          "type": "table",
+          "caption": "Quién necesita agenda en UTU",
+          "headers": [
+            {
+              "title": "Tu caso"
+            },
+            {
+              "title": "¿Agenda?",
+              "prose": true
+            }
+          ],
+          "rows": [
+            [
+              "Te anotaste a 7.º, a 1.º de FPB o a 1.º de EMBT por GURI",
+              "No. El centro te cita para llevar los papeles"
+            ],
+            [
+              "Seguís en el mismo centro, de 8.º a 9.º o en 2.º",
+              "No. Te reinscribe la adscripción"
+            ],
+            ["Cambiás de centro, o entrás a 8.º o 9.º", "Sí"],
+            [
+              "Entrás a un bachillerato",
+              "Sí, salvo que ya hubieras quedado inscripto en tu centro en diciembre"
+            ],
+            ["Entrás a Rumbo", "Sí"]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "**Qué papeles llevar.** La página de la agenda no publica una lista para los cursos comunes: confirmala con el centro. Para FINEST, el plan para terminar el bachillerato, UTU pide documento, escolaridad, credencial cívica y carné de salud."
+        }
+      ],
+      "links": [
+        {
+          "label": "Carné de salud: dónde y cuánto sale",
+          "to": "/carne-de-salud-uruguay"
+        },
+        {
+          "label": "Credencial cívica por primera vez",
+          "to": "/guias/credencial-civica-uruguay"
+        }
+      ]
+    },
+    {
+      "heading": "Carreras terciarias de UTU",
+      "body": "Es sólo por formulario web, del 1.º al 25 de febrero. El 26 te contestan y tenés hasta el domingo 28 para confirmar. Si no confirmás, no terminaste el trámite.",
+      "blocks": [
+        {
+          "type": "steps",
+          "steps": [
+            {
+              "title": "Del 1.º al 25 de febrero: el formulario",
+              "text": "Subís el documento de identidad y la escolaridad, la fórmula 69 o el boletín. La credencial y el carné de salud son opcionales en esta etapa."
+            },
+            {
+              "title": "26 de febrero: te avisan",
+              "text": "Revisá el correo que pusiste en el formulario."
+            },
+            {
+              "title": "Del 26 al 28 de febrero: confirmás",
+              "text": "El plazo termina el domingo 28 a las 23:59."
+            },
+            {
+              "title": "Hasta el 5 de marzo: la bedelía",
+              "text": "Con la confirmación hecha, el centro completa tu inscripción."
+            }
+          ]
+        },
+        {
+          "type": "list",
+          "items": [
+            "**Si debés materias de bachillerato:** podés preinscribirte con hasta 2 previas del último año. En los cursos técnicos terciarios y varios tecnólogos aceptan 3: [la lista](https://eduterciaria.utu.edu.uy/2026/12/29/preinscripciones-para-educacion-terciaria-2027-comienzan-el-lunes-30-de-noviembre/).",
+            "**Si estudiaste afuera:** necesitás el documento de la oficina de Reválidas de UTU.",
+            "**Tecnólogo en Informática y Tecnólogo Químico:** tienen cupo y formulario propio. Si se anotan más, hay sorteo."
+          ]
+        }
+      ]
+    },
+    {
+      "heading": "Liceo: quién usa el formulario y quién va al liceo",
+      "body": "Si en 2026 no estabas en un liceo público, te anotás por el formulario web hasta el 23 de febrero. Si ya estabas, casi siempre confirmás en tu propio liceo.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Según de dónde venís, en Montevideo, Canelones y Maldonado",
+          "headers": [
+            {
+              "title": "Tu caso"
+            },
+            {
+              "title": "Qué hacés",
+              "prose": true
+            },
+            {
+              "title": "Hasta"
+            }
+          ],
+          "rows": [
+            [
+              "Terminaste 6.º en una escuela pública",
+              "Ya tenés liceo asignado. [Consultalo con la cédula](https://preinscripciones.anep.edu.uy/sdp/paginasPublicas/consulta.xhtml) y coordiná la entrega de papeles",
+              "Fin de febrero"
+            ],
+            [
+              "Querés otro liceo para 7.º",
+              "[Pedís el cambio de centro](https://preinscripciones.anep.edu.uy/sdp/paginasPublicas/solicitudCambioCentro.jsf)",
+              "31 de enero"
+            ],
+            ["Pasaste a 8.º o 9.º en el mismo liceo", "Nada: ya quedaste inscripto", "—"],
+            [
+              "Terminaste 9.º y tu liceo tiene bachillerato",
+              "Confirmás en tu liceo",
+              "23 de febrero"
+            ],
+            [
+              "Venís de UTU, de un privado, de otro departamento o del exterior",
+              "[Formulario web](https://preinscripciones.dges.edu.uy/FormularioPreInscripcionApi/com.formulariopreinscripcionapi.wpingresar)",
+              "23 de febrero"
+            ],
+            [
+              "En 2026 no estudiaste",
+              "[Formulario web](https://preinscripciones.dges.edu.uy/FormularioPreInscripcionApi/com.formulariopreinscripcionapi.wpingresar)",
+              "23 de febrero"
+            ]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "**El pase a otro liceo cambia según el departamento.** En Montevideo se pide en el liceo donde cursaste. En Canelones es por formulario, en las zonas reguladas. En Maldonado depende del liceo.\n\nEl detalle: [Montevideo](https://www.dges.edu.uy/inscripciones/montevideo), [Canelones](https://www.dges.edu.uy/inscripciones/canelones) y [Maldonado](https://www.dges.edu.uy/inscripciones/maldonado). Secundaria no publica una página para los demás departamentos: preguntá en el liceo."
+        },
+        {
+          "type": "text",
+          "text": "**Papeles para ir al liceo,** original y fotocopia:"
+        },
+        {
+          "type": "list",
+          "items": [
+            "Cédula del estudiante.",
+            "Cédula de la madre, el padre o el responsable legal.",
+            "Carné del niño o del adolescente.",
+            "Carné de vacunas vigente."
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Para el formulario hace falta un usuario gub.uy. Te asegura un lugar, pero no el turno: ése lo pone el liceo. El que te asignaron se ve en [Destino Estudiante](https://servicios.ces.edu.uy/node/pases/form/paso1), con la cédula."
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Ningún liceo inscribe por su propia web",
+          "text": "Secundaria avisó que los liceos no pueden pedir datos ni inscribir con formularios propios, tampoco en redes. Si ves uno, no lo completes."
+        }
+      ],
+      "links": [
+        {
+          "label": "Cómo reconocer una estafa",
+          "to": "/estafas-uruguay"
+        }
+      ]
+    },
+    {
+      "heading": "Udelar: del 3 al 24 de febrero, con excepciones",
+      "body": "La mayoría de las facultades usa el período común. Algunas carreras cierran antes o tienen un paso previo en enero, y si te lo perdés no entrás este año.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Las que no siguen el período común",
+          "headers": [
+            {
+              "title": "Carrera o facultad"
+            },
+            {
+              "title": "Fechas 2027",
+              "prose": true
+            }
+          ],
+          "rows": [
+            [
+              "Traductorado Público",
+              "Prueba de admisión: anotarse del 4 al 22 de enero. Carrera: del 23 al 25 de febrero"
+            ],
+            [
+              "Educación Física y Tecnicatura en Deporte",
+              "Sorteo: del 16 al 28 de enero. Carrera: del 7 al 21 de febrero; en Maldonado, del 3 al 24"
+            ],
+            ["Música", "Pruebas de admisión: anotarse del 25 de enero al 7 de febrero"],
+            ["Medicina", "Del 1.º al 26 de febrero"],
+            [
+              "Licenciaturas y tecnicaturas de Medicina, Montevideo",
+              "Preinscripción del 1.º al 18 de febrero"
+            ],
+            ["Ingeniería de Medios", "Preinscripción del 3 al 15 de febrero"],
+            ["Ciencias Económicas", "Del 3 al 23 de febrero"],
+            ["Sedes del noreste", "A confirmar"]
+          ]
+        },
+        {
+          "type": "steps",
+          "steps": [
+            {
+              "title": "Pedí que registren tu egreso",
+              "text": "Si terminaste en un liceo público o en UTU, el centro lo carga en el sistema y la Udelar lo ve. Si fue en un privado, pedí la fórmula 69 A o B dirigida a la Udelar."
+            },
+            {
+              "title": "Sacá tu identidad digital",
+              "text": "Sirve el usuario gub.uy o TuID de Antel. Los dos son gratis."
+            },
+            {
+              "title": "Juntá los archivos",
+              "text": "Documento vigente, foto carné y carné de salud vigente. El sistema cierra la sesión tras 7 minutos sin uso: tenelos escaneados."
+            },
+            {
+              "title": "Entrá a Bedelías",
+              "text": "En [bedelias.udelar.edu.uy](https://bedelias.udelar.edu.uy), botón «2027 INGRESOS». Podés elegir hasta 4 carreras en 2 facultades."
+            },
+            {
+              "title": "Controlá que te aprueben",
+              "text": "El estado aparece ahí mismo: pendiente, aprobada o rechazada. Después te llega un código por correo, que vale 72 horas."
+            }
+          ]
+        },
+        {
+          "type": "text",
+          "text": "Cada facultad puede pedir algo más. Las fechas y el contacto de todas están en [la lista de la Udelar](https://udelar.edu.uy/fechas-inscripciones)."
+        }
+      ],
+      "links": [
+        {
+          "label": "Becas 2027: montos y plazos",
+          "to": "/becas-para-estudiar-uruguay"
+        },
+        {
+          "label": "Pensiones y hogares estudiantiles",
+          "to": "/pensiones-estudiantiles-uruguay"
+        }
+      ]
+    },
+    {
+      "heading": "UTEC, magisterio y profesorado",
+      "body": "La UTEC abre su segundo período el 25 de enero y lo cierra el 19 de febrero. Magisterio y profesorado inscriben del 1.º al 22 de febrero, al mediodía.",
+      "blocks": [
+        {
+          "type": "list",
+          "items": [
+            "**UTEC, qué piden:** cédula, carné de salud o la constancia de que está en trámite, el pase de bachillerato y una carta de motivación.",
+            "**UTEC, si no alcanzan los cupos:** hay sorteo. Para quien se anota en este período es el 26 de febrero.",
+            "**UTEC, si debés materias:** podés preinscribirte con hasta 3, y aprobarlas antes de que empiecen los cursos.",
+            "**Magisterio y profesorado, qué piden:** cédula, credencial cívica o su constancia, carné de salud y la fórmula 69 A o B.",
+            "**Magisterio y profesorado, si debés materias:** aceptan hasta 3 previas, con plazo hasta el 31 de diciembre."
+          ]
+        },
+        {
+          "type": "note",
+          "tone": "warning",
+          "title": "Llevá los papeles antes del 19 de febrero",
+          "text": "El Consejo de Formación en Educación publica dos plazos para entregarlos: [del 2 al 19](https://www.cfe.edu.uy/index.php/component/sppagebuilder/page/8) y [hasta el 22 a las 12](https://www.cfe.edu.uy/index.php/calendario-lectivo). El primero te cubre en los dos casos."
+        }
+      ]
+    },
+    {
+      "heading": "Si dejaste de estudiar y querés terminar",
+      "body": "Hay planes cortos para adultos. Cuál te sirve depende de tu edad y de cuántas materias te faltan.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Planes para retomar en 2027",
+          "headers": [
+            {
+              "title": "Te falta"
+            },
+            {
+              "title": "Plan",
+              "prose": true
+            },
+            {
+              "title": "Para quién",
+              "prose": true
+            }
+          ],
+          "rows": [
+            [
+              "Hasta 4 materias de bachillerato",
+              "Tutorías de [Uruguay Estudia](https://uruguayestudia.anep.edu.uy/)",
+              "18 años o más, sin inscripción en el último año"
+            ],
+            [
+              "Hasta la mitad del bachillerato",
+              "FINEST, en UTU: un año o un año y medio",
+              "20 años o más"
+            ],
+            ["El ciclo básico", "Plan 2009 B, en un año", "21 años o más, con primaria terminada"]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "**FINEST ya cerró su llamado:** fue del 18 al 29 de diciembre. Si te interesa, preguntá si quedaron lugares en finest@utu.edu.uy."
+        },
+        {
+          "type": "text",
+          "text": "**Para el ciclo básico en un año** te anotás en persona, en los liceos que lo dan o en un centro de educación de adultos."
+        }
+      ]
+    },
+    {
+      "heading": "Cuándo empiezan las clases en 2027",
+      "body": "Escuela, 7.º y primer año de bachillerato empiezan el lunes 1.º de marzo. Las carreras de UTU, magisterio y profesorado, el lunes 8.",
+      "blocks": [
+        {
+          "type": "table",
+          "caption": "Calendario 2027 aprobado por la ANEP",
+          "headers": [
+            {
+              "title": "Nivel"
+            },
+            {
+              "title": "Empieza"
+            }
+          ],
+          "rows": [
+            ["Jardín y escuela", "1.º de marzo"],
+            ["7.º, en liceo y UTU", "1.º de marzo"],
+            ["8.º y 9.º", "2 de marzo"],
+            ["UTU, 1.º de bachillerato", "1.º de marzo"],
+            ["UTU, 2.º de bachillerato", "2 de marzo"],
+            ["UTU, 3.º de bachillerato", "3 de marzo"],
+            ["UTU, carreras terciarias", "8 de marzo"],
+            ["Magisterio y profesorado", "8 de marzo"]
+          ]
+        },
+        {
+          "type": "text",
+          "text": "**Para 7.º en UTU hay dos fechas publicadas.** [La noticia de UTU](https://www.utu.edu.uy/calendario-de-actividades-del-ano-lectivo-2027/) dice el 2 de marzo para todo el ciclo básico. Seguimos la resolución de la ANEP, que separa los primeros años y los hace empezar el 1.º. Confirmá con tu centro."
+        },
+        {
+          "type": "text",
+          "text": "Las vacaciones de invierno en la escuela son del 28 de junio al 2 de julio, y las de primavera, del 20 al 24 de setiembre. Está todo en [el calendario de la ANEP](https://www.anep.edu.uy/calendario-actividades-ano-lectivo-2027)."
+        },
+        {
+          "type": "cards",
+          "cards": [
+            {
+              "title": "Becas para estudiar",
+              "to": "/becas-para-estudiar-uruguay",
+              "image": "/img/grabados/nichos/estudiantes.webp",
+              "alt": "Grabado de estudiantes",
+              "note": "Butiá para el liceo y UTU; Fondo de Solidaridad para la facultad."
+            },
+            {
+              "title": "Carné de salud",
+              "to": "/carne-de-salud-uruguay",
+              "image": "/img/grabados/salud/consulta.webp",
+              "alt": "Grabado de una consulta médica",
+              "note": "Te lo piden la Udelar, la UTEC y magisterio."
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "faqs": [
+    {
+      "q": "¿Cuándo abre la agenda de UTU 2027?",
+      "a": "El 1.º de febrero de 2027 a las 12. Cierra el 23 de febrero a las 23:59. Los turnos para ir al centro son del 10 al 26 de febrero."
+    },
+    {
+      "q": "¿Me puedo inscribir en UTU en enero?",
+      "a": "No. El primer período terminó en diciembre y el siguiente abre el 1.º de febrero, tanto para educación media como para las carreras terciarias."
+    },
+    {
+      "q": "¿Cuánto sale inscribirse en UTU, en el liceo o en la Udelar?",
+      "a": "La educación pública es gratuita. En la Udelar las carreras de grado no tienen matrícula ni cuota. Lo que puede costarte es algún papel, como el carné de salud."
+    },
+    {
+      "q": "¿Puedo anotarme en la Udelar en dos carreras?",
+      "a": "Sí. Por internet podés elegir hasta 4 carreras, en 2 facultades como máximo. Para sumar otras hay que ir a la Bedelía."
+    },
+    {
+      "q": "¿Puedo elegir el turno del liceo?",
+      "a": "No con el formulario. Te asegura un lugar en Secundaria, y el turno lo define el liceo que te asignan."
+    }
+  ],
+  "related": [
+    {
+      "label": "Becas 2027: montos y plazos",
+      "to": "/becas-para-estudiar-uruguay"
+    },
+    {
+      "label": "Bono escolar 2027",
+      "to": "/bono-escolar-uruguay"
+    },
+    {
+      "label": "Credencial cívica: costo y cómo sacarla",
+      "to": "/guias/credencial-civica-uruguay"
+    },
+    {
+      "label": "Pensiones y hogares estudiantiles",
+      "to": "/pensiones-estudiantiles-uruguay"
+    }
+  ],
+  "sources": [
+    {
+      "label": "Inscripciones a educación media 2027 mediante agenda web (11/12/2026)",
+      "url": "https://www.utu.edu.uy/inscripciones-a-educacion-media-2027-mediante-agenda-web/",
+      "publisher": "UTU"
+    },
+    {
+      "label": "Preinscripción a educación terciaria 2027: cronograma (15/12/2026)",
+      "url": "https://www.utu.edu.uy/informacion-sobre-preinscripciones-a-educacion-terciaria/",
+      "publisher": "UTU"
+    },
+    {
+      "label": "Preinscripciones terciarias de febrero: documentos, previas y cupos (29/12/2026)",
+      "url": "https://eduterciaria.utu.edu.uy/2026/12/29/preinscripciones-para-educacion-terciaria-2027-comienzan-el-lunes-30-de-noviembre/",
+      "publisher": "UTU"
+    },
+    {
+      "label": "FINEST 2027: requisitos y plazo (15/12/2026)",
+      "url": "https://www.utu.edu.uy/inscripciones-para-finest-una-oportunidad-para-terminar-el-bachillerato/",
+      "publisher": "UTU"
+    },
+    {
+      "label": "Inscripciones liceales para 2027, por departamento",
+      "url": "https://www.dges.edu.uy/estudiantes/inscripciones",
+      "publisher": "Dirección General de Educación Secundaria"
+    },
+    {
+      "label": "Preguntas frecuentes de la preinscripción web",
+      "url": "https://www.dges.edu.uy/sites/default/files/2026-12/inscripciones/Preguntas_Frecuentes_Preinscripcion_web%281%29.pdf",
+      "publisher": "Dirección General de Educación Secundaria"
+    },
+    {
+      "label": "Aclaración sobre los canales oficiales",
+      "url": "https://www.dges.edu.uy/comunicacion/noticias/inscripciones-2027-aclaracion-sobre-canales-oficiales",
+      "publisher": "Dirección General de Educación Secundaria"
+    },
+    {
+      "label": "Fechas de inscripción 2027 por facultad",
+      "url": "https://udelar.edu.uy/fechas-inscripciones",
+      "publisher": "Udelar"
+    },
+    {
+      "label": "Cómo inscribirse, paso a paso",
+      "url": "https://udelar.edu.uy/informacion-inscripciones",
+      "publisher": "Udelar"
+    },
+    {
+      "label": "Preinscripciones 2027: períodos, documentos y sorteos (3/11/2026)",
+      "url": "https://utec.edu.uy/es/noticia/con-una-nueva-formacion-en-alimentos-inicia-un-nuevo-periodo-de-preinscripciones-para-ingresar-a-utec-en-2027/",
+      "publisher": "UTEC"
+    },
+    {
+      "label": "Inscripciones 2027 a primer año",
+      "url": "https://www.cfe.edu.uy/index.php/component/sppagebuilder/page/8",
+      "publisher": "Consejo de Formación en Educación"
+    },
+    {
+      "label": "Calendario lectivo 2027",
+      "url": "https://www.cfe.edu.uy/index.php/calendario-lectivo",
+      "publisher": "Consejo de Formación en Educación"
+    },
+    {
+      "label": "Calendario 2027: resolución 3404/026 del CODICEN",
+      "url": "https://www.anep.edu.uy/sites/default/files/images/2026/noticias/diciembre/261211/calendario-2027/Expediente-2026-25-1-004542.pdf",
+      "publisher": "ANEP"
+    },
+    {
+      "label": "Uruguay Estudia: propuestas 2027 (17/12/2026)",
+      "url": "https://www.anep.edu.uy/programa-uruguay-estudia-abiertas-inscripciones-para-propuestas-educativas-2027",
+      "publisher": "ANEP"
+    }
+  ]
+}
