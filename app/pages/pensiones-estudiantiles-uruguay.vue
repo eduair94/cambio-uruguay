@@ -228,7 +228,7 @@
     <h2 class="cu-block-title mb-1 mt-8">Las vías que no salen plata (y cuándo se piden)</h2>
     <p class="text-body-2 text-medium-emphasis mb-4">
       El error más caro no es elegir mal la pensión: es no saber que existía una plaza gratis y que
-      la inscripción cerró en enero. Casi todo esto se pide
+      la inscripción ya había cerrado. Casi todo esto se pide
       <strong>entre octubre y febrero, para el año siguiente</strong>. Las que pagan en dinero están
       en
       <NuxtLink :to="localePath('/becas-para-estudiar-uruguay')"
@@ -460,6 +460,7 @@ import {
   type StudentHogar,
   type StudentHousingRouteKind,
 } from '~/utils/studentHousing'
+import { montevideoToday } from '~/utils/newsletterIssue'
 import type { DataTableToolsHeader } from '~/utils/tableTools'
 
 const hogarHeaders: DataTableToolsHeader<StudentHogar>[] = [
@@ -541,7 +542,12 @@ const safeInput = computed<StudentHousingInput>(() => ({
   age: Number.isFinite(form.age) ? form.age : 20,
 }))
 
-const ranked = computed(() => matchStudentHousing(safeInput.value))
+// El día lo pone el servidor y se corrige al montar: el borde guarda la página, y una ventana de
+// inscripción no puede quedar con la fecha de quien la pidió primero.
+const today = useState('student-housing-today', () => montevideoToday())
+onMounted(() => (today.value = montevideoToday()))
+
+const ranked = computed(() => matchStudentHousing(safeInput.value, today.value))
 const verdict = computed(() =>
   studentHousingVerdict(safeInput.value.budget, safeInput.value.room, safeInput.value.gender)
 )

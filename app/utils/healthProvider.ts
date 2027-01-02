@@ -17,8 +17,10 @@
 //     https://www.bps.gub.uy/16772/cambio-de-prestador-de-salud.html
 //   - BPS, «Devolución Fonasa» (quiénes están comprendidos y desde cuándo se cobra)
 //     https://www.bps.gub.uy/10573/devolucion-fonasa.html
-//   - Decreto 359/007 — tiempos de espera cuyo incumplimiento habilita el cambio fuera de fecha
-//     https://www.impo.com.uy/bases/decretos/359-2007
+//   - Decreto 44/026 — tiempos de espera cuyo incumplimiento habilita el cambio fuera de fecha.
+//     Su art. 22 deroga el Decreto 359/007, que esta página citaba hasta el 2027-01-01 y que BPS
+//     todavía nombra en su trámite.
+//     https://www.impo.com.uy/bases/decretos/44-2026
 //
 // AMPLIACIÓN 2026-08-10 (cese laboral, urgencias y obligatoriedad), fuentes propias:
 //   - BPS, «Afiliación mutual trabajadores» — pérdida del amparo al SNS y continuidad de 12 meses
@@ -95,8 +97,8 @@ export const HEALTH_SOURCES: readonly HealthSource[] = Object.freeze([
     url: 'https://www.bps.gub.uy/10573/devolucion-fonasa.html',
   },
   {
-    label: 'Decreto 359/007 — tiempos de espera en la atención',
-    url: 'https://www.impo.com.uy/bases/decretos/359-2007',
+    label: 'Decreto 44/026 — tiempos de espera en la atención (leído el 1/1/2027)',
+    url: 'https://www.impo.com.uy/bases/decretos/44-2026',
   },
   {
     label:
@@ -365,7 +367,7 @@ export const MOBILITY_EXCEPTIONS: readonly MobilityException[] = Object.freeze([
     title: 'No te cumplen los tiempos de espera',
     when: 'En cualquier momento',
     detail:
-      'El Decreto 359/007 fija plazos máximos para consultas y coordinaciones. Si el prestador no los cumple, es causal para pedir el cambio.',
+      'El Decreto 44/026 fija los plazos máximos para consultas, estudios y cirugías, y desde mayo de 2026 reemplaza al Decreto 359/007. Medicina general, pediatría y ginecología: 24 horas hábiles. Las demás especialidades: 30 días corridos. Si el prestador no los cumple, es causal para pedir el cambio.',
     icon: 'mdi-clock-alert-outline',
   },
 ])
@@ -779,7 +781,7 @@ export const HEALTH_FAQ: readonly HealthFaq[] = Object.freeze([
       '- Afiliación de oficio: si te afiliaron así, tenés 180 días para elegir otro prestador.\n' +
       '- Domicilio o acceso geográfico: si te mudaste de un departamento a otro o se te generaron dificultades de acceso geográfico, podés pedirlo dentro de los 12 meses.\n' +
       '- Problemas asistenciales: si rompen la confianza, se puede pedir en cualquier momento.\n' +
-      '- Tiempos de espera: si no te cumplen los del Decreto 359/007, se puede pedir en cualquier momento.\n' +
+      '- Tiempos de espera: si no te cumplen los del Decreto 44/026, se puede pedir en cualquier momento.\n' +
       'Las tres últimas quedan sujetas a resolución de la Junta Nacional de Salud, no son automáticas.\n' +
       'En todos los casos, una vez que te cambiaste, el Decreto 344/020 art. 13 te pide dos años calendario de permanencia en el prestador nuevo.\n' +
       'Entrar a ASSE es libre, pero volver a una mutualista vuelve a estar atado al calendario.',

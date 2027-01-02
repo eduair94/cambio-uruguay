@@ -27,6 +27,8 @@
 //   - Relevamiento propio de avisos publicados en Mercado Libre Uruguay
 //     (2026-08-20) y precios citados por residentes en r/uruguay.
 
+import { formatIssueDate } from './newsletterIssue'
+
 export const STUDENT_HOUSING_LAST_REVIEWED = '2026-08-19'
 
 /** Relevamiento de precios: fecha en que se miraron los avisos publicados. */
@@ -360,7 +362,8 @@ export const STUDENT_HOUSING_ROUTES: readonly StudentHousingRoute[] = Object.fre
     name: 'Ciudad Universitaria (INJU / MIDES)',
     kind: 'gratuita',
     cost: 'Gratis',
-    window: 'Se postula entre noviembre y enero, por la intendencia de tu departamento.',
+    window:
+      'Para entrar en 2027, del 30 de noviembre de 2026 al 18 de enero de 2027, con el referente del INJU de tu departamento. Se abre todos los años entre noviembre y enero.',
     who: 'Jóvenes del interior que empiezan estudios terciarios o universitarios en Montevideo por primera vez.',
     requires: Object.freeze([
       '18 a 24 años al ingresar',
@@ -509,6 +512,23 @@ export interface StudentHousingInput {
   when: StudentHousingWhen
 }
 
+/**
+ * Última convocatoria publicada de Ciudad Universitaria (comunicado del MIDES del 29/12/2026).
+ * Al salir la próxima se cambian estas fechas y el `window` de la ruta: los textos se arman solos.
+ */
+export const INJU_CALL = Object.freeze({ year: 2027, opens: '2026-11-30', closes: '2027-01-18' })
+
+/** `true` mientras se puede postular. `today` es la fecha de Montevideo, `AAAA-MM-DD`. */
+export function injuCallIsOpen(today: string): boolean {
+  return today >= INJU_CALL.opens && today <= INJU_CALL.closes
+}
+
+/** Octubre a febrero: los meses en que inscriben casi todos los hogares de las intendencias. */
+export function hogarSeasonIsOpen(today: string): boolean {
+  const month = Number(today.slice(5, 7))
+  return month >= 10 || month <= 2
+}
+
 export type StudentHousingFit = 'alta' | 'media' | 'baja' | 'descartada'
 
 export interface RankedStudentHousingRoute {
@@ -544,8 +564,14 @@ const KIND_ORDER: Record<StudentHousingRouteKind, number> = {
  * No promete un cupo: dice dónde tenés chance real, dónde vas a chocar y —lo
  * más importante— si la ventana de inscripción ya cerró, porque casi todas las
  * opciones gratuitas se piden entre octubre y febrero para el año siguiente.
+ *
+ * `today` (fecha de Montevideo, `AAAA-MM-DD`) decide qué ventana está abierta. Se pasa de afuera
+ * para que el servidor y el navegador digan lo mismo.
  */
-export function matchStudentHousing(input: StudentHousingInput): RankedStudentHousingRoute[] {
+export function matchStudentHousing(
+  input: StudentHousingInput,
+  today: string
+): RankedStudentHousingRoute[] {
   const { budget, room, gender, origin, age, studies, income, when } = input
   const fromInterior = origin === 'interior'
   const wantsIndividual = room === 'individual'
@@ -594,12 +620,18 @@ export function matchStudentHousing(input: StudentHousingInput): RankedStudentHo
             reason:
               'Pide haber postulado a la beca del Fondo de Solidaridad, que es para Udelar, UTEC y UTU: estudiando en una privada quedás casi siempre afuera.',
           }
+        if (injuCallIsOpen(today))
+          return {
+            route,
+            fit: 'alta',
+            reason: `Encajás en el perfil y la postulación para ${INJU_CALL.year} está abierta hasta el ${formatIssueDate(INJU_CALL.closes)}. Es gratis. Antes tenés que haber pedido la beca del Fondo de Solidaridad.`,
+          }
         return {
           route,
           fit: nextYear ? 'alta' : 'media',
           reason: nextYear
             ? 'Encajás en el perfil: gratis, 180 plazas y cupo femenino del 50 %. Se postula por tu intendencia entre noviembre y enero, así que preparalo ahora.'
-            : 'Encajás en el perfil, pero la postulación de este año ya cerró (fue hasta el 12 de enero). Anotalo para la próxima ventana y resolvé lo de ahora con una pensión.',
+            : `Encajás en el perfil, pero la última postulación cerró el ${formatIssueDate(INJU_CALL.closes)}. Anotalo para la próxima, que suele abrir en noviembre, y resolvé lo de ahora con una pensión.`,
         }
       }
 
@@ -624,6 +656,13 @@ export function matchStudentHousing(input: StudentHousingInput): RankedStudentHo
             fit: 'baja',
             reason:
               'Casi todos ponen tope de ingreso del hogar (Canelones lo fija en 60 UR) y priorizan por situación socioeconómica.',
+          }
+        if (!nextYear && hogarSeasonIsOpen(today))
+          return {
+            route,
+            fit: 'alta',
+            reason:
+              'Te correspondería y es época de inscripción: casi todas van de octubre a febrero. Algunas intendencias cierran en diciembre o en enero, así que llamá hoy a la tuya y preguntá la fecha.',
           }
         return {
           route,
@@ -1062,7 +1101,7 @@ export const STUDENT_HOGARES: readonly StudentHogar[] = Object.freeze([
     where: 'San José de Mayo y Montevideo',
     detail:
       'Alojamiento en Montevideo para quienes cursan en instituciones públicas de la capital, con una cuota mensual ajustada por IPC.',
-    window: 'Se consulta en la intendencia; la convocatoria suele abrir en noviembre',
+    window: '3 de noviembre de 2026 al 20 de enero de 2027',
     url: 'https://sanjose.gub.uy/2024-becashogar/',
     verified: true,
   },
