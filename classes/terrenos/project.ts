@@ -1,3 +1,4 @@
+import { landAdvertFacts } from "../advertfacts";
 import { publicAdvertiserFields } from "../rentals/advertiser";
 import { rentalDescription } from "../rentals/details";
 import { flatten } from "../rentals/normalize";
@@ -126,6 +127,7 @@ export function landRow(stored: LandStored, now: string, usdUyu: number): LandRo
       financing: facts.financing ?? portal.financing, swap: facts.swap ?? portal.swap, seaView: facts.seaView ?? portal.seaView,
       sea: facts.sea ?? portal.sea, frontM: facts.frontM ?? portal.frontM, heightM: facts.heightM ?? portal.heightM,
     },
+    advert: landAdvertFacts(title, description, { priceUsd: price.usd, currency, usdUyu }),
     conditions: landConditions(title, description),
     publishedAt, firstSeen: stored.firstSeen, freshAt: publishedAt ?? firstDay, lastSeen: listing.lastSeen,
     history: points,

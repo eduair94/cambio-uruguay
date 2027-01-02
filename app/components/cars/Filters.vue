@@ -122,6 +122,13 @@
       from-example="Ej.: 5000"
       to-example="Ej.: 9000"
     />
+    <!-- Cómo se paga va al lado del precio: para quien compra en cuotas, la entrega ES el precio. -->
+    <DirectoryAdvertFactsFields
+      v-model:dice="draft.dice"
+      v-model:entrega="draft.entregaMax"
+      :claims="CAR_ADVERT_CLAIMS"
+      :counts="facets.claims"
+    />
     <VTextField
       v-if="!onlyNew"
       v-model="draft.kmMax"
@@ -410,6 +417,7 @@
 </template>
 
 <script setup lang="ts">
+import { CAR_ADVERT_CLAIMS } from '~/utils/advertFacts'
 import { CAR_SALE_SPEEDS, CAR_SALE_SPEED_LABELS } from '~/utils/carSaleSpeed'
 import {
   CAR_PARTS_COSTS,
@@ -467,6 +475,7 @@ const props = withDefaults(
       partsEases?: CarFacet[]
       partsCosts?: CarFacet[]
       ratings?: CarFacet[]
+      claims?: CarFacet[]
     }
     /** En mobile los filtros son un cajón a pantalla completa; en desktop, la columna de siempre. */
     mobile?: boolean
@@ -487,6 +496,8 @@ const toDraft = (query: CarsQuery) => ({
   yearMax: query.yearMax?.toString() ?? '',
   priceMin: query.priceMin?.toString() ?? '',
   priceMax: query.priceMax?.toString() ?? '',
+  dice: [...query.dice] as string[],
+  entregaMax: query.entregaMax?.toString() ?? '',
   kmMax: query.kmMax?.toString() ?? '',
   l100Max: query.l100Max?.toString() ?? '',
   autonomiaMin: query.autonomiaMin?.toString() ?? '',

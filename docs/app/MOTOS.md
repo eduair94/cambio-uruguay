@@ -5,6 +5,9 @@ número. Diseño: `docs/superpowers/specs/2026-09-22-motos-usadas-directorio-des
 **E2** del plan padre `docs/seo/2026-09-16-directorios-de-producto-plan.md`, postergado hasta que
 celulares llegara a `main`).
 
+Lo que el vendedor escribe en el texto (financiación, entrega, permuta y otros) sale de `classes/advertfacts/`: ver
+`docs/app/DATOS_DEL_AVISO.md`.
+
 ## Por qué existe
 
 La moto es el vehículo de trabajo en Uruguay: el parque activo del MIEM cuenta 490.340 birrodados

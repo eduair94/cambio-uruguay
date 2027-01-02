@@ -301,7 +301,10 @@ describe('motoMatch', () => {
     })
     expect(match.priceDrop).toEqual({ $ne: null })
     expect(match['risks.0']).toEqual({ $exists: false })
-    expect(match['specs.uniqueOwner']).toBe(true)
+    // La ficha del portal o el texto del vendedor: cualquiera de los dos lo dice.
+    expect(match.$and).toContainEqual({
+      $or: [{ 'specs.uniqueOwner': true }, { 'advert.says': 'unico_dueno' }],
+    })
     const title = new RegExp(String((match.title as { $regex: string }).$regex), 'i')
     expect(title.test('Moto eléctrica Yumbo')).toBe(true)
     // Un color, unos días o un interruptor que no existen no filtran nada.

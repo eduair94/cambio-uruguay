@@ -10,6 +10,7 @@
 </template>
 
 <script setup lang="ts">
+import { ADVERT_CLAIM_LABELS } from '~/utils/advertFacts'
 import { rentalAlertMessages } from '~/utils/rentalAlertMessages'
 import { rentalAvailabilityCopy } from '~/utils/rentalAvailabilityMessages'
 import { normalizeRentalQuery, RENTAL_SOURCE_LABEL } from '~/utils/rentals'
@@ -148,6 +149,8 @@ const rows = computed(() => {
     if (q.guarantees.length) add('anyGuarantee', q.guarantees.map(value => t(value)).join(' · '))
     if (q.amenities.length)
       add('amenities', q.amenities.map(value => t(`amenity-${value}`)).join(' · '))
+    if (q.dice?.length)
+      add('advertSays', q.dice.map(claim => ADVERT_CLAIM_LABELS[claim]).join(' · '))
     if (q.sedes.length) {
       add(
         'healthCenters',

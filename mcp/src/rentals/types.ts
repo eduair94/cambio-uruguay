@@ -2,6 +2,7 @@
 // truth) plus the enum values its query normalizer accepts. Only the fields the
 // tools read are typed; everything is optional because the site omits unknowns.
 
+import type { RawAdvert } from "../advertFacts.js";
 import type { RawClosed } from "../closed.js";
 
 export const RENTAL_TYPES = [
@@ -93,6 +94,8 @@ export interface RawOffer {
   furnished?: boolean | null;
   /** Contract periods the advert offers in its own words: "anual", "invernal". */
   terms?: string[];
+  /** What else the text of this advert says. */
+  advert?: RawAdvert | null;
   commonExpenses?: number | null;
   commonExpensesCurrency?: string | null;
   sellerName?: string;

@@ -1,6 +1,7 @@
 // One used-car advert → the compact shape every car tool returns, and its line of
 // text. Prices are in US dollars; a currency the site had to infer is flagged.
 
+import { advertSaid, advertSaidLine, type RawAdvert } from "../advertFacts.js";
 import type { RawClosed } from "../closed.js";
 import { compact, fmt, isoDay, money, PUBLIC_SITE, safeImage } from "../format.js";
 
@@ -44,6 +45,7 @@ export interface RawCar {
   priceDrop?: { from?: number; to?: number; at?: string; pct?: number } | null;
   risks?: Array<{ category?: string; severity?: string; quote?: string }>;
   opportunity?: { tier?: string; gap?: number; median?: number; n?: number } | null;
+  advert?: RawAdvert | null;
   reference?: { priceUsd?: number; basis?: string } | null;
   /** "new" on a 0 km car; a used one does not say it. */
   condition?: string;
@@ -129,6 +131,7 @@ export function compactCar(c: RawCar) {
     newPriceUsd: c.newPrice?.priceUsd,
     patenteUyuPerYear: c.ownership?.patente?.annualUyu,
     doubtfulPrice: (guide && c.priceUsd && c.priceUsd < guide * DOUBTFUL_SHARE) || undefined,
+    advertSays: advertSaid(c.advert),
     declaredRisks: c.risks?.length
       ? c.risks.map((r) => compact({ what: RISK_LABEL[r.category ?? ""] ?? r.category, severity: r.severity, quote: r.quote }))
       : undefined,
@@ -158,6 +161,7 @@ export function carLine(c: CompactCar): string {
     c.newPriceUsd ? `el modelo 0 km desde ${money(c.newPriceUsd, "USD")}` : "",
     c.patenteUyuPerYear ? `patente ~${money(c.patenteUyuPerYear)} por año` : "",
     c.partsEase ? `repuestos: ${PARTS_EASE[c.partsEase] ?? c.partsEase}` : "",
+    advertSaidLine(c.advertSays),
     c.doubtfulPrice ? "⚠ precio muy por debajo de la guía: puede ser la entrega o un auto con problemas" : "",
     c.declaredRisks?.length ? `⚠ declara: ${c.declaredRisks.map((r) => r.what).join(", ")}` : "",
   ].filter(Boolean);

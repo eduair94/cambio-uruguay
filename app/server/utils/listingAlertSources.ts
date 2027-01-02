@@ -190,14 +190,24 @@ const CAR_MARKS: readonly ListingAlertMark[] = [
     'ev.range.km',
     'ownership.patente.annualUyu',
     'ownership.monthly',
+    'advert.says',
+    'advert.financing',
   ].map(path => ({ path })),
   { path: 'dealerOffer.fit', known: value => value === 'debajo' },
   { path: 'opportunity.tier', known: value => value === 'strict' },
 ]
 const MOTO_MARKS: readonly ListingAlertMark[] = [
-  ...['displacement', 'type', 'color', 'km', 'department', 'specs.uniqueOwner', 'priceDrop'].map(
-    path => ({ path })
-  ),
+  ...[
+    'displacement',
+    'type',
+    'color',
+    'km',
+    'department',
+    'specs.uniqueOwner',
+    'priceDrop',
+    'advert.says',
+    'advert.financing',
+  ].map(path => ({ path })),
   // The filter by band reads the exact figure only where there is no band: either one is the fact.
   { path: 'displacementBand', known: (band, row) => present(band) || present(row.displacement) },
 ]
@@ -332,7 +342,13 @@ const SOURCES: Record<ListingAlertKind, ListingAlertSource> = {
 
 /** Changing the marks of a kind changes what its ledger means: raise its version. */
 const VERSION: Partial<Record<ListingAlertKind, number>> = { 'car-search': 3, 'moto-search': 2 }
-const listingAlertAlgorithm = (kind: ListingAlertKind) => `${kind}-v${VERSION[kind] ?? 1}`
+/**
+ * The facts of the text arrive when the job first writes them, hours after this code may be live. The
+ * ledger starts again at that moment and not at the deploy: raised before, every old advert would get
+ * «único dueño» as news and be mailed.
+ */
+const listingAlertAlgorithm = (kind: ListingAlertKind, meta: Row | null) =>
+  `${kind}-v${VERSION[kind] ?? 1}${meta?.meta?.advertFacts ? '+advert' : ''}`
 
 const usedPaths = new WeakMap<Record<string, string>, string[]>()
 /**
@@ -361,9 +377,10 @@ export async function listingAlertInventoryUnchanged(
   kind: ListingAlertKind,
   seen: { algorithm: string; sourceVersion: string }
 ): Promise<boolean> {
-  if (seen.algorithm !== listingAlertAlgorithm(kind)) return false
   await connectDb()
-  const generatedAt = (await SOURCES[kind].meta())?.generatedAt
+  const meta = await SOURCES[kind].meta()
+  if (seen.algorithm !== listingAlertAlgorithm(kind, meta)) return false
+  const generatedAt = meta?.generatedAt
   return !!generatedAt && String(generatedAt) === seen.sourceVersion
 }
 
@@ -405,7 +422,7 @@ export async function readListingAlertInventory(
     ids: [...ids].sort(),
     prices,
     marks,
-    algorithm: listingAlertAlgorithm(kind),
+    algorithm: listingAlertAlgorithm(kind, before),
     // Read while the publisher may still be writing: a version that never matches, so the next run
     // reads it again until the rows are all there.
     sourceVersion: `${before.generatedAt}${settling ? '~early' : ''}`,

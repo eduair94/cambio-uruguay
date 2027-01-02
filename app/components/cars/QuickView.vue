@@ -6,6 +6,7 @@
       <CarsSellerPhone v-if="!car.closed" :key="`phone-${car.key}`" :car="car" heading-tag="h3" />
     </template>
     <template #default="{ item: car }">
+      <DirectoryAdvertFacts :facts="car.advert" :closed="!!car.closed" />
       <CarsNewPrice v-if="car.newPrice || car.usedPrice !== undefined" :car="car" />
       <CarsMonthlyCost
         :key="car.key"

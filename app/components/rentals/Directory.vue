@@ -798,6 +798,7 @@ import RentalsMapBar from '~/components/rentals/MapBar.vue'
 import RentalAlertButton from '~/components/rentals/RentalAlertButton.vue'
 import RentalAlertDialogHost from '~/components/rentals/RentalAlertDialogHost.vue'
 import RentalReactionChannels from '~/components/rentals/RentalReactionChannels.vue'
+import { advertClaimsLabel } from '~/utils/advertFacts'
 import { rentalMessages } from '~/utils/rentalMessages'
 import { directoryPageCount } from '~/utils/pageWithinResults'
 import {
@@ -1385,6 +1386,7 @@ const filterChips = computed(() => {
       'comodidades',
       `${t('amenities')}: ${q.amenities.map(value => t(`amenity-${value}`)).join(', ')}`
     )
+  if (q.dice?.length) add('dice', advertClaimsLabel(q.dice))
   if (q.sedes.length) add('sedes', `${t('nearby')} · ${q.radioKm} km`, ['sedes', 'radio'])
   if (q.servicios?.length) {
     // Bare selections (older links, the MCP) still read as "the best third"; bounded ones say the bound.

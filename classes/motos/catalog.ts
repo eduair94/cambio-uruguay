@@ -7,6 +7,7 @@
 // defecto.
 //
 // Y acá vive la decisión que más cambia lo que la página muestra: **qué avisos entran a una banda**.
+import { vehicleAdvertFacts } from "../advertfacts";
 import { annualDropOf, depreciationOf } from "../autos/report";
 import { cleanPublicText } from "../autos/normalize";
 import { quantile } from "../autos/stats";
@@ -103,7 +104,16 @@ function groupBy<T>(items: readonly T[], key: (item: T) => string): Map<string, 
   return groups;
 }
 
-export function publicMotoListing(listing: MotoListing): PublicMotoListing | null {
+/** Lo que dice el texto del vendedor, con los Sí o No de la ficha del portal (classes/advertfacts). */
+export const motoAdvertOf = (listing: MotoListing, usdUyu: number): PublicMotoListing["advert"] =>
+  vehicleAdvertFacts(
+    listing.title,
+    listing.detail?.description,
+    { priceUsd: listing.priceUsd, currency: listing.currency, usdUyu, priceIsDown: listing.flags.includes("financing") },
+    listing.specs && { singleOwner: listing.specs.uniqueOwner, acceptsTrade: listing.specs.tradeIn, negotiable: listing.specs.negotiable }
+  );
+
+export function publicMotoListing(listing: MotoListing, advert: PublicMotoListing["advert"] = null): PublicMotoListing | null {
   // Segunda validación del permalink, a propósito: si un día entra otra fuente con otro host, el
   // aviso no llega al público sin que alguien agregue su regla acá.
   const fromMl = listing.source === "mercadolibre" && listing.permalink.startsWith(ML_MOTOS_PERMALINK_PREFIX);
@@ -161,6 +171,7 @@ export function publicMotoListing(listing: MotoListing): PublicMotoListing | nul
       from: risk.from,
     })),
     hasDetail: !!listing.detail,
+    advert,
   };
 }
 
@@ -181,7 +192,7 @@ export function buildMotoCatalog(
   const cutoff = context.now.getTime() - MOTO_CATALOG_FRESH_DAYS * 86_400_000;
   const rows = listings
     .filter(listing => Date.parse(listing.lastSeen) >= cutoff)
-    .map(publicMotoListing)
+    .map(listing => publicMotoListing(listing, motoAdvertOf(listing, context.usdUyu)))
     .filter((row): row is PublicMotoListing => !!row)
     .sort((a, b) => a.key.localeCompare(b.key));
   const models = new Map<string, { slug: string; brand: string; model: string; listings: number }>();
@@ -198,6 +209,9 @@ export function buildMotoCatalog(
       id: "uy-motos",
       generatedAt: context.generatedAt,
       freshDays: MOTO_CATALOG_FRESH_DAYS,
+      // The rows say what their text says: the app starts a new ledger of saved-search alerts when it
+      // first reads this, so nobody is mailed every old advert whose text was just read.
+      advertFacts: true,
       sourceCoverage: "partial",
       listings: rows.length,
       usdUyu: context.usdUyu,

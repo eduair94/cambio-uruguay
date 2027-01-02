@@ -1,6 +1,7 @@
 // get_rental: one property with every advert that publishes it, its market
 // comparison and the public-data profile of its neighbourhood.
 
+import { advertSaid } from "../advertFacts.js";
 import { closedNotice } from "../closed.js";
 import { compact, fmt, isoDay, money, pct, truncate } from "../format.js";
 import type { ToolOutput } from "../output.js";
@@ -64,6 +65,7 @@ export async function getRental(site: SiteApi, input: { key: string }): Promise<
       // What THIS advert says: two portals can disagree about the same home.
       furnished: typeof o.furnished === "boolean" ? o.furnished : undefined,
       terms: o.terms?.length ? o.terms : undefined,
+      advertSays: advertSaid(o.advert),
       publishedAt: isoDay(o.publishedAt),
       lastSeen: isoDay(o.lastSeen),
     })

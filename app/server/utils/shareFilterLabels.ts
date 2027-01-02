@@ -1,3 +1,4 @@
+import { advertClaimsLabel } from '../../utils/advertFacts'
 import { ARMADOR_ZONE_BARRIOS } from '../../utils/armadores'
 import { CARS_NEW_PATH, CARS_PATH } from '../../utils/cars'
 import { CAR_PARTS_PATH } from '../../utils/carPartsDirectory'
@@ -129,6 +130,7 @@ function rentalLabels(raw: Input, locale: string): string[] {
     add(say('without').replace('{items}', query.excludeSources.map(portal).join(', ')))
   add(query.guarantees.map(guarantee => say(guarantee)).join(', '))
   add(query.amenities.map(amenity => say(`amenity-${amenity}`)).join(', '))
+  add(advertClaimsLabel(query.dice ?? []))
   add(query.sedes.length > 0 && `${say('nearby')} · ${query.radioKm} km`)
   const services = query.servicios ?? []
   const best = services.filter(service => service.max === null)

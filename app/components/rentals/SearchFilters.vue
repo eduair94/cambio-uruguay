@@ -373,6 +373,12 @@
                 data-testid="rental-filter-amenities"
               />
               <p class="rental-search__hint">{{ t('amenitiesHint') }}</p>
+              <!-- Lo que sólo está escrito en el texto del aviso (utils/advertFacts.ts). -->
+              <DirectoryAdvertFactsFields
+                v-model:dice="says"
+                :claims="ADVERT_CLAIMS"
+                class="mt-4"
+              />
             </VExpansionPanelText>
           </VExpansionPanel>
           <VExpansionPanel value="conditions" data-filter-group="conditions">
@@ -622,6 +628,12 @@
 import { rentalAvailabilityCopy } from '~/utils/rentalAvailabilityMessages'
 import { VDialog, VSlider } from 'vuetify/components'
 import { VAutocomplete } from '~/pickers/VAutocomplete'
+import {
+  ADVERT_CLAIM_LABELS,
+  RENTAL_ADVERT_CLAIMS,
+  type AdvertClaim,
+  type AdvertFilterClaims,
+} from '~/utils/advertFacts'
 import { rentalMessages } from '~/utils/rentalMessages'
 import {
   RENTAL_GUARANTEE_PUBLISHED,
@@ -693,6 +705,7 @@ const initialGroups: Record<FilterGroup, boolean> = {
     props.query.parking ||
     props.query.pets ||
     props.query.amenities.length ||
+    props.query.dice?.length ||
     props.query.excludeWords?.length
   ),
   costs:
@@ -944,10 +957,17 @@ const copy = (query: RentalQuery): RentalDraft => ({
   priceDropped: query.priceDropped ?? false,
   guarantees: [...query.guarantees],
   amenities: [...query.amenities],
+  dice: [...(query.dice ?? [])],
   sedes: [...query.sedes],
   servicios: (query.servicios ?? []).map(selection => ({ ...selection })),
 })
 const draft = ref(copy(props.query))
+/** Un alquiler no se paga con una entrega: sólo lo que dice el aviso. */
+const ADVERT_CLAIMS: AdvertFilterClaims = { pay: [], says: RENTAL_ADVERT_CLAIMS }
+const says = computed<string[]>({
+  get: () => draft.value.dice,
+  set: picked => (draft.value.dice = picked as AdvertClaim[]),
+})
 const directoryZones = computed<RentalZonePreferences>(() => {
   const zones = (names: string[]) =>
     draft.value.department
@@ -1185,6 +1205,7 @@ const featureSummary = computed(() =>
     draft.value.pets && t('pets'),
     draft.value.parking && t('parking'),
     ...draft.value.amenities.map(value => t(`amenity-${value}`)),
+    ...draft.value.dice.map(claim => ADVERT_CLAIM_LABELS[claim]),
     excludedWords.value.length > 0 && t('without', { items: excludedWords.value.join(', ') }),
     present(draft.value.bathrooms) &&
       `${t('bathrooms')}: ${t('atLeast', { n: draft.value.bathrooms })}`,

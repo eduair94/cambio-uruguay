@@ -193,6 +193,12 @@
           >
         </div>
       </div>
+      <DirectoryAdvertFacts
+        :facts="land.advert"
+        :hidden="LAND_ADVERT_LISTED"
+        heading-tag="h2"
+        class="land-page__advert"
+      />
 
       <ListingSectionNav :items="sections" top-label="Fotos y precio" class="land-page__nav" />
 
@@ -380,6 +386,7 @@ import { carVideoThumbnail } from '~/utils/carModelInfo'
 import { DIRECTORIOS_HUB } from '~/utils/directorios'
 import { formatIsoDay } from '~/utils/format'
 import {
+  LAND_ADVERT_LISTED,
   LAND_PATH,
   LAND_SELLERS,
   landPath,
@@ -696,6 +703,9 @@ defineOgImage({ url: '/img/og-terrenos.png', width: 1200, height: 630 })
   font-size: var(--cu-font-list);
   font-weight: 600;
   overflow-wrap: anywhere;
+}
+.land-page__advert {
+  margin-top: var(--cu-space-5);
 }
 .land-page__nav {
   margin-top: var(--cu-block-gap);

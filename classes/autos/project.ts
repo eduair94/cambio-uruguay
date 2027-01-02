@@ -1,6 +1,7 @@
 // The public boundary. Every public row is REBUILT field by field: descriptions, seller ids, price
 // history and the ML detail payload never cross it.
 import { CAR_OPPORTUNITY_POLICY, type CarAnalysis, type CarCandidate } from "./analyze";
+import { vehicleAdvertFacts } from "../advertfacts";
 import { cleanPublicText } from "./normalize";
 import { safeSourcePermalink, safeSourcePicture } from "./sources/registry";
 import { risksOf, type CarRiskItem } from "./riskAnalyze";
@@ -51,11 +52,23 @@ function photoInspectionOf(listing: CarListing): PublicCarPhotoInspection | null
   return { readAt: check.readAt, photos: check.photos, damage: items.length ? check.damage : check.damage === "no_se_ve" ? "no_se_ve" : "ninguno", items };
 }
 
+/**
+ * What the seller's text says (classes/advertfacts), with the yes/no answers of the portal's form. Where
+ * the portal lists the down payment as the price, no share of it is worked out.
+ */
+export function advertOf(listing: CarListing, usdUyu: number): PublicCarListing["advert"] {
+  const form = carSpecsOf(listing.detail);
+  return vehicleAdvertFacts(listing.title, listing.detail?.description, {
+    priceUsd: listing.priceUsd, currency: listing.currency, usdUyu, priceIsDown: !listing.listedPrice && listing.flags.includes("financing"),
+  }, form);
+}
+
 /** `hasContact`: the advert has a phone in `carcontacts` (classes/autos/contacts/build.ts); never the phone itself. */
 export function publicCarListing(
   listing: CarListing, opportunity: PublicCarListing["opportunity"], hasContact = false, ownership: PublicCarOwnership | null = null,
   dealerOffer: PublicCarDealerOffer | null = null, saleSpeed: PublicCarSaleSpeed | null = null,
   parts: PublicCarPartsGrade | null = null, newPrice: PublicCarNewPrice | null = null, review: PublicCarReviewGrade | null = null,
+  advert: PublicCarListing["advert"] = null,
 ): PublicCarListing | null {
   if (!safeSourcePermalink(listing.source, listing.permalink)) return null;
   return {
@@ -119,6 +132,7 @@ export function publicCarListing(
     photoInspection: photoInspectionOf(listing),
     newPrice,
     review,
+    advert,
   };
 }
 
@@ -161,7 +175,7 @@ export function buildCarCatalog(listings: readonly CarListing[], analysis: CarAn
     .map(listing => publicCarListing(
       listing, badges.get(listing.key) ?? null, !!context.contactKeys?.has(listing.key), context.ownershipOf?.(listing) ?? null,
       context.dealerOfferOf?.(listing) ?? null, context.saleSpeedOf?.(listing) ?? null, context.partsOf?.(listing) ?? null,
-      context.newPriceOf?.(listing) ?? null, context.reviewOf?.(listing) ?? null,
+      context.newPriceOf?.(listing) ?? null, context.reviewOf?.(listing) ?? null, advertOf(listing, context.usdUyu),
     ))
     .filter((row): row is PublicCarListing => !!row)
     .sort((a, b) => a.key.localeCompare(b.key));
@@ -177,6 +191,9 @@ export function buildCarCatalog(listings: readonly CarListing[], analysis: CarAn
       key: "uy-cars",
       generatedAt: context.generatedAt,
       freshDays: CAR_CATALOG_FRESH_DAYS,
+      // The rows say what their text says: the app starts a new ledger of saved-search alerts when it
+      // first reads this, so nobody is mailed every old advert whose text was just read.
+      advertFacts: true,
       sourceCoverage: "partial",
       listings: rows.length,
       usdUyu: context.usdUyu,
@@ -211,7 +228,10 @@ export function buildOpportunitySnapshot(analysis: CarAnalysis, context: { gener
   const policy = CAR_OPPORTUNITY_POLICY;
   const items: PublicCarOpportunityItem[] = [];
   for (const candidate of analysis.accepted) {
-    const subject = publicCarListing(candidate.subject, badgeOf(candidate), false, context.ownershipOf?.(candidate.subject) ?? null);
+    const subject = publicCarListing(
+      candidate.subject, badgeOf(candidate), false, context.ownershipOf?.(candidate.subject) ?? null, null, null, null, null, null,
+      advertOf(candidate.subject, context.usdUyu),
+    );
     if (!subject || !candidate.subject.detail) continue;
     const sample = candidate.sample;
     items.push({
@@ -258,7 +278,9 @@ export function buildRiskSnapshot(
 ): PublicCarRiskSnapshot {
   const items: PublicCarRiskItem[] = [];
   for (const item of analysis.items) {
-    const subject = publicCarListing(item.subject, null, false, context.ownershipOf?.(item.subject) ?? null);
+    const subject = publicCarListing(
+      item.subject, null, false, context.ownershipOf?.(item.subject) ?? null, null, null, null, null, null, advertOf(item.subject, context.usdUyu),
+    );
     if (!subject) continue;
     items.push({
       subject,

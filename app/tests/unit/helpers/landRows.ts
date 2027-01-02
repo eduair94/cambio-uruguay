@@ -65,6 +65,7 @@ export function landRow({
     geo: null,
     sellerName: 'Inmobiliaria del Este',
     sellerType: 'inmobiliaria',
+    advert: null,
     conditions: [],
     publishedAt: '2026-12-01',
     firstSeen: '2026-12-01T10:00:00.000Z',

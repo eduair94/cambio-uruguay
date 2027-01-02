@@ -1138,6 +1138,7 @@ const ALTERNATIVES: Record<string, { base?: Record<string, string>; alt: Record<
     term: { alt: { plazo: 'invernal' } },
     guarantees: { alt: { garantia: RENTAL_GUARANTEE_PUBLISHED[0]! } },
     amenities: { alt: { comodidades: 'piscina' } },
+    dice: { alt: { dice: 'vista_mar' } },
     withExpenses: { alt: { gc: '1' } },
     hideStayPrices: { alt: { sinNoche: '1' } },
     owner: { alt: { dueno: '1' } },

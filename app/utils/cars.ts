@@ -1,3 +1,12 @@
+import {
+  ADVERT_ENTRY_MAX,
+  CAR_ADVERT_CLAIMS,
+  advertClaimsLabel,
+  advertEntryCapLabel,
+  advertFactsMatch,
+  advertFilterList,
+  type AdvertClaim,
+} from './advertFacts'
 import type { PriceHistorySeries } from './priceHistory'
 import {
   CAR_ECONOMY_UNIT_LABELS,
@@ -329,7 +338,11 @@ export const CAR_SOURCES_PUBLIC = Object.keys(CAR_SOURCE_RULES) as PublicCarSour
  * that the query itself checks against (`utils/directoryFilterTracking.ts`). Brands, models, prices,
  * places and text travel without a value. Keyed by URL parameter.
  */
+/** Lo que se le puede pedir al texto del aviso (utils/advertFacts.ts). */
+const CAR_CLAIMS = advertFilterList(CAR_ADVERT_CLAIMS)
+
 export const CAR_TRACKED_VALUES: Readonly<Record<string, readonly string[]>> = {
+  dice: CAR_CLAIMS,
   estado: CAR_STATES,
   fuel: CAR_FUELS,
   transmission: CAR_TRANSMISSIONS,
@@ -392,6 +405,10 @@ export interface CarsQuery {
   autonomiaMin: number | null
   priceMin: number | null
   priceMax: number | null
+  /** Lo que dice el texto del aviso, TODO a la vez: financia quien vende, acepta permuta… */
+  dice: AdvertClaim[]
+  /** Lo que se paga de entrada, hasta tantos dólares. */
+  entregaMax: number | null
   /** Uno o varios: «eléctrico o híbrido». En la URL, separados por coma. */
   fuel: PublicCarFuel[]
   transmission: PublicCarTransmission | ''
@@ -461,6 +478,7 @@ export interface CarsResponse {
     partsEases?: CarFacet[]
     partsCosts?: CarFacet[]
     ratings?: CarFacet[]
+    claims?: CarFacet[]
   }
   /** Los 0 km que hay para sumar; null si todavía no se publicó ninguno. */
   newCars?: Pick<PublicCarNewCatalogMeta, 'listings' | 'lastReadAt'> | null
@@ -594,7 +612,7 @@ function listOf<T extends string>(value: unknown, allowed: readonly T[]): T[] {
   const raw = (Array.isArray(value) ? value : [value])
     .filter((item): item is string => typeof item === 'string')
     .join(',')
-    .slice(0, 120)
+    .slice(0, 300)
     .split(',')
     .map(item => item.trim())
   return allowed.filter(item => raw.includes(item))
@@ -667,6 +685,8 @@ function anyCarsQuery(input: Record<string, unknown>): CarsQuery {
     autonomiaMin: integer(input.autonomiaMin, 50, 1_000),
     priceMin,
     priceMax,
+    dice: listOf(input.dice, CAR_CLAIMS),
+    entregaMax: integer(input.entregaMax, 1, ADVERT_ENTRY_MAX),
     fuel: listOf(input.fuel, CAR_FUELS),
     transmission: oneOf(input.transmission, CAR_TRANSMISSIONS),
     body: oneOf(input.body, CAR_BODY_TYPES),
@@ -783,6 +803,8 @@ export function carsMatch(query: CarsQuery, now: Date, freshDays: number): Recor
     match.firstSeen = { $gte: new Date(now.getTime() - query.sinceDays * 86_400_000).toISOString() }
   if (query.patenteMax !== null) match['ownership.patente.annualUyu'] = { $lte: query.patenteMax }
   if (query.costMax !== null) match[carCostField(query)] = { $lte: query.costMax }
+  const advert = advertFactsMatch(query.dice, query.entregaMax)
+  if (advert.length) match.$and = advert
   const text = carTitleText(query)
   if (text) match.title = { $regex: allWordsPattern(text), $options: 'i' }
   return match
@@ -1175,6 +1197,8 @@ export function carsFilterChips(
   else if (query.priceMin) add('priceMin', `Desde ${usd(query.priceMin)}`, ['priceMin'])
   else if (query.priceMax) add('priceMax', `Hasta ${usd(query.priceMax)}`, ['priceMax'])
 
+  if (query.dice.length) add('dice', advertClaimsLabel(query.dice), ['dice'])
+  if (query.entregaMax) add('entregaMax', advertEntryCapLabel(query.entregaMax), ['entregaMax'])
   if (query.kmMax) add('kmMax', `Hasta ${query.kmMax.toLocaleString('es-UY')} km`, ['kmMax'])
   if (query.l100Max) add('l100Max', economyCapLabel(query.l100Max, economyUnit), ['l100Max'])
   if (query.autonomiaMin)

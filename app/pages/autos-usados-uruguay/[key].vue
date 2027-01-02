@@ -167,6 +167,13 @@
           </section>
         </div>
       </div>
+      <!-- Debajo de las dos columnas: al costado de las fotos la alargaba y dejaba media pantalla vacía. -->
+      <DirectoryAdvertFacts
+        :facts="car.advert"
+        :closed="!!closed"
+        heading-tag="h2"
+        class="car-page__group"
+      />
 
       <ListingSectionNav :items="sections" top-label="Fotos y precio" class="car-page__nav" />
 

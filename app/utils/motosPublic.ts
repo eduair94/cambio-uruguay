@@ -20,6 +20,7 @@
 // `app/utils` es un namespace PLANO de auto-imports, así que TODO lo exportado lleva prefijo
 // `moto`/`MOTO_` — la misma regla que `app/utils/movilidad.ts` escribe en su cabecera.
 
+import type { AdvertFacts } from './advertFactsPublic'
 import type { MaybeClosed } from './closedScope'
 
 /** Las dos únicas monedas que publica Mercado Libre Uruguay. */
@@ -170,6 +171,8 @@ export interface MotoPublicListing extends MaybeClosed {
   specs?: MotoPublicSpecs | null
   risks?: MotoPublicRisk[]
   hasDetail?: boolean
+  /** Lo que dice el texto del aviso: cómo se paga y qué promete (utils/advertFacts.ts). */
+  advert?: AdvertFacts | null
 }
 
 /** Banda de precio de una cohorte. Descriptiva: es lo que se PIDE, no una tasación. En dólares,

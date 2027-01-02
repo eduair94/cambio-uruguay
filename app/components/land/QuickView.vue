@@ -8,6 +8,7 @@
 <template>
   <DirectoryReviewQuickView :review="review" :model="model" :offset="offset" :start-photo="photo">
     <template #default="{ item }">
+      <DirectoryAdvertFacts :facts="item.advert" :hidden="LAND_ADVERT_LISTED" />
       <section class="land-where" aria-label="Dónde queda">
         <h3 class="land-where__title">Dónde queda</h3>
         <LandLocation :key="item.key" :land="item" compact />
@@ -18,7 +19,7 @@
 
 <script setup lang="ts">
 import type { DirectoryReview } from '~/composables/useDirectoryReview'
-import { landPath, type LandCard } from '~/utils/land'
+import { LAND_ADVERT_LISTED, landPath, type LandCard } from '~/utils/land'
 import { landPhotoRefs, landQuickView } from '~/utils/landQuickView'
 
 const props = defineProps<{

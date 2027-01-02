@@ -1,3 +1,11 @@
+import {
+  SALE_ADVERT_CLAIMS,
+  advertClaimsOf,
+  advertEntryOf,
+  advertFilterList,
+  type AdvertClaim,
+  type AdvertFacts,
+} from './advertFacts'
 import { closedPage } from './closedPages'
 import type { ClosedFacets, MaybeClosed } from './closedScope'
 import type { PriceHistorySeries } from './priceHistory'
@@ -60,6 +68,8 @@ export interface PropertySaleListing extends AdvertiserMetadata {
   rentability?: PropertySaleRentability | null
   /** Only a home sold before it is built. */
   presale?: PublicPresale | null
+  /** What the text of the advert says: how it is paid and the rest (utils/advertFacts.ts). */
+  advert?: AdvertFacts | null
   /** How far below comparable adverts it asks; absent without a current verdict. */
   deal?: PropertyDealMark
 }
@@ -160,6 +170,7 @@ export const PROPERTY_SALE_RENT_FLOORS: Record<RentBasis, readonly number[]> = {
  * menus (`utils/directoryFilterTracking.ts`). The rest of the filters travel without a value.
  */
 export const PROPERTY_SALES_TRACKED_VALUES = {
+  dice: advertFilterList(SALE_ADVERT_CLAIMS),
   rent: ['annual', 'season'],
   minYield: [...new Set(Object.values(PROPERTY_SALE_RENT_FLOORS).flat())].map(String),
 } as const
@@ -192,6 +203,10 @@ export interface PropertySalesQuery {
   parking: boolean
   furnished: boolean
   amenity: '' | PropertySaleAmenity
+  /** What the text of the advert says, ALL of it at once (utils/advertFacts.ts). */
+  dice: AdvertClaim[]
+  /** The down payment, up to so many dollars. */
+  entregaMax: number | null
   seller: string
   agency: string
   owner: boolean
@@ -225,7 +240,7 @@ export interface PropertySalesResponse {
   facets: Record<
     'departments' | 'localities' | 'neighborhoods' | 'types' | 'sellers' | 'sources',
     PropertySaleFacet[]
-  >
+  > & { claims?: PropertySaleFacet[] }
   coverage: { listings: number; sources: PropertySaleSourceCoverage[]; computedAt: string }
   meta: PropertySalesMeta | null
   /** Sólo en la página de lo que ya no se ofrece (server/utils/closedDirectory.ts). */
@@ -383,6 +398,8 @@ export function normalizePropertySalesQuery(input: Record<string, unknown>): Pro
     amenity: PROPERTY_SALES_AMENITIES.includes(input.amenity as PropertySaleAmenity)
       ? (input.amenity as PropertySaleAmenity)
       : '',
+    dice: advertClaimsOf(input.dice, advertFilterList(SALE_ADVERT_CLAIMS)),
+    entregaMax: advertEntryOf(input.entregaMax),
     seller: text(input.seller),
     agency: agencyKey(input.agency),
     owner: input.dueno === '1' || input.owner === '1' || input.owner === true,
@@ -411,6 +428,10 @@ export function propertySalesQueryToParams(query: PropertySalesQuery): Record<st
     const value = query[key]
     if (key === 'keys') {
       if (query.keys.length) params.keys = query.keys.join(',')
+      continue
+    }
+    if (key === 'dice') {
+      if (query.dice.length) params.dice = query.dice.join(',')
       continue
     }
     if (value !== defaults[key] && value !== null && value !== '')

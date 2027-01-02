@@ -210,6 +210,7 @@ ficha técnica, historia de precio, comparación, parecidas).
           />
         </VCol>
       </VRow>
+      <DirectoryAdvertFacts :facts="moto.advert" :closed="!!closed" heading-tag="h2" class="mt-6" />
 
       <!-- A todo el ancho: dentro de la columna de las fotos, un texto largo dejaba la otra vacía. -->
       <section v-if="sellerText" class="mt-8" data-testid="moto-description">

@@ -102,6 +102,12 @@
       />
     </template>
 
+    <DirectoryAdvertFacts
+      :facts="rentalAdvertFacts(adverts)"
+      :terms="rentalAdvertTerms(adverts)"
+      :closed="!!property.closed"
+    />
+
     <section
       v-if="!property.closed || model.external"
       class="rental-quick__offers"
@@ -128,6 +134,7 @@
 </template>
 
 <script setup lang="ts">
+import { rentalAdvertFacts, rentalAdvertTerms } from '~/utils/advertFacts'
 import { withFacebookPhotos } from '~/utils/facebookItem'
 import type { PropertyGallerySource } from '~/utils/photoViewer'
 import { rentalMessages } from '~/utils/rentalMessages'
@@ -197,6 +204,7 @@ watch(
   { immediate: true }
 )
 const property = computed(() => shown.value)
+const adverts = computed(() => (property.value?.offers ?? []).map(({ advert }) => advert))
 
 function move(step: number) {
   if (props.index === null) return

@@ -81,17 +81,17 @@ const keys = (value: string) => new Set(value.trim().split(/\s+/))
 // search. Until 2026-12-27 that happened to cars' size, sale speed, parts, owners' score and costs, and to
 // ten of the rentals'. tests/unit/shareFilterLabels.test.ts compares these lists with each directory's own.
 const carFilters = keys(
-  'estado q brand model yearMin yearMax kmMax l100Max autonomiaMin priceMin priceMax fuel transmission body size sale rep repcosto puntaje doors color department seller source priceDrop opportunity noRisk dealerBelow sinceDays costKm cover costMax patenteMax sort page tier category measured'
+  'estado q brand model yearMin yearMax kmMax l100Max autonomiaMin priceMin priceMax dice entregaMax fuel transmission body size sale rep repcosto puntaje doors color department seller source priceDrop opportunity noRisk dealerBelow sinceDays costKm cover costMax patenteMax sort page tier category measured'
 )
 const rentalFilters = keys(
   `availability q department departamento neighborhood neighborhoods type types sinBarrios sinTipos
   sinPortales sinPalabras residencias dias bajo plazo sinMuebles sinNoche source bedrooms bedroomsExact
   bathrooms areaMin areaMax currency priceMin priceMax monthlyMax expensesMax multi pets parking
-  furnished garantia guarantees comodidades amenities gc withExpenses dueno owner agency servicios sedes
+  furnished garantia guarantees comodidades amenities dice gc withExpenses dueno owner agency servicios sedes
   radio radioKm sort page perPage view`
 )
 const propertyFilters = keys(
-  'q department locality neighborhood zone type source bedrooms bathrooms minPrice maxPrice currency minArea maxArea areaBasis parking furnished amenity seller agency dueno owner photos recent rent minYield rentDeal presale sort page perPage view keys'
+  'q department locality neighborhood zone type source bedrooms bathrooms minPrice maxPrice currency minArea maxArea areaBasis parking furnished amenity dice entregaMax seller agency dueno owner photos recent rent minYield rentDeal presale sort page perPage view keys'
 )
 const retailFilters = keys(
   'categoria variante condicion fuente vendedor marca precioMin precioMax precio q orden page capacidad carga pulgadas resolucion tipo rasgos autonomia velocidad potencia potenciaMin peso rueda rodado ficha'
@@ -105,7 +105,7 @@ const businessFilters = keys(
   'q departamento lugar marca servicio opinan abre tiene orden vista pagina'
 )
 const landFilters = keys(
-  'q departamento zona tipo preciomin preciomax supmin supmax m2min m2max tiene mar frente suelo vende inmobiliaria oportunidades motivo firmes debajo bajo libre seco fotos dias fuente claves orden vista pagina'
+  'q departamento zona tipo preciomin preciomax entregamax supmin supmax m2min m2max tiene mar frente suelo vende inmobiliaria oportunidades motivo firmes debajo bajo libre seco fotos dias fuente claves orden vista pagina'
 )
 const containerFilters = keys(
   'q op tipo dormitorios tamano uso estado incluye terreno departamento vende precioMinUsd precioMaxUsd m2Min m2Max orden pagina'
@@ -127,7 +127,7 @@ const queryKeys: Record<string, Set<string>> = {
   '/comparar-autos-electricos-uruguay': keys('modelos importa'),
   '/que-revisar-al-comprar-un-auto-electrico-uruguay': keys('auto'),
   '/motos-usadas-uruguay': keys(
-    'marca modelo cilindrada tipo combustible departamento vendedor precioMaxUsd anioDesde anioHasta q precioMinUsd kmMax ccMin ccMax color dias bajo sinRiesgo unicoDueno fuente sort page'
+    'marca modelo cilindrada tipo combustible departamento vendedor precioMaxUsd anioDesde anioHasta q precioMinUsd kmMax ccMin ccMax color dias bajo sinRiesgo unicoDueno dice entregaMax fuente sort page'
   ),
   '/motos-usadas-uruguay/comparar': keys('motos'),
   '/computadoras-usadas-uruguay': keys(

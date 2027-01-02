@@ -22,6 +22,9 @@ export interface CarSearchInput {
   kmMax?: number;
   priceMinUsd?: number;
   priceMaxUsd?: number;
+  /** What the text of the advert says, all of it at once. */
+  says?: string[];
+  downPaymentMaxUsd?: number;
   maxLitersPer100Km?: number;
   /** Electric cars only: km on one charge. */
   minRangeKm?: number;
@@ -116,6 +119,8 @@ export function carSearchParams(input: CarSearchInput, slugs: ResolvedCar): Reco
     rep: input.partsEase,
     priceMin: input.priceMinUsd,
     priceMax: input.priceMaxUsd,
+    dice: input.says?.join(",") || undefined,
+    entregaMax: input.downPaymentMaxUsd,
     fuel: input.fuel,
     transmission: input.transmission,
     body: input.body,

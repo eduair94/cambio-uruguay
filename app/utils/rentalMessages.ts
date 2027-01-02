@@ -223,6 +223,7 @@ export const rentalMessages = {
     amenities: 'Comodidades',
     amenitiesHint:
       'Solo InfoCasas publica comodidades como dato. Un aviso sin la marca puede tenerlas: confirmalo con quien publica.',
+    advertSays: 'Lo que dice el aviso',
     'amenity-gimnasio': 'Gimnasio',
     'amenity-piscina': 'Piscina',
     'amenity-parrillero': 'Parrillero o barbacoa',
@@ -638,6 +639,7 @@ export const rentalMessages = {
     amenities: 'Amenities',
     amenitiesHint:
       'Only InfoCasas publishes amenities as data. A listing without the mark may still have them: check with the advertiser.',
+    advertSays: 'What the advert says',
     'amenity-gimnasio': 'Gym',
     'amenity-piscina': 'Swimming pool',
     'amenity-parrillero': 'Grill or barbecue',
@@ -1049,6 +1051,7 @@ export const rentalMessages = {
     amenities: 'Comodidades',
     amenitiesHint:
       'Só o InfoCasas publica comodidades como dado. Um anúncio sem a marca pode tê-las: confirme com o anunciante.',
+    advertSays: 'O que diz o anúncio',
     'amenity-gimnasio': 'Academia',
     'amenity-piscina': 'Piscina',
     'amenity-parrillero': 'Churrasqueira',

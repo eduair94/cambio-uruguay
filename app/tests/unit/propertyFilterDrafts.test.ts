@@ -3,6 +3,7 @@ import { resolve } from 'node:path'
 import { runInNewContext } from 'node:vm'
 import { compileScript, parse } from '@vue/compiler-sfc'
 import ts from 'typescript'
+import * as advertFacts from '../../utils/advertFacts'
 import * as vue from 'vue'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import * as sales from '../../utils/propertySales'
@@ -19,6 +20,7 @@ import * as barrioOption from '../../utils/rentalBarrioOption'
 
 // Execute the real SFC setup, including watchers and event handlers, without a server.
 const imports: Record<string, unknown> = {
+  '~/utils/advertFacts': advertFacts,
   '~/utils/propertySales': sales,
   '~/utils/propertySalesMessages': salesMessages,
   '~/utils/propertyOpportunityQuery': opportunities,

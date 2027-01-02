@@ -1,3 +1,4 @@
+import { advertFactsRow } from '../../utils/advertFacts'
 import type {
   LandArea,
   LandCard,
@@ -189,6 +190,7 @@ export function landCard(row: StoredLand): LandCard {
     sellerName: publicSellerName(row),
     sellerType: row.sellerType,
     facts: pick<Partial<LandFacts>>(row.facts ?? {}, FACTS) as LandFacts,
+    advert: advertFactsRow(row.advert),
     conditions: row.conditions ?? [],
     publishedAt: row.publishedAt ?? null,
     firstSeen: row.firstSeen,

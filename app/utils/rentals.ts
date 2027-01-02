@@ -1,3 +1,9 @@
+import {
+  RENTAL_ADVERT_CLAIMS,
+  advertClaimsOf,
+  type AdvertClaim,
+  type RentalAdvertSaid,
+} from './advertFacts'
 import type { ClosedFacets, MaybeClosed } from './closedScope'
 import type { PriceHistorySeries } from './priceHistory'
 // Shared vocabulary of the rental directory (/alquileres-uruguay).
@@ -181,6 +187,8 @@ export interface RentalOffer extends AdvertiserMetadata {
   terms?: RentalTerm[]
   petsAllowed?: true | null
   guarantees?: RentalGuarantee[]
+  /** What else the text of this advert says (utils/advertFacts.ts); absent or null = nothing. */
+  advert?: RentalAdvertSaid | null
   publishedAt: string | null
   firstSeen: string
   lastSeen: string
@@ -520,6 +528,7 @@ export const RENTAL_TRACKED_VALUES: Readonly<Record<string, readonly string[]>> 
   plazo: ['anual', 'invernal'],
   garantia: RENTAL_GUARANTEE_PUBLISHED,
   comodidades: RENTAL_AMENITIES,
+  dice: RENTAL_ADVERT_CLAIMS,
 }
 /** Every order of the «Ordenar» menu. */
 export const RENTAL_TRACKED_SORTS: readonly string[] = RENTAL_SORTS.map(option => option.value)
@@ -595,6 +604,8 @@ export interface RentalQuery {
   guarantees: RentalGuarantee[]
   /** Comodidades pedidas (ver `rentalAmenities.ts`). La propiedad tiene que publicarlas TODAS. */
   amenities: RentalAmenity[]
+  /** Lo que tiene que decir el texto de un mismo aviso, TODO a la vez (utils/advertFacts.ts). */
+  dice?: AdvertClaim[]
   /** Sólo las que publican los gastos comunes, para poder comparar el costo real. */
   withExpenses: boolean
   /** Hide adverts whose price is probably per night (`stayPriceSuspect`). Optional for hand-built queries. */
@@ -839,6 +850,7 @@ export function normalizeRentalQuery(input: Record<string, unknown> = {}): Renta
     term: normalizeRentalTermFilter(input.plazo ?? input.term),
     guarantees: parseGuarantees(input.garantia ?? input.guarantees),
     amenities: normalizeRentalAmenities(input.comodidades ?? input.amenities),
+    dice: advertClaimsOf(input.dice, RENTAL_ADVERT_CLAIMS),
     withExpenses: enabled(input.gc ?? input.withExpenses),
     hideStayPrices: enabled(input.sinNoche ?? input.hideStayPrices),
     owner: enabled(input.dueno ?? input.owner),
@@ -911,6 +923,7 @@ export function rentalQueryToParams(
   if (query.term) params.plazo = query.term
   if (query.guarantees.length) params.garantia = query.guarantees.join(',')
   if (query.amenities.length) params.comodidades = query.amenities.join(',')
+  if (query.dice?.length) params.dice = query.dice.join(',')
   if (query.withExpenses) params.gc = '1'
   if (query.hideStayPrices) params.sinNoche = '1'
   if (query.owner) params.dueno = '1'
@@ -1034,6 +1047,7 @@ export function rentalOfferMatchesQuery(
   if (query.furnished && offer.furnished !== true) return false
   if (query.unfurnished && offer.furnished !== false) return false
   if (query.term && !rentalOfferTermMatches(offer.terms, query.term)) return false
+  if (query.dice?.some(claim => !offer.advert?.says.includes(claim))) return false
   if (
     query.parking &&
     (typeof offer.parkingSpaces !== 'number' ||
@@ -1308,6 +1322,7 @@ export function buildRentalFilter(
   if (query.source) offer.source = query.source
   else if (query.excludeSources?.length) offer.source = { $nin: [...query.excludeSources] }
   if (query.hideStayPrices) offer.stayPriceSuspect = { $ne: true }
+  if (query.dice?.length) offer['advert.says'] = { $all: [...query.dice] }
   if (query.currency) offer.currency = query.currency
   if (query.owner) offer['ownerDirect.declared'] = true
   if (query.agency) offer['agency.key'] = query.agency
@@ -1521,6 +1536,13 @@ function rentalOfferExpression(
   if (query.excludeSources?.length)
     conditions.push({ $not: [{ $in: ['$$offer.source', [...query.excludeSources]] }] })
   if (query.hideStayPrices) conditions.push({ $ne: ['$$offer.stayPriceSuspect', true] })
+  if (query.dice?.length)
+    conditions.push({
+      $setIsSubset: [
+        [...query.dice],
+        { $cond: [{ $isArray: '$$offer.advert.says' }, '$$offer.advert.says', []] },
+      ],
+    })
   if (query.currency) conditions.push({ $eq: ['$$offer.currency', query.currency] })
   if (query.owner || query.agency)
     conditions.push(

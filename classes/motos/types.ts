@@ -6,6 +6,7 @@
 // expresión explícita (./identify.ts) y si no está queda en `null` — precisión sobre recall, la
 // misma regla que celulares.
 
+import type { AdvertFacts } from "../advertfacts/types";
 import type { CarRisk } from "../autos/risk";
 import type { MotoDisplacementBasis } from "./displacement";
 
@@ -343,6 +344,8 @@ export interface PublicMotoListing {
   risks: Array<Pick<CarRisk, "category" | "severity" | "quote" | "from">>;
   /** Si la ficha propia del aviso ya se leyó. */
   hasDetail: boolean;
+  /** Lo que dice el texto del aviso: cómo se paga y qué promete (classes/advertfacts). */
+  advert: AdvertFacts | null;
 }
 
 export interface PublicMotoSourceCoverage {
@@ -359,6 +362,8 @@ export interface PublicMotoCatalogMeta {
   id: "uy-motos";
   generatedAt: string;
   freshDays: number;
+  /** The rows carry `advert` (classes/advertfacts). */
+  advertFacts?: true;
   /** Ninguna fuente declara haber leído TODO el mercado: el directorio nunca dice "completo". */
   sourceCoverage: "partial";
   listings: number;

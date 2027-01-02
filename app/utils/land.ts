@@ -2,6 +2,7 @@
 // The rows are written by the job `currency-terrenos` (classes/terrenos/types.ts, docs/app/TERRENOS.md).
 //
 // PURE module, relative imports only: the server, the pages and the tests share it.
+import { ADVERT_ENTRY_MAX, type AdvertClaim, type AdvertFacts } from './advertFacts'
 import { DEPARTMENT_BOXES } from './uruguayBounds'
 import { slugifyDepartment } from './departments'
 import { multiFilterLike, multiFilterList, multiFilterOf, multiFilterParts } from './multiFilter'
@@ -162,6 +163,8 @@ export interface LandCard extends AdvertiserMetadata {
   sellerName: string
   sellerType: LandSellerType
   facts: LandFacts
+  /** How the text of the advert says it is paid (utils/advertFacts.ts). */
+  advert: AdvertFacts | null
   conditions: LandCondition[]
   publishedAt: string | null
   firstSeen: string
@@ -310,6 +313,15 @@ export const LAND_KINDS = [
 ] as const
 
 /** What the advert says the land has. Each one asks for `true`; a search asks for all it names. */
+const said = (card: LandCard, claim: AdvertClaim) => card.advert?.says.includes(claim) === true
+/** What the directory already lists as a feature: the block of the advert's text does not repeat it. */
+export const LAND_ADVERT_LISTED: readonly AdvertClaim[] = [
+  'financia',
+  'financia_casa',
+  'financia_banco',
+  'permuta',
+  'negociable',
+]
 export const LAND_FEATURES = [
   {
     id: 'agua',
@@ -355,12 +367,27 @@ export const LAND_FEATURES = [
   {
     id: 'financia',
     label: 'Con financiación',
-    has: card => card.facts.financing === true,
+    has: card => card.facts.financing === true || said(card, 'financia'),
+  },
+  {
+    id: 'financia-casa',
+    label: 'Financia quien vende',
+    has: card => said(card, 'financia_casa'),
+  },
+  {
+    id: 'financia-banco',
+    label: 'Financia con banco',
+    has: card => said(card, 'financia_banco'),
   },
   {
     id: 'permuta',
     label: 'Acepta permuta',
-    has: card => card.facts.swap === true,
+    has: card => card.facts.swap === true || said(card, 'permuta'),
+  },
+  {
+    id: 'negociable',
+    label: 'Precio conversable',
+    has: card => said(card, 'negociable'),
   },
   {
     id: 'divisible',
@@ -466,6 +493,8 @@ export interface LandQuery {
   tipo: string
   preciomin: number | null
   preciomax: number | null
+  /** The down payment in dollars, up to this much. */
+  entregamax: number | null
   /** Square metres. */
   supmin: number | null
   supmax: number | null
@@ -561,6 +590,7 @@ export function landNormalizeQuery(input: Record<string, unknown>): LandQuery {
     tipo: multiFilterOf(input.tipo, ids(LAND_KINDS)),
     preciomin,
     preciomax,
+    entregamax: amount(input.entregamax, ADVERT_ENTRY_MAX),
     supmin,
     supmax,
     m2min,

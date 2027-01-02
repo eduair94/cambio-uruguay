@@ -22,7 +22,9 @@ import { publicRentalTitle } from "./details";
 import { inferPropertyType, looksLikeRentalAdvert, opensWithResidence } from "./normalize";
 import { detachedRentalKey, partitionRentalOffers, propertyFromRentalOffers } from "./reconcile";
 import { RENTAL_FULL_META_KEY, RENTAL_META_KEY, type RentalMeta, type RentalOffer, type RentalProperty, type RentalPropertyType, type RentalSource, type RentalTerm } from "./types";
+import type { RentalAdvertFacts } from "../advertfacts";
 import {
+  advertFactsToday,
   combineFurnished,
   commonExpensesToday,
   furnishedFromText,
@@ -409,12 +411,12 @@ export async function retypeStoredRentalOffers(): Promise<{ offers: number; prop
   return { offers, properties: operations.length };
 }
 
-type TextFactsOffer = Pick<RentalOffer, "source" | "title" | "furnished" | "furnishedPortal" | "terms" | "details" | "identity" |
+type TextFactsOffer = Pick<RentalOffer, "source" | "title" | "furnished" | "furnishedPortal" | "terms" | "advert" | "details" | "identity" |
   "price" | "currency" | "commonExpenses" | "commonExpensesCurrency" | "commonExpensesSource">;
 
 /** The offer's furniture, periods and (text) gastos comunes as today's rules read its own words (textFacts.ts). */
 export function textFactsToday(offer: TextFactsOffer, options: RentalTextFactsOptions = {}): {
-  furnished: boolean | null; furnishedPortal: boolean | undefined; terms: RentalTerm[]; expenses: CommonExpensesState | null;
+  furnished: boolean | null; furnishedPortal: boolean | undefined; terms: RentalTerm[]; advert: RentalAdvertFacts | null; expenses: CommonExpensesState | null;
 } {
   const description = offer.details?.description || offer.identity?.description || "";
   // Before 2026-10-09 only InfoCasas' structured facility ever set `furnished`, so a stored `true`
@@ -426,6 +428,7 @@ export function textFactsToday(offer: TextFactsOffer, options: RentalTextFactsOp
     furnished: combineFurnished(portal, furnishedFromText(String(offer.title || ""), description)),
     furnishedPortal: portal,
     terms: rentalTermsFromText(String(offer.title || ""), description),
+    advert: advertFactsToday(String(offer.title || ""), description, offer.identity?.propertyType),
     // A portal's own figure comes back null here: it is not this rule's to move.
     expenses: commonExpensesToday(offer, options),
   };
@@ -434,22 +437,28 @@ export function textFactsToday(offer: TextFactsOffer, options: RentalTextFactsOp
 const sameTerms = (a: readonly RentalTerm[] | undefined, b: readonly RentalTerm[]): boolean =>
   (a ?? []).join() === b.join();
 
+const sameAdvert = (a: RentalAdvertFacts | null | undefined, b: RentalAdvertFacts | null): boolean =>
+  a && b
+    ? a.says.join() === b.says.join() && a.terms.contractMonths === b.terms.contractMonths && a.terms.depositMonths === b.terms.depositMonths
+    : !a && !b;
+
 /** Whether today's rules read a stored advert differently from how it is stored. */
 export function textFactsStale(offer: TextFactsOffer, options: RentalTextFactsOptions = {}): boolean {
   const today = textFactsToday(offer, options);
   return (offer.furnished ?? null) !== today.furnished || offer.furnishedPortal !== today.furnishedPortal ||
-    !sameTerms(offer.terms, today.terms) || (today.expenses !== null && !sameCommonExpenses(offer, today.expenses));
+    !sameTerms(offer.terms, today.terms) || !sameAdvert(offer.advert, today.advert) || (today.expenses !== null && !sameCommonExpenses(offer, today.expenses));
 }
 
 /** The stored advert rewritten with today's reading of its own words. */
 export function withTodaysTextFacts(offer: RentalOffer, options: RentalTextFactsOptions = {}): RentalOffer {
   const today = textFactsToday(offer, options);
-  const { furnishedPortal: _drop, terms: _terms, ...rest } = offer;
+  const { furnishedPortal: _drop, terms: _terms, advert: _advert, ...rest } = offer;
   const next: RentalOffer = {
     ...rest,
     furnished: today.furnished,
     ...(typeof today.furnishedPortal === "boolean" ? { furnishedPortal: today.furnishedPortal } : {}),
     ...(today.terms.length ? { terms: today.terms } : {}),
+    ...(today.advert ? { advert: today.advert } : {}),
   };
   return today.expenses ? withCommonExpenses(next, today.expenses) : next;
 }
@@ -467,7 +476,8 @@ export async function refreshStoredRentalTextFacts(options: RentalTextFactsOptio
   const cursor = RentalListingModel.find({})
     .select({
       _id: 0, key: 1, "offers.source": 1, "offers.title": 1, "offers.furnished": 1, "offers.furnishedPortal": 1,
-      "offers.terms": 1, "offers.details.description": 1, "offers.identity.description": 1,
+      "offers.terms": 1, "offers.advert": 1, "offers.details.description": 1, "offers.identity.description": 1,
+      "offers.identity.propertyType": 1,
       "offers.price": 1, "offers.currency": 1, "offers.commonExpenses": 1, "offers.commonExpensesCurrency": 1,
       "offers.commonExpensesSource": 1,
     })

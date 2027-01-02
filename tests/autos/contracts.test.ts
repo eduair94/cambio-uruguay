@@ -9,6 +9,8 @@ const ROOT = path.join(__dirname, "..", "..");
 const normalized = (file: string): string =>
   fs.readFileSync(path.join(ROOT, file), "utf8")
     .replace(/\/\/.*$/gm, "")
+    // A type both sides take from a mirror of its own has another path (tests/advertfacts/contract.test.ts compares it).
+    .replace(/^import type .*$/gm, "")
     .replace(/\/\*[\s\S]*?\*\//g, "")
     .replace(/'/g, '"')
     .replace(/[\s;,]/g, "")

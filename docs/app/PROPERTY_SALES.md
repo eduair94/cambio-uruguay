@@ -2,6 +2,9 @@
 
 Página independiente `/venta-viviendas-uruguay`, con fichas en `/venta-viviendas-uruguay/<fuente>-<id>`. Extiende la experiencia de alquileres a compra: lista y mapa, filtros persistentes en móvil, favoritos locales y comparación de anuncios. La navegación, el buscador del sitio y los directorios de alquileres y oportunidades enlazan la nueva página.
 
+Lo que el vendedor escribe en el texto (financiación, entrega, permuta y otros) sale de `classes/advertfacts/`: ver
+`docs/app/DATOS_DEL_AVISO.md`.
+
 ## Qué representa un resultado
 
 Un resultado es **un anuncio de venta de una fuente**, no una vivienda única certificada. Dos anuncios parecidos conservan su propia ficha; precio, fotos, texto o barrio compartidos no prueban que sean la misma unidad. No se reutilizan los grupos ni las direcciones de alquileres para crear fichas de venta.

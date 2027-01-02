@@ -39,7 +39,7 @@ import { fold, slugify } from "./classes/autos/normalize";
 import { createOwnership, fetchCarFuelPrices } from "./classes/autos/ownership";
 import { attachSize } from "./classes/autos/size";
 import { IS_A_PART } from "./classes/autos/sources/common";
-import { buildCarCatalog, buildOpportunitySnapshot, buildRiskSnapshot, CAR_CATALOG_FRESH_DAYS, publicCarListing } from "./classes/autos/project";
+import { advertOf, buildCarCatalog, buildOpportunitySnapshot, buildRiskSnapshot, CAR_CATALOG_FRESH_DAYS, publicCarListing } from "./classes/autos/project";
 import { buildCarAdvisor } from "./classes/autos/advisor";
 import { electricModels, gradeModelYears } from "./classes/autos/repuestosGrade";
 import { partsIndex, type CarPartsRecord } from "./classes/autos/repuestos";
@@ -711,7 +711,7 @@ async function main(): Promise<void> {
       const dated = dropImpossibleYears([...listings.filter(listing => !keys.has(listing.key)), ...read]).kept;
       const all = describe(attachReferences(attachModelFuel(dated), guide));
       const rows = dropImplausiblePrices(all).kept.filter(listing => keys.has(listing.key))
-        .flatMap(listing => publicCarListing(listing, null, false, ownershipOf(listing), null, null, partsOf?.(listing) ?? null, null, reviewOf?.(listing) ?? null) ?? []);
+        .flatMap(listing => publicCarListing(listing, null, false, ownershipOf(listing), null, null, partsOf?.(listing) ?? null, null, reviewOf?.(listing) ?? null, advertOf(listing, usdUyu)) ?? []);
       console.log(`[autos] copias de cerrados ${JSON.stringify(await keepWanted("autos", wanted, rows, copiedAt))}, ${await stampCopies("autos", wanted, closed, copiedAt)} selladas, ${Date.now() - startedAt} ms`);
     }
   } catch (error) {

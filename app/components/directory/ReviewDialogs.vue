@@ -21,6 +21,9 @@
     <template v-if="$slots.actions" #actions="{ item }">
       <slot name="actions" :item="item" />
     </template>
+    <template v-if="$slots.details" #details="{ item }">
+      <slot name="details" :item="item" />
+    </template>
   </LazyDirectoryReviewQuickView>
   <RentalAlertDialogHost v-if="alertHost" />
   <DirectorySavedPanel

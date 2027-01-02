@@ -65,6 +65,11 @@
           <span class="moto-card__cc-value">{{ displacement }}</span>
           <span v-if="motoDisplacementEstimated(moto)" class="moto-card__cc-note">estimada</span>
         </p>
+        <p v-if="financing" class="moto-card__cc" data-testid="moto-financing-line">
+          <VIcon size="16" aria-hidden="true">mdi-cash-multiple</VIcon>
+          <span class="moto-card__cc-note">Financia</span>
+          <span class="moto-card__cc-value">{{ financing }}</span>
+        </p>
       </div>
       <div class="cu-listing-card__foot">
         <div class="cu-listing-card__where">
@@ -78,6 +83,7 @@
 </template>
 
 <script setup lang="ts">
+import { advertFinancingShort } from '~/utils/advertFacts'
 import {
   MOTO_RISK_GUIDE,
   MOTO_TYPE_LABEL,
@@ -106,6 +112,7 @@ const props = withDefaults(
 )
 const emit = defineEmits<{ 'quick-view': [] }>()
 const localePath = useLocalePath()
+const financing = computed(() => advertFinancingShort(props.moto.advert))
 const displacement = computed(() => motoDisplacementText(props.moto))
 const displacementSource = computed(() => motoDisplacementSource(props.moto))
 const facts = computed(() =>

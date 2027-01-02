@@ -1,3 +1,4 @@
+import { advertFactsMatch } from './advertFacts'
 import { advertiserExpression } from './propertyAdvertiser'
 import { PRESALE_FAR_BELOW_PCT } from './presale'
 import { propertyDealRank } from './propertyDealRank'
@@ -112,16 +113,20 @@ export function propertySalesStages(
       $gte: new Date(now - Number(query.recent) * 86_400_000).toISOString(),
       $lte: new Date(now + 300_000).toISOString(),
     }
+  const and: Array<Record<string, unknown>> = advertFactsMatch(query.dice, query.entregaMax)
   if (query.q) {
     const terms = query.q.split(/\s+/).filter(Boolean).slice(0, 8)
-    match.$and = terms.map(term => ({
-      $or: ['title', 'description', 'department', 'locality', 'neighborhood', 'sellerName'].map(
-        field => ({
-          [field]: { $regex: propertySaleSearchPattern(term), $options: 'i' },
-        })
-      ),
-    }))
+    and.push(
+      ...terms.map(term => ({
+        $or: ['title', 'description', 'department', 'locality', 'neighborhood', 'sellerName'].map(
+          field => ({
+            [field]: { $regex: propertySaleSearchPattern(term), $options: 'i' },
+          })
+        ),
+      }))
+    )
   }
+  if (and.length) match.$and = and
   const amount = displayPrice(query, usdUyu)
   const range: Record<string, unknown> = {}
   if (query.minPrice !== null || query.maxPrice !== null || query.sort.startsWith('price_'))

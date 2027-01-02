@@ -11,10 +11,10 @@
   -->
   <section class="car-figure" :aria-labelledby="titleId">
     <div class="car-figure__head">
-      <h3 :id="titleId" class="car-figure__title">
+      <component :is="headingTag" :id="titleId" class="car-figure__title">
         <VIcon :icon="icon" size="18" aria-hidden="true" />
         {{ title }}
-      </h3>
+      </component>
       <slot name="end" />
     </div>
     <slot />
@@ -22,7 +22,15 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ title: string; icon: string }>()
+withDefaults(
+  defineProps<{
+    title: string
+    icon: string
+    /** `h2` donde el bloque cuelga directo del título de la página. */
+    headingTag?: 'h2' | 'h3'
+  }>(),
+  { headingTag: 'h3' }
+)
 const titleId = useId()
 </script>
 

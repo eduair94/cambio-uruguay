@@ -97,13 +97,16 @@ export async function carsFacet(
   slugField: string,
   nameField: string,
   limit: number,
-  model?: DirectorySource['model']
+  model?: DirectorySource['model'],
+  /** El campo es una lista: el aviso cuenta una vez en cada valor. */
+  list = false
 ): Promise<CarFacet[]> {
   const sides = await Promise.all(
     catalogsOf(query, model).map(catalog =>
       catalog
         .aggregate<{ _id: string; name: string; count: number }>([
           { $match: match },
+          ...(list ? [{ $unwind: `$${slugField}` }] : []),
           {
             $group: { _id: `$${slugField}`, name: { $first: `$${nameField}` }, count: { $sum: 1 } },
           },

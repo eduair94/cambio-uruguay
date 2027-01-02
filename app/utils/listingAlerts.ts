@@ -4,6 +4,7 @@
  * solar equipment and containers. Each kind normalises with its own directory's normaliser and
  * serialiser, so a stored alert and the page it came from can never disagree about what the search means.
  */
+import { advertClaimsLabel, advertEntryCapLabel } from './advertFacts'
 import { RentalAlertValidationError } from './alertErrors'
 import {
   CAR_PARTS_PATH,
@@ -342,6 +343,8 @@ const SALE_LABELS: Record<string, string> = {
   source: 'source',
   rentDeal: 'rentalDeals',
   presale: 'presale',
+  dice: 'advertFacts',
+  entregaMax: 'advertFacts',
 }
 const SALE_FLAGS = new Set([
   'rentDeal',
@@ -465,6 +468,8 @@ export function listingAlertChips(
   return Object.entries(propertySalesQueryToParams(query))
     .filter(([key]) => key in SALE_LABELS)
     .map(([key, value]) => {
+      if (key === 'dice') return advertClaimsLabel(query.dice)
+      if (key === 'entregaMax') return advertEntryCapLabel(Number(value))
       const label = messages[SALE_LABELS[key]!] ?? key
       if (SALE_FLAGS.has(key)) return label
       const shown =
