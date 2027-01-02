@@ -188,7 +188,7 @@ export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
     source: {
       url: 'https://www.itau.com.uy/inst/aci/docs/tarifario.pdf',
       label: 'Manual de tarifas Itaú, §8.4 y §8.5',
-      effective: '2026-09-01',
+      effective: '2027-01-01',
     },
   },
   {
@@ -258,9 +258,10 @@ export const TRANSFER_SCHEDULES: readonly TransferSchedule[] = [
       },
     ],
     source: {
-      url: 'https://www.oca.com.uy/download/Cartilla_OCABlue.pdf',
+      // `www.oca.com.uy` sirve en la misma ruta una edición anterior. La vigente está en `oca.uy`.
+      url: 'https://oca.uy/download/Cartilla_OCABlue.pdf',
       label: 'Cartilla OCA Blue (OCA Dinero Electrónico S.A.)',
-      effective: '2025-10-01',
+      effective: '2026-09-15',
     },
   },
   {

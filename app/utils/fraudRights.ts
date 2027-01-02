@@ -12,6 +12,9 @@
 // tres verificadores adversariales. Donde la ley calla o está discutida, lo decimos: `certainty`
 // existe justamente para no vender certezas que no tenemos. Es información, no asesoramiento.
 //
+// Los plazos de reclamo y los literales del art. 364 se releyeron el 2027-01-02 en la RNRCSF (última
+// circular: 2512) y en las Circulares 2521 y 2524 del BCU, que rigen desde el 2027-07-01.
+//
 // LAS TRES COSAS QUE MÁS SORPRENDEN, Y QUE SON LAS QUE MÁS IMPORTAN:
 //   1. La CARGA DE LA PRUEBA es del emisor. Si no puede demostrar que la operación fue
 //      "correctamente autenticada" y hecha por vos, responde él (RNRCSF art. 364 lit. h).
@@ -19,6 +22,12 @@
 //      TARDE (Ley 19.731 art. 16 lit. B).
 //   3. Pero si la transferencia la ordenaste vos, engañado (estafa de marketplace), NO tenés
 //      derecho a que el banco te la devuelva. El BCU dice expresamente que no puede exigirla.
+
+/** Plazo de respuesta a un reclamo: RNRCSF art. 327, y Circular 2524 para lo que cambia en julio. */
+const COMPLAINT_DEADLINE =
+  'El emisor tiene 15 días corridos para responder tu reclamo. Puede sumar hasta 15 más, una sola vez, si te avisa por escrito y te dice el motivo.'
+const COMPLAINT_DEADLINE_ABROAD =
+  'Si la investigación depende de instituciones del exterior, el emisor puede tomarse más tiempo y debe darte una fecha estimada. Desde el 1/7/2027 esa prórroga es de hasta 45 días corridos. El emisor puede suspenderla si te informa cómo va y te da una decisión provisional.'
 
 /** Cuán firme es la respuesta. Publicamos la incertidumbre, no la escondemos. */
 export type Certainty = 'claro' | 'contestado' | 'silencio de la ley'
@@ -70,11 +79,12 @@ export const FRAUD_SCENARIOS: readonly FraudScenario[] = Object.freeze([
       'Ley 19.731, art. 16 lits. A, B y C',
       'Ley 19.731, art. 15 lit. F (carga de la prueba)',
       'RNRCSF (BCU), art. 364 lit. h — si el emisor no demuestra la correcta autenticación, es responsable',
-      'RNRCSF, art. 327 — el emisor tiene 15 días corridos para responderte',
+      'RNRCSF, art. 327 — el emisor tiene 15 días corridos para responderte, con una sola prórroga',
     ],
     deadlines: [
       'Avisá "inmediatamente al detectarlo", por un medio que deje constancia (Ley 19.731, art. 17 lit. B).',
-      'El emisor debe responder tu reclamo en 15 días corridos, prorrogables por única vez por otros 15.',
+      COMPLAINT_DEADLINE,
+      COMPLAINT_DEADLINE_ABROAD,
       'Ojo: NO existe un plazo legal para que te reintegren la plata. Sólo para que te contesten.',
     ],
     againstYou:
@@ -97,11 +107,12 @@ export const FRAUD_SCENARIOS: readonly FraudScenario[] = Object.freeze([
       'Si te vaciaron la cuenta con una transferencia a un tercero SIN doble factor, el banco incumplió una norma expresa del BCU: eso es una falla en la seguridad del sistema, y entonces responde el emisor.\n' +
       'Acá tenés la palanca más fuerte del ordenamiento uruguayo, y casi nadie la usa:\n' +
       '- Qué exige HOY el BCU: como mínimo, DOBLE FACTOR DE AUTENTICACIÓN para las transferencias o pagos a terceros hechos de forma no presencial.\n' +
+      '- La excepción: el banco puede no pedirlo si el destinatario está en tu lista de confianza. Crear o cambiar esa lista sí exige el doble factor.\n' +
       '- Si te cambiaron el teléfono o el mail: también responde el emisor si lo hizo el estafador y el banco no te avisó del intento.\n' +
       '- En cualquier caso: el emisor tiene que demostrar que la operación fue correctamente autenticada y mostrarte los registros. Si no puede, paga él.',
     articles: [
-      'RNRCSF (BCU), art. 364 lit. i — doble factor obligatorio para transferencias a terceros no presenciales',
-      'RNRCSF, art. 364 lit. m — deben avisarte de todo intento de cambio de tus datos',
+      'RNRCSF (BCU), art. 364 lit. i y art. 364.1 — doble factor obligatorio para transferencias a terceros no presenciales',
+      'RNRCSF, art. 364 lits. n y o — deben avisarte de todo intento de cambio de tus datos',
       'Ley 19.731, art. 16 lit. C — falla del sistema o de su seguridad: responde el emisor',
       'Ley 20.327, art. 11 — inmovilización de los fondos en la cuenta de destino',
     ],
@@ -143,7 +154,7 @@ export const FRAUD_SCENARIOS: readonly FraudScenario[] = Object.freeze([
     deadlines: [
       'Avisá inmediatamente y pedí el bloqueo.',
       'Si derivó en una transferencia: 48 horas para llevarle al banco la constancia de la denuncia penal.',
-      'El emisor tiene 15 días corridos para responder tu reclamo.',
+      COMPLAINT_DEADLINE,
     ],
     againstYou:
       'Que hayas entregado la clave es, textualmente, un incumplimiento de tus obligaciones como usuario. Es el argumento que va a usar el emisor. No significa que pierdas automáticamente — significa que la pelea es cuesta arriba y conviene documentar el engaño (el SMS, el número, la web falsa).',
@@ -259,6 +270,7 @@ export const EMONEY_GAP = Object.freeze({
     'El reclamo con respuesta en 15 días corridos, prorrogables por única vez, y que debe poder presentarse por cualquier canal digital, incluso sin autenticarte (RNSP, Libro VII, art. 108.2).',
     'El contrato debe decir que no sos responsable por fallas de seguridad del sistema que no te sean atribuibles (RNSP, art. 107).',
     'El reloj de 48 h / 30 días para inmovilizar fondos: la Ley 20.327 nombra expresamente a las emisoras de dinero electrónico.',
+    'Desde el 1/7/2027, un doble control en las compras por internet con la tarjeta de la billetera, cuando el comercio lo pida. No alcanza a las tarjetas de alimentación (RNSP, art. 103.1, Circular 2521 del BCU).',
   ],
   doesNotApply: [
     'La regla "si el emisor no puede probar la correcta autenticación, responde él" (RNRCSF art. 364 lit. h).',
@@ -300,7 +312,7 @@ export const ESCALATION: readonly EscalationStep[] = Object.freeze([
     when: 'En paralelo',
     title: 'Reclamo formal ante la institución',
     detail:
-      'Exigí constancia de recepción con fecha, hora, número y plazo de respuesta. Tienen 15 días corridos para responderte, prorrogables por única vez por otros 15.',
+      'Exigí constancia de recepción con fecha, hora, número y plazo de respuesta. Tienen 15 días corridos para responderte. Pueden sumar hasta 15 más, una sola vez, si te avisan por escrito con el motivo. Si interviene una institución del exterior, el plazo puede ser mayor.',
     source: 'RNRCSF art. 327',
   },
   {

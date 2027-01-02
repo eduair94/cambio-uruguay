@@ -324,6 +324,13 @@ describe('el dataset', () => {
     }
   })
 
+  // `www.oca.com.uy` sirve en la misma ruta la cartilla anterior.
+  it('OCA Blue cita la cartilla vigente, que está en oca.uy', () => {
+    const { source } = SCHEDULE_BY_ORIGIN.oca!
+    expect(source.url).toBe('https://oca.uy/download/Cartilla_OCABlue.pdf')
+    expect(source.effective >= '2026-09-15').toBe(true)
+  })
+
   it('la última banda de cada tarifario no tiene techo', () => {
     for (const s of TRANSFER_SCHEDULES) {
       const last = s.bands[s.bands.length - 1]!

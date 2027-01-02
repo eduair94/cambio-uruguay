@@ -20,6 +20,8 @@
 // FUENTES, verificadas el 2026-08-10:
 //   - BCU, «Reclamos y denuncias» (15 días corridos y, sobre todo, lo que el BCU NO puede hacer)
 //     https://usuariofinanciero.bcu.gub.uy/reclamos-y-denuncias/
+//     Releído el 2027-01-02, junto con el art. 327 de la RNRCSF y la Circular 2524 (la prórroga)
+//     https://www.bcu.gub.uy/Circulares/seggci2524.pdf
 //   - gub.uy, «Reclamos ante URSEA» (15 días hábiles ante la prestadora)
 //     https://www.gub.uy/tramites/reclamos-ursea
 //   - gub.uy, «Consulta, reclamo y/o denuncia en materia de defensa del consumidor»
@@ -162,7 +164,7 @@ export const ROUTING_FAQ: readonly RoutingFaq[] = Object.freeze([
     question: '¿Cuánto tengo que esperar antes de escalar?',
     short: 'Depende del organismo: URSEA son 15 días hábiles y el BCU 15 días corridos.',
     answer:
-      'No son el mismo plazo y conviene no confundirlos. Ante URSEA se escala transcurridos 15 días hábiles desde que reclamaste a la prestadora sin respuesta, o antes si la respuesta no te conforma. Ante el BCU, la institución tiene 15 días corridos para responder, prorrogables avisándote, y si no respondió o no te conforma, ahí presentás. Para URSEC conviene confirmar el plazo en su propio canal.',
+      'No son el mismo plazo y conviene no confundirlos. Ante URSEA se escala transcurridos 15 días hábiles desde que reclamaste a la prestadora sin respuesta, o antes si la respuesta no te conforma. Ante el BCU, la institución tiene 15 días corridos para responder. Puede sumar hasta 15 más, una sola vez, si te avisa por escrito con el motivo. Si depende de instituciones del exterior puede demorar más, y desde el 1/7/2027 esa prórroga es de hasta 45 días corridos. Si no respondió o no te conforma, ahí presentás. Para URSEC conviene confirmar el plazo en su propio canal.',
   },
   {
     question: 'Me desconocieron un consumo de la tarjeta. ¿El BCU me lo hace devolver?',
