@@ -74,7 +74,7 @@
           density="default"
           :label="line.label"
           :placeholder="line.placeholder"
-          :maxlength="FEEDBACK_LINE_MAX"
+          :maxlength="lineMax(line)"
           :inputmode="line.link ? 'url' : undefined"
           :error-messages="errorField === line.key ? [line.error] : []"
           variant="outlined"
@@ -112,7 +112,9 @@
         type="email"
         inputmode="email"
         autocomplete="email"
+        placeholder="ana@ejemplo.com"
         variant="outlined"
+        persistent-placeholder
         persistent-hint
         hide-details="auto"
         data-testid="feedback-email"
@@ -171,9 +173,9 @@
 
 <script setup lang="ts">
 import {
-  FEEDBACK_LINE_MAX,
   MESSAGE_MIN,
   freeTextMax,
+  lineMax,
   messageWithLines,
   reviewAskFor,
   type FeedbackLine,

@@ -42,15 +42,16 @@ export interface FeedbackLine {
   /** The line is an address: completed with its protocol, refused when it is not one. */
   readonly link?: boolean
 }
-export const FEEDBACK_LINE_MAX = 200
+/** A link from a store or a campaign is long; a name is not. */
+export const lineMax = (line: Pick<FeedbackLine, 'link'>): number => (line.link ? 500 : 120)
 
 /** What is left for the free text once every line has its place in the message. */
 export const freeTextMax = (lines: readonly FeedbackLine[]): number =>
-  MESSAGE_MAX - lines.length * (FEEDBACK_LINE_MAX + 50)
+  lines.reduce((left, line) => left - lineMax(line) - line.label.length - 4, MESSAGE_MAX)
 
 /**
  * The message as it is stored and mailed: the lines first, one under the other, and then the text.
- * Or the key of the first line that is missing or wrong.
+ * Or the key of the first line that is missing, wrong or, once a link is encoded, too long.
  */
 export function messageWithLines(
   lines: readonly FeedbackLine[],
@@ -61,7 +62,7 @@ export function messageWithLines(
   for (const line of lines) {
     const typed = (values[line.key] ?? '').replace(/\s+/g, ' ').trim()
     const value = line.link ? pastedLink(typed) : typed
-    if (!value) return { error: line.key }
+    if (!value || value.length > lineMax(line)) return { error: line.key }
     written.push(`${line.label}: ${value}`)
   }
   return { message: [written.join('\n'), text.trim()].filter(Boolean).join('\n\n') }

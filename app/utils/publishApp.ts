@@ -47,8 +47,13 @@ export const PUBLISH_APP_RULES = [
   },
   {
     topic: 'Si se puede usar',
-    yes: 'Cualquiera la abre y la usa hoy, gratis o pagando.',
-    no: 'Una lista de espera, una beta cerrada o una demo caída.',
+    yes: 'Cualquiera la abre y la usa hoy, gratis o pagando. Un juego entra antes de salir si ya tiene su ficha de Steam.',
+    no: 'Una lista de espera, una beta cerrada o una demo sin terminar.',
+  },
+  {
+    topic: 'Quién está detrás',
+    yes: 'Su web o su tienda dicen qué empresa, marca o persona la hace.',
+    no: 'Una web sin firma, o una recién creada de la que no hay otra señal: ni tienda, ni reseñas, ni menciones.',
   },
   {
     topic: 'De dónde es',
@@ -58,7 +63,7 @@ export const PUBLISH_APP_RULES = [
   {
     topic: 'Que no haga daño',
     yes: 'Hace lo que dice, sin engañar a quien la usa.',
-    no: 'Apuestas, promesas de ganancias, datos personales de otros, diagnósticos médicos o copias de una marca.',
+    no: 'Apuestas, préstamos, criptomonedas, promesas de ganancias, contenido para adultos, datos personales de otros o copias de una marca.',
   },
 ] as const
 
@@ -68,8 +73,8 @@ export const PUBLISH_APP_STEPS = [
     text: 'Con el nombre y una frase alcanza. No hay que registrarse.',
   },
   {
-    title: 'La abrimos y la usamos',
-    text: 'Miramos qué hace, cuánto sale, qué datos pide y de dónde es.',
+    title: 'La revisamos en su web o en su tienda',
+    text: 'Miramos que funcione, qué hace, cuánto sale, qué datos pide y de dónde es.',
   },
   {
     title: 'Escribimos su ficha',
@@ -143,11 +148,11 @@ export const PUBLISH_APP_PAGE: ContentPageMeta = {
   path: PUBLISH_APP_PATH,
   title: 'Publicá tu app uruguaya, gratis',
   description:
-    'Mandá tu app, web o juego hecho en Uruguay. Lo probamos y, si encaja, queda en el directorio con su ficha y su enlace. Gratis y sin crear una cuenta.',
+    'Mandá tu app, web o juego hecho en Uruguay. Lo revisamos y, si encaja, queda en el directorio con su ficha y su enlace. Gratis y sin crear una cuenta.',
   h1: 'Publicá tu app uruguaya, gratis',
   eyebrow: 'APPS HECHAS EN URUGUAY',
   icon: 'mdi-rocket-launch-outline',
-  lead: 'Mandanos tu app, tu web o tu juego. Lo probamos y, si encaja, queda en el directorio con su ficha y un enlace directo. Es gratis y no hace falta una cuenta.',
+  lead: 'Mandanos tu app, tu web o tu juego. Lo revisamos y, si encaja, queda en el directorio con su ficha y un enlace directo. Es gratis y no hace falta una cuenta.',
   verifiedAt: PUBLISH_APP_VERIFIED_AT,
   sources: PUBLISH_APP_SOURCES,
   faqs: PUBLISH_APP_FAQS,

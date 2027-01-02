@@ -4,10 +4,10 @@ import { describe, expect, it } from 'vitest'
 import { pastedLink } from '../../utils/pastedLink'
 import { PUBLISH_APP_LINES, publishAppExamples } from '../../utils/publishApp'
 import {
-  FEEDBACK_LINE_MAX,
   MESSAGE_MAX,
   feedbackEmail,
   freeTextMax,
+  lineMax,
   messageWithLines,
   sanitizeFeedback,
 } from '../../utils/siteFeedback'
@@ -38,11 +38,17 @@ describe('the form of /publicar-app-uruguaya', () => {
 
   it('never loses the end of the text, however long the lines are', () => {
     const text = 'x'.repeat(freeTextMax(PUBLISH_APP_LINES))
+    const [name, link] = PUBLISH_APP_LINES.map(lineMax) as [number, number]
+    const path = 'https://a.uy/'
     const result = written(
-      { name: 'n'.repeat(FEEDBACK_LINE_MAX), link: `${'a'.repeat(FEEDBACK_LINE_MAX - 3)}.uy` },
+      { name: 'n'.repeat(name), link: path + 'b'.repeat(link - path.length) },
       text
     )
-    expect('message' in result && result.message.length).toBeLessThanOrEqual(MESSAGE_MAX)
+    const message = 'message' in result ? result.message : ''
+    expect(message.endsWith(text)).toBe(true)
+    expect(message.length).toBeLessThanOrEqual(MESSAGE_MAX)
+    // Every «ñ» of an address takes six characters: counted as sent, not as typed.
+    expect(written({ name: 'Ñandú', link: path + 'ñ'.repeat(400) })).toEqual({ error: 'link' })
   })
 
   it('names the app in the subject of the notice', () => {
