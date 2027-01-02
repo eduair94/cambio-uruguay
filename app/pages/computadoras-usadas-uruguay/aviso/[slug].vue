@@ -208,15 +208,6 @@ las fotos, lo que dice el aviso; después el desglose pieza por pieza y las pare
         <div class="pc-page__detail">
           <FactsGrid :facts="advertFacts" data-testid="pc-advert-facts" />
 
-          <!-- Las palabras del vendedor primero; abajo, lo que leímos de ellas. -->
-          <section v-if="sellerText" class="pc-page__specs" data-testid="pc-description">
-            <h2 class="cu-block-title mb-4">Descripción del aviso</h2>
-            <ListingDescription
-              :text="sellerText"
-              :source="COMPUTER_SOURCE_LABEL[computer.source]"
-            />
-          </section>
-
           <!-- La unidad intermedia, en el primer corte después de lo que la persona vino a ver (foto,
                precio, datos), como en la ficha de motos. -->
           <AdSlot placement="in-article" />
@@ -265,6 +256,13 @@ las fotos, lo que dice el aviso; después el desglose pieza por pieza y las pare
           </section>
         </div>
       </div>
+
+      <!-- Las palabras del vendedor, a todo el ancho: dentro de la columna de las fotos, un texto largo
+           dejaba la del precio vacía. -->
+      <section v-if="sellerText" class="pc-page__section" data-testid="pc-description">
+        <h2 class="cu-block-title mb-4">Descripción del aviso</h2>
+        <ListingDescription :text="sellerText" :source="COMPUTER_SOURCE_LABEL[computer.source]" />
+      </section>
 
       <DirectoryInterest
         v-if="!closed"

@@ -40,8 +40,8 @@ ficha técnica, historia de precio, comparación, parecidas).
     <template v-else>
       <!-- La que ya no se ofrece conserva su ficha: qué le pasó, y sin nada que sea para comprarla. -->
       <ClosedNotice v-if="closed" :closed="closed" rubro="motos" page="motos" class="mb-6" />
-      <div class="moto-page__hero">
-        <div class="moto-page__column">
+      <VRow>
+        <VCol cols="12" md="6">
           <DirectoryGallery
             v-model:index="photo"
             framed
@@ -51,8 +51,8 @@ ficha técnica, historia de precio, comparación, parecidas).
             no-photo-icon="mdi-motorbike"
             data-testid="moto-gallery"
           />
-        </div>
-        <div class="moto-page__column moto-page__data">
+        </VCol>
+        <VCol cols="12" md="6">
           <h1 class="cu-section-title cu-listing-title mb-1">
             {{ motoName(moto) }} {{ moto.year }}
           </h1>
@@ -208,14 +208,14 @@ ficha técnica, historia de precio, comparación, parecidas).
             :title="moto.title"
             class="mt-6"
           />
-        </div>
-        <!-- En escritorio, debajo de las fotos: esa columna termina mucho antes que los datos. En el
-             teléfono, después de ellos. -->
-        <section v-if="sellerText" class="moto-page__column" data-testid="moto-description">
-          <h2 class="cu-block-title mb-4">Descripción del aviso</h2>
-          <ListingDescription :text="sellerText" :source="moto.sourceName" />
-        </section>
-      </div>
+        </VCol>
+      </VRow>
+
+      <!-- A todo el ancho: dentro de la columna de las fotos, un texto largo dejaba la otra vacía. -->
+      <section v-if="sellerText" class="mt-8" data-testid="moto-description">
+        <h2 class="cu-block-title mb-4">Descripción del aviso</h2>
+        <ListingDescription :text="sellerText" :source="moto.sourceName" />
+      </section>
 
       <!-- La unidad intermedia, en el primer corte después de lo que la persona vino a ver (fotos,
            precio, datos), como en la ficha de autos. -->
@@ -548,21 +548,6 @@ useHead(() => ({
   flex-direction: column;
   gap: 2px;
 }
-.moto-page__hero {
-  display: grid;
-  gap: 24px;
-}
-.moto-page__column {
-  min-width: 0;
-}
-@media (min-width: 960px) {
-  .moto-page__hero {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    grid-template-rows: auto 1fr;
-  }
-  .moto-page__data {
-    grid-column: 2;
-    grid-row: 1 / span 2;
-  }
+@media (min-width: 600px) {
 }
 </style>
