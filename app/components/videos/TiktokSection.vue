@@ -17,7 +17,7 @@
       sitio tiene una página que lo explica entero, la tarjeta la enlaza. El video se carga recién
       cuando tocás reproducir.
     </p>
-    <div class="tiktok-grid">
+    <VideosGrid vertical>
       <VideosCard
         v-for="video in videos"
         :key="video.videoId"
@@ -25,7 +25,7 @@
         :hide-topic="hideTopic"
         :anchor="anchor"
       />
-    </div>
+    </VideosGrid>
   </section>
 </template>
 
@@ -47,12 +47,3 @@ const maxAgeDays = TIKTOK_MAX_AGE_DAYS
 
 const headingId = useId()
 </script>
-
-<style scoped>
-.tiktok-grid {
-  display: grid;
-  /* Two columns on a 360 px phone, as many 200 px columns as fit above that. */
-  grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 0.5rem), 200px), 1fr));
-  gap: 1rem;
-}
-</style>

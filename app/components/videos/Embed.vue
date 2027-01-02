@@ -20,7 +20,8 @@
 
   `vertical` is the 9/16 box for a YouTube Short (the site's own channel, utils/ownVideos.ts).
   `play` is emitted on the click, for a parent that gives the player more room once it runs, and
-  exposed, for a parent whose own «Ver el video» button starts the same player.
+  exposed, for a parent whose own «Ver el video» button starts the same player. `play(75)` starts a
+  YouTube video at that second, also while another moment of it is playing.
 -->
 <template>
   <div class="yt" :class="{ 'yt--playing': playing, 'yt--vertical': isVertical }">
@@ -48,7 +49,7 @@
       type="button"
       class="yt__facade"
       :aria-label="isTiktok ? `Reproducir en TikTok: ${title}` : `Reproducir: ${title}`"
-      @click="play"
+      @click="play()"
     >
       <span v-if="!thumbnail" class="yt__blank">{{ label }}</span>
       <img
@@ -95,18 +96,20 @@ const props = withDefaults(
 const emit = defineEmits<{ play: [] }>()
 
 const playing = ref(false)
+const start = ref(0)
 const track = useTrack()
 const isTiktok = computed(() => props.platform === 'tiktok')
 const isVertical = computed(() => props.vertical || isTiktok.value)
 
 const playerSrc = computed(() => {
   if (!isTiktok.value)
-    return `https://www.youtube-nocookie.com/embed/${props.videoId}?autoplay=1&rel=0&modestbranding=1`
+    return `https://www.youtube-nocookie.com/embed/${props.videoId}?autoplay=1&rel=0&modestbranding=1${start.value ? `&start=${start.value}` : ''}`
   const url = tiktokPlayerUrl(props.videoId)
   return url ? `${url}&autoplay=1` : null
 })
 
-function play() {
+function play(second = 0) {
+  start.value = second
   if (playing.value) return
   playing.value = true
   // Pressing play is the only conversion this page has, so it is the one thing worth measuring.

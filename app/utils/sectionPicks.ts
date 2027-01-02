@@ -147,6 +147,7 @@ export const SECTION_PICKS: Readonly<Record<string, readonly string[]>> = Object
     '/blog',
     '/economia-uruguay',
     '/videos-de-economia-uruguay',
+    '/videos-de-tiktok-uruguay',
     '/tendencias-uruguay',
     '/temas-de-dinero-reddit',
   ],

@@ -117,9 +117,14 @@ export function isCanonicalTranslation(locale: string, state: PageTranslationSta
  * banks, so a reader of a Japanese or Arabic version is not a reader we lose. Portuguese is
  * canonical of itself (`CANONICAL_TRANSLATION_LOCALES`) and English always answered, so both
  * stay exactly as they were.
+ *
+ * The page of one video (`/videos/<slug>`, 2027-01-01) is the same case: the summary of a video in
+ * Spanish that only helps somebody who understands it, and several new ones a day. The weekly
+ * summary under `/videos/semana` is translated to every language.
  */
 const CORE_LOCALES_ONLY: readonly RegExp[] = Object.freeze([
   /^\/descuentos-con-tarjeta-uruguay\/local\//,
+  /^\/videos\/(?!semana(?:\/|$))/,
 ])
 
 /**

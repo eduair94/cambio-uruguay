@@ -1,6 +1,6 @@
 <!--
   La lista navegable de un directorio de negocios (residenciales, /negocios-uruguay): búsqueda, filtros,
-  orden, lista o mapa, y la página pedida a la API. No guarda nada: avisa qué cambió y cada directorio lo
+  orden, lista o mapa (si el directorio dibuja uno), y la página pedida a la API. No guarda nada: avisa qué cambió y cada directorio lo
   escribe en la URL. La tarjeta, el mapa y el texto de «ninguno» llegan por slots.
 -->
 <template>
@@ -83,6 +83,7 @@
         {{ payload.matched === 1 ? noun : nounPlural }}
       </h2>
       <VBtnToggle
+        v-if="$slots.map"
         :model-value="query.vista"
         mandatory
         divided
@@ -124,7 +125,10 @@
     <!-- Un directorio con vista rápida dibuja su lista entera; el resto pone sólo la tarjeta. -->
     <slot v-else name="list" :change-page="changePage" :anchor="RESULTS_ID">
       <DirectoryResultsLoading :busy="pending" :label="`Buscando ${nounPlural}…`">
-        <ul class="dir-browser__grid cu-listing-grid cu-list-reset">
+        <ul
+          class="dir-browser__grid cu-listing-grid cu-list-reset"
+          :class="{ 'dir-browser__grid--narrow': narrow }"
+        >
           <li v-for="item in payload.items" :key="item.id">
             <slot name="item" :item="item" />
           </li>
@@ -157,6 +161,8 @@ const props = defineProps<{
   noun: string
   nounPlural: string
   feminine?: boolean
+  /** Tarjetas angostas (videos verticales): dos por fila en el teléfono. */
+  narrow?: boolean
   searchPlaceholder: string
   fields: readonly DirectoryFilterField[]
   sorts: readonly { value: string; title: string; short: string }[]
@@ -268,13 +274,19 @@ watch(mdAndUp, wide => {
   grid-template-columns: minmax(0, 1fr);
   gap: var(--cu-space-3);
 }
+/* Videos verticales: dos por fila en el teléfono, como en el resto del sitio. */
+.dir-browser__grid--narrow {
+  grid-template-columns: repeat(auto-fill, minmax(min(calc(50% - 0.5rem), 200px), 1fr));
+}
 .dir-browser__grid > li {
   min-width: 0;
 }
 @media (min-width: 600px) {
   .dir-browser__grid {
-    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
     gap: var(--cu-space-4);
+  }
+  .dir-browser__grid:not(.dir-browser__grid--narrow) {
+    grid-template-columns: repeat(auto-fill, minmax(min(100%, 300px), 1fr));
   }
 }
 </style>
