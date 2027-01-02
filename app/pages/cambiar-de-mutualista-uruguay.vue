@@ -362,6 +362,8 @@ import {
 
 import { mutualistaCostMessages } from '~/utils/mutualistaCostMessages'
 
+const localePath = useLocalePath()
+
 const { t, mergeLocaleMessage } = useI18n()
 for (const [lang, messages] of Object.entries(mutualistaCostMessages)) {
   mergeLocaleMessage(lang, { mutualistaCosts: messages })
