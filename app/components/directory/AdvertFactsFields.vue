@@ -104,5 +104,16 @@ function items(group: readonly AdvertClaim[]) {
   display: flex;
   flex-direction: column;
   gap: 12px;
+  container: advert-fields / inline-size;
+}
+.advert-fields :deep(.v-chip__content) {
+  overflow-wrap: anywhere;
+}
+/* En la columna angosta de alquileres (194 px) la cruz que borra todo dejaba 40 px para el texto de
+   cada ficha, que salía cortado. Cada ficha tiene la suya. */
+@container advert-fields (max-width: 230px) {
+  .advert-fields :deep(.v-field__clearable) {
+    display: none;
+  }
 }
 </style>
