@@ -59,6 +59,17 @@
         </div>
       </nav>
 
+      <RowList class="mb-8">
+        <RowItem :to="localePath('/videos/semana')" icon="mdi-calendar-week">
+          El resumen de cada semana
+          <template #subtitle>Qué dijeron los videos uruguayos, tema por tema</template>
+        </RowItem>
+        <RowItem :to="localePath('/videos-de-tiktok-uruguay')" icon="mdi-cellphone-play">
+          Los TikTok que explican Uruguay
+          <template #subtitle>Precios, trámites, trabajo, lugares e historia</template>
+        </RowItem>
+      </RowList>
+
       <!-- Broken sources -->
       <VAlert
         v-if="brokenChannels.length"
@@ -83,9 +94,9 @@
           Lo más nuevo, con los canales uruguayos primero: a igual fecha, gana la fuente de acá. La
           fecha está en cada tarjeta, nada se presenta como de hoy si no lo es.
         </p>
-        <div class="video-grid">
+        <VideosGrid>
           <VideosCard v-for="video in latest" :key="video.videoId" :video="video" />
-        </div>
+        </VideosGrid>
       </section>
 
       <!-- Los videos del canal propio (utils/ownVideos.ts), cada uno con la página que resume. -->
@@ -132,14 +143,14 @@
           </NuxtLink>
         </div>
         <p class="text-body-2 text-medium-emphasis mb-4">{{ block.topic.intro }}</p>
-        <div class="video-grid">
+        <VideosGrid>
           <VideosCard
             v-for="video in block.videos"
             :key="video.videoId"
             :video="video"
             :hide-topic="block.topic.slug"
           />
-        </div>
+        </VideosGrid>
       </section>
 
       <!-- Sources -->
@@ -553,17 +564,17 @@ useHead(() => ({
   text-decoration: var(--cu-link-hover, underline);
 }
 
-.video-grid {
-  display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(min(100%, 280px), 1fr));
-  gap: 1.25rem;
-}
-
 /* Tarjetas anchas (portada + texto): dos por fila con lugar, una en un teléfono. */
 .own-grid {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 380px), 1fr));
   gap: 16px;
+}
+.own-grid :deep(.surface-card) {
+  height: 100%;
+}
+/* A playing video makes its card tall: the others keep their own height. */
+.own-grid:has(.own-video--open) {
   align-items: start;
 }
 
@@ -615,11 +626,5 @@ useHead(() => ({
   border: 1px solid rgba(var(--v-border-color), 0.16);
   border-radius: 12px;
   padding: 1rem 1.25rem;
-}
-
-@media (max-width: 599px) {
-  .video-grid {
-    grid-template-columns: 1fr;
-  }
 }
 </style>

@@ -11,7 +11,7 @@ export const NOT_IN_MCP: Readonly<Record<string, readonly string[]>> = {
   ],
   "Private: of the owner of the site": [
     "/api/admin/**", "/api/revenue-plan", "/api/search-console", "/api/search-demand", "/api/site-feedback-reply", "/api/site-page-ranking", "/api/site-revenue", "/api/site-review/**",
-    "/api/usage-insights", "/api/tiktok-demand", "/api/rental-feedback", "/api/social/backgrounds",
+    "/api/usage-insights", "/api/tiktok-demand", "/api/video-texts/**", "/api/rental-feedback", "/api/social/backgrounds",
   ],
   "Phones and contacts: they are asked for one by one, by a person, on the page": [
     "/api/advert-contact/**", "/api/armadores/contacto/*", "/api/desarmaderos/contacto/*", "/api/cars/contact/**", "/api/property-contact/**", "/api/negocios/*/contacto/*", "/api/lead-whatsapp",

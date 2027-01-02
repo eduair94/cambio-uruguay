@@ -19,6 +19,14 @@
   ],
   "experiments": [
     {
+      "id": "fichas-alquiler-texto-de-mercado-libre",
+      "shippedOn": "2027-01-01",
+      "routes": [
+        "/alquileres/"
+      ],
+      "hypothesis": "Ningún aviso de alquiler de Mercado Libre (31.114 de los vigentes el 1/1/2027, la mitad del directorio) mostraba lo que escribió quien lo publica, aunque 39.679 textos ya estaban leídos y guardados. La ficha pasa a mostrarlo tal cual, sin teléfonos, correos ni enlaces, igual que las de los demás portales, y Casasweb suma el suyo a medida que se releen sus fichas. Dos efectos esperados: la ficha responde consultas con las palabras del aviso (edificio, garantía, qué hay cerca), y más fichas cumplen la condición de tener una descripción propia de 160 caracteres para entrar al índice. Se publica fuera de la ventana de la fila fichas-alquiler-calle-precio-total-y-miga-al-barrio (8/11/2026). El mismo cambio agrega el texto a las fichas de autos, motos y computadoras, que son noindex y no se miden acá."
+    },
+    {
       "id": "calendario-2027-imprimible",
       "shippedOn": "2026-11-29",
       "routes": [
@@ -6963,6 +6971,19 @@
         "donde publicar mi app"
       ],
       "hypothesis": "Pagina nueva, pedida por el dueno el 1/1/2027: ser el directorio donde se publican las apps uruguayas. Hasta hoy el formulario estaba al pie de /apps-hechas-en-uruguay, sin direccion propia que se pudiera compartir en un hilo. No se midio el volumen de la consulta. A los 28 dias se mira cuantos envios llegan al buzon con la ruta /publicar-app-uruguaya y cuantos terminan en una ficha."
+    },
+    {
+      "id": "videos-tiktok-y-resumen-semanal",
+      "shippedOn": "2027-01-01",
+      "routes": [
+        "/videos-de-tiktok-uruguay",
+        "/videos/semana"
+      ],
+      "queries": [
+        "tiktok uruguay",
+        "videos de uruguay"
+      ],
+      "hypothesis": "Paginas nuevas. La lista de TikTok junta clips de mas de cien cuentas uruguayas por tema, y cada semana sale un resumen de los videos con enlace a la pagina de cada uno. Las paginas de video (/videos/<direccion>) nacen solas y no se declaran: todavia no existe ninguna. A los 28 dias se espera que las dos rutas tengan impresiones."
     }
   ]
 }

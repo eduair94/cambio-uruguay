@@ -83,7 +83,10 @@ export interface DepositoRow extends DepositoFacts {
   source: DepositoSource;
   url: string;
   title: string;
+  /** What it says of the place, without who to call nor what the agency charges: the cards and the search. */
   description: string;
+  /** The whole text as it was written, without contact data: the quick view (docs/app/DESCRIPCIONES.md). */
+  original: string;
   image: string | null;
   images: string[];
   /** `null` = "a consultar": hidden by the portal, or a filler ("1", "1111111"). */

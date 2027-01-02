@@ -126,9 +126,10 @@
           />
           <section class="sale-detail__section">
             <h2 id="sale-description-title" class="cu-block-title">{{ t('description') }}</h2>
-            <PropertyDescription
+            <ListingDescription
               v-if="property.description"
               :text="property.description"
+              :source="propertySaleSourceName(property.source)"
               class="sale-detail__description"
             />
             <p v-else>{{ t('noDescription') }}</p>

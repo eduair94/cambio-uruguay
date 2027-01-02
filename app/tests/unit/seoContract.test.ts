@@ -399,6 +399,10 @@ const NOINDEXED = [
   'terrenos-en-venta-uruguay/[key].vue',
   // Sale dossiers use the same reviewed, fresh pilot gate as their sitemap entries.
   'venta-viviendas-uruguay/[key].vue',
+  // Los TikTok de Uruguay: la lista limpia se indexa; filtros y páginas, no.
+  'videos-de-tiktok-uruguay.vue',
+  // Las semanas de videos: fuera del índice sólo mientras no haya ninguna.
+  'videos/semana/index.vue',
   // Las formas de vivir con el salario mínimo se indexan en su URL; cada combinación de decisiones
   // y departamento se sale, como el asesor de vivienda.
   'vivir-con-el-salario-minimo-uruguay.vue',

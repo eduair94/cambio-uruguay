@@ -53,6 +53,8 @@ export interface PageSeo {
   readonly card?: { readonly title?: string; readonly subtitle?: string; readonly tag?: string }
   /** The site's image instead of a card with the title: one page per record, and a bot would draw them all. */
   readonly fixedImage?: boolean
+  /** With `fixedImage`, the picture itself: the cover of the video the page is about. */
+  readonly image?: string
   /** Only for a page that must stay out of the index. */
   readonly robots?: string
 }

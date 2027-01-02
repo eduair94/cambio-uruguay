@@ -188,6 +188,17 @@ describe("findCarOpportunities", () => {
 });
 
 describe("getCar", () => {
+  it("brings what the seller wrote, from Marketplace too, and nothing when there is no text", async () => {
+    const ask = async (page: Record<string, unknown>) =>
+      getCar(fakeSite({ "/api/cars/ficha/ml-MLU1": { car: car(), similar: [], ...page } }).site, { key: "ml-MLU1" });
+    const own = await ask({ description: "Único dueño. Permuto." });
+    expect(own.text).toContain("Lo que escribió el vendedor: Único dueño. Permuto.");
+    expect((await ask({ description: null, facebook: { description: "Al día" } })).data.description).toBe("Al día");
+    const none = await ask({ description: null, facebook: null });
+    expect(none.data.description).toBeNull();
+    expect(none.text).not.toContain("Lo que escribió");
+  });
+
   it("compares against the cohort and quotes declared risks", async () => {
     const { site } = fakeSite({
       "/api/cars/ficha/ml-MLU1": {

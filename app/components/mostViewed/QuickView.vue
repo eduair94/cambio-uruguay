@@ -13,6 +13,7 @@
     :price="rowPrice(row) || 'Sin precio'"
     :price-label="row.closed && row.price !== null ? 'Pedía' : undefined"
     :facts="facts"
+    :text-of="textOf"
     :external-href="row.closed && !closedLinkWorks(row.closed) ? null : row.url"
     external-label="Ver el aviso original"
     :position="(index ?? 0) + 1"
@@ -40,6 +41,7 @@ import { closedPageOf } from '~/utils/closedPages'
 import { closedFacts } from '~/utils/closedQuickView'
 import { closedLinkWorks } from '~/utils/closedScope'
 import {
+  MODEL_PREFIX,
   rowPrice,
   type MostViewedKey,
   type MostViewedPage,
@@ -64,6 +66,12 @@ watch(
   },
   { immediate: true }
 )
+/** Lo que escribió el vendedor: un modelo no es un aviso, y uno retirado por su dueño no lo muestra. */
+const textOf = computed(() => {
+  const { id, closed } = row.value ?? {}
+  if (!id || id.startsWith(MODEL_PREFIX) || closed?.state === 'removed') return null
+  return descriptionExpected(directory.value, id) ? { feed: directory.value, id } : null
+})
 const { locale } = useI18n()
 /** De un aviso que ya no se ofrece, qué pasó con él; como en las páginas de lo vendido. */
 const facts = computed(() => {

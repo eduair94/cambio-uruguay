@@ -148,6 +148,13 @@ describe("lo que se publica del vendedor", () => {
     const text = "Galpón con oficinas y entrada para camiones.\nINMOBILIARIA MONYMAR -\nMarisol Huergo\nConsultas por WhatsApp\nComisión: un mes + IVA\nPALLARES BRUZZONE PROPIEDADES\n(LO 20436)\nPRECIO DE VENTA: U$S ***\nPiso de hormigón.";
     expect(publicDescription(text, "Marisol Huergo")).toBe("Galpón con oficinas y entrada para camiones.\nPiso de hormigón.");
   });
+  it("y el texto entero va aparte, para la vista rápida", () => {
+    const description = `Consultas por WhatsApp\n${"Galpón amplio. ".repeat(120)}`.trim();
+    const row = one({ description });
+    expect(row.original).toBe(description);
+    expect(row.description.length).toBeLessThanOrEqual(901);
+    expect(row.description).not.toContain("WhatsApp");
+  });
 });
 
 describe("summaryOf", () => {

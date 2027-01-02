@@ -805,7 +805,7 @@ export const CASOS: readonly Caso[] = [
         'Las causales excepcionales son:\n' +
         '- Cambio de domicilio o de acceso geográfico (se pide antes de los 12 meses).\n' +
         '- Problemas asistenciales.\n' +
-        '- Incumplimiento de los tiempos de espera del decreto 359/007.',
+        '- Incumplimiento de los tiempos de espera del decreto 44/026.',
       'La página de BPS que fija el calendario y los 23 meses tiene fecha de actualización 14/9/2023; no encontramos una versión 2026, así que la publicamos con esa fecha a la vista.',
     ],
     table: {

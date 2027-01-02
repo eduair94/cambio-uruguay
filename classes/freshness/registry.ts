@@ -64,6 +64,7 @@ export const WATCHED: readonly Watched[] = [
   app(3, "computermetas", "uy-computadoras-eeuu", "precios de componentes en EE.UU."),
   app(2, "computermetas", "uy-computadoras-armados", "armados de PC"),
   app(100, "pcgames", undefined, "requisitos de los juegos de PC", "readAt"),
+  { ...app(2, "advertdescriptions", undefined, "textos de los avisos", "seenAt"), filling: true },
   app(2, "closedlistingmetas", "uy", "avisos vendidos y retirados"),
   app(3, "closedlistingmetas", "uy", "bajas que contesta InfoCasas", "answeredAt.infocasas"),
   app(3, "closedlistingmetas", "uy", "bajas que contesta Casasweb", "answeredAt.casasweb"),
@@ -98,6 +99,9 @@ export const WATCHED: readonly Watched[] = [
   app(10, "incubatedprojectmetas", "uy", "ideas para retomar"),
   app(2, "emprendimientometas", "current", "emprendimientos de Instagram"),
   app(2, "videossnapshots", "uy", "videos de economía"),
+  { ...app(4, "videopages", undefined, "páginas de videos", "summarizedAt"), filling: true },
+  { ...app(10, "videoweeklies", undefined, "resumen semanal de videos", "createdAt"), filling: true },
+  { ...app(3, "tiktokclips", undefined, "videos de TikTok de Uruguay", "judgedAt"), filling: true },
   app(3, "siteanalyticssnapshots", "site", "estadísticas del sitio"),
   app(3, "searchconsolesnapshots", "gsc_snapshot", "estadísticas de búsqueda"),
 ];

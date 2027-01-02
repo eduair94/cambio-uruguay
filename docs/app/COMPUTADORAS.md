@@ -436,7 +436,7 @@ plata que hay. El contrato para otra página es `utils/assistantWorkspace.ts` (v
 `computerlistings` y `computerfbdetails` (privadas: lo crudo y las fichas, con la descripción),
 `computerphotospecs` (privada: lo que se leyó en las fotos de cada aviso, con el renglón
 transcripto; ver «Especificaciones leídas de las fotos»),
-`computercatalog` (pública, una fila por aviso, sin descripción ni vendedor), `computerparts`
+`computercatalog` (pública, una fila por aviso, sin descripción ni vendedor; el texto va aparte, [DESCRIPCIONES.md](DESCRIPCIONES.md)), `computerparts`
 (pública, una fila por pieza), `computerpartoffers` (una fila por oferta de una pieza; la API nunca
 entrega `sellerId`), `computermetas` (`uy-computadoras` la corrida, `uy-computadoras-refs` las
 notebooks nuevas de referencia, `uy-computadoras-refusal` la última negativa,

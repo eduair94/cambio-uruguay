@@ -6429,6 +6429,33 @@ export const NAV_SECTIONS: readonly NavSection[] = Object.freeze([
         ],
       },
       {
+        to: '/videos/semana',
+        labelKey: 'nav.videosSemana',
+        icon: 'mdi-calendar-week',
+        priority: 0.6,
+        changefreq: 'weekly',
+        keywords: [
+          'resumen semanal de videos',
+          'videos de la semana uruguay',
+          'resumen de videos de economia',
+        ],
+      },
+      {
+        to: '/videos-de-tiktok-uruguay',
+        labelKey: 'nav.videosTiktok',
+        icon: 'mdi-cellphone-play',
+        priority: 0.7,
+        changefreq: 'daily',
+        fresh: true,
+        keywords: [
+          'tiktok uruguay',
+          'videos de tiktok de uruguay',
+          'tiktokers uruguayos',
+          'cuentas de tiktok uruguayas',
+          'creadores de contenido uruguayos',
+        ],
+      },
+      {
         to: '/tendencias-uruguay',
         labelKey: 'nav.tendencias',
         icon: 'mdi-trending-up',
@@ -7180,6 +7207,8 @@ export const DYNAMIC_ROUTE_KEYS: Readonly<Record<string, string>> = Object.freez
   // El informe mensual congelado del termómetro del mercado; misma sección que su portada.
   'termometro-del-mercado-uruguay/[mes]': 'consumer',
   'videos-de-economia-uruguay/[tema]': 'news',
+  'videos/[slug]': 'news',
+  'videos/semana/[slug]': 'news',
 })
 
 /** Curated suggestions shown in the palette's empty state. */

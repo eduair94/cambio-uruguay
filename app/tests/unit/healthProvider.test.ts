@@ -226,6 +226,17 @@ describe('el cambio hacia ASSE o un seguro integral no está atado al calendario
     expect(urls).toContain('decretos/114-2023')
   })
 
+  // El Decreto 44/026 (art. 22) derogó al 359/007 en mayo de 2026 y la página siguió citando el
+  // viejo hasta enero de 2027, porque BPS todavía lo nombra.
+  it('los tiempos de espera citan el decreto vigente, no el derogado', () => {
+    const urls = HEALTH_SOURCES.map(s => s.url).join(' ')
+    expect(urls).toContain('decretos/44-2026')
+    expect(urls).not.toContain('decretos/359-2007')
+    const espera = MOBILITY_EXCEPTIONS.find(e => /tiempos de espera/i.test(e.title))!
+    expect(espera.detail).toContain('Decreto 44/026')
+    expect(HEALTH_FAQ.map(f => f.answer).join(' ')).not.toContain('359/007')
+  })
+
   // La contrapartida honesta: entrar es libre, salir no. Publicar la salida sin el candado del
   // art. 13 la vende como reversible y no lo es.
   it('publica el candado de dos años que deja el cambio, no sólo la puerta abierta', () => {

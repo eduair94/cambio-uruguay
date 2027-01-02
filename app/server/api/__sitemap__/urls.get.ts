@@ -101,6 +101,9 @@ import { StoreProfileModel } from '../../models/StoreProfile'
 import { PhoneModelModel } from '../../models/PhoneModel'
 import { MotoMarketSnapshotModel } from '../../models/MotoMarketSnapshot'
 import { MOTO_REPORT_ID } from '../../../utils/motos'
+import { VideoPageModel } from '../../models/VideoPage'
+import { VideoWeeklyModel } from '../../models/VideoWeekly'
+import { videoPath, videoWeekPath } from '../../../utils/videoPages'
 import { MarketTrendReportModel } from '../../models/MarketTrends'
 import { isReportMonth, reportPath } from '../../../utils/marketTrends'
 import { phoneFreshFloor, phoneIndexable, type PhoneModelDoc } from '../../../utils/phones'
@@ -841,6 +844,36 @@ export async function buildSitemapUrls(): Promise<{ urls: SitemapUrl[]; complete
         urls.push({ loc: negocioPath(rubro, entry.slug), changefreq: 'monthly', priority: 0.5 })
       })
     })
+  } finally {
+    await disconnectDbAfterPrerender()
+  }
+
+  // --- Videos: one page per video of a Uruguayan channel, and the summary of each week -----------
+  try {
+    await connectDb()
+    const [pages, weeks] = await Promise.all([
+      VideoPageModel.find({ indexable: true, goneAt: null })
+        .select('slug summarizedAt')
+        .lean<{ slug: string; summarizedAt: Date }[]>(),
+      VideoWeeklyModel.find().select('slug createdAt').lean<{ slug: string; createdAt: Date }[]>(),
+    ])
+    for (const { slug, summarizedAt } of pages)
+      urls.push({
+        loc: videoPath(slug),
+        changefreq: 'yearly',
+        priority: 0.5,
+        lastmod: summarizedAt.toISOString().slice(0, 10),
+      })
+    for (const { slug, createdAt } of weeks)
+      urls.push({
+        loc: videoWeekPath(slug),
+        changefreq: 'yearly',
+        priority: 0.6,
+        lastmod: createdAt.toISOString().slice(0, 10),
+      })
+  } catch (videoError) {
+    complete = false
+    console.warn('Failed to add video pages to sitemap:', videoError)
   } finally {
     await disconnectDbAfterPrerender()
   }

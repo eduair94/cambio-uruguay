@@ -15,6 +15,8 @@ export interface FichaUpdate {
 
 export function fichaUpdate(target: FichaTarget, read: FichaRead, triedAt: string): FichaUpdate {
   const base = { listingId: target.listingId, url: target.url, source: target.source, lastTriedAt: triedAt };
+  // Lo que escribió el vendedor, tal como vino (lo limpia classes/advertdescriptions).
+  const text = read.ok && read.description ? { description: read.description } : {};
   if (read.ok && read.specs) {
     return {
       $set: {
@@ -26,6 +28,7 @@ export function fichaUpdate(target: FichaTarget, read: FichaRead, triedAt: strin
         specs: read.specs,
         brand: read.brand,
         model: read.model,
+        ...text,
       },
     };
   }
@@ -33,7 +36,7 @@ export function fichaUpdate(target: FichaTarget, read: FichaRead, triedAt: strin
     // La página se leyó pero no dijo nada: cuenta como leída (no vuelve a la cola por 45 días) y lo
     // que estaba guardado sigue ahí.
     return {
-      $set: { ...base, ok: true, gone: false, failures: 0, readAt: triedAt },
+      $set: { ...base, ok: true, gone: false, failures: 0, readAt: triedAt, ...text },
       $setOnInsert: { specs: null, brand: null, model: null },
     };
   }

@@ -245,6 +245,7 @@ export async function harvestWooStore(
           freeShipping: null,
           officialStore: true,
           listPrice,
+          description: product.description || product.short_description || undefined,
           observedAt,
         });
       }

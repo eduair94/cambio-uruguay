@@ -1,5 +1,8 @@
 # Videos de TikTok en /videos-de-economia-uruguay
 
+> La lista grande, con más de cien cuentas y todos los temas, es otra página: `TIKTOK_URUGUAY.md`. La página
+> de cada video: `VIDEO_PAGINAS.md`.
+
 Desde el 9/12/2026 el job `currency-videos` (`sync_videos.ts`) lee además un catálogo de
 cuentas uruguayas de TikTok (`classes/videos/tiktokChannels.ts`) y publica sus clips en una sección
 propia del hub y de cada página por tema. Comparte con YouTube la pausa de madrugada de 01:00 a

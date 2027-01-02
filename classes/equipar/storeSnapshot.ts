@@ -25,7 +25,7 @@ export const storeSnapshotBytes = (listings: readonly RetailListing[]): number =
   Buffer.byteLength(JSON.stringify(listings));
 
 /**
- * The listings as the snapshot stores them: without `attributes.DESCRIPTION`.
+ * The listings as the snapshot stores them: without their text (`description`, `attributes.DESCRIPTION`).
  *
  * Fenicio copies each product's whole description into that attribute, and it is most of what a
  * store listing weighs. Nothing downstream of the harvest reads it — the catalogue, the unit guard
@@ -33,7 +33,7 @@ export const storeSnapshotBytes = (listings: readonly RetailListing[]): number =
  * its size ceiling. New objects: the caller's listings are not mutated.
  */
 export function storeSnapshotRows(listings: readonly RetailListing[]): RetailListing[] {
-  return listings.map((listing) => {
+  return listings.map(({ description: _text, ...listing }) => {
     if (!listing.attributes || !("DESCRIPTION" in listing.attributes)) return listing;
     const { DESCRIPTION: _description, ...attributes } = listing.attributes;
     return { ...listing, attributes };
