@@ -5,6 +5,7 @@
 import type { Guide } from '../../utils/guides'
 import autosSinPatente from './autos-que-no-pagan-patente-uruguay.json'
 import cargarAutoElectrico from './cuanto-sale-cargar-un-auto-electrico-uruguay.json'
+import inscripciones from './inscripciones-utu-liceo-y-facultad-uruguay.json'
 import lentesBps from './lentes-bps-uruguay.json'
 import tarjetaMides from './tarjeta-uruguay-social-mides.json'
 
@@ -14,6 +15,7 @@ export const guideFile = (file: unknown): Guide => file as Guide
 export const jsonGuides: readonly Guide[] = [
   guideFile(autosSinPatente),
   guideFile(cargarAutoElectrico),
+  guideFile(inscripciones),
   guideFile(lentesBps),
   guideFile(tarjetaMides),
 ]

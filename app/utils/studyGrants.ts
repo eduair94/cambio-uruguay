@@ -368,6 +368,10 @@ export const STUDY_GRANTS_PAGE: ContentPageMeta = {
   sources: STUDY_GRANTS_SOURCES,
   faqs: STUDY_GRANTS_FAQS,
   related: [
+    {
+      to: '/guias/inscripciones-utu-liceo-y-facultad-uruguay',
+      label: 'Inscripciones 2027: UTU, liceo y facultad',
+    },
     { to: '/fondo-de-solidaridad-uruguay', label: 'Fondo de Solidaridad: quién lo paga y cuánto' },
     {
       to: '/pensiones-estudiantiles-uruguay',

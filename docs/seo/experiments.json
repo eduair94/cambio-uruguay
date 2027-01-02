@@ -7012,6 +7012,22 @@
         "que app falta en uruguay"
       ],
       "hypothesis": "Pagina nueva. Nadie publica que temas de apps uruguayas estan llenos y cuales tienen lugar. Se espera que la encuentren desarrolladores y que sume envios a /publicar-app-uruguaya. No hay volumen medido para las frases exactas."
+    },
+    {
+      "id": "inscripciones-2027-guia-nueva",
+      "shippedOn": "2027-01-02",
+      "routes": [
+        "/guias/inscripciones-utu-liceo-y-facultad-uruguay"
+      ],
+      "queries": [
+        "inscripciones utu 2027",
+        "utu inscripciones 2027",
+        "agenda utu",
+        "inscripciones liceo 2027",
+        "inscripcion udelar",
+        "inscripciones utec 2027"
+      ],
+      "hypothesis": "Pagina nueva. Las fechas de inscripcion de 2027 estan repartidas en seis sitios oficiales y el sitio ya explica las becas, pero no cuando ni como anotarse. La busqueda sube entre enero y marzo. La guia junta UTU, liceo, Udelar, UTEC y magisterio, y avisa lo que cierra en enero. A los 28 dias se espera que aparezca con impresiones en las consultas de UTU con el anio."
     }
   ]
 }

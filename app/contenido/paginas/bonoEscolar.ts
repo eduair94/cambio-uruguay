@@ -277,7 +277,7 @@ export const SCHOOL_BONUS_PAGE: JsonPage = {
           CASE_ROWS
         ),
       ],
-      note: 'Es el plan que publicó la ANEP. La beca del liceo y de UTU está explicada en [becas para estudiar](/becas-para-estudiar-uruguay).',
+      note: 'Es el plan que publicó la ANEP. La beca del liceo y de UTU está explicada en [becas para estudiar](/becas-para-estudiar-uruguay), y las fechas para anotarse, en [inscripciones 2027](/guias/inscripciones-utu-liceo-y-facultad-uruguay).',
     },
     {
       id: 'consultar',
